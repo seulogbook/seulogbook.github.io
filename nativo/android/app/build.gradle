@@ -7,14 +7,17 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+/* número da versão: vem da montagem no GitHub (-PversionCode=N); sem ele, 1 */
+def slVersao = (rootProject.hasProperty("versionCode") ? rootProject.property("versionCode").toString() : "1").toInteger()
+
 android {
     namespace = "br.com.seulogbook.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "br.com.seulogbook.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode (project.findProperty("versionCode") ?: "1").toInteger()
-        versionName "0.1." + (project.findProperty("versionCode") ?: "0")
+        versionCode slVersao
+        versionName "0.1." + slVersao
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
