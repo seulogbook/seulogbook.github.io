@@ -14,8 +14,8 @@ html.im #glbg{background:#03050a}
 html.im.gl-papel #glbg{background:#f4f4f1}
 
 /* títulos: leves, apertados, com a parte importante em negrito */
-html.im h1,html.im .hj-h1{font-weight:300;letter-spacing:-.045em;line-height:1.04}
-html.im h1 b,html.im h1 strong,html.im .hj-h1 span:first-child{font-weight:600}
+html.im .head h1,html.im .hj-h1,html.im .tela h1{font-weight:500!important;letter-spacing:-.045em;line-height:1.04}
+html.im .head h1 span,html.im .hj-h1 span{font-weight:300!important;color:var(--ink-2)}
 html.im .hj-h1{font-size:clamp(30px,5.2vw,52px)}
 html.im h2,html.im .sub-t{letter-spacing:-.025em}
 html.im .foco{font-family:var(--im-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--im-luz)}

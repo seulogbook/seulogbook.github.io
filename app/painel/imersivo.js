@@ -88,8 +88,8 @@
   var luz = function () { return claro ? 'source-over' : 'lighter'; };
   /* área da cena: o alto da tela, ao lado do título (no celular, um pouco abaixo dele) */
   function area() {
-    var larga = innerWidth >= 900;
-    return { cx: W * (larga ? 0.74 : 0.62), cy: Hh * (larga ? 0.3 : 0.27), R: Math.min(W * (larga ? 0.2 : 0.34), Hh * 0.2) };
+    var larga = innerWidth >= 900, R = Math.min(W * (larga ? 0.12 : 0.24), Hh * (larga ? 0.12 : 0.1));
+    return { cx: W * (larga ? 0.78 : 0.74), cy: Hh * (larga ? 0.15 : 0.13), R: R };
   }
 
   function constel(t, al) {
@@ -198,9 +198,9 @@
 
   /* qual cena para cada área do app */
   var cenaDa = window.IM_CENA || function () {
-    var u = window.UI || {};
-    if (u.alunoId) { var s = u.sec || ''; return /dieta/.test(s) ? 'nucleo' : /registros|avaliacao|evolu/.test(s) ? 'trilha' : 'atleta'; }
-    return { hoje: 'const', alunos: 'const', financeiro: 'trilha', exercicios: 'atleta', alimentos: 'nucleo', padroes: 'calmo', backup: 'calmo' }[u.tab] || 'calmo';
+    var u = {}; try { u = (typeof UI !== 'undefined' && UI) || window.UI || {}; } catch (e) {}
+    if (u.tab === 'alunos' && u.alunoId) { var s = u.sec || ''; return s === 'dieta' ? 'nucleo' : (s === 'registros' || s === 'aval') ? 'trilha' : 'atleta'; }
+    return { hoje: 'const', alunos: 'const', financeiro: 'trilha', exercicios: 'atleta', alimentos: 'nucleo', modelos: 'atleta', padroes: 'atleta', backup: 'calmo' }[u.tab] || 'calmo';
   };
   function atualizar() {
     if (!montar()) return;
