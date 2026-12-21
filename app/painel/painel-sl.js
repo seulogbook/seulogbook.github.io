@@ -4,12 +4,16 @@
   window.SL_sair = async function () {
     if (!confirm('Sair da conta neste aparelho? Os dados continuam guardados na sua conta.')) return;
     try { if (typeof flush === 'function' && _dirty.size) await flush(); if (typeof sincronizar === 'function') await sincronizar(); } catch (e) {}
-    try { localStorage.removeItem('sl.prof'); localStorage.removeItem('sl.plano'); Object.keys(localStorage).filter(k => k.startsWith('mgcons.')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try { localStorage.removeItem('sl.prof'); localStorage.removeItem('sl.plano'); localStorage.removeItem('sl.admin'); Object.keys(localStorage).filter(k => k.startsWith('mgcons.')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
     try { await SL.sb.auth.signOut(); } catch (e) {}
     const r = indexedDB.deleteDatabase('mgcoach_consultoria'); r.onsuccess = r.onerror = r.onblocked = () => location.replace('../');
   };
   /* antes de ir para a conta (onde dá para trocar de consultoria), manda o que falta para a nuvem */
   window.SL_conta = async function () { try { if (typeof flush === 'function' && _dirty.size) await flush(); if (typeof sincronizar === 'function') await sincronizar(); } catch (e) {} location.href = '../'; };
+  /* atalho para a Administração (só aparece para quem é administrador) */
+  let SL_ADMIN = false; try { SL_ADMIN = localStorage.getItem('sl.admin') === '1'; } catch (e) {}
+  SL.sb.rpc('eh_admin').then(({ data }) => { SL_ADMIN = !!data; try { localStorage.setItem('sl.admin', data ? '1' : '0'); } catch (e) {} }).catch(() => {});
+  window.SL_admin = async function () { try { if (typeof flush === 'function' && _dirty.size) await flush(); } catch (e) {} location.href = '../admin/'; };
   const quando = t => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'ainda não';
   blocoSync = function () {
     const p = SL.prof;
@@ -20,7 +24,7 @@
         <div class="r"><span>Consultoria</span><b>${esc(p.marca || p.nome || '')}${p.papel === 'equipe' ? ' · equipe' : ''}</b></div>
         <div class="r"><span>E-mail</span><b>${esc(p.email || '')}</b></div>
         <div class="r"><span>Última sincronização</span><b>${quando(SYNC && SYNC.last)}</b></div></div>
-      <div class="btns" style="margin-top:10px"><button class="btn btn-ink" type="button" data-act="syncAgora">Sincronizar agora</button><button class="btn btn-line" type="button" onclick="SL_conta()">${p.papel === 'equipe' ? 'Trocar consultoria' : 'Conta e equipe'}</button><button class="btn btn-line" type="button" onclick="SL_sair()">Sair da conta</button></div></div>`;
+      <div class="btns" style="margin-top:10px"><button class="btn btn-ink" type="button" data-act="syncAgora">Sincronizar agora</button><button class="btn btn-line" type="button" onclick="SL_conta()">${p.papel === 'equipe' ? 'Trocar consultoria' : 'Conta e equipe'}</button><button class="btn btn-line" type="button" onclick="SL_sair()">Sair da conta</button>${SL_ADMIN ? '<button class="btn btn-line" type="button" onclick="SL_admin()">Administração</button>' : ''}</div></div>`;
   };
   /* o servidor agora é o do Seu Logbook: nada de "atualize o script do Google" */
   try { blocoScript = function () { return ''; }; precisaScript = function () { return false; }; } catch (e) {}

@@ -229,7 +229,7 @@ $('fNova').onsubmit = e => { e.preventDefault(); limpa('mNova'); const f = e.tar
   ocupado(f, async () => { const { data, error } = await sb.auth.updateUser({ password: senha }); if (error) msg('mNova', traduz(error)); else { recuperando = false; await mostraConta(data.user); msg('mConta', 'Senha nova salva.', 'ok'); } }); };
 
 /* ao sair, os dados do painel guardados neste aparelho são apagados (a cópia na nuvem fica) */
-function limparPainel() { try { localStorage.removeItem('sl.prof'); localStorage.removeItem('sl.plano'); Object.keys(localStorage).filter(k => k.startsWith('mgcons.')).forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('mgcoach_consultoria'); } catch (e) {} }
+function limparPainel() { try { localStorage.removeItem('sl.prof'); localStorage.removeItem('sl.plano'); localStorage.removeItem('sl.admin'); Object.keys(localStorage).filter(k => k.startsWith('mgcons.')).forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('mgcoach_consultoria'); } catch (e) {} }
 $('fSair').onsubmit = async e => { e.preventDefault(); limparPainel(); await sb.auth.signOut(); mostra('vEntrar'); aba('entrar'); };
 
 const dataBR = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : '';
