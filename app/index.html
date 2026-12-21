@@ -29,7 +29,9 @@ form{display:flex;flex-direction:column;gap:14px;margin-top:20px}
 label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
 .campo{position:relative}
 input[type=email],input[type=password],input[type=text]{width:100%;height:52px;border:0;border-radius:16px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);padding:0 16px;font:inherit;font-size:16px;color:var(--ink);outline:none}
-input:focus{box-shadow:inset 0 0 0 2px var(--luz)}
+input:focus,select:focus{box-shadow:inset 0 0 0 2px var(--luz)}
+select{width:100%;height:52px;border:0;border-radius:16px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);padding:0 14px;font:inherit;font-size:15px;color:var(--ink);outline:none;appearance:none}
+select option{color:#0b0d12}
 input::placeholder{color:rgba(242,244,248,.5)}
 .olho{position:absolute;right:6px;top:6px;height:40px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:13px;cursor:pointer}
 .dica{font-size:12.5px;color:var(--mut);margin-top:6px}
@@ -76,6 +78,7 @@ h1:focus,h1:focus-visible{outline:none}
   <form id="fCriar" novalidate hidden>
    <div><label for="cNome">Seu nome</label><input type="text" id="cNome" autocomplete="name" required></div>
    <div><label for="cMarca">Nome da sua consultoria</label><input type="text" id="cMarca" autocomplete="organization" placeholder="É o nome que seus alunos vão ver"></div>
+   <div><label for="cPlano">Plano que pretende usar</label><select id="cPlano"><option value="">Ainda não sei</option><option value="completa-25">Consultoria completa · até 25 alunos · R$ 40/mês</option><option value="completa-50">Consultoria completa · até 50 alunos · R$ 70/mês</option><option value="completa-ilimitado">Consultoria completa · ilimitado · R$ 100/mês</option><option value="treino-7">Só treino · até 7 alunos · R$ 15/mês</option><option value="treino-20">Só treino · até 20 alunos · R$ 30/mês</option><option value="treino-ilimitado">Só treino · ilimitado · R$ 40/mês</option><option value="nutricao-7">Só nutrição · até 7 alunos · R$ 15/mês</option><option value="nutricao-20">Só nutrição · até 20 alunos · R$ 30/mês</option><option value="nutricao-ilimitado">Só nutrição · ilimitado · R$ 40/mês</option></select><div class="dica">Nos 14 dias de teste tudo fica liberado. Você confirma ou troca o plano no fim do teste.</div></div>
    <div><label for="cEmail">E-mail</label><input type="email" id="cEmail" autocomplete="email" inputmode="email" required></div>
    <div><label for="cSenha">Senha</label><div class="campo"><input type="password" id="cSenha" autocomplete="new-password" required aria-describedby="cDica"><button type="button" class="olho" data-olho="cSenha" aria-label="Mostrar senha">Mostrar</button></div><div class="dica" id="cDica">Pelo menos 8 caracteres, com letras e números.</div></div>
    <label class="aceite"><input type="checkbox" id="cAceite" required><span>Li e aceito os Termos de Uso e a Política de Privacidade.</span></label>
@@ -171,7 +174,7 @@ $('fCriar').onsubmit = e => { e.preventDefault(); limpa('mCriar'); const f = e.t
   if (!senhaOk(senha)) return msg('mCriar', 'A senha precisa ter pelo menos 8 caracteres, com letras e números.');
   if (!$('cAceite').checked) return msg('mCriar', 'Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.');
   ocupado(f, async () => {
-    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: VOLTA, data: { nome, marca: marca || nome, aceite_termos_em: new Date().toISOString() } } });
+    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: VOLTA, data: { nome, marca: marca || nome, plano: $('cPlano').value || undefined, aceite_termos_em: new Date().toISOString() } } });
     if (error) return msg('mCriar', traduz(error));
     if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) return msg('mCriar', 'Já existe uma conta com esse e-mail. Tente entrar ou use "Esqueci a senha".');
     if (!data.session) { f.reset(); msg('mCriar', `Quase lá! Mandamos um link de confirmação para ${email}. Abra o e-mail (veja também o spam) e depois entre por aqui.`, 'ok'); }
@@ -186,7 +189,7 @@ $('fNova').onsubmit = e => { e.preventDefault(); limpa('mNova'); const f = e.tar
   ocupado(f, async () => { const { data, error } = await sb.auth.updateUser({ password: senha }); if (error) msg('mNova', traduz(error)); else { recuperando = false; await mostraConta(data.user); msg('mConta', 'Senha nova salva.', 'ok'); } }); };
 
 /* ao sair, os dados do painel guardados neste aparelho são apagados (a cópia na nuvem fica) */
-function limparPainel() { try { localStorage.removeItem('sl.prof'); Object.keys(localStorage).filter(k => k.startsWith('mgcons.')).forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('mgcoach_consultoria'); } catch (e) {} }
+function limparPainel() { try { localStorage.removeItem('sl.prof'); localStorage.removeItem('sl.plano'); Object.keys(localStorage).filter(k => k.startsWith('mgcons.')).forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('mgcoach_consultoria'); } catch (e) {} }
 $('fSair').onsubmit = async e => { e.preventDefault(); limparPainel(); await sb.auth.signOut(); mostra('vEntrar'); aba('entrar'); };
 
 const dataBR = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : '';
@@ -197,7 +200,7 @@ async function mostraConta_(user) {
   if (!user) return mostra('vEntrar');
   $('contaEmail').textContent = user.email;
   mostra('vConta'); $('contaNome').textContent = (user.user_metadata && user.user_metadata.nome) || 'profissional';
-  const [{ data: prof, error: e1 }, { data: ass }] = await Promise.all([comPrazo(sb.from('profissionais').select('id, nome, marca').limit(1).maybeSingle()), comPrazo(sb.from('assinaturas').select('status, vence_em').limit(1).maybeSingle())]);
+  const [{ data: prof, error: e1 }, { data: ass }] = await Promise.all([comPrazo(sb.from('profissionais').select('id, nome, marca').limit(1).maybeSingle()), comPrazo(sb.from('assinaturas').select('status, vence_em, planos(tipo, limite_alunos, preco_centavos)').limit(1).maybeSingle())]);
   if (e1) msg('mConta', 'Entrou, mas não deu para carregar os dados da consultoria agora. Atualize a página em instantes.');
   $('contaNome').textContent = (prof && prof.nome) || (user.user_metadata && user.user_metadata.nome) || 'profissional';
   $('contaMarca').textContent = (prof && prof.marca && prof.marca.nome) || '—';
@@ -206,7 +209,7 @@ async function mostraConta_(user) {
     $('abrirPainel').removeAttribute('aria-disabled');
     if (new URLSearchParams(location.search).get('volta') === 'painel') location.replace('painel/');
   }
-  if (ass) { const fase = { teste: `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; $('contaPlano').textContent = fase; $('contaFase').textContent = ass.status === 'teste' ? 'Período de teste' : 'Conta ativa'; }
+  if (ass) { const fase = { teste: `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; const pl = ass.planos, nomeTipo = pl ? { completa: 'Consultoria completa', treino: 'Só treino', nutricao: 'Só nutrição' }[pl.tipo] + ' · ' + (pl.limite_alunos ? 'até ' + pl.limite_alunos + ' alunos' : 'ilimitado') : ''; $('contaPlano').textContent = fase + (nomeTipo ? ' · depois: ' + nomeTipo : ''); $('contaFase').textContent = ass.status === 'teste' ? 'Período de teste' : 'Conta ativa'; }
   else $('contaPlano').textContent = '—';
 }
 let recuperando = /type=recovery/.test(location.hash);

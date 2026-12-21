@@ -4,7 +4,7 @@
   window.SL_sair = async function () {
     if (!confirm('Sair da conta neste aparelho? Os dados continuam guardados na sua conta.')) return;
     try { if (typeof flush === 'function' && _dirty.size) await flush(); if (typeof sincronizar === 'function') await sincronizar(); } catch (e) {}
-    try { localStorage.removeItem('sl.prof'); Object.keys(localStorage).filter(k => k.startsWith('mgcons.')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try { localStorage.removeItem('sl.prof'); localStorage.removeItem('sl.plano'); Object.keys(localStorage).filter(k => k.startsWith('mgcons.')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
     try { await SL.sb.auth.signOut(); } catch (e) {}
     const r = indexedDB.deleteDatabase('mgcoach_consultoria'); r.onsuccess = r.onerror = r.onblocked = () => location.replace('../');
   };

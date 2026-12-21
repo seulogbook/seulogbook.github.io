@@ -120,9 +120,24 @@
     return R(404, { message: 'Not Found' });
   }
 
+  /* resumo da semana, importar plano e avisos do treinador vão para o servidor do painel, com o login */
+  const F_ALUNO = URL_SB + '/functions/v1/aluno', F_PAINEL = URL_SB + '/functions/v1/painel';
+  const DO_PAINEL = ['resumo', 'importar', 'pushAluno', 'pushTreinador'];
+  const paraPainel = async (corpo) => {
+    const s = (await sb.auth.getSession()).data.session;
+    return fetch0(F_PAINEL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', Authorization: 'Bearer ' + ((s && s.access_token) || '') }, body: corpo });
+  };
+  /* plano da assinatura (tipo e limite de alunos), guardado para as telas usarem */
+  SL.plano = ler('sl.plano', null);
+  sb.rpc('meu_plano').then(({ data }) => { const p = Array.isArray(data) ? data[0] : data; if (p) { SL.plano = p; try { localStorage.setItem('sl.plano', JSON.stringify(p)); } catch (e) {} } }).catch(() => {});
+
   const fetch0 = window.fetch.bind(window);
   window.fetch = function (entrada, init) {
     const url = typeof entrada === 'string' ? entrada : (entrada && entrada.url) || '';
+    if (url === F_ALUNO && init && String(init.method || '').toUpperCase() === 'POST' && typeof init.body === 'string') {
+      let a = ''; try { a = JSON.parse(init.body).acao; } catch (e) {}
+      if (DO_PAINEL.includes(a)) return paraPainel(init.body);
+    }
     if (url.startsWith('https://api.github.com/repos/nuvem/')) {
       if (!navigator.onLine) return Promise.reject(new TypeError('Failed to fetch'));
       return nuvem(url, init || {}).catch(e => { if (e instanceof TypeError) throw e; return R(500, { message: String(e && e.message || e) }); });
