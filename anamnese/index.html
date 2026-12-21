@@ -1,0 +1,3494 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-gl-fixo="vidro luz branco">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F2F3EF">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../app/apple-touch-icon.png">
+<title>Anamnese</title>
+<meta name="robots" content="noindex">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MG Anamnese">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #F2F3EF;
+  --bg-2: #FFFFFF;
+  --bg-3: #ECEEE8;
+  --border: #DFE2DA;
+  --border-2: #C9CDC2;
+  --text: #0B0C0E;
+  --text-2: #5D626A;
+  --text-3: #90959C;
+  --gold: #0B0C0E;
+  --gold-2: #F4F4F1;
+  --gold-deep: #0B0C0E;
+  --gold-light: #ECECE8;
+  --gold-glow: rgba(11, 12, 14, 0.18);
+  --success: #2A7A52;
+  --error: #C0392B;
+  --shadow-sm: 0 1px 2px rgba(11, 12, 14, 0.04), 0 1px 3px rgba(11, 12, 14, 0.03);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === BACKGROUND DECORATIVO === */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 42%),
+    radial-gradient(circle at 90% 100%, rgba(255, 255, 255, 0.03) 0%, transparent 45%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+
+/* === BARRA DE PROGRESSO === */
+.progress-bar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--bg-3);
+  z-index: 100;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--gold-2);
+  width: 0%;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 12px var(--gold-glow);
+}
+
+/* === HEADER === */
+.header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: rgba(242, 243, 239, 0.88);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 3px;
+  z-index: 90;
+}
+.header-brand { display: flex; align-items: center; gap: 10px; }
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  background: var(--gold-2);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 4px 12px var(--gold-glow);
+}
+.logo-mark svg { width: 22px; height: 22px; }
+.brand-text h1 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.brand-text h1 span { color: var(--gold); font-weight: 500; }
+.brand-text .tag {
+  font-size: 0.65rem;
+  color: var(--text-3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.step-counter {
+  font-size: 0.75rem;
+  color: var(--text-3);
+  font-weight: 600;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* === CONTAINER === */
+.container {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 20px 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* === STEPS === */
+.step {
+  display: none;
+  animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.step.active { display: block; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), 0 10px 30px rgba(110, 150, 0, 0.22); }
+  50% { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), 0 14px 44px rgba(110, 150, 0, 0.34); }
+}
+
+.section-label {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  padding: 4px 12px;
+  background: var(--gold-light);
+  border: 1px solid rgba(110, 150, 0, 0.25);
+  border-radius: 20px;
+}
+.step h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+.step .subtitle {
+  color: var(--text-2);
+  font-size: 0.95rem;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+/* === CAMPOS === */
+.field-group { margin-bottom: 18px; }
+.field-group + .field-group { margin-top: 0; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) {
+  .field-row { grid-template-columns: 1fr; }
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 8px;
+}
+label .req { color: var(--gold); }
+
+input[type="text"], input[type="number"], input[type="tel"], input[type="email"],
+input[type="date"], textarea, select {
+  width: 100%;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  transition: all 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
+  box-shadow: var(--shadow-sm);
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--gold);
+  background: #FFFDF8;
+  box-shadow: 0 0 0 3px rgba(110, 150, 0, 0.15);
+}
+input::placeholder, textarea::placeholder { color: var(--text-3); }
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%234F6B00' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+}
+
+textarea { min-height: 100px; resize: vertical; line-height: 1.5; }
+
+/* === CHIPS === */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.chip {
+  background: var(--bg-2);
+  border: 1.5px solid var(--border);
+  color: var(--text-2);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip:hover { border-color: var(--gold-2); color: var(--text); }
+.chip.selected {
+  background: var(--gold-2);
+  border-color: var(--gold-deep);
+  color: var(--gold-deep);
+  box-shadow: 0 3px 10px rgba(110, 150, 0, 0.28);
+}
+.chip.numeric {
+  min-width: 48px;
+  justify-content: center;
+}
+
+/* === CARDS DE OPÇÃO (radio grandes) === */
+.option-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.option-card {
+  background: var(--bg-2);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  user-select: none;
+  box-shadow: var(--shadow-sm);
+}
+.option-card:hover { border-color: var(--gold); }
+.option-card.selected {
+  background: var(--gold-light);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(110, 150, 0, 0.2);
+}
+.option-card .emoji { font-size: 2rem; margin-bottom: 6px; display: block; }
+.option-card .label { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+.option-card .sub { font-size: 0.75rem; color: var(--text-3); margin-top: 2px; }
+
+/* === ESCALA 1-5 === */
+.scale {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.scale-item {
+  background: var(--bg-2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 6px;
+  text-align: center;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.1rem;
+  transition: all 0.2s;
+  user-select: none;
+}
+.scale-item:hover { border-color: var(--gold); }
+.scale-item.selected {
+  background: var(--gold-2);
+  border-color: var(--gold-deep);
+  color: var(--gold-deep);
+  transform: scale(1.05);
+}
+.scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text-3);
+  margin-top: 6px;
+  padding: 0 4px;
+}
+
+/* === NAVEGAÇÃO === */
+.nav-buttons {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  padding: 14px 20px;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 10px;
+  z-index: 80;
+}
+.nav-buttons .inner {
+  max-width: 640px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  flex: 1;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-primary {
+  background: var(--gold-deep);
+  color: var(--gold-2);
+  box-shadow: 0 4px 14px var(--gold-glow);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--gold-glow); }
+.btn-primary:active { transform: translateY(0); }
+.btn-secondary {
+  background: var(--bg-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  max-width: 120px;
+}
+.btn-secondary:hover { background: var(--bg-3); border-color: var(--gold-2); }
+.btn-whatsapp {
+  background: linear-gradient(135deg, #25D366, #128C7E);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(37, 211, 102, 0.4);
+  font-size: 1rem;
+}
+.btn-whatsapp:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37, 211, 102, 0.5); }
+
+.btn[disabled] { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+/* === TELA INICIAL === */
+.welcome {
+  text-align: center;
+  padding: 30px 0;
+  animation: fadeIn 0.6s ease-out;
+}
+.welcome .logo-big {
+  width: 88px;
+  height: 88px;
+  background: var(--gold-2);
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+  animation: pulseGlow 2.5s ease-in-out infinite;
+}
+.welcome .logo-big svg { width: 60px; height: 60px; }
+.welcome h1 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  margin-bottom: 4px;
+}
+.welcome h1 span { color: var(--gold); font-weight: 500; }
+.welcome .tagline {
+  color: var(--text-3);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 30px;
+}
+.welcome h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+.welcome p {
+  color: var(--text-2);
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+.welcome .features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 30px 0;
+  text-align: left;
+}
+.welcome .feat {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.welcome .feat-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--gold-light);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.welcome .feat-text { font-size: 0.8rem; color: var(--text-2); line-height: 1.3; font-weight: 500; }
+@media (max-width: 380px) {
+  .welcome .features { grid-template-columns: 1fr; }
+}
+
+/* === TELA FINAL === */
+.success {
+  text-align: center;
+  padding: 30px 0;
+  animation: fadeIn 0.6s ease-out;
+}
+.success .check-circle {
+  width: 100px;
+  height: 100px;
+  background: #f4f4f1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+  animation: checkPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+.success .check-circle svg { width: 56px; height: 56px; fill: #0b0c0e; }
+@keyframes checkPop {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.success h2 { font-size: 1.7rem; margin-bottom: 12px; }
+.success p { color: var(--text-2); margin-bottom: 24px; line-height: 1.6; }
+.success .summary-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 20px 0;
+  text-align: left;
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+.success .summary-card strong { color: var(--gold); }
+
+/* === HELPERS === */
+.hint {
+  font-size: 0.75rem;
+  color: var(--text-3);
+  margin-top: 6px;
+  font-style: italic;
+}
+.error-msg {
+  font-size: 0.8rem;
+  color: var(--error);
+  margin-top: 6px;
+  display: none;
+}
+.field-group.error input,
+.field-group.error textarea,
+.field-group.error select { border-color: var(--error); }
+.field-group.error .error-msg { display: block; }
+
+.pst-guia { background: var(--bg-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 12px 8px; margin: 0 0 14px; }
+.pst-guia svg { display: block; width: 100%; height: auto; font-family: 'Inter', sans-serif; }
+.pst-regras { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pst-regras li { position: relative; padding-left: 18px; font-size: 0.88rem; line-height: 1.5; color: var(--text-2); }
+.pst-regras li::before { content: ''; position: absolute; left: 2px; top: 0.55em; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.pst-regras b { color: var(--text); font-weight: 600; }
+.pst-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.pst-fotos[hidden], #pstDepois[hidden] { display: none; }
+.pst-s { position: relative; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+.pst-s input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pst-i { aspect-ratio: 3 / 4; border: 1.5px dashed var(--border-2); border-radius: 12px; background: var(--bg-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pst-i::after { content: '+ Foto'; font-size: 0.85rem; font-weight: 600; color: var(--text-3); }
+.pst-s.tem .pst-i { border-style: solid; border-color: var(--gold); }
+.pst-s.tem .pst-i::after { content: none; }
+.pst-i img { width: 100%; height: 100%; object-fit: cover; }
+.pst-n { font-size: 0.82rem; font-weight: 600; text-align: center; }
+.crd-ops { display: flex; flex-direction: column; gap: 8px; }
+.crd-op { text-align: left; border: 1.5px solid var(--border, #DFE2DA); background: var(--card, #fff); border-radius: 12px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+.crd-op b { font-size: 0.98rem; } .crd-op span { font-size: 0.84rem; color: var(--text-2); line-height: 1.4; }
+.crd-op.selected { border-color: var(--gold); background: var(--gold-light); }
+#crdCorpo .ts-para { font-size: 0.88rem; line-height: 1.5; margin: 0 0 8px; color: var(--text-2); }
+#crdCorpo .ts-ol { margin: 6px 0 14px; padding-left: 22px; font-size: 0.93rem; line-height: 1.55; } #crdCorpo .ts-ol li { margin-bottom: 6px; }
+#crdCorpo .ts-fc { margin: 0 0 14px; padding: 12px 14px; border: 1px dashed var(--border, #DFE2DA); border-radius: 12px; font-size: 0.88rem; line-height: 1.5; } #crdCorpo .ts-fc summary { cursor: pointer; }
+.crd-seg { font-size: 0.82rem; line-height: 1.45; color: var(--text-2); border-left: 3px solid var(--gold); padding: 2px 0 2px 10px; margin: 0 0 14px; }
+.crd-res { border: 1.5px solid var(--gold); border-radius: 14px; padding: 14px 16px; margin-top: 14px; background: var(--card, #fff); }
+.crd-res .crd-n { font-size: 1.9rem; font-weight: 700; letter-spacing: -.02em; line-height: 1; } .crd-res .crd-n small { font-size: 0.8rem; font-weight: 500; color: var(--text-2); }
+.crd-res .crd-c { font-size: 1rem; font-weight: 600; margin: 6px 0 2px; } .crd-res p { font-size: 0.84rem; color: var(--text-2); line-height: 1.45; margin: 0; }
+.ts-tb { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 12px; } .ts-tb th, .ts-tb td { padding: 7px 4px; border-bottom: 1px solid var(--border, #DFE2DA); text-align: right; } .ts-tb th:first-child, .ts-tb td:first-child { text-align: left; }
+.ts-tb tr.at td { font-weight: 700; background: var(--gold-light); }
+#crdCalc { display: flex !important; width: 100% !important; justify-content: center; white-space: nowrap; }
+#crdPainel[hidden], #pstPainel[hidden], #crdAgora[hidden], #crdDepois[hidden] { display: none; }
+.hint-box {
+  background: var(--gold-light);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  padding: 11px 14px;
+  font-size: 0.82rem;
+  color: var(--text-2);
+  line-height: 1.55;
+  margin-top: 10px;
+}
+.hint-box strong { color: var(--text); font-weight: 600; }
+
+.anx-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 16px; border: 1.5px dashed var(--border-2); border-radius: 12px; background: var(--bg-2); color: var(--text); font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+.anx-btn:hover { border-color: var(--gold); }
+.anx-l { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.anx-l:empty { display: none; }
+.anx-f { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-2); font-size: 0.9rem; }
+.anx-f span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
+.anx-f small { color: var(--text-3); font-weight: 500; white-space: nowrap; }
+.anx-f button { border: 0; background: var(--bg-3); color: var(--text-2); width: 30px; height: 30px; border-radius: 8px; font-size: 18px; line-height: 1; cursor: pointer; }
+.subsection-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 8px 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.subsection-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 44px;
+  height: 2px;
+  background: var(--gold);
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+/* Esconde números do input mas mantém edição numérica */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] { -moz-appearance: textfield; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-3);
+  border: 1px solid var(--gold);
+  color: var(--text);
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  z-index: 200;
+  box-shadow: 0 8px 24px rgba(11, 12, 14, 0.12);
+  display: none;
+  animation: fadeIn 0.3s;
+}
+
+html.mk-esp .header-brand, html.mk-esp .welcome .logo-big, html.mk-esp .welcome > h1, html.mk-esp .welcome .tagline, html.mk-esp #mkAviso, html.mk-esp #mkEquipe{visibility:hidden}
+</style>
+<link rel="stylesheet" href="../app/glass.css?v=12" data-gl>
+<script src="../app/glass.js?v=8"></script>
+<style id="ana-gl">
+/* anamnese no visual de vidro: as cores do formulário passam a ser as do tema */
+html.gl{--bg:transparent;--bg-2:rgba(255,255,255,.08);--bg-3:rgba(255,255,255,.12);--border:rgba(255,255,255,.16);--border-2:rgba(255,255,255,.28);
+--text:#fff;--text-2:rgba(255,255,255,.78);--text-3:rgba(255,255,255,.58);--gold:var(--ac,#f4f4f1);--gold-2:var(--ac,#f4f4f1);--gold-light:rgba(var(--acr,244,244,241),.13);
+--gold-glow:rgba(var(--acr,244,244,241),.35);--shadow-sm:none;--success:#5fd39a;--error:#ff7a6b}
+html.gl body{background:transparent;font-family:'Manrope','Inter',sans-serif}
+html.gl body::before{display:none}
+html.gl .option-card,html.gl .chip,html.gl input,html.gl textarea,html.gl select,html.gl .btn-secondary,html.gl .pst-guia{-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+html.gl input::placeholder,html.gl textarea::placeholder{color:rgba(255,255,255,.42)}
+html.gl .option-card.selected{border-color:var(--ac,#f4f4f1)!important;background:rgba(var(--acr,244,244,241),.16)!important;box-shadow:0 0 0 1px var(--ac,#f4f4f1) inset}
+html.gl select option{background:#1b1f26;color:#fff}
+html.gl .btn-primary,html.gl #btnEnviarEmail{background:var(--ac,#f4f4f1)!important;color:#0b0c0e!important}
+html.gl .btn-primary svg,html.gl #btnEnviarEmail svg{stroke:#0b0c0e}
+html.gl .logo-mark svg *,html.gl .welcome .logo-big svg *{fill:#0b0c0e!important}
+html.gl #btnEnviarWA,html.gl #btnSoPDF{background:rgba(255,255,255,.08)!important;color:#fff!important}
+html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7)!important}
+</style>
+</head>
+<body>
+
+<div class="app">
+  
+  <!-- Barra de progresso -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  
+  <!-- Header -->
+  <div class="header">
+    <div class="header-brand">
+      <div class="logo-mark">
+        <svg viewBox="0 0 100 100" fill="none"><polygon points="20.3,83.5 50,30.3 79.7,83.5 70.8,83.5 50,46.3 29.2,83.5" fill="#0b0c0e"/><circle cx="50" cy="21" r="6" fill="#0b0c0e"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>anab<span>tech</span></h1>
+        <div class="tag">Anamnese</div>
+      </div>
+    </div>
+    <div class="step-counter" id="stepCounter">Início</div>
+  </div>
+  
+  <!-- Container -->
+  <div class="container">
+    
+    <!-- ========== TELA 0: BOAS-VINDAS ========== -->
+    <div class="step active" data-step="0">
+      <div class="welcome">
+        <div class="logo-big">
+          <svg viewBox="0 0 100 100" fill="none"><polygon points="20.3,83.5 50,30.3 79.7,83.5 70.8,83.5 50,46.3 29.2,83.5" fill="#0b0c0e"/><circle cx="50" cy="21" r="6" fill="#0b0c0e"/></svg>
+        </div>
+        <h1>anab<span>tech</span></h1>
+        <div class="tagline">Fundamento · Tecnologia · Equipe</div>
+        
+        <h2>Vamos começar sua jornada</h2>
+        <p id="mkEquipe">Com estas respostas, a nossa equipe (nutricionista e educador físico) monta o melhor plano de treino e dieta pra <strong>você</strong>.</p>
+        <p style="font-size: 0.85rem; color: var(--text-3);">⏱️ Leva cerca de 8 a 10 minutos · Suas respostas ficam salvas se precisar parar</p>
+        
+        <div class="features">
+          <div class="feat">
+            <div class="feat-icon">💪</div>
+            <div class="feat-text">Treino personalizado pra sua realidade</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🍽️</div>
+            <div class="feat-text">Plano alimentar adaptado à sua rotina</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">📊</div>
+            <div class="feat-text">Acompanhamento de evolução</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🎯</div>
+            <div class="feat-text">Foco no seu objetivo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ========== STEP 1: DADOS PESSOAIS ========== -->
+    <div class="step" data-step="1">
+      <span class="section-label">1 · Sobre você</span>
+      <h2>Vamos nos conhecer</h2>
+      <p class="subtitle">Começamos pelo básico. Peso e altura ajudam a equipe a estimar quanta energia seu corpo gasta por dia — é o ponto de partida do plano.</p>
+      
+      <div class="field-group" data-required>
+        <label>Nome completo <span class="req">*</span></label>
+        <input type="text" id="q_nome" autocomplete="name" placeholder="Ex: Maria Silva">
+        <div class="error-msg">Por favor, preencha seu nome</div>
+      </div>
+      
+      <div class="field-row">
+        <div class="field-group" data-required>
+          <label>Idade <span class="req">*</span></label>
+          <input type="number" id="q_idade" min="10" max="100" placeholder="anos" inputmode="numeric">
+          <div class="error-msg">Informe sua idade</div>
+        </div>
+        <div class="field-group" data-required>
+          <label>Sexo <span class="req">*</span></label>
+          <select id="q_sexo">
+            <option value="">Selecione</option>
+            <option>Masculino</option>
+            <option>Feminino</option>
+            <option>Prefiro não informar</option>
+          </select>
+          <div class="error-msg">Selecione</div>
+        </div>
+      </div>
+      
+      <div class="field-row">
+        <div class="field-group" data-required>
+          <label>Peso atual (kg) <span class="req">*</span></label>
+          <input type="number" id="q_peso" min="30" max="250" step="0.1" placeholder="kg" inputmode="decimal">
+          <div class="error-msg">Informe seu peso</div>
+          <div class="hint">De preferência pela manhã, em jejum. Aproximado já serve.</div>
+        </div>
+        <div class="field-group" data-required>
+          <label>Altura (cm) <span class="req">*</span></label>
+          <input type="number" id="q_altura" min="120" max="230" placeholder="cm" inputmode="numeric">
+          <div class="error-msg">Informe sua altura</div>
+          <div class="hint">Em centímetros. Ex: 1,72 m = 172</div>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Cidade / Estado</label>
+        <input type="text" id="q_cidade" placeholder="Ex: Salvador / BA">
+      </div>
+      
+      <div class="field-group">
+        <label>Profissão</label>
+        <input type="text" id="q_profissao" placeholder="Ex: Médica, Engenheiro, Estudante...">
+        <div class="hint">Ajuda a equipe a entender a sua rotina: quem passa o dia sentado gasta bem menos energia do que quem trabalha em pé ou andando.</div>
+      </div>
+      
+      <div class="field-group" data-required>
+        <label>WhatsApp pra contato <span class="req">*</span></label>
+        <input type="tel" id="q_whatsapp" placeholder="(00) 90000-0000" inputmode="tel">
+        <div class="error-msg">Preciso do seu WhatsApp pra retornar</div>
+        <div class="hint">Com DDD. É por aqui que a gente vai te chamar pra começar.</div>
+      </div>
+    </div>
+    
+    <!-- ========== STEP 2: OBJETIVO ========== -->
+    <div class="step" data-step="2">
+      <span class="section-label">2 · Objetivo</span>
+      <h2>O que você quer alcançar?</h2>
+      <p class="subtitle">Escolha o que mais importa pra você agora. Se tiver mais de um, fique com o principal — o resto você conta logo abaixo.</p>
+      
+      <div class="option-cards" data-single="q_objetivo">
+        <div class="option-card" data-value="Emagrecimento">
+          <span class="emoji">🔥</span>
+          <div class="label">Emagrecer</div>
+          <div class="sub">Perder gordura</div>
+        </div>
+        <div class="option-card" data-value="Hipertrofia">
+          <span class="emoji">💪</span>
+          <div class="label">Hipertrofia</div>
+          <div class="sub">Ganhar massa</div>
+        </div>
+        <div class="option-card" data-value="Definição / Cutting">
+          <span class="emoji">✂️</span>
+          <div class="label">Definição</div>
+          <div class="sub">Cutting</div>
+        </div>
+        <div class="option-card" data-value="Manutenção / Saúde">
+          <span class="emoji">⚖️</span>
+          <div class="label">Manutenção</div>
+          <div class="sub">Saúde geral</div>
+        </div>
+        <div class="option-card" data-value="Performance esportiva">
+          <span class="emoji">🏃</span>
+          <div class="label">Performance</div>
+          <div class="sub">Esportiva</div>
+        </div>
+        <div class="option-card" data-value="Reabilitação / Pós-lesão">
+          <span class="emoji">🩹</span>
+          <div class="label">Reabilitação</div>
+          <div class="sub">Pós-lesão</div>
+        </div>
+      </div>
+      
+      <div class="hint-box" style="margin-top: 14px;">
+        <strong>Hipertrofia</strong> é aumentar o tamanho dos músculos. <strong>Definição</strong> é reduzir a gordura mantendo o músculo que você já tem, pra ele aparecer mais. <strong>Emagrecer</strong> é foco em perder peso e medidas.
+      </div>
+
+      <div class="field-group" style="margin-top: 24px;">
+        <label>Descreva seu objetivo com suas palavras</label>
+        <textarea id="q_objetivoDesc" rows="3" placeholder="Ex: Quero perder 8kg em 4 meses, definir o abdômen e manter força nos treinos..."></textarea>
+      </div>
+      
+      <div class="field-group">
+        <label>Em quanto tempo você gostaria de ver resultado?</label>
+        <select id="q_prazo">
+          <option value="">Selecione</option>
+          <option>Sem pressa, foco em consistência</option>
+          <option>1-3 meses (curto prazo)</option>
+          <option>3-6 meses (médio prazo)</option>
+          <option>6-12 meses (longo prazo)</option>
+          <option>Mais de 1 ano (jornada contínua)</option>
+        </select>
+        <div class="hint">Mudanças que duram costumam levar alguns meses. Um prazo realista ajuda a gente a planejar sem pressa demais.</div>
+      </div>
+    </div>
+    
+    <!-- ========== STEP 3: DISPONIBILIDADE TREINO ========== -->
+    <div class="step" data-step="3">
+      <span class="section-label">3 · Disponibilidade</span>
+      <h2>Quando você pode treinar?</h2>
+      <p class="subtitle">Seja realista: um plano de 3 dias que você cumpre dá mais resultado do que um de 6 que você abandona na segunda semana.</p>
+      
+      <div class="field-group">
+        <label>Quantos dias por semana você consegue treinar? <span class="req">*</span></label>
+        <div class="chips" data-single="q_diasSemana">
+          <div class="chip numeric" data-value="1">1</div>
+          <div class="chip numeric" data-value="2">2</div>
+          <div class="chip numeric" data-value="3">3</div>
+          <div class="chip numeric" data-value="4">4</div>
+          <div class="chip numeric" data-value="5">5</div>
+          <div class="chip numeric" data-value="6">6</div>
+          <div class="chip numeric" data-value="7">7</div>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Em quais horários você prefere treinar? <span class="req">*</span></label>
+        <div class="chips" data-multi="q_horarios">
+          <div class="chip" data-value="Madrugada (4h-6h)">🌌 Madrugada</div>
+          <div class="chip" data-value="Manhã (6h-11h)">🌅 Manhã</div>
+          <div class="chip" data-value="Almoço (11h-14h)">☀️ Almoço</div>
+          <div class="chip" data-value="Tarde (14h-18h)">🌞 Tarde</div>
+          <div class="chip" data-value="Noite (18h-22h)">🌃 Noite</div>
+          <div class="chip" data-value="Flexível">🔀 Flexível</div>
+        </div>
+        <div class="hint">Pode marcar mais de um</div>
+      </div>
+      
+      <div class="field-group">
+        <label>Quanto tempo você tem por sessão de treino?</label>
+        <div class="chips" data-single="q_tempoSessao">
+          <div class="chip" data-value="30-45 min">30-45 min</div>
+          <div class="chip" data-value="45-60 min">45-60 min</div>
+          <div class="chip" data-value="60-75 min">60-75 min</div>
+          <div class="chip" data-value="75-90 min">75-90 min</div>
+          <div class="chip" data-value="Mais de 90 min">+90 min</div>
+        </div>
+        <div class="hint">Conte só o tempo dentro do local de treino, sem o deslocamento.</div>
+      </div>
+    </div>
+    
+    <!-- ========== STEP 4: ONDE TREINA ========== -->
+    <div class="step" data-step="4">
+      <span class="section-label">4 · Local de treino</span>
+      <h2>Onde você treina?</h2>
+      <p class="subtitle">Cada lugar tem aparelhos diferentes. Sabendo onde você treina, o educador físico escolhe exercícios que você vai encontrar lá — sem improviso.</p>
+      
+      <div class="field-group">
+        <label>Qual o local principal? <span class="req">*</span></label>
+        <div class="option-cards" data-single="q_localTreino">
+          <div class="option-card" data-value="Academia de rede">
+            <span class="emoji">🏋️</span>
+            <div class="label">Academia de rede</div>
+            <div class="sub">Smart Fit, Selfit...</div>
+          </div>
+          <div class="option-card" data-value="Academia local">
+            <span class="emoji">🏢</span>
+            <div class="label">Academia local</div>
+            <div class="sub">De bairro</div>
+          </div>
+          <div class="option-card" data-value="Em casa">
+            <span class="emoji">🏠</span>
+            <div class="label">Em casa</div>
+            <div class="sub">Home gym</div>
+          </div>
+          <div class="option-card" data-value="Ao ar livre">
+            <span class="emoji">🌳</span>
+            <div class="label">Ao ar livre</div>
+            <div class="sub">Parque, praia</div>
+          </div>
+          <div class="option-card" data-value="CrossFit / Box">
+            <span class="emoji">🤸</span>
+            <div class="label">CrossFit</div>
+            <div class="sub">Box / Funcional</div>
+          </div>
+          <div class="option-card" data-value="Estúdio personalizado">
+            <span class="emoji">👥</span>
+            <div class="label">Estúdio</div>
+            <div class="sub">Personalizado</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="field-group" id="grupoAcademiaRede" style="display:none;">
+        <label>Qual rede de academia?</label>
+        <div class="chips" data-single="q_redeAcademia">
+          <div class="chip" data-value="Smart Fit">Smart Fit</div>
+          <div class="chip" data-value="Selfit">Selfit</div>
+          <div class="chip" data-value="Skyfit">Skyfit</div>
+          <div class="chip" data-value="Bluefit">Bluefit</div>
+          <div class="chip" data-value="Bio Ritmo">Bio Ritmo</div>
+          <div class="chip" data-value="Bodytech">Bodytech</div>
+          <div class="chip" data-value="Pratique Fitness">Pratique</div>
+          <div class="chip" data-value="Just Fit">Just Fit</div>
+          <div class="chip" data-value="Outra">Outra</div>
+        </div>
+      </div>
+      
+      <div class="field-group" id="grupoOutraRede" style="display:none;">
+        <label>Qual o nome da academia?</label>
+        <input type="text" id="q_nomeAcademia" placeholder="Ex: Academia Fit Vida">
+      </div>
+      
+      <div class="field-group" id="grupoEquipCasa" style="display:none;">
+        <label>Que equipamentos você tem em casa?</label>
+        <textarea id="q_equipCasa" rows="3" placeholder="Ex: Halteres de 5 e 10kg, banco regulável, elástico, barra fixa..."></textarea>
+        <div class="hint">Liste tudo que tiver à disposição</div>
+      </div>
+    </div>
+    
+    <!-- ========== STEP 5: HISTÓRICO DE TREINO ========== -->
+    <div class="step" data-step="5">
+      <span class="section-label">5 · Experiência</span>
+      <h2>Sua experiência com treino</h2>
+      <p class="subtitle">Isso define a intensidade e a complexidade dos exercícios. Não existe resposta errada — começar no nível certo é o que evita lesão.</p>
+      
+      <div class="field-group">
+        <label>Como você se classifica? <span class="req">*</span></label>
+        <div class="option-cards" data-single="q_nivelExp">
+          <div class="option-card" data-value="Iniciante (nunca treinou ou há +1 ano sem treinar)">
+            <span class="emoji">🌱</span>
+            <div class="label">Iniciante</div>
+            <div class="sub">Começando agora</div>
+          </div>
+          <div class="option-card" data-value="Iniciante-Intermediário (até 6 meses)">
+            <span class="emoji">🌿</span>
+            <div class="label">Iniciante+</div>
+            <div class="sub">Até 6 meses</div>
+          </div>
+          <div class="option-card" data-value="Intermediário (6m a 2 anos)">
+            <span class="emoji">🌳</span>
+            <div class="label">Intermediário</div>
+            <div class="sub">6m a 2 anos</div>
+          </div>
+          <div class="option-card" data-value="Avançado (mais de 2 anos)">
+            <span class="emoji">🏆</span>
+            <div class="label">Avançado</div>
+            <div class="sub">+2 anos</div>
+          </div>
+        </div>
+        <div class="hint-box">Conte só o tempo de treino <strong>sem pausas longas</strong>. Se você treinou 2 anos mas está parado há mais de 1 ano, marque Iniciante ou Iniciante+.</div>
+      </div>
+      
+      <div class="field-group">
+        <label>Que modalidades você já praticou ou pratica?</label>
+        <div class="chips" data-multi="q_modalidades">
+          <div class="chip" data-value="Musculação">🏋️ Musculação</div>
+          <div class="chip" data-value="Corrida">🏃 Corrida</div>
+          <div class="chip" data-value="Ciclismo">🚴 Ciclismo</div>
+          <div class="chip" data-value="Natação">🏊 Natação</div>
+          <div class="chip" data-value="CrossFit">🤸 CrossFit</div>
+          <div class="chip" data-value="Funcional">🔄 Funcional</div>
+          <div class="chip" data-value="Pilates">🧘 Pilates</div>
+          <div class="chip" data-value="Yoga">🕉️ Yoga</div>
+          <div class="chip" data-value="Lutas / MMA">🥊 Lutas</div>
+          <div class="chip" data-value="Futebol">⚽ Futebol</div>
+          <div class="chip" data-value="Dança">💃 Dança</div>
+          <div class="chip" data-value="Calistenia">🤾 Calistenia</div>
+        </div>
+        <div class="hint">Marque todas que se aplicam</div>
+      </div>
+      
+      <div class="field-group">
+        <label>Quais exercícios você não gosta ou não consegue executar?</label>
+        <textarea id="q_exerciciosEvitar" rows="2" placeholder="Ex: Agachamento livre, supino com barra..."></textarea>
+        <div class="hint">Opcional. Pode ser por dor, desconforto ou simplesmente porque não gosta — tudo isso conta.</div>
+      </div>
+    </div>
+    
+    <!-- ========== STEP 6: CONTEXTO PRÉVIO ========== -->
+    <div class="step" data-step="6">
+      <span class="section-label">6 · Contexto prévio</span>
+      <h2>O que você já tentou até aqui</h2>
+      <p class="subtitle">Saber o que funcionou e o que não funcionou pra você evita que a gente repita erros. Responda do jeito que é de verdade — não existe resposta certa.</p>
+
+      <div class="subsection-title">🍽️ Alimentação</div>
+
+      <div class="field-group">
+        <label>Como você descreveria sua alimentação hoje?</label>
+        <textarea id="q_contextAlim" rows="3" placeholder="Ex: Durante a semana como bem, marmita com arroz, feijão e frango. No fim de semana saio muito da linha, pizza e cerveja. Belisco doce à tarde no trabalho..."></textarea>
+        <div class="hint-box">Pense num dia comum: o que você come de manhã, no almoço, à tarde e à noite. Vale contar os deslizes também — é com eles que a equipe ajusta o plano.</div>
+      </div>
+
+      <div class="field-group">
+        <label>Já fez alguma dieta ou estratégia alimentar?</label>
+        <div class="chips" data-multi="q_dietasPassadas">
+          <div class="chip" data-value="Nunca fiz nenhuma">Nunca fiz nenhuma</div>
+          <div class="chip" data-value="Low-carb">Low-carb</div>
+          <div class="chip" data-value="Cetogênica (Keto)">Cetogênica (Keto)</div>
+          <div class="chip" data-value="Jejum intermitente">Jejum intermitente</div>
+          <div class="chip" data-value="Contagem de calorias/macros">Contagem de calorias/macros</div>
+          <div class="chip" data-value="Dieta hipocalórica">Dieta hipocalórica</div>
+          <div class="chip" data-value="Reeducação alimentar">Reeducação alimentar</div>
+          <div class="chip" data-value="Prescrita por nutricionista">Prescrita por nutricionista</div>
+          <div class="chip" data-value="Outra">Outra</div>
+        </div>
+        <div class="hint-box">
+          <strong>Low-carb:</strong> cortar boa parte dos carboidratos (pão, arroz, massa).<br>
+          <strong>Cetogênica:</strong> versão extrema da low-carb, quase zero carboidrato.<br>
+          <strong>Jejum intermitente:</strong> ficar várias horas sem comer, ex: das 20h às 12h.<br>
+          <strong>Calorias/macros:</strong> pesar e anotar o que come num app (ex: MyFitnessPal).<br>
+          <strong>Hipocalórica:</strong> comer menos do que o corpo gasta pra perder peso.
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Como foi essa experiência? Teve resultado? Conseguiu manter?</label>
+        <textarea id="q_dietaResultado" rows="3" placeholder="Ex: Fiz low-carb por 2 meses, perdi 6kg, mas não aguentei ficar sem pão e recuperei tudo em 3 meses..."></textarea>
+        <div class="hint">Conte o que deu certo, o que foi difícil e por que parou. Isso diz muito sobre o que vai funcionar pra você.</div>
+      </div>
+
+      <div class="divider" style="margin: 28px 0 24px;"></div>
+
+      <div class="subsection-title">🏋️ Treino</div>
+
+      <div class="field-group">
+        <label>Você já treinou antes? Com que tipo de orientação?</label>
+        <div class="chips" data-single="q_treinoPrevio">
+          <div class="chip" data-value="Nunca treinei">Nunca treinei</div>
+          <div class="chip" data-value="Treinei sozinho">Treinei sozinho(a)</div>
+          <div class="chip" data-value="Tive personal trainer">Tive personal trainer</div>
+          <div class="chip" data-value="Usei planilha online">Usei planilha online</div>
+          <div class="chip" data-value="Treinei em grupo/turma">Treinei em grupo/turma</div>
+        </div>
+        <div class="hint">"Sozinho" inclui seguir a ficha que o professor da academia passou e nunca mais revisou.</div>
+      </div>
+
+      <div id="grupoTreinoDetalhe">
+        <div class="field-group">
+          <label>Como seu treino era dividido na semana?</label>
+          <div class="chips" data-single="q_splitUsado">
+            <div class="chip" data-value="Full Body">Full Body</div>
+            <div class="chip" data-value="ABC">ABC</div>
+            <div class="chip" data-value="ABCD">ABCD</div>
+            <div class="chip" data-value="ABCDE">ABCDE</div>
+            <div class="chip" data-value="Upper/Lower">Upper/Lower</div>
+            <div class="chip" data-value="PPL (Push/Pull/Legs)">PPL (Push/Pull/Legs)</div>
+            <div class="chip" data-value="Aeróbico / Cardio">Só aeróbico / cardio</div>
+            <div class="chip" data-value="Não sei dizer">Não sei dizer</div>
+            <div class="chip" data-value="Nunca treinei musculação">Nunca fiz musculação</div>
+          </div>
+          <div class="hint-box">
+            <strong>Full Body:</strong> o corpo todo em todo treino.<br>
+            <strong>ABC / ABCD / ABCDE:</strong> cada letra é um treino diferente. Ex: A = peito e tríceps, B = costas e bíceps, C = pernas.<br>
+            <strong>Upper/Lower:</strong> um dia parte de cima, outro dia parte de baixo.<br>
+            <strong>PPL:</strong> um dia de empurrar (peito, ombro, tríceps), um de puxar (costas, bíceps) e um de pernas.
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Quantas séries por semana você fazia para cada músculo, em média?</label>
+          <div class="chips" data-single="q_volumeSemanal">
+            <div class="chip" data-value="Menos de 8 séries">Menos de 8</div>
+            <div class="chip" data-value="8 a 12 séries">8 a 12</div>
+            <div class="chip" data-value="12 a 16 séries">12 a 16</div>
+            <div class="chip" data-value="16 a 20 séries">16 a 20</div>
+            <div class="chip" data-value="Mais de 20 séries">Mais de 20</div>
+            <div class="chip" data-value="Não sei calcular">Não sei calcular</div>
+            <div class="chip" data-value="Nunca treinei">Nunca treinei</div>
+          </div>
+          <div class="hint-box">
+            <strong>Como calcular:</strong> escolha um músculo, por exemplo o peito. Some todas as séries de exercícios de peito que você fazia na semana inteira.<br>
+            Ex: supino 4 séries + crucifixo 3 séries, duas vezes por semana = <strong>14 séries de peito</strong>.<br>
+            Se ficar em dúvida, marque "Não sei calcular" — a gente descobre com você depois.
+          </div>
+        </div>
+      </div>
+      <div class="divider" style="margin: 28px 0 24px;"></div>
+      <div class="subsection-title">📎 Seu plano atual (opcional)</div>
+      <div class="field-group">
+        <label>Vem de outra consultoria, nutricionista ou personal?</label>
+        <div class="hint" style="margin: -4px 0 12px;">Envie o treino e a dieta que você segue hoje: o PDF ou prints da tela do app (MFit, Prime Coach, app do nutricionista…). A equipe usa como ponto de partida.</div>
+        <label class="anx-btn" for="anxIn">Escolher PDF ou prints</label>
+        <input type="file" id="anxIn" accept="application/pdf,image/*" multiple hidden>
+        <div class="anx-l" id="anxL"></div>
+        <textarea id="anxTxt" rows="3" placeholder="Ou cole aqui o texto do seu treino ou da sua dieta" style="margin-top:12px"></textarea>
+        <div class="hint">Até 6 arquivos, de até 15 MB cada. Eles vão junto quando você enviar a anamnese, no final.</div>
+      </div>
+    </div>
+
+    <!-- ========== STEP 7: SAÚDE E IMPEDIMENTOS ========== -->
+    <div class="step" data-step="7">
+      <span class="section-label">7 · Saúde</span>
+      <h2>Cuidando da sua segurança</h2>
+      <p class="subtitle">Essas respostas ficam só entre nós e servem pra equipe prescrever com segurança. Na dúvida, marque — é melhor sobrar informação do que faltar.</p>
+      
+      <div class="field-group">
+        <label>Você tem alguma lesão atual ou em recuperação? <span class="req">*</span></label>
+        <div class="chips" data-single="q_lesaoAtual">
+          <div class="chip" data-value="Não">✅ Não</div>
+          <div class="chip" data-value="Sim">⚠️ Sim</div>
+        </div>
+        <div class="hint">Considere qualquer dor ou limitação que atrapalhe algum movimento hoje, mesmo que pequena.</div>
+      </div>
+      
+      <div class="field-group" id="grupoLesaoDesc" style="display:none;">
+        <label>Descreva a lesão atual</label>
+        <textarea id="q_lesaoDesc" rows="2" placeholder="Ex: Tendinite no ombro direito há 2 meses, em fisioterapia..."></textarea>
+      </div>
+      
+      <div class="field-group">
+        <label>Tem alguma destas condições? (marque todas que se aplicam)</label>
+        <div class="chips" data-multi="q_condicoes">
+          <div class="chip" data-value="Hipertensão">Hipertensão</div>
+          <div class="chip" data-value="Diabetes">Diabetes</div>
+          <div class="chip" data-value="Cardiopatia">Problemas cardíacos</div>
+          <div class="chip" data-value="Asma">Asma</div>
+          <div class="chip" data-value="Hérnia de disco">Hérnia de disco</div>
+          <div class="chip" data-value="Artrose / Artrite">Artrose / Artrite</div>
+          <div class="chip" data-value="Tireoide">Tireoide</div>
+          <div class="chip" data-value="Colesterol alto">Colesterol alto</div>
+          <div class="chip" data-value="Ansiedade / Depressão">Ansiedade / Depressão</div>
+          <div class="chip" data-value="Nenhuma">✅ Nenhuma</div>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Lesões ou cirurgias anteriores (passado)</label>
+        <textarea id="q_lesaoPassado" rows="2" placeholder="Ex: Cirurgia no joelho em 2020, recuperada..."></textarea>
+        <div class="hint">Opcional</div>
+      </div>
+      
+      <div class="field-group">
+        <label>Faz uso contínuo de algum medicamento?</label>
+        <textarea id="q_medicamentos" rows="2" placeholder="Ex: Losartana 50mg, anticoncepcional..."></textarea>
+        <div class="hint">Opcional. Alguns remédios mudam a frequência cardíaca ou o apetite, por isso pergunto.</div>
+      </div>
+      
+      <div class="field-group" id="grupoGravidez" style="display:none;">
+        <label>Você está gestante ou amamentando?</label>
+        <div class="chips" data-single="q_gravidez">
+          <div class="chip" data-value="Não">Não</div>
+          <div class="chip" data-value="Gestante">🤰 Gestante</div>
+          <div class="chip" data-value="Amamentando">🤱 Amamentando</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ========== STEP 8: ROTINA ALIMENTAR ========== -->
+    <div class="step" data-step="8">
+      <span class="section-label">8 · Rotina alimentar</span>
+      <h2>Como é seu dia a dia com comida?</h2>
+      <p class="subtitle">Vou montar um plano que se encaixa na sua rotina, não o contrário. Lanches rápidos contam como refeição.</p>
+      
+      <div class="field-group">
+        <label>Quantas refeições por dia você costuma fazer? <span class="req">*</span></label>
+        <div class="chips" data-single="q_numRefeicoes">
+          <div class="chip numeric" data-value="2">2</div>
+          <div class="chip numeric" data-value="3">3</div>
+          <div class="chip numeric" data-value="4">4</div>
+          <div class="chip numeric" data-value="5">5</div>
+          <div class="chip numeric" data-value="6">6</div>
+          <div class="chip" data-value="Sem rotina">Sem rotina</div>
+        </div>
+      </div>
+      
+      <div class="field-row">
+        <div class="field-group">
+          <label>Que horas costuma acordar?</label>
+          <input type="text" id="q_horaAcordar" placeholder="Ex: 06:30" inputmode="numeric">
+        </div>
+        <div class="field-group">
+          <label>Que horas costuma dormir?</label>
+          <input type="text" id="q_horaDormir" placeholder="Ex: 23:00" inputmode="numeric">
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Onde você faz a maior parte das refeições?</label>
+        <div class="chips" data-multi="q_ondeRefeicao">
+          <div class="chip" data-value="Em casa">🏠 Em casa</div>
+          <div class="chip" data-value="No trabalho (marmita)">🍱 Marmita</div>
+          <div class="chip" data-value="Restaurante / Self-service">🍽️ Restaurante</div>
+          <div class="chip" data-value="Delivery / Fast food">🛵 Delivery</div>
+          <div class="chip" data-value="Variado">🔀 Variado</div>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Quem prepara suas refeições?</label>
+        <div class="chips" data-single="q_quemPrepara">
+          <div class="chip" data-value="Eu mesmo(a)">👤 Eu mesmo(a)</div>
+          <div class="chip" data-value="Familiar">👨‍👩‍👧 Familiar</div>
+          <div class="chip" data-value="Cozinheira / Empregada">👩‍🍳 Cozinheira</div>
+          <div class="chip" data-value="Restaurante">🏪 Restaurante</div>
+          <div class="chip" data-value="Misto">🔀 Misto</div>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Quanto de água você bebe por dia (em média)?</label>
+        <div class="chips" data-single="q_agua">
+          <div class="chip" data-value="Menos de 1L">< 1L</div>
+          <div class="chip" data-value="1-2L">1-2L</div>
+          <div class="chip" data-value="2-3L">2-3L</div>
+          <div class="chip" data-value="Mais de 3L">+ 3L</div>
+          <div class="chip" data-value="Não controlo">Não controlo</div>
+        </div>
+        <div class="hint">Referência: um copo comum tem cerca de 250 ml, então 8 copos ≈ 2 litros.</div>
+      </div>
+    </div>
+    
+    <!-- ========== STEP 9: PREFERÊNCIAS ALIMENTARES ========== -->
+    <div class="step" data-step="9">
+      <span class="section-label">9 · Preferências</span>
+      <h2>Seu paladar e restrições</h2>
+      <p class="subtitle">Não vou te mandar comer o que você odeia, prometo.</p>
+      
+      <div class="field-group" data-required>
+        <label>Alimentos que você consome com mais frequência <span class="req">*</span></label>
+        <textarea id="q_alimentosFreq" rows="4" placeholder="Ex: Arroz, frango, ovo, batata-doce, banana, aveia, café preto, iogurte..."></textarea>
+        <div class="hint">Liste o que costuma comer no dia a dia. Quanto mais detalhe, melhor!</div>
+        <div class="error-msg">Liste pelo menos alguns alimentos</div>
+      </div>
+      
+      <div class="field-group">
+        <label>Alimentos que NÃO consome de forma nenhuma</label>
+        <textarea id="q_alimentosNao" rows="3" placeholder="Ex: Peixe, jiló, leite, glúten..."></textarea>
+        <div class="hint">Se puder, diga o motivo: alergia, intolerância, simplesmente não gosta ou restrição religiosa.</div>
+      </div>
+      
+      <div class="field-group">
+        <label>Tem alguma restrição alimentar?</label>
+        <div class="chips" data-multi="q_restricoes">
+          <div class="chip" data-value="Vegetariano">🥦 Vegetariano</div>
+          <div class="chip" data-value="Vegano">🌱 Vegano</div>
+          <div class="chip" data-value="Intolerância à lactose">🥛 Lactose</div>
+          <div class="chip" data-value="Intolerância ao glúten / Celíaco">🌾 Glúten</div>
+          <div class="chip" data-value="Diabético">🩸 Diabético</div>
+          <div class="chip" data-value="Low-carb">🥑 Low-carb</div>
+          <div class="chip" data-value="Cetogênica">🥓 Cetogênica</div>
+          <div class="chip" data-value="Jejum intermitente">⏰ Jejum interm.</div>
+          <div class="chip" data-value="Nenhuma">✅ Nenhuma</div>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Quais alimentos você ADORA e gostaria de manter no plano?</label>
+        <textarea id="q_alimentosFav" rows="2" placeholder="Ex: Pão de queijo no café, chocolate amargo à tarde..."></textarea>
+        <div class="hint">Vou tentar encaixar suas preferências sempre que possível</div>
+      </div>
+    </div>
+    
+    <!-- ========== STEP 10: SUPLEMENTAÇÃO E BEBIDAS ========== -->
+    <div class="step" data-step="10">
+      <span class="section-label">10 · Suplementação</span>
+      <h2>Suplementos e bebidas</h2>
+      <p class="subtitle">Conta o que você já usa, sem julgamento. Assim a equipe avalia o que vale manter, ajustar ou tirar.</p>
+      
+      <div class="field-group">
+        <label>Usa algum suplemento atualmente?</label>
+        <div class="chips" data-multi="q_suplementos">
+          <div class="chip" data-value="Whey Protein">💪 Whey</div>
+          <div class="chip" data-value="Creatina">⚡ Creatina</div>
+          <div class="chip" data-value="BCAA">🧬 BCAA</div>
+          <div class="chip" data-value="Glutamina">🔬 Glutamina</div>
+          <div class="chip" data-value="Pré-treino">🚀 Pré-treino</div>
+          <div class="chip" data-value="Termogênico">🔥 Termogênico</div>
+          <div class="chip" data-value="Multivitamínico">💊 Multivitamínico</div>
+          <div class="chip" data-value="Ômega 3">🐟 Ômega 3</div>
+          <div class="chip" data-value="Vitamina D">☀️ Vit D</div>
+          <div class="chip" data-value="Colágeno">✨ Colágeno</div>
+          <div class="chip" data-value="Nenhum">✅ Nenhum</div>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Outros suplementos não listados acima?</label>
+        <input type="text" id="q_supOutros" placeholder="Ex: Magnésio, melatonina, ZMA...">
+      </div>
+      
+      <div class="field-group">
+        <label>Consome bebidas alcoólicas?</label>
+        <div class="chips" data-single="q_alcool">
+          <div class="chip" data-value="Não consumo">Não consumo</div>
+          <div class="chip" data-value="Raramente (1x/mês)">Raramente</div>
+          <div class="chip" data-value="Socialmente (1-2x/semana)">Socialmente</div>
+          <div class="chip" data-value="Frequente (3+ x/semana)">Frequente</div>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Consome café, refrigerante ou energético?</label>
+        <textarea id="q_cafeRefri" rows="2" placeholder="Ex: 2 xícaras de café pela manhã, 1 lata de refri no almoço..."></textarea>
+      </div>
+      
+      <div class="field-group">
+        <label>Você fuma?</label>
+        <div class="chips" data-single="q_fuma">
+          <div class="chip" data-value="Não">Não</div>
+          <div class="chip" data-value="Ex-fumante">Ex-fumante</div>
+          <div class="chip" data-value="Sim, ocasionalmente">Ocasionalmente</div>
+          <div class="chip" data-value="Sim, diariamente">Diariamente</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ========== STEP 11: SONO E ESTRESSE ========== -->
+    <div class="step" data-step="11">
+      <span class="section-label">11 · Sono e estresse</span>
+      <h2>Recuperação e bem-estar</h2>
+      <p class="subtitle">É dormindo que o músculo se recupera. Pouco sono e muito estresse aumentam a fome e travam o resultado.</p>
+      
+      <div class="field-group">
+        <label>Quantas horas você dorme por noite (em média)? <span class="req">*</span></label>
+        <div class="chips" data-single="q_horasSono">
+          <div class="chip" data-value="Menos de 5h">< 5h</div>
+          <div class="chip" data-value="5-6h">5-6h</div>
+          <div class="chip" data-value="6-7h">6-7h</div>
+          <div class="chip" data-value="7-8h">7-8h</div>
+          <div class="chip" data-value="Mais de 8h">+ 8h</div>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Como é a qualidade do seu sono?</label>
+        <div class="hint" style="margin: -4px 0 10px;">1 = acorda cansado(a) e várias vezes à noite · 5 = acorda descansado(a)</div>
+        <div class="scale" data-single="q_qualidadeSono">
+          <div class="scale-item" data-value="1">1</div>
+          <div class="scale-item" data-value="2">2</div>
+          <div class="scale-item" data-value="3">3</div>
+          <div class="scale-item" data-value="4">4</div>
+          <div class="scale-item" data-value="5">5</div>
+        </div>
+        <div class="scale-labels">
+          <span>😴 Péssima</span>
+          <span>Excelente 🌟</span>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Qual seu nível de estresse hoje?</label>
+        <div class="scale" data-single="q_estresse">
+          <div class="scale-item" data-value="1">1</div>
+          <div class="scale-item" data-value="2">2</div>
+          <div class="scale-item" data-value="3">3</div>
+          <div class="scale-item" data-value="4">4</div>
+          <div class="scale-item" data-value="5">5</div>
+        </div>
+        <div class="scale-labels">
+          <span>😌 Tranquilo</span>
+          <span>😰 Muito estressado</span>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <label>Fora do treino, quanto você se movimenta no dia?</label>
+        <div class="chips" data-single="q_rotina">
+          <div class="chip" data-value="Muito sedentária (escritório o dia todo)">🪑 Sedentária</div>
+          <div class="chip" data-value="Pouco ativa (algumas caminhadas)">🚶 Pouco ativa</div>
+          <div class="chip" data-value="Moderadamente ativa">🚶‍♀️ Moderada</div>
+          <div class="chip" data-value="Muito ativa (trabalho físico, muitos passos)">🏃 Muito ativa</div>
+        </div>
+        <div class="hint-box">É a energia que você gasta andando, trabalhando e subindo escada. Pesa muito no emagrecimento — às vezes mais do que o próprio treino.</div>
+      </div>
+    </div>
+    
+    <!-- ========== STEP 12: AVALIAÇÃO POSTURAL ========== -->
+    <div class="step" data-step="12">
+      <div id="pstPainel">
+      <span class="section-label">12 · Postura</span>
+      <h2>Avaliação postural</h2>
+      <p class="subtitle">Quatro fotos de corpo inteiro mostram como você fica em pé. Com elas a equipe vê desvios de postura e ajusta os exercícios. Só a equipe vê essas fotos.</p>
+
+      <div class="pst-guia"><svg viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Celular na vertical, na altura do umbigo, a cerca de 2,5 metros da pessoa"><line x1="20" y1="158" x2="320" y2="158" stroke="#AEB3BA" stroke-width="1.2"/><path d="M64 108 L56 158 M64 108 L72 158 M64 108 L64 158" stroke="#AEB3BA" stroke-width="1.6" stroke-linecap="round"/><g transform="translate(64,96)"><rect x="-6" y="-11" width="12" height="22" rx="2.5" fill="#1b1f26" stroke="#FFFFFF" stroke-width="1.6"/><rect x="-3.5" y="-8" width="7" height="14" rx="1" fill="#F4F4F1" opacity=".18"/><circle cx="0" cy="8.3" r=".9" fill="#FFFFFF"/></g><line x1="74" y1="96" x2="238" y2="96" stroke="#F4F4F1" stroke-width="1.6" stroke-dasharray="5 4"/><text x="156" y="88" text-anchor="middle" font-size="11.5" font-weight="600" fill="#F4F4F1">altura do umbigo</text><path d="M64 170 H260" stroke="#FFFFFF" stroke-width="1.2"/><path d="M64 166 v8 M260 166 v8" stroke="#FFFFFF" stroke-width="1.2"/><text x="162" y="167" text-anchor="middle" font-size="11" fill="#FFFFFF">cerca de 2,5 m</text><g transform="translate(260,46) scale(1.0)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="10" r="8" fill="#FFFFFF" stroke="none"/><path d="M-15 26 Q0 22 15 26 L12 62 Q0 66 -12 62 Z" fill="#FFFFFF" stroke="none"/><path d="M-16 28 L-19 58 M16 28 L19 58" stroke-width="6"/><path d="M-6.5 64 L-7 108 M6.5 64 L7 108" stroke-width="8"/><path d="M-7 110 h-5 M7 110 h5" stroke-width="4"/></g><circle cx="260" cy="96" r="2.6" fill="#F4F4F1"/><rect x="292" y="20" width="6" height="138" fill="#AEB3BA" opacity=".35"/></svg></div>
+      <ul class="pst-regras">
+        <li><b>Celular na vertical, na altura do umbigo</b>, a cerca de 2,5 m. Peça para alguém tirar ou apoie o celular e use o temporizador.</li>
+        <li><b>Corpo inteiro na foto</b>, da cabeça aos pés, com uma parede lisa atrás e boa luz.</li>
+        <li><b>Roupa curta:</b> homens de sunga ou short; mulheres de biquíni ou top e short de academia. Cabelo preso.</li>
+        <li><b>Descalço(a)</b>, pés paralelos na largura do quadril, braços soltos ao lado do corpo e olhar para a frente. Fique do seu jeito normal, sem corrigir a postura.</li>
+      </ul>
+      <div class="pst-guia"><svg viewBox="0 0 340 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="As quatro fotos: de frente, lado direito, de costas e lado esquerdo"><rect x="6" y="4" width="72" height="112" rx="10" fill="#fff" stroke="#DFE2DA"/><g transform="translate(42,14) scale(0.78)" fill="none" stroke="#0B0C0E" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="10" r="8" fill="#0B0C0E" stroke="none"/><path d="M-15 26 Q0 22 15 26 L12 62 Q0 66 -12 62 Z" fill="#0B0C0E" stroke="none"/><path d="M-16 28 L-19 58 M16 28 L19 58" stroke-width="6"/><path d="M-6.5 64 L-7 108 M6.5 64 L7 108" stroke-width="8"/><path d="M-7 110 h-5 M7 110 h5" stroke-width="4"/></g><text x="42" y="134" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B0C0E">De frente</text><rect x="91" y="4" width="72" height="112" rx="10" fill="#fff" stroke="#DFE2DA"/><g transform="translate(127,14) scale(0.78,0.78)" fill="none" stroke="#0B0C0E" stroke-linecap="round" stroke-linejoin="round"><circle cx="1" cy="10" r="8" fill="#0B0C0E" stroke="none"/><path d="M6 6.5 L12.5 11 L6 13.5 Z" fill="#0B0C0E" stroke="none"/><path d="M-8 26 Q2 22 8 27 L8 62 Q0 66 -8 62 Z" fill="#0B0C0E" stroke="none"/><path d="M0 29 L2 58" stroke-width="6"/><path d="M0 64 L0 108" stroke-width="9"/><path d="M-3 110 h13" stroke-width="4"/></g><text x="127" y="134" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B0C0E">Lado direito</text><rect x="176" y="4" width="72" height="112" rx="10" fill="#fff" stroke="#DFE2DA"/><g transform="translate(212,14) scale(0.78)" fill="none" stroke="#0B0C0E" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="10" r="8" fill="#0B0C0E" stroke="none"/><path d="M-15 26 Q0 22 15 26 L12 62 Q0 66 -12 62 Z" fill="#0B0C0E" stroke="none"/><path d="M-16 28 L-19 58 M16 28 L19 58" stroke-width="6"/><path d="M-6.5 64 L-7 108 M6.5 64 L7 108" stroke-width="8"/><path d="M-7 110 h-1 M7 110 h1" stroke-width="4"/><path d="M0 30 V58" stroke="#fff" stroke-width="1.6" opacity=".55"/></g><text x="212" y="134" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B0C0E">De costas</text><rect x="261" y="4" width="72" height="112" rx="10" fill="#fff" stroke="#DFE2DA"/><g transform="translate(297,14) scale(-0.78,0.78)" fill="none" stroke="#0B0C0E" stroke-linecap="round" stroke-linejoin="round"><circle cx="1" cy="10" r="8" fill="#0B0C0E" stroke="none"/><path d="M6 6.5 L12.5 11 L6 13.5 Z" fill="#0B0C0E" stroke="none"/><path d="M-8 26 Q2 22 8 27 L8 62 Q0 66 -8 62 Z" fill="#0B0C0E" stroke="none"/><path d="M0 29 L2 58" stroke-width="6"/><path d="M0 64 L0 108" stroke-width="9"/><path d="M-3 110 h13" stroke-width="4"/></g><text x="297" y="134" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B0C0E">Lado esquerdo</text></svg></div>
+
+      <div class="field-group">
+        <label>Quer mandar as fotos agora? <span class="req">*</span></label>
+        <div class="chips" data-single="q_postura">
+          <div class="chip" data-value="Agora">Tirar agora</div>
+          <div class="chip" data-value="Depois pelo app">Mandar depois pelo app</div>
+        </div>
+      </div>
+
+      <div id="pstFotos" class="pst-fotos" hidden>
+        <label class="pst-s" data-k="frente"><input type="file" accept="image/*"><span class="pst-i"></span><span class="pst-n">De frente</span></label>
+        <label class="pst-s" data-k="lado-direito"><input type="file" accept="image/*"><span class="pst-i"></span><span class="pst-n">Lado direito</span></label>
+        <label class="pst-s" data-k="costas"><input type="file" accept="image/*"><span class="pst-i"></span><span class="pst-n">De costas</span></label>
+        <label class="pst-s" data-k="lado-esquerdo"><input type="file" accept="image/*"><span class="pst-i"></span><span class="pst-n">Lado esquerdo</span></label>
+      </div>
+      <div id="pstDepois" class="hint-box" hidden>Sem problema. Quando o seu app estiver pronto, vai aparecer nele um lembrete com estas mesmas instruções para você mandar as fotos por lá.</div>
+      </div>
+
+      <!-- ========== STEP 12 (segunda parte): AVALIAÇÃO CARDIORRESPIRATÓRIA ========== -->
+      <div id="crdPainel" hidden>
+        <span class="section-label">12 · Condicionamento</span>
+        <h2>Avaliação cardiorrespiratória</h2>
+        <p class="subtitle">Um teste simples mostra como está o seu fôlego hoje (o VO₂máx). Com ele a equipe acerta o seu cardio e, daqui a algumas semanas, você vê o quanto evoluiu.</p>
+        <div class="field-group">
+          <label>Quer fazer o teste agora? <span class="req">*</span></label>
+          <div class="chips" id="crdQuando">
+            <div class="chip" data-value="Agora">Fazer agora (ou já tenho o resultado)</div>
+            <div class="chip" data-value="Depois pelo app">Fazer o teste depois</div>
+          </div>
+        </div>
+        <div id="crdAgora" hidden>
+          <div class="field-group">
+            <label>Escolha um teste</label>
+            <div class="hint" style="margin:-4px 0 10px">Basta um. Escolha o que dá para fazer com o que você tem aí.</div>
+            <div class="crd-ops" id="crdTeste">
+              <button type="button" class="crd-op" data-value="cooper"><b>Teste de Cooper</b><span>12 minutos correndo ou caminhando rápido. Pista, rua ou esteira.</span></button>
+              <button type="button" class="crd-op" data-value="banco"><b>Teste do banco</b><span>3 minutos subindo e descendo um degrau. Dá para fazer em casa.</span></button>
+              <button type="button" class="crd-op" data-value="fox"><b>Teste de Fox</b><span>5 minutos na bicicleta ergométrica com marcador de watts.</span></button>
+            </div>
+          </div>
+          <div id="crdCorpo"></div>
+        </div>
+        <div id="crdDepois" class="hint-box" hidden>Sem problema, pode seguir. Quando o seu app estiver pronto, o teste aparece nele com este mesmo passo a passo, e você faz no dia que der.</div>
+      </div>
+    </div>
+
+    <!-- ========== STEP 13: OBSERVAÇÕES FINAIS ========== -->
+    <div class="step" data-step="13">
+      <span class="section-label">13 · Observações</span>
+      <h2>Quase lá! 🎯</h2>
+      <p class="subtitle">Tem algo mais que a equipe deveria saber?</p>
+      <div id="anExtra"></div>
+      <div class="field-group">
+        <label>Conte qualquer coisa importante que não foi perguntada</label>
+        <textarea id="q_observacoes" rows="5" placeholder="Ex: Viajo a trabalho 1 semana por mês, tenho um casamento em 4 meses, como muito quando fico ansioso(a)..."></textarea>
+      </div>
+      
+      <div class="field-group">
+        <label>Por onde você nos conheceu?</label>
+        <div class="chips" data-single="q_origem">
+          <div class="chip" data-value="Instagram">📷 Instagram</div>
+          <div class="chip" data-value="Indicação">👥 Indicação</div>
+          <div class="chip" data-value="Google">🔍 Google</div>
+          <div class="chip" data-value="WhatsApp">💬 WhatsApp</div>
+          <div class="chip" data-value="Outro">Outro</div>
+        </div>
+      </div>
+      
+      <div class="field-group" style="background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 16px; margin-top: 24px;">
+        <label style="color: var(--gold); font-size: 0.9rem; margin-bottom: 8px;">📌 Importante</label>
+        <p style="font-size: 0.85rem; color: var(--text-2); line-height: 1.5; margin: 0;">
+          <span id="mkAviso">Ao enviar, suas respostas chegam direto para a equipe multiprofissional <strong>AnabTech</strong>, que monta o seu plano. O Matheus entra em contato pelo WhatsApp em até 24h para começar.</span>
+        </p>
+        <p style="font-size: 0.78rem; color: var(--text-3); line-height: 1.5; margin: 8px 0 0;">Junto com as respostas, registramos por qual link você chegou e quanto tempo levou para preencher. Só a equipe vê, para organizar os contatos.</p>
+      </div>
+    </div>
+    
+    <!-- ========== TELA FINAL: SUCESSO ========== -->
+    <div class="step" data-step="14">
+      <div class="success">
+        <div class="check-circle">
+          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        </div>
+        <h2 id="successTitle">Tudo pronto!</h2>
+        <p id="successText">Sua anamnese está completa. Clique no botão abaixo para enviar suas respostas direto para a equipe — funciona em qualquer navegador, inclusive no Instagram.</p>
+        
+        <div class="summary-card" id="summaryCard"></div>
+        
+        <button class="btn btn-whatsapp" id="btnEnviarEmail" style="margin-top: 20px; background: var(--gold-deep); color: var(--gold-2); box-shadow: 0 4px 12px var(--gold-glow);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          Enviar Anamnese
+        </button>
+
+        <p id="notaEnvioEmail" style="color:var(--text-3);font-size:0.78rem;margin-top:10px;line-height:1.4;">
+          Funciona em qualquer navegador — inclusive dentro do Instagram.
+        </p>
+
+        <div id="blocoWhatsappSecundario" style="margin-top:20px;border-top:1px solid var(--border);padding-top:18px;">
+          <p style="color:var(--text-3);font-size:0.78rem;margin-bottom:10px;">Prefere avisar a equipe também por WhatsApp?</p>
+          <button class="btn btn-secondary" id="btnEnviarWA" style="max-width:none;background:var(--bg-2);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="margin-right:6px;vertical-align:-3px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            Também enviar por WhatsApp
+          </button>
+        </div>
+        
+        <div id="blocoAvisoWA" hidden style="margin-top:22px;">
+          <p id="avisoWATxt" style="color:var(--text-2);font-size:0.88rem;line-height:1.5;margin:0 0 12px;"></p>
+          <a class="btn btn-whatsapp" id="btnAvisoWA" href="#" target="_blank" rel="noopener" style="max-width:none;width:100%;text-decoration:none;"></a>
+        </div>
+
+        <button class="btn btn-secondary" id="btnSoPDF" style="margin-top: 10px; max-width: none; background: var(--bg-2);">
+          📄 Apenas baixar o PDF
+        </button>
+        
+        <button class="btn btn-secondary" id="btnReiniciar" style="margin-top: 10px; max-width: none; background: transparent;">
+          Refazer anamnese
+        </button>
+      </div>
+    </div>
+    
+  </div>
+  
+  <!-- Navegação -->
+  <div class="nav-buttons" id="navButtons">
+    <div class="inner">
+      <button class="btn btn-secondary" id="btnVoltar" style="display:none;">
+        ← Voltar
+      </button>
+      <button class="btn btn-primary" id="btnAvancar">
+        Começar →
+      </button>
+    </div>
+  </div>
+  
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- jsPDF para geração de PDF -->
+<script src="jspdf.umd.min.js"></script>
+<script src="../app/cardio.js?v=1"></script>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+let WHATSAPP_COACH = '5571992241609'; // Coach Matheus
+
+// ============================================================
+// TREINADOR DESTA ANAMNESE
+// O link pode trazer ?c=<id>: outro treinador usa o mesmo sistema na consultoria dele, com a marca dele.
+// As respostas dele vão só para o app dele (nada por e-mail). Sem "c", é a AnabTech.
+// ============================================================
+const C_AN = (() => { try { const c = new URLSearchParams(location.search).get('c') || ''; return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(c) ? c : ''; } catch (e) { return ''; } })();
+if (!C_AN) document.addEventListener('DOMContentLoaded', () => { document.body.innerHTML = '<main style="max-width:420px;margin:18vh auto;padding:24px;font:16px/1.5 system-ui,sans-serif;text-align:center"><h1 style="font-size:1.3rem">Link incompleto</h1><p>Este link de anamnese não tem o código da sua consultoria. Peça o link de novo ao seu profissional.</p></main>'; });
+let MK = { nome: 'AnabTech', quem: 'O Matheus', wa: WHATSAPP_COACH };
+if (C_AN) { MK = { nome: '', quem: 'A equipe', wa: '' }; WHATSAPP_COACH = ''; document.documentElement.classList.add('mk-esp');
+  try { const g = JSON.parse(localStorage.getItem('anam_mk_' + C_AN) || 'null'); if (g && g.nome) MK = g; } catch (e) {} }
+function esconderHTML(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
+function aplicarMarcaAnamnese() {
+  if (!C_AN) return;
+  const nome = MK.nome || 'Consultoria', ini = nome.trim().charAt(0).toUpperCase();
+  WHATSAPP_COACH = MK.wa || '';
+  document.title = 'Anamnese · ' + nome;
+  document.querySelectorAll('.brand-text h1, .welcome > h1').forEach(h => { h.textContent = nome; });
+  document.querySelectorAll('.logo-mark, .logo-big').forEach(l => { l.innerHTML = '<b style="font:700 ' + (l.classList.contains('logo-big') ? '44px' : '18px') + '/1 Space Grotesk,Inter,Arial,sans-serif;color:#0b0c0e">' + esconderHTML(ini) + '</b>'; });
+  const tg = document.querySelector('.welcome .tagline'); if (tg) tg.textContent = 'Consultoria on-line';
+  const av = document.getElementById('mkAviso'); if (av) av.innerHTML = 'Ao enviar, suas respostas chegam direto para a equipe <strong>' + esconderHTML(nome) + '</strong>, que monta o seu plano. ' + esconderHTML(MK.quem) + ' entra em contato pelo WhatsApp em até 24h para começar.';
+  const eq = document.getElementById('mkEquipe'); if (eq) eq.innerHTML = 'Com estas respostas, montamos o melhor plano pra <strong>você</strong>.';
+  const bw = document.getElementById('blocoWhatsappSecundario'); if (bw && !WHATSAPP_COACH) bw.style.display = 'none';
+  document.querySelectorAll('link[rel=manifest], link[rel=apple-touch-icon]').forEach(l => l.remove());
+  document.documentElement.classList.remove('mk-esp');
+}
+if (C_AN) {
+  document.addEventListener('DOMContentLoaded', () => { if (MK.nome) aplicarMarcaAnamnese(); });
+  setTimeout(() => { if (document.documentElement.classList.contains('mk-esp')) aplicarMarcaAnamnese(); }, 5000);
+}
+const STORAGE_KEY = 'mgcoach_anamnese_draft';
+const TOTAL_STEPS = 13; // Sem contar boas-vindas (0) e sucesso (14)
+
+// EmailJS — canal principal de envio (funciona em qualquer navegador,
+// inclusive dentro do Instagram/Facebook/TikTok, pois usa só fetch())
+const EMAILJS_SERVICE_ID = 'service_t1k5676';
+const EMAILJS_TEMPLATE_ID = 'template_kwap7nj';
+const EMAILJS_PUBLIC_KEY = 'Ir-eYKsYlljg1cU2p';
+
+// Envio direto para o app MG COACH Consultoria: endereço do Google Apps Script (termina em /exec).
+// Vazio = só manda o e-mail, como antes.
+const APP_INBOX_URL = 'https://qhtewuqonbqzbuwbgxgz.supabase.co/functions/v1/aluno';
+
+// ============================================================
+// ESTADO
+// ============================================================
+let currentStep = 0;
+const respostas = {};
+
+// ============================================================
+// HELPERS
+// ============================================================
+function $(id) { return document.getElementById(id); }
+function $$(sel) { return document.querySelectorAll(sel); }
+
+function toast(msg, durMs = 2500) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.display = 'none', durMs);
+}
+
+function salvarRascunho() {
+  try {
+    coletarRespostasParciais();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ step: currentStep, respostas }));
+  } catch (e) { /* ignora */ }
+}
+
+function carregarRascunho() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) { return null; }
+}
+
+function limparRascunho() {
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('mgcoach_anamnese_envio_id'); localStorage.removeItem('anam_origem'); localStorage.removeItem('anam_inicio'); } catch(e) {}
+}
+
+// ============================================================
+// CHIPS E CARDS - SELEÇÃO
+// ============================================================
+function initChipsAndCards() {
+  // Chips single
+  $$('[data-single]').forEach(group => {
+    const key = group.dataset.single;
+    group.querySelectorAll('.chip, .option-card, .scale-item').forEach(chip => {
+      chip.addEventListener('click', () => {
+        group.querySelectorAll('.chip, .option-card, .scale-item').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        respostas[key] = chip.dataset.value;
+        salvarRascunho();
+        handleDependencies(key, chip.dataset.value);
+      });
+    });
+  });
+  
+  // Chips multi
+  $$('[data-multi]').forEach(group => {
+    const key = group.dataset.multi;
+    if (!respostas[key]) respostas[key] = [];
+    group.querySelectorAll('.chip, .option-card').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const valor = chip.dataset.value;
+        // Tratamento especial "Nenhuma/Nenhum": desmarca tudo se selecionado
+        if (valor === 'Nenhuma' || valor === 'Nenhum') {
+          group.querySelectorAll('.chip, .option-card').forEach(c => c.classList.remove('selected'));
+          chip.classList.add('selected');
+          respostas[key] = [valor];
+        } else {
+          // Tira o "Nenhuma" se estiver marcado
+          const nenhum = Array.from(group.querySelectorAll('.chip, .option-card')).find(c => 
+            c.dataset.value === 'Nenhuma' || c.dataset.value === 'Nenhum');
+          if (nenhum) nenhum.classList.remove('selected');
+          
+          chip.classList.toggle('selected');
+          if (chip.classList.contains('selected')) {
+            if (!respostas[key].includes(valor)) respostas[key].push(valor);
+            // Remove "Nenhuma" da resposta
+            respostas[key] = respostas[key].filter(v => v !== 'Nenhuma' && v !== 'Nenhum');
+          } else {
+            respostas[key] = respostas[key].filter(v => v !== valor);
+          }
+        }
+        salvarRascunho();
+      });
+    });
+  });
+}
+
+// ============================================================
+// DEPENDÊNCIAS - Mostra/esconde campos condicionais
+// ============================================================
+function handleDependencies(key, value) {
+  if (key === 'q_postura') pstMostrar();
+  // Local de treino
+  if (key === 'q_localTreino') {
+    $('grupoAcademiaRede').style.display = value === 'Academia de rede' ? 'block' : 'none';
+    $('grupoEquipCasa').style.display = (value === 'Em casa' || value === 'Ao ar livre') ? 'block' : 'none';
+  }
+  // Rede de academia "Outra"
+  if (key === 'q_redeAcademia') {
+    $('grupoOutraRede').style.display = value === 'Outra' ? 'block' : 'none';
+  }
+  // Contexto prévio: quem nunca treinou não precisa responder divisão/volume
+  if (key === 'q_treinoPrevio') {
+    $('grupoTreinoDetalhe').style.display = value === 'Nunca treinei' ? 'none' : 'block';
+  }
+  // Lesão atual
+  if (key === 'q_lesaoAtual') {
+    $('grupoLesaoDesc').style.display = value === 'Sim' ? 'block' : 'none';
+  }
+}
+
+// ============================================================
+// COLETA DE RESPOSTAS
+// ============================================================
+function coletarRespostasParciais() {
+  // Inputs e selects e textareas
+  $$('input, textarea, select').forEach(el => {
+    if (el.id && el.id.startsWith('q_')) {
+      if (el.value !== '') respostas[el.id] = el.value;
+    }
+  });
+  
+  // Mostra/esconde grupo gestação dependendo do sexo
+  const sexo = respostas['q_sexo'];
+  const grupoGrav = $('grupoGravidez');
+  if (grupoGrav) {
+    grupoGrav.style.display = sexo === 'Feminino' ? 'block' : 'none';
+  }
+}
+
+// ============================================================
+// NAVEGAÇÃO
+// ============================================================
+function navegar(direcao) {
+  if (direcao === 'next') {
+    if (!validarStep(currentStep)) return;
+    try { if (!localStorage.getItem('anam_inicio')) localStorage.setItem('anam_inicio', String(Date.now())); } catch (e) {}
+    coletarRespostasParciais();
+    /* etapa 12 em duas partes: postura e, depois, a avaliação cardiorrespiratória */
+    if (currentStep === 12 && !CRD_VIS && !crdOff()) CRD_VIS = true;
+    else if (currentStep < 14) { currentStep = anPasso(currentStep, 1); if (currentStep === 12) CRD_VIS = anOff0(12); }
+  } else if (direcao === 'prev') {
+    if (currentStep === 12 && CRD_VIS && !anOff0(12)) CRD_VIS = false;
+    else if (currentStep > 0) { currentStep = anPasso(currentStep, -1); if (currentStep === 12) CRD_VIS = !crdOff(); }
+  }
+  
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  salvarRascunho();
+}
+
+function renderStep() {
+  $$('.step').forEach(s => s.classList.remove('active'));
+  const step = document.querySelector(`[data-step="${currentStep}"]`);
+  if (step) step.classList.add('active');
+  
+  // Atualiza progresso
+  const pct = currentStep >= 14 ? 100 : (anPos(currentStep) / anVisiveis()) * 100;
+  $('progressFill').style.width = Math.min(100, pct) + '%';
+  
+  // Atualiza contador
+  const counter = $('stepCounter');
+  if (currentStep === 0) counter.textContent = 'Início';
+  else if (currentStep === 14) counter.textContent = '✓ Concluído';
+  else counter.textContent = `${anPos(currentStep)}/${anVisiveis()}`;
+  
+  // Atualiza botões
+  const btnVoltar = $('btnVoltar');
+  const btnAvancar = $('btnAvancar');
+  const navBtns = $('navButtons');
+  
+  if (currentStep === 0) {
+    btnVoltar.style.display = 'none';
+    btnAvancar.textContent = 'Começar →';
+    btnAvancar.style.display = 'inline-flex';
+    navBtns.style.display = 'block';
+  } else if (currentStep === 14) {
+    navBtns.style.display = 'none';
+    construirResumoFinal();
+  } else if (currentStep === TOTAL_STEPS) {
+    btnVoltar.style.display = 'inline-flex';
+    btnAvancar.textContent = 'Finalizar →';
+    btnAvancar.style.display = 'inline-flex';
+    navBtns.style.display = 'block';
+  } else {
+    btnVoltar.style.display = 'inline-flex';
+    btnAvancar.textContent = 'Próximo →';
+    btnAvancar.style.display = 'inline-flex';
+    navBtns.style.display = 'block';
+  }
+  
+  // Re-aplica dependências do estado atual
+  if (currentStep === 12) { pstMostrar(); crdMostrar(); }
+  if (currentStep === 1) {
+    coletarRespostasParciais(); // pra disparar gestante se já marcou sexo
+  }
+}
+
+// ============================================================
+// VALIDAÇÃO
+// ============================================================
+function validarStep(step) {
+  const stepEl = document.querySelector(`[data-step="${step}"]`);
+  if (!stepEl) return true;
+  
+  let valido = true;
+  let primeiroErro = null;
+  
+  // Limpa erros visuais
+  stepEl.querySelectorAll('.field-group.error').forEach(g => g.classList.remove('error'));
+  
+  // Valida campos obrigatórios em inputs
+  stepEl.querySelectorAll('.field-group[data-required]').forEach(group => {
+    const input = group.querySelector('input, textarea, select');
+    if (input && !input.value.trim()) {
+      group.classList.add('error');
+      valido = false;
+      if (!primeiroErro) primeiroErro = input;
+    }
+  });
+  
+  // Step 1: WhatsApp - validação suave
+  if (step === 1) {
+    const wa = $('q_whatsapp');
+    if (wa && wa.value) {
+      const numeros = wa.value.replace(/\D/g, '');
+      if (numeros.length < 10) {
+        wa.closest('.field-group').classList.add('error');
+        wa.closest('.field-group').querySelector('.error-msg').textContent = 'WhatsApp deve ter DDD + número';
+        valido = false;
+        if (!primeiroErro) primeiroErro = wa;
+      }
+    }
+  }
+  
+  // Validações específicas de chips obrigatórios
+  const validacoesChip = {
+    2: { keys: ['q_objetivo'], msg: 'Selecione um objetivo' },
+    3: { keys: ['q_diasSemana', 'q_horarios'], msg: 'Preencha disponibilidade' },
+    4: { keys: ['q_localTreino'], msg: 'Selecione onde você treina' },
+    5: { keys: ['q_nivelExp'], msg: 'Selecione seu nível' },
+    7: { keys: ['q_lesaoAtual'], msg: 'Informe sobre lesões' },
+    8: { keys: ['q_numRefeicoes'], msg: 'Informe número de refeições' },
+    11: { keys: ['q_horasSono'], msg: 'Informe horas de sono' }
+  };
+  
+  /* postura: escolher agora ou depois; agora, com as quatro fotos */
+  if (step === 12 && CRD_VIS) {
+    if (!respostas.q_cardio) { toast('⚠️ Escolha se vai fazer o teste agora ou depois'); return false; }
+    if (respostas.q_cardio === 'Agora' && !respostas.q_cardioVO2) { toast('⚠️ Preencha o resultado e toque em Calcular. Se preferir, escolha "Fazer o teste depois".'); return false; }
+  }
+  if (step === 12 && !CRD_VIS && !anOff0(12)) {
+    if (!respostas.q_postura) { toast('⚠️ Escolha se vai mandar as fotos agora ou depois'); return false; }
+    if (respostas.q_postura === 'Agora') { const f = PST_ORD.filter(([k]) => !PST[k]).length;
+      if (f) { toast(`⚠️ ${f === 1 ? 'Falta 1 foto' : 'Faltam ' + f + ' fotos'}. Se preferir, escolha "Mandar depois pelo app".`); return false; } }
+  }
+  if (validacoesChip[step]) {
+    for (const k of validacoesChip[step].keys) {
+      const valor = respostas[k];
+      if (!valor || (Array.isArray(valor) && valor.length === 0)) {
+        valido = false;
+        toast('⚠️ ' + validacoesChip[step].msg);
+        break;
+      }
+    }
+  }
+  
+  if (!valido && primeiroErro) {
+    primeiroErro.focus();
+    primeiroErro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else if (!valido) {
+    if (!validacoesChip[step]) toast('⚠️ Preencha os campos obrigatórios');
+  }
+  
+  return valido;
+}
+
+// ============================================================
+// CONSTRUIR MENSAGEM WHATSAPP
+// ============================================================
+function construirMensagemWA() {
+  const r = respostas;
+  const nome = r.q_nome || 'Sem nome';
+  const data = new Date().toLocaleDateString('pt-BR');
+  
+  let msg = `🏋️ *ANAMNESE ${(MK.nome || 'CONSULTORIA').toUpperCase()}*\n_Recebida em ${data}_\n\n`;
+  
+  // 1. Dados pessoais
+  msg += `👤 *DADOS PESSOAIS*\n`;
+  msg += `Nome: ${nome}\n`;
+  if (r.q_idade) msg += `Idade: ${r.q_idade} anos\n`;
+  if (r.q_sexo) msg += `Sexo: ${r.q_sexo}\n`;
+  if (r.q_peso) msg += `Peso: ${r.q_peso} kg\n`;
+  if (r.q_altura) msg += `Altura: ${r.q_altura} cm\n`;
+  if (r.q_peso && r.q_altura) {
+    const imc = (parseFloat(r.q_peso) / Math.pow(parseFloat(r.q_altura) / 100, 2)).toFixed(1);
+    msg += `IMC: ${imc}\n`;
+  }
+  if (r.q_cidade) msg += `Cidade: ${r.q_cidade}\n`;
+  if (r.q_profissao) msg += `Profissão: ${r.q_profissao}\n`;
+  if (r.q_whatsapp) msg += `WhatsApp: ${r.q_whatsapp}\n`;
+  msg += '\n';
+  
+  // 2. Objetivo
+  msg += `🎯 *OBJETIVO*\n`;
+  if (r.q_objetivo) msg += `Principal: ${r.q_objetivo}\n`;
+  if (r.q_objetivoDesc) msg += `Detalhes: ${r.q_objetivoDesc}\n`;
+  if (r.q_prazo) msg += `Prazo: ${r.q_prazo}\n`;
+  msg += '\n';
+  
+  // 3. Disponibilidade
+  msg += `📅 *DISPONIBILIDADE DE TREINO*\n`;
+  if (r.q_diasSemana) msg += `Dias/semana: ${r.q_diasSemana}\n`;
+  if (r.q_horarios && r.q_horarios.length) msg += `Horários: ${r.q_horarios.join(', ')}\n`;
+  if (r.q_tempoSessao) msg += `Tempo por sessão: ${r.q_tempoSessao}\n`;
+  msg += '\n';
+  
+  // 4. Local
+  msg += `🏋️ *LOCAL DE TREINO*\n`;
+  if (r.q_localTreino) msg += `Local: ${r.q_localTreino}\n`;
+  if (r.q_redeAcademia) msg += `Rede: ${r.q_redeAcademia}\n`;
+  if (r.q_nomeAcademia) msg += `Nome academia: ${r.q_nomeAcademia}\n`;
+  if (r.q_equipCasa) msg += `Equipamentos: ${r.q_equipCasa}\n`;
+  msg += '\n';
+  
+  // 5. Experiência
+  msg += `💪 *EXPERIÊNCIA*\n`;
+  if (r.q_nivelExp) msg += `Nível: ${r.q_nivelExp}\n`;
+  if (r.q_modalidades && r.q_modalidades.length) msg += `Modalidades: ${r.q_modalidades.join(', ')}\n`;
+  if (r.q_exerciciosEvitar) msg += `Evita: ${r.q_exerciciosEvitar}\n`;
+  msg += '\n';
+  
+  // 6. Contexto prévio
+  const temContexto = r.q_contextAlim || (r.q_dietasPassadas && r.q_dietasPassadas.length) ||
+    r.q_dietaResultado || r.q_treinoPrevio || r.q_splitUsado || r.q_volumeSemanal;
+  if (temContexto) {
+    msg += `🧭 *CONTEXTO PRÉVIO*\n`;
+    if (r.q_contextAlim) msg += `Alimentação atual: ${r.q_contextAlim}\n`;
+    if (r.q_dietasPassadas && r.q_dietasPassadas.length) msg += `Dietas já feitas: ${r.q_dietasPassadas.join(', ')}\n`;
+    if (r.q_dietaResultado) msg += `Resultado/adesão: ${r.q_dietaResultado}\n`;
+    if (r.q_treinoPrevio) msg += `Treino prévio: ${r.q_treinoPrevio}\n`;
+    if (r.q_splitUsado) msg += `Divisão usada: ${r.q_splitUsado}\n`;
+    if (r.q_volumeSemanal) msg += `Volume semanal/músculo: ${r.q_volumeSemanal}\n`;
+    msg += '\n';
+  }
+
+  // 7. Saúde
+  msg += `🏥 *SAÚDE*\n`;
+  if (r.q_lesaoAtual) msg += `Lesão atual: ${r.q_lesaoAtual}\n`;
+  if (r.q_lesaoDesc) msg += `Detalhes lesão: ${r.q_lesaoDesc}\n`;
+  if (r.q_condicoes && r.q_condicoes.length) msg += `Condições: ${r.q_condicoes.join(', ')}\n`;
+  if (r.q_lesaoPassado) msg += `Histórico: ${r.q_lesaoPassado}\n`;
+  if (r.q_medicamentos) msg += `Medicamentos: ${r.q_medicamentos}\n`;
+  if (r.q_gravidez && r.q_gravidez !== 'Não') msg += `Gestação: ${r.q_gravidez}\n`;
+  msg += '\n';
+  
+  // 7. Rotina alimentar
+  msg += `🍽️ *ROTINA ALIMENTAR*\n`;
+  if (r.q_numRefeicoes) msg += `Refeições/dia: ${r.q_numRefeicoes}\n`;
+  if (r.q_horaAcordar) msg += `Acorda: ${r.q_horaAcordar}\n`;
+  if (r.q_horaDormir) msg += `Dorme: ${r.q_horaDormir}\n`;
+  if (r.q_ondeRefeicao && r.q_ondeRefeicao.length) msg += `Onde come: ${r.q_ondeRefeicao.join(', ')}\n`;
+  if (r.q_quemPrepara) msg += `Quem prepara: ${r.q_quemPrepara}\n`;
+  if (r.q_agua) msg += `Água/dia: ${r.q_agua}\n`;
+  msg += '\n';
+  
+  // 8. Preferências
+  msg += `🥗 *PREFERÊNCIAS ALIMENTARES*\n`;
+  if (r.q_alimentosFreq) msg += `Consome com frequência: ${r.q_alimentosFreq}\n`;
+  if (r.q_alimentosNao) msg += `Não consome: ${r.q_alimentosNao}\n`;
+  if (r.q_restricoes && r.q_restricoes.length) msg += `Restrições: ${r.q_restricoes.join(', ')}\n`;
+  if (r.q_alimentosFav) msg += `Favoritos: ${r.q_alimentosFav}\n`;
+  msg += '\n';
+  
+  // 9. Suplementos
+  msg += `💊 *SUPLEMENTAÇÃO E HÁBITOS*\n`;
+  if (r.q_suplementos && r.q_suplementos.length) msg += `Suplementos: ${r.q_suplementos.join(', ')}\n`;
+  if (r.q_supOutros) msg += `Outros: ${r.q_supOutros}\n`;
+  if (r.q_alcool) msg += `Álcool: ${r.q_alcool}\n`;
+  if (r.q_cafeRefri) msg += `Café/refri: ${r.q_cafeRefri}\n`;
+  if (r.q_fuma) msg += `Tabaco: ${r.q_fuma}\n`;
+  msg += '\n';
+  
+  // 10. Sono e estresse
+  msg += `😴 *SONO E ESTRESSE*\n`;
+  if (r.q_horasSono) msg += `Horas de sono: ${r.q_horasSono}\n`;
+  if (r.q_qualidadeSono) msg += `Qualidade do sono: ${r.q_qualidadeSono}/5\n`;
+  if (r.q_estresse) msg += `Nível de estresse: ${r.q_estresse}/5\n`;
+  if (r.q_rotina) msg += `Rotina diária: ${r.q_rotina}\n`;
+  msg += '\n';
+  
+  { const C = crdItens(); if (C.length) { msg += `🫀 *AVALIAÇÃO CARDIORRESPIRATÓRIA*\n`; C.forEach(([l, v]) => { msg += `${l}: ${v}\n`; }); msg += '\n'; } }
+  // 11. Observações
+  if (r.q_observacoes || r.q_origem) {
+    msg += `📝 *OBSERVAÇÕES*\n`;
+    if (r.q_observacoes) msg += `${r.q_observacoes}\n`;
+    if (r.q_origem) msg += `Origem: ${r.q_origem}\n`;
+    msg += '\n';
+  }
+  
+  { const X = anExtraItens(); if (X.length) { msg += `🗂️ *PERGUNTAS DA EQUIPE*\n`; X.forEach(x => { msg += `${x[0]}: ${x[1]}\n`; }); msg += '\n'; } }
+  if (AN_CFG && (AN_CFG.off || []).length) { let ant; do { ant = msg; msg = msg.replace(/(^|\n)[^\n]*\*[^*\n]+\*\n\n/g, '$1'); } while (msg !== ant); } /* etapas desligadas: tira os títulos que ficaram vazios */
+  msg += `_— Enviado pela anamnese ${MK.nome || ''}_`;
+  return msg;
+}
+
+// ============================================================
+// TELA FINAL
+// ============================================================
+function construirResumoFinal() {
+  const nome = (respostas.q_nome || '').split(' ')[0] || 'paciente';
+  $('successTitle').textContent = `Pronto, ${nome}!`;
+  $('successText').textContent = 'Ao clicar no botão abaixo, sua anamnese é enviada direto pra equipe por e-mail — funciona em qualquer navegador, inclusive no Instagram. Em até 24h ' + (C_AN ? MK.quem.replace(/^A equipe$/, 'a equipe') : 'o Matheus') + ' retorna o contato.';
+  
+  // Resumo curto
+  const r = respostas;
+  let resumo = '';
+  resumo += `<strong>Resumo enviado:</strong><br><br>`;
+  resumo += `<strong>Nome:</strong> ${r.q_nome || '—'}<br>`;
+  resumo += `<strong>Idade:</strong> ${r.q_idade || '—'} anos<br>`;
+  if (r.q_peso && r.q_altura) {
+    const imc = (parseFloat(r.q_peso) / Math.pow(parseFloat(r.q_altura) / 100, 2)).toFixed(1);
+    resumo += `<strong>Peso/Altura:</strong> ${r.q_peso}kg · ${r.q_altura}cm (IMC ${imc})<br>`;
+  }
+  if (r.q_objetivo) resumo += `<strong>Objetivo:</strong> ${r.q_objetivo}<br>`;
+  if (r.q_diasSemana) resumo += `<strong>Treina:</strong> ${r.q_diasSemana}x/semana<br>`;
+  if (r.q_localTreino) resumo += `<strong>Local:</strong> ${r.q_localTreino}${r.q_redeAcademia ? ' (' + r.q_redeAcademia + ')' : ''}<br>`;
+  if (r.q_nivelExp) resumo += `<strong>Nível:</strong> ${r.q_nivelExp.split(' (')[0]}<br>`;
+  if (r.q_restricoes && r.q_restricoes.length) resumo += `<strong>Restrições:</strong> ${r.q_restricoes.join(', ')}<br>`;
+  $('summaryCard').innerHTML = resumo;
+}
+
+// ============================================================
+// GERAÇÃO DE PDF (visual branco/dourado igual ao app)
+// ============================================================
+
+// Paleta do app — replicada em RGB para o PDF
+const PDF_COLORS = {
+  bg: [255, 255, 255],       // branco
+  bg2: [248, 247, 243],      // off-white dos blocos
+  bg3: [240, 238, 232],      // creme dos chips
+  border: [224, 221, 210],   // borda quente
+  text: [11, 12, 14],        // #0B0C0E
+  text2: [93, 98, 106],      // #5D626A
+  text3: [144, 149, 156],    // #90959C
+  gold: [11, 12, 14],        // tinta (texto e detalhes)
+  gold2: [11, 12, 14],       // faixa e símbolo em preto
+  goldFaint: [238, 237, 233] // cinza claro
+};
+
+function gerarPDFAnamnese() {
+  if (typeof window.jspdf === 'undefined') {
+    console.error('jsPDF não carregou');
+    return null;
+  }
+  
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  
+  const PAGE_W = 210;
+  const PAGE_H = 297;
+  const MARGIN = 14;
+  const CONTENT_W = PAGE_W - 2 * MARGIN;
+  
+  let y = 0; // cursor vertical
+  
+  // ----- Helpers -----
+  const setFill = (rgb) => doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+  const setText = (rgb) => doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+  const setDraw = (rgb) => doc.setDrawColor(rgb[0], rgb[1], rgb[2]);
+  
+  // Fundo escuro de página inteira
+  function pintarFundo() {
+    setFill(PDF_COLORS.bg);
+    doc.rect(0, 0, PAGE_W, PAGE_H, 'F');
+  }
+  
+  // Rodapé
+  function rodape(pageNum, totalPages) {
+    const rodapeY = PAGE_H - 8;
+    setText(PDF_COLORS.text3);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.text((MK.nome || 'Consultoria') + ' · Anamnese', MARGIN, rodapeY);
+    doc.text(`Página ${pageNum}${totalPages ? ' de ' + totalPages : ''}`, PAGE_W - MARGIN, rodapeY, { align: 'right' });
+  }
+  
+  // Verifica se cabe e cria nova página se não
+  function checarEspaco(altura) {
+    if (y + altura > PAGE_H - 18) {
+      novaPagina();
+    }
+  }
+  
+  let paginaAtual = 1;
+  function novaPagina() {
+    rodape(paginaAtual);
+    doc.addPage();
+    paginaAtual++;
+    pintarFundo();
+    y = MARGIN + 4;
+  }
+  
+  // Cabeçalho (1ª página)
+  function desenharCabecalho() {
+    // Faixa verde-limão no topo
+    setFill(PDF_COLORS.gold2);
+    doc.rect(0, 0, PAGE_W, 3, 'F');
+    
+    y = 16;
+    
+    // Símbolo AnabTech: quadrado verde-limão com o "A"
+    const logoX = MARGIN;
+    const logoY = y;
+    const logoSize = 14;
+    setFill(PDF_COLORS.gold2);
+    doc.roundedRect(logoX, logoY, logoSize, logoSize, 3.4, 3.4, 'F');
+    const u = v => v / 100 * logoSize * 0.78, ox = logoX + logoSize * 0.11, oy = logoY + logoSize * 0.11;
+    setDraw([255, 255, 255]); setFill([255, 255, 255]);
+    if (C_AN) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(22); setText([11, 12, 14]);
+      doc.text((MK.nome || 'C').trim().charAt(0).toUpperCase(), logoX + logoSize / 2, logoY + logoSize / 2 + 2.9, { align: 'center' });
+      setText(PDF_COLORS.text); doc.text(MK.nome || 'Consultoria', logoX + logoSize + 5, logoY + 7);
+      setText(PDF_COLORS.text3); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.text('CONSULTORIA ON-LINE', logoX + logoSize + 5, logoY + 11);
+    } else {
+    doc.setLineCap('round'); doc.setLineJoin('round');
+    doc.setLineWidth(u(12));
+    doc.lines([[u(26), -u(44)], [u(26), u(44)]], ox + u(24), oy + u(82), [1, 1], 'S', false);
+    doc.setLineWidth(u(9));
+    doc.line(ox + u(37), oy + u(66), ox + u(63), oy + u(66));
+    doc.circle(ox + u(50), oy + u(18), u(8), 'F');
+    doc.setLineCap('butt'); doc.setLineJoin('miter');
+    
+    // anabtech
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(22);
+    const brandY = logoY + 7;
+    setText(PDF_COLORS.text);
+    doc.text('anab', logoX + logoSize + 5, brandY);
+    const anW = doc.getTextWidth('anab');
+    doc.setFont('helvetica', 'normal');
+    setText(PDF_COLORS.gold);
+    doc.text('tech', logoX + logoSize + 5 + anW, brandY);
+    
+    // Tagline
+    setText(PDF_COLORS.text3);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.text('FUNDAMENTO · TECNOLOGIA · EQUIPE', logoX + logoSize + 5, brandY + 4);
+    }
+    
+    // Data e título à direita
+    const hoje = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+    setText(PDF_COLORS.text3);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.text('ANAMNESE', PAGE_W - MARGIN, logoY + 4, { align: 'right' });   /* logoY + 7 é a linha da marca (brandY só existe dentro do bloco de cima) */
+    setText(PDF_COLORS.text2);
+    doc.setFontSize(9);
+    doc.text(hoje, PAGE_W - MARGIN, logoY + 9, { align: 'right' });
+    
+    y = logoY + logoSize + 8;
+    
+    // Linha divisória sutil
+    setDraw(PDF_COLORS.border);
+    doc.setLineWidth(0.2);
+    doc.line(MARGIN, y, PAGE_W - MARGIN, y);
+    y += 8;
+  }
+  
+  // Caixa "ficha do paciente" no topo
+  function fichaPaciente(r) {
+    checarEspaco(34);
+    const boxH = 30;
+    setFill(PDF_COLORS.bg2);
+    setDraw(PDF_COLORS.border);
+    doc.setLineWidth(0.2);
+    doc.roundedRect(MARGIN, y, CONTENT_W, boxH, 3, 3, 'FD');
+    
+    // Borda laranja sutil à esquerda (acento)
+    setFill(PDF_COLORS.gold);
+    doc.rect(MARGIN, y, 1.5, boxH, 'F');
+    
+    const innerX = MARGIN + 6;
+    let innerY = y + 6;
+    
+    // Nome (destaque)
+    setText(PDF_COLORS.text);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text(r.q_nome || 'Paciente sem nome', innerX, innerY);
+    
+    // Linha de info
+    innerY += 6;
+    setText(PDF_COLORS.text2);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    
+    const infoBits = [];
+    if (r.q_idade) infoBits.push(`${r.q_idade} anos`);
+    if (r.q_sexo) infoBits.push(r.q_sexo);
+    if (r.q_peso) infoBits.push(`${r.q_peso} kg`);
+    if (r.q_altura) infoBits.push(`${r.q_altura} cm`);
+    if (r.q_peso && r.q_altura) {
+      const imc = (parseFloat(r.q_peso) / Math.pow(parseFloat(r.q_altura) / 100, 2)).toFixed(1);
+      infoBits.push(`IMC ${imc}`);
+    }
+    doc.text(infoBits.join('   ·   '), innerX, innerY);
+    
+    // Linha 2
+    innerY += 5;
+    const info2 = [];
+    if (r.q_cidade) info2.push(r.q_cidade);
+    if (r.q_profissao) info2.push(r.q_profissao);
+    if (r.q_whatsapp) info2.push(`WhatsApp: ${r.q_whatsapp}`);
+    if (info2.length) doc.text(info2.join('   ·   '), innerX, innerY);
+    
+    y += boxH + 6;
+  }
+  
+  // Título de seção (com pílula laranja)
+  function tituloSecao(numero, titulo) {
+    checarEspaco(14);
+    
+    // Pílula laranja com número
+    const pillW = 7;
+    const pillH = 5;
+    setFill(PDF_COLORS.gold);
+    doc.roundedRect(MARGIN, y - 3.5, pillW, pillH, 1, 1, 'F');
+    setText([255, 255, 255]);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.text(String(numero), MARGIN + pillW / 2, y, { align: 'center' });
+    
+    // Título
+    setText(PDF_COLORS.gold);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text(titulo.toUpperCase(), MARGIN + pillW + 3, y);
+    
+    y += 3;
+    // Linha
+    setDraw(PDF_COLORS.gold);
+    doc.setLineWidth(0.4);
+    doc.line(MARGIN, y, MARGIN + 20, y);
+    setDraw(PDF_COLORS.border);
+    doc.setLineWidth(0.2);
+    doc.line(MARGIN + 20, y, PAGE_W - MARGIN, y);
+    y += 5;
+  }
+  
+  // Linha "Label: valor" (com word-wrap)
+  function linhaInfo(label, valor, opts = {}) {
+    if (valor == null || valor === '' || (Array.isArray(valor) && valor.length === 0)) return;
+    const valStr = Array.isArray(valor) ? valor.join(', ') : String(valor);
+    
+    const labelW = 38;
+    const valW = CONTENT_W - labelW - 2;
+    
+    // Quebra valor em linhas
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    const linhas = doc.splitTextToSize(valStr, valW);
+    const alturaTotal = Math.max(5, linhas.length * 4.2 + 1);
+    
+    checarEspaco(alturaTotal);
+    
+    // Label cinza
+    setText(PDF_COLORS.text3);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.text(label.toUpperCase(), MARGIN, y + 3.2);
+    
+    // Valor
+    setText(PDF_COLORS.text);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    linhas.forEach((linha, i) => {
+      doc.text(linha, MARGIN + labelW, y + 3.2 + i * 4.2);
+    });
+    
+    y += alturaTotal;
+  }
+  
+  // Bloco de texto longo (observações, listas grandes)
+  function blocoTexto(label, texto) {
+    if (!texto || !texto.trim()) return;
+    
+    setText(PDF_COLORS.text3);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    checarEspaco(8);
+    doc.text(label.toUpperCase(), MARGIN, y + 3);
+    y += 5;
+    
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    const linhas = doc.splitTextToSize(texto, CONTENT_W - 4);
+    
+    // Caixa de fundo
+    const boxH = linhas.length * 4.2 + 5;
+    checarEspaco(boxH);
+    setFill(PDF_COLORS.bg2);
+    doc.roundedRect(MARGIN, y, CONTENT_W, boxH, 2, 2, 'F');
+    
+    setText(PDF_COLORS.text);
+    linhas.forEach((linha, i) => {
+      doc.text(linha, MARGIN + 3, y + 4 + i * 4.2);
+    });
+    
+    y += boxH + 3;
+  }
+  
+  // Chips visual (lista de tags)
+  function chipsLinha(label, valores) {
+    if (!valores || (Array.isArray(valores) && valores.length === 0)) return;
+    const lista = Array.isArray(valores) ? valores : [valores];
+    
+    setText(PDF_COLORS.text3);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    checarEspaco(10);
+    doc.text(label.toUpperCase(), MARGIN, y + 3);
+    y += 5;
+    
+    let x = MARGIN;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    const lineH = 6;
+    
+    lista.forEach(v => {
+      const w = doc.getTextWidth(v) + 6;
+      if (x + w > PAGE_W - MARGIN) {
+        x = MARGIN;
+        y += lineH + 1;
+        checarEspaco(lineH + 4);
+      }
+      setFill(PDF_COLORS.bg3);
+      setDraw(PDF_COLORS.gold);
+      doc.setLineWidth(0.2);
+      doc.roundedRect(x, y, w, lineH, 1.5, 1.5, 'FD');
+      setText(PDF_COLORS.text);
+      doc.text(v, x + 3, y + 4);
+      x += w + 2;
+    });
+    y += lineH + 4;
+  }
+  
+  // Quebra um espaço pequeno entre seções
+  function espaco(px = 3) { y += px; }
+  
+  // ============== INICIO RENDERIZAÇÃO ==============
+  pintarFundo();
+  desenharCabecalho();
+  
+  const r = respostas;
+  fichaPaciente(r);
+  
+  // 2 - Objetivo
+  tituloSecao(2, 'Objetivo');
+  linhaInfo('Principal', r.q_objetivo);
+  linhaInfo('Prazo', r.q_prazo);
+  if (r.q_objetivoDesc) blocoTexto('Detalhes do objetivo', r.q_objetivoDesc);
+  espaco();
+  
+  // 3 - Disponibilidade
+  tituloSecao(3, 'Disponibilidade de treino');
+  linhaInfo('Dias/semana', r.q_diasSemana);
+  if (r.q_horarios && r.q_horarios.length) chipsLinha('Horários', r.q_horarios);
+  linhaInfo('Tempo por sessão', r.q_tempoSessao);
+  espaco();
+  
+  // 4 - Local de treino
+  tituloSecao(4, 'Local de treino');
+  linhaInfo('Local', r.q_localTreino);
+  linhaInfo('Rede', r.q_redeAcademia);
+  linhaInfo('Nome da academia', r.q_nomeAcademia);
+  if (r.q_equipCasa) blocoTexto('Equipamentos disponíveis', r.q_equipCasa);
+  espaco();
+  
+  // 5 - Experiência
+  tituloSecao(5, 'Experiência');
+  linhaInfo('Nível', r.q_nivelExp);
+  if (r.q_modalidades && r.q_modalidades.length) chipsLinha('Modalidades praticadas', r.q_modalidades);
+  if (r.q_exerciciosEvitar) blocoTexto('Exercícios a evitar', r.q_exerciciosEvitar);
+  espaco();
+  
+  // 6 - Contexto prévio
+  const temCtx = r.q_contextAlim || (r.q_dietasPassadas && r.q_dietasPassadas.length) ||
+    r.q_dietaResultado || r.q_treinoPrevio || r.q_splitUsado || r.q_volumeSemanal;
+  if (temCtx) {
+    tituloSecao(6, 'Contexto prévio');
+    if (r.q_contextAlim) blocoTexto('Alimentação atual', r.q_contextAlim);
+    if (r.q_dietasPassadas && r.q_dietasPassadas.length) chipsLinha('Dietas já realizadas', r.q_dietasPassadas);
+    if (r.q_dietaResultado) blocoTexto('Resultados e adesão', r.q_dietaResultado);
+    linhaInfo('Treino prévio', r.q_treinoPrevio);
+    linhaInfo('Divisão usada', r.q_splitUsado);
+    linhaInfo('Volume/músculo/sem', r.q_volumeSemanal);
+    espaco();
+  }
+
+  // 7 - Saúde
+  tituloSecao(7, 'Saúde');
+  linhaInfo('Lesão atual', r.q_lesaoAtual);
+  if (r.q_lesaoDesc) blocoTexto('Detalhes da lesão', r.q_lesaoDesc);
+  if (r.q_condicoes && r.q_condicoes.length) chipsLinha('Condições', r.q_condicoes);
+  if (r.q_lesaoPassado) blocoTexto('Histórico médico', r.q_lesaoPassado);
+  if (r.q_medicamentos) blocoTexto('Medicamentos em uso', r.q_medicamentos);
+  if (r.q_gravidez && r.q_gravidez !== 'Não') linhaInfo('Gestação/Lactação', r.q_gravidez);
+  espaco();
+  
+  // 8 - Rotina alimentar
+  tituloSecao(8, 'Rotina alimentar');
+  linhaInfo('Refeições/dia', r.q_numRefeicoes);
+  if (r.q_horaAcordar || r.q_horaDormir) {
+    const horarios = [];
+    if (r.q_horaAcordar) horarios.push(`Acorda ${r.q_horaAcordar}`);
+    if (r.q_horaDormir) horarios.push(`Dorme ${r.q_horaDormir}`);
+    linhaInfo('Horários', horarios.join(' · '));
+  }
+  if (r.q_ondeRefeicao && r.q_ondeRefeicao.length) chipsLinha('Onde faz as refeições', r.q_ondeRefeicao);
+  linhaInfo('Quem prepara', r.q_quemPrepara);
+  linhaInfo('Água/dia', r.q_agua);
+  espaco();
+  
+  // 9 - Preferências alimentares
+  tituloSecao(9, 'Preferências alimentares');
+  if (r.q_alimentosFreq) blocoTexto('Consome com frequência', r.q_alimentosFreq);
+  if (r.q_alimentosNao) blocoTexto('NÃO consome', r.q_alimentosNao);
+  if (r.q_restricoes && r.q_restricoes.length) chipsLinha('Restrições', r.q_restricoes);
+  if (r.q_alimentosFav) blocoTexto('Favoritos (manter no plano)', r.q_alimentosFav);
+  espaco();
+  
+  // 10 - Suplementação e hábitos
+  tituloSecao(10, 'Suplementação e hábitos');
+  if (r.q_suplementos && r.q_suplementos.length) chipsLinha('Suplementos em uso', r.q_suplementos);
+  linhaInfo('Outros suplementos', r.q_supOutros);
+  linhaInfo('Álcool', r.q_alcool);
+  if (r.q_cafeRefri) blocoTexto('Café / refrigerante / energético', r.q_cafeRefri);
+  linhaInfo('Tabaco', r.q_fuma);
+  espaco();
+  
+  // 11 - Sono e estresse
+  tituloSecao(11, 'Sono e estresse');
+  linhaInfo('Horas de sono', r.q_horasSono);
+  if (r.q_qualidadeSono) linhaInfo('Qualidade do sono', `${r.q_qualidadeSono}/5`);
+  if (r.q_estresse) linhaInfo('Nível de estresse', `${r.q_estresse}/5`);
+  linhaInfo('Rotina diária', r.q_rotina);
+  espaco();
+  
+  { const C = crdItens(); if (C.length) { tituloSecao(12, 'Avaliação cardiorrespiratória'); C.forEach(([l, v]) => linhaInfo(l, v)); espaco(); } }
+  // 12 - Observações
+  if (r.q_observacoes || r.q_origem) {
+    tituloSecao(crdItens().length ? 13 : 12, 'Observações finais');
+    if (r.q_observacoes) blocoTexto('Observações do paciente', r.q_observacoes);
+    linhaInfo('Conheceu por', r.q_origem);
+    espaco();
+  }
+  
+  // Rodapé final
+  rodape(paginaAtual);
+  
+  // Adicionar contagem total de páginas em todos rodapés
+  const total = paginaAtual;
+  for (let i = 1; i <= total; i++) {
+    doc.setPage(i);
+    setFill(PDF_COLORS.bg);
+    doc.rect(0, PAGE_H - 12, PAGE_W, 12, 'F');
+    setText(PDF_COLORS.text3);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.text((MK.nome || 'Consultoria') + ' · Anamnese', MARGIN, PAGE_H - 6);
+    doc.text(`Página ${i} de ${total}`, PAGE_W - MARGIN, PAGE_H - 6, { align: 'right' });
+  }
+  
+  return doc;
+}
+
+function nomeArquivoPDF() {
+  const nome = (respostas.q_nome || 'anamnese').trim().split(' ').slice(0, 2).join('_')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_]/g, '');
+  const data = new Date().toISOString().split('T')[0];
+  return `anamnese_${nome || 'paciente'}_${data}.pdf`;
+}
+
+// ============================================================
+// DETECÇÃO DE AMBIENTE
+// ============================================================
+function detectarAmbiente() {
+  const ua = navigator.userAgent || '';
+  const uaLower = ua.toLowerCase();
+  
+  // In-app browser do Instagram/Facebook (não permite window.open)
+  const isInstagram = uaLower.includes('instagram');
+  const isFacebook = uaLower.includes('fbav') || uaLower.includes('fban');
+  const isTiktok = uaLower.includes('musical_ly') || uaLower.includes('bytedance');
+  const isInApp = isInstagram || isFacebook || isTiktok;
+  
+  // Mobile
+  const isMobile = /android|iphone|ipod|ipad/i.test(uaLower) || 
+                   (navigator.maxTouchPoints > 0 && /mobi/i.test(uaLower));
+  
+  // iOS
+  const isIOS = /iphone|ipad|ipod/i.test(uaLower);
+  
+  // Suporte a Web Share API com arquivos
+  let suportaShareComArquivos = false;
+  try {
+    if (navigator.canShare && navigator.share) {
+      // Testar com um arquivo dummy de PDF
+      const arquivoTeste = new File(['teste'], 'teste.pdf', { type: 'application/pdf' });
+      suportaShareComArquivos = navigator.canShare({ files: [arquivoTeste] });
+    }
+  } catch (e) {
+    suportaShareComArquivos = false;
+  }
+  
+  return {
+    isInApp,
+    isInstagram,
+    isFacebook,
+    isMobile,
+    isIOS,
+    suportaShareComArquivos,
+    nomeApp: isInstagram ? 'Instagram' : (isFacebook ? 'Facebook' : (isTiktok ? 'TikTok' : ''))
+  };
+}
+
+// ============================================================
+// GERAR BLOB DO PDF (sem baixar) - pra usar no Web Share
+// ============================================================
+function gerarBlobPDF() {
+  const pdf = gerarPDFAnamnese();
+  if (!pdf) return null;
+  return pdf.output('blob');
+}
+
+// ============================================================
+// COPIAR PARA ÁREA DE TRANSFERÊNCIA
+// ============================================================
+async function copiarTexto(texto) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(texto);
+      return true;
+    }
+  } catch (e) { /* fallback abaixo */ }
+  
+  // Fallback antigo
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = texto;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const sucesso = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return sucesso;
+  } catch (e) {
+    return false;
+  }
+}
+
+// ============================================================
+// MODAL DE INSTRUÇÕES (FALLBACK)
+// ============================================================
+function mostrarModalInstrucoes(opts) {
+  // Remove modal anterior se existir
+  const antigo = document.getElementById('modalInstrucoes');
+  if (antigo) antigo.remove();
+  
+  const isInApp = opts.isInApp;
+  const nomeApp = opts.nomeApp || '';
+  const linkWA = opts.linkWA;
+  const linkAnamnese = window.location.href;
+  
+  const modal = document.createElement('div');
+  modal.id = 'modalInstrucoes';
+  modal.style.cssText = `
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(11,12,14,.45); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; animation: fadeIn 0.25s;
+  `;
+  
+  let conteudo = '';
+  
+  if (isInApp) {
+    // Dentro do Instagram/Facebook - WhatsApp aqui é opcional (e-mail já é o canal principal)
+    conteudo = `
+      <div style="background:var(--bg-2);border:1px solid var(--gold);border-radius:16px;padding:24px;max-width:420px;width:100%;max-height:90vh;overflow-y:auto;">
+        <div style="text-align:center;margin-bottom:16px;">
+          <div style="font-size:3rem;">📲</div>
+          <h3 style="color:var(--gold);margin:8px 0;font-size:1.2rem;">Você está no navegador do ${nomeApp}</h3>
+          <p style="color:var(--text-2);font-size:0.9rem;line-height:1.5;">O envio por WhatsApp aqui dentro é limitado. Se já usou o botão "Enviar Anamnese", a equipe já recebeu tudo — esse passo é só um extra. Pra mandar também por WhatsApp, abra esta página no navegador do seu celular:</p>
+        </div>
+        
+        <div style="background:var(--bg-3);border-radius:10px;padding:14px;margin:16px 0;border:1px solid var(--border);">
+          <div style="font-weight:700;color:var(--gold);font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">📲 Como abrir externamente:</div>
+          <ol style="color:var(--text);font-size:0.9rem;line-height:1.7;padding-left:20px;margin:0;">
+            <li>Toque nos <strong>3 pontinhos (⋯)</strong> no canto superior direito</li>
+            <li>Escolha <strong>"Abrir no navegador"</strong> ou <strong>"Abrir no Chrome / Safari"</strong></li>
+            <li>Suas respostas serão preservadas — basta continuar de onde parou</li>
+          </ol>
+        </div>
+        
+        <button onclick="copiarLinkAnamnese()" style="width:100%;background:var(--bg-3);color:var(--text);border:1px solid var(--border);padding:12px;border-radius:10px;font-weight:600;font-size:0.9rem;cursor:pointer;margin-bottom:8px;">
+          🔗 Copiar link da anamnese
+        </button>
+        
+        <button onclick="fecharModalInstrucoes()" style="width:100%;background:transparent;color:var(--text-3);border:none;padding:10px;font-size:0.85rem;cursor:pointer;">
+          Fechar
+        </button>
+      </div>
+    `;
+  } else {
+    // Mobile sem Web Share OU desktop - PDF baixado, precisa anexar manualmente
+    conteudo = `
+      <div style="background:var(--bg-2);border:1px solid var(--gold);border-radius:16px;padding:24px;max-width:440px;width:100%;max-height:92vh;overflow-y:auto;">
+        <div style="text-align:center;margin-bottom:16px;">
+          <div style="font-size:3rem;">✅</div>
+          <h3 style="color:var(--gold);margin:8px 0;font-size:1.2rem;">PDF baixado!</h3>
+          <p style="color:var(--text-2);font-size:0.9rem;line-height:1.5;">Falta o último passo pra enviar pra equipe — atenção:</p>
+        </div>
+        
+        <div style="background:var(--bg-3);border-radius:10px;padding:14px;margin:16px 0;border:1px solid var(--border);">
+          <div style="font-weight:700;color:var(--gold);font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">📋 Passo a passo:</div>
+          <div style="color:var(--text);font-size:0.9rem;line-height:1.6;">
+            <div style="margin-bottom:10px;display:flex;gap:8px;">
+              <span style="background:var(--gold);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">1</span>
+              <span>Toque em <strong style="color:#25D366">"Abrir WhatsApp"</strong> abaixo — vai abrir já com a mensagem pronta</span>
+            </div>
+            <div style="margin-bottom:10px;display:flex;gap:8px;">
+              <span style="background:var(--gold);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">2</span>
+              <span>No WhatsApp, toque no <strong>clipe 📎</strong>, escolha <strong>"Documento"</strong> e selecione o PDF baixado</span>
+            </div>
+            <div style="margin-bottom:0;display:flex;gap:8px;">
+              <span style="background:var(--gold);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">3</span>
+              <span><strong>Toque no botão de enviar (✈️)</strong> e <strong style="color:var(--gold)">aguarde aparecer os ✓✓</strong> — só assim a mensagem chega pra equipe!</span>
+            </div>
+          </div>
+        </div>
+        
+        <div style="background:rgba(110,150,0,.1);border:1px solid var(--gold);border-radius:10px;padding:12px;margin-bottom:14px;">
+          <div style="color:var(--gold);font-weight:700;font-size:0.85rem;margin-bottom:4px;">⚠️ Muito importante</div>
+          <div style="color:var(--text-2);font-size:0.82rem;line-height:1.5;">Se você fechar o WhatsApp <strong>antes</strong> do ✓✓ aparecer, a mensagem <strong>não foi enviada</strong>. Volte e confirme!</div>
+        </div>
+        
+        <a href="${linkWA}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border:none;padding:14px;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer;margin-bottom:8px;text-decoration:none;box-shadow:0 4px 14px rgba(37,211,102,.4);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/></svg>
+          Abrir WhatsApp
+        </a>
+        
+        <button onclick="baixarPDFNovamente()" style="width:100%;background:var(--bg-3);color:var(--text);border:1px solid var(--border);padding:11px;border-radius:10px;font-weight:600;font-size:0.85rem;cursor:pointer;margin-bottom:8px;">
+          📄 Baixar PDF de novo
+        </button>
+        
+        <button onclick="fecharModalInstrucoes()" style="width:100%;background:transparent;color:var(--text-3);border:none;padding:10px;font-size:0.85rem;cursor:pointer;">
+          Já enviei e vi o ✓✓, fechar
+        </button>
+      </div>
+    `;
+  }
+  
+  modal.innerHTML = conteudo;
+  document.body.appendChild(modal);
+  
+  // Fecha ao clicar fora
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) fecharModalInstrucoes();
+  });
+}
+
+function fecharModalInstrucoes() {
+  const modal = document.getElementById('modalInstrucoes');
+  if (modal) modal.remove();
+}
+
+// ============================================================
+// MODAL DE CONFIRMAÇÃO PÓS WEB SHARE
+// (Aparece quando o paciente já enviou via menu nativo de compartilhar.
+//  Reforça que ele PRECISA tocar em enviar dentro do WhatsApp.)
+// ============================================================
+function mostrarModalConfirmacao(opts) {
+  const antigo = document.getElementById('modalConfirmacao');
+  if (antigo) antigo.remove();
+  
+  const linkWA = opts.linkWA || '';
+  
+  const modal = document.createElement('div');
+  modal.id = 'modalConfirmacao';
+  modal.style.cssText = `
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(11,12,14,.5); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; animation: fadeIn 0.25s;
+  `;
+  
+  modal.innerHTML = `
+    <div style="background:var(--bg-2);border:1px solid var(--gold);border-radius:16px;padding:24px;max-width:440px;width:100%;max-height:92vh;overflow-y:auto;">
+      <div style="text-align:center;margin-bottom:18px;">
+        <div style="font-size:3.2rem;line-height:1;">📲</div>
+        <h3 style="color:var(--gold);margin:10px 0 6px;font-size:1.25rem;">Quase lá!</h3>
+        <p style="color:var(--text-2);font-size:0.92rem;line-height:1.5;margin:0;">Sua anamnese foi preparada. Falta <strong style="color:var(--text)">1 passo crítico</strong> dentro do WhatsApp:</p>
+      </div>
+      
+      <div style="background:var(--bg-3);border-radius:10px;padding:16px;margin-bottom:14px;border:1px solid var(--border);">
+        <div style="font-weight:700;color:var(--gold);font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">✅ Confirme dentro do WhatsApp:</div>
+        <div style="color:var(--text);font-size:0.92rem;line-height:1.6;">
+          <div style="margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;">
+            <span style="background:var(--gold);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0;margin-top:1px;">1</span>
+            <span>Veja se o <strong>PDF está anexado</strong> na conversa</span>
+          </div>
+          <div style="margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;">
+            <span style="background:var(--gold);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0;margin-top:1px;">2</span>
+            <span>Toque no botão de <strong>enviar (✈️)</strong> dentro do WhatsApp</span>
+          </div>
+          <div style="margin-bottom:0;display:flex;gap:10px;align-items:flex-start;">
+            <span style="background:var(--gold);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0;margin-top:1px;">3</span>
+            <span><strong style="color:var(--gold)">Aguarde os ✓✓ aparecerem</strong> — significa que chegou pra equipe</span>
+          </div>
+        </div>
+      </div>
+      
+      <div style="background:rgba(110,150,0,.1);border:1px solid var(--gold);border-radius:10px;padding:13px;margin-bottom:16px;">
+        <div style="color:var(--gold);font-weight:700;font-size:0.88rem;margin-bottom:4px;">⚠️ Atenção</div>
+        <div style="color:var(--text-2);font-size:0.84rem;line-height:1.5;">Se você fechou o WhatsApp <strong>sem ver os ✓✓</strong>, a mensagem <strong>NÃO foi enviada</strong>. Volte na conversa e toque em enviar!</div>
+      </div>
+      
+      <a href="${linkWA}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border:none;padding:13px;border-radius:10px;font-weight:700;font-size:0.95rem;cursor:pointer;margin-bottom:8px;text-decoration:none;box-shadow:0 4px 14px rgba(37,211,102,.4);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/></svg>
+        Voltar pro WhatsApp
+      </a>
+      
+      <button onclick="fecharModalConfirmacao()" style="width:100%;background:transparent;color:var(--text-3);border:1px solid var(--border);padding:11px;border-radius:10px;font-size:0.88rem;cursor:pointer;font-weight:600;">
+        Já vi os ✓✓, fechar
+      </button>
+    </div>
+  `;
+  
+  document.body.appendChild(modal);
+  
+  // NÃO fecha ao clicar fora — instrução crítica, paciente precisa ler
+}
+
+function fecharModalConfirmacao() {
+  const modal = document.getElementById('modalConfirmacao');
+  if (modal) modal.remove();
+}
+
+async function copiarLinkAnamnese() {
+  const link = window.location.href;
+  const ok = await copiarTexto(link);
+  if (ok) toast('✅ Link copiado! Cole no navegador externo');
+  else toast('⚠️ Não consegui copiar. Copie da barra de endereço.', 4000);
+}
+
+function baixarPDFNovamente() {
+  try {
+    const pdf = gerarPDFAnamnese();
+    if (pdf) {
+      pdf.save(nomeArquivoPDF());
+      toast('✅ PDF baixado novamente');
+    }
+  } catch(e) { 
+    toast('⚠️ Erro: ' + e.message, 4000); 
+  }
+}
+
+// Expor pro escopo global (são chamadas pelos onclick do HTML do modal)
+window.fecharModalInstrucoes = fecharModalInstrucoes;
+window.fecharModalConfirmacao = fecharModalConfirmacao;
+window.copiarLinkAnamnese = copiarLinkAnamnese;
+window.baixarPDFNovamente = baixarPDFNovamente;
+
+// ============================================================
+// ENVIO PRINCIPAL — DETECÇÃO AUTOMÁTICA (Opção C)
+// ============================================================
+// ============================================================
+// ENVIO POR E-MAIL (EmailJS) — CANAL PRINCIPAL
+// Usa apenas fetch() para a API REST do EmailJS — sem download,
+// sem Web Share, sem precisar abrir outro app. Funciona igual
+// dentro do navegador normal e dentro do Instagram/Facebook/TikTok.
+// ============================================================
+async function enviarPorEmail() {
+  coletarRespostasParciais();
+  const r = respostas;
+  const nome = r.q_nome || 'Sem nome';
+  const telefone = r.q_whatsapp || '—';
+  const dataEnvio = new Date().toLocaleString('pt-BR');
+  const conteudo = textoEnvioEmail() + construirMensagemWA();
+
+  const payload = {
+    service_id: EMAILJS_SERVICE_ID,
+    template_id: EMAILJS_TEMPLATE_ID,
+    user_id: EMAILJS_PUBLIC_KEY,
+    template_params: {
+      nome_paciente: r.q_envioAlerta ? nome + ' (provável teste)' : nome,
+      telefone: telefone,
+      data_envio: dataEnvio,
+      conteudo: conteudo
+    }
+  };
+
+  const resp = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => '');
+    throw new Error(`EmailJS ${resp.status}: ${errText}`);
+  }
+
+  return true;
+}
+
+// ============================================================
+// ENVIO DIRETO PARA O APP DO COACH
+// Manda as respostas (com as perguntas e as seções) para o Apps Script,
+// que guarda no repositório privado do app. Não atrapalha o e-mail:
+// se falhar, o e-mail continua sendo o envio principal.
+// ============================================================
+const ENVIO_ID_KEY = 'mgcoach_anamnese_envio_id';
+function idDoEnvio() {
+  let id = '';
+  try { id = localStorage.getItem(ENVIO_ID_KEY) || ''; } catch (e) {}
+  if (!/^[a-z0-9]{6,40}$/.test(id)) {
+    id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    try { localStorage.setItem(ENVIO_ID_KEY, id); } catch (e) {}
+  }
+  return id;
+}
+function valorResposta(v) {
+  if (Array.isArray(v)) return v.filter(Boolean).join(', ');
+  return String(v == null ? '' : v).trim();
+}
+function rotuloDoCampo(el) {
+  const grupo = el.closest('.field-group') || el.parentElement;
+  if (!grupo) return '';
+  let rot = '';
+  grupo.querySelectorAll('label').forEach(l => {
+    if (l.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) rot = l.textContent;
+  });
+  return rot.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+}
+/* ---------- anamnese editada pelo treinador: etapas desligadas e perguntas próprias (script v15) ---------- */
+const AN_CHAVE = 'anam_cfg_' + (C_AN || 'dono');
+let AN_CFG = (() => { try { return JSON.parse(localStorage.getItem(AN_CHAVE)) || null; } catch (e) { return null; } })();
+const AN_FIXOS = [1, 2, 7, 13];
+function anOff0(n) { return n >= 1 && n <= TOTAL_STEPS && AN_FIXOS.indexOf(n) < 0 && !!AN_CFG && Array.isArray(AN_CFG.off) && AN_CFG.off.indexOf(String(n)) >= 0; }
+/* a etapa 12 só some quando o treinador desligou as duas partes: postura (12) e avaliação cardiorrespiratória (crd) */
+const crdOff = () => !!AN_CFG && Array.isArray(AN_CFG.off) && AN_CFG.off.indexOf('crd') >= 0;
+function anOff(n) { return anOff0(n) && !(n === 12 && !crdOff()); }
+function anPasso(n, d) { n += d; while (n > 0 && n < 14 && anOff(n)) n += d; return n; }
+function anVisiveis() { let c = 0; for (let i = 1; i <= TOTAL_STEPS; i++) if (!anOff(i)) c++; return c || 1; }
+function anPos(n) { let c = 0; for (let i = 1; i <= Math.min(n, TOTAL_STEPS); i++) if (!anOff(i)) c++; return c; }
+function anPerg() { return AN_CFG && Array.isArray(AN_CFG.perg) ? AN_CFG.perg.filter(q => q && q.t && /^[a-z0-9]{1,12}$/i.test(String(q.id || ''))).slice(0, 30) : []; }
+function anExtraItens() { return anPerg().map(q => { let v = valorResposta(respostas['q_x_' + q.id]); if (v && q.tipo === 'esc') v += ' de 5'; return v ? [String(q.t).replace(/\s+/g, ' ').trim(), v] : null; }).filter(Boolean); }
+function anExtraMontar() {
+  const box = document.getElementById('anExtra'); if (!box) return;
+  const e = esconderHTML;
+  box.innerHTML = anPerg().map(q => { const k = 'q_x_' + q.id, v = respostas[k], dica = q.aj ? `<div class="hint" style="margin:-4px 0 10px">${e(q.aj)}</div>` : '';
+    if (q.tipo === 'esc') return `<div class="field-group"><label>${e(q.t)}</label>${dica}<div class="scale" data-xs="${k}">${[1, 2, 3, 4, 5].map(n => `<div class="scale-item${String(v) === String(n) ? ' selected' : ''}" data-value="${n}">${n}</div>`).join('')}</div></div>`;
+    if (q.tipo === 'um' || q.tipo === 'var') { const multi = q.tipo === 'var', sel = multi ? (Array.isArray(v) ? v : []) : [v];
+      return `<div class="field-group"><label>${e(q.t)}</label>${dica || (multi ? '<div class="hint" style="margin:-4px 0 10px">Pode marcar mais de uma.</div>' : '')}<div class="chips" data-x${multi ? 'm' : 's'}="${k}">${(q.ops || []).map(o => `<div class="chip${sel.indexOf(o) >= 0 ? ' selected' : ''}" data-value="${e(o)}">${e(o)}</div>`).join('')}</div></div>`; }
+    return `<div class="field-group"><label>${e(q.t)}</label>${dica}<textarea id="${k}" rows="3" maxlength="2000">${e(typeof v === 'string' ? v : '')}</textarea></div>`; }).join('');
+  if (!box.dataset.on) { box.dataset.on = '1'; box.addEventListener('click', ev => { const c = ev.target.closest('.chip, .scale-item'); if (!c) return; const g = c.parentElement, k = g.dataset.xs || g.dataset.xm; if (!k) return;
+    if (g.dataset.xm) { c.classList.toggle('selected'); respostas[k] = Array.from(g.querySelectorAll('.selected')).map(x => x.dataset.value); }
+    else { g.querySelectorAll('.selected').forEach(x => x.classList.remove('selected')); c.classList.add('selected'); respostas[k] = c.dataset.value; }
+    salvarRascunho(); }); }
+}
+function anAplicar(cfg) {
+  if (cfg && typeof cfg === 'object') { AN_CFG = { off: Array.isArray(cfg.off) ? cfg.off.map(String) : [], perg: Array.isArray(cfg.perg) ? cfg.perg : [] }; try { localStorage.setItem(AN_CHAVE, JSON.stringify(AN_CFG)); } catch (e) {} }
+  if (document.readyState === 'loading') return;
+  try { coletarRespostasParciais(); } catch (e) {}
+  anExtraMontar();
+  /* numeração das etapas que ficaram */
+  document.querySelectorAll('.step .section-label').forEach(l => { const n = +l.closest('.step').dataset.step; if (!l.dataset.t) l.dataset.t = l.textContent.replace(/^\s*\d+\s*·\s*/, ''); if (n >= 1 && n <= TOTAL_STEPS) l.textContent = anPos(n) + ' · ' + l.dataset.t; });
+  if (currentStep >= 1 && currentStep <= TOTAL_STEPS && anOff(currentStep)) currentStep = anPasso(currentStep, 1);
+  if (currentStep < 14) try { renderStep(); } catch (e) {}
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(() => anAplicar(null), 0));
+if (!C_AN) fetch(APP_INBOX_URL + '?acao=marca', { cache: 'no-store' }).then(r => r.json()).then(j => { if (j && j.ok && j.anam) anAplicar(j.anam); }).catch(() => {});
+function montarSecoesAnamnese() {
+  const secoes = [];
+  for (let n = 1; n <= TOTAL_STEPS; n++) {
+    const step = document.querySelector(`[data-step="${n}"]`);
+    if (!step) continue;
+    const h2 = step.querySelector('h2');
+    const itens = [];
+    const vistos = new Set();
+    step.querySelectorAll('[id^="q_"], [data-single^="q_"], [data-multi^="q_"]').forEach(el => {
+      const k = el.id && el.id.startsWith('q_') ? el.id : (el.dataset.single || el.dataset.multi);
+      if (!k || vistos.has(k) || k.indexOf('q_x_') === 0) return;
+      vistos.add(k);
+      let v = valorResposta(respostas[k]);
+      if (!v) return;
+      if (el.querySelector && el.querySelector('.scale-item') && /^[1-5]$/.test(v)) v += ' de 5';
+      itens.push([rotuloDoCampo(el) || k.replace(/^q_/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()), v]);
+    });
+    if (itens.length) secoes.push({ t: h2 ? h2.textContent.replace(/\s+/g, ' ').trim() : 'Etapa ' + n, itens });
+  }
+  { const C = crdItens(); if (C.length) secoes.push({ t: 'Avaliação cardiorrespiratória', itens: C }); }
+  { const X = anExtraItens(); if (X.length) secoes.push({ t: 'Perguntas da equipe', itens: X }); }
+  return secoes;
+}
+/* ---------- avaliação cardiorrespiratória: teste de Cooper, do banco ou de Fox, com a opção de fazer depois pelo app ----------
+   Contas, passo a passo e tabela em ../app/cardio.js (o mesmo arquivo que a página do aluno usa). */
+let CRD_VIS = false;
+function crdPessoa() { return { sexo: respostas.q_sexo, idade: respostas.q_idade, peso: respostas.q_peso }; }
+function crdItens() {
+  if (crdOff() || !respostas.q_cardio) return [];
+  if (respostas.q_cardio !== 'Agora') return [['Teste', 'Vai fazer depois, pelo app']];
+  const t = window.CARDIO && CARDIO.TESTES[respostas.q_cardioTeste]; if (!t || !respostas.q_cardioVO2) return [];
+  return [['Teste', t.n], [respostas.q_cardioTeste === 'cooper' ? 'Distância' : 'Frequência cardíaca', respostas.q_cardioValor + (respostas.q_cardioTeste === 'cooper' ? ' m' : ' bpm')], ['VO₂máx estimado', String(respostas.q_cardioVO2).replace('.', ',') + ' ml/kg/min'], ['Classificação', respostas.q_cardioClass || '']].filter(x => x[1]);
+}
+function crdResultadoHTML() {
+  const vo2 = parseFloat(respostas.q_cardioVO2); if (!(vo2 > 0)) return '';
+  const p = crdPessoa(), c = CARDIO.classificar(vo2, p.sexo, p.idade);
+  return `<div class="crd-res"><div class="crd-n">${CARDIO.br(vo2)} <small>ml/kg/min de VO₂máx</small></div>${c ? `<div class="crd-c">Classificação: ${c.n}</div><p>Comparado com ${CARDIO.sexoDe(p.sexo) === 'F' ? 'mulheres' : 'homens'} de ${c.faixa}. É o seu ponto de partida: o treino serve para subir nessa tabela.</p>${CARDIO.tabelaHTML(vo2, p.sexo, p.idade)}` : '<p>Para ver a classificação, preencha idade e sexo na primeira etapa.</p>'}</div>`;
+}
+function crdMostrar() {
+  const pst = $('pstPainel'), crd = $('crdPainel'); if (!pst || !crd || !window.CARDIO) return;
+  if (crdOff()) CRD_VIS = false; else if (anOff0(12)) CRD_VIS = true;
+  pst.hidden = CRD_VIS; crd.hidden = !CRD_VIS; if (!CRD_VIS) return;
+  const q = respostas.q_cardio || '', k = respostas.q_cardioTeste || '', t = CARDIO.TESTES[k];
+  crd.querySelectorAll('#crdQuando .chip').forEach(c => c.classList.toggle('selected', c.dataset.value === q));
+  crd.querySelectorAll('#crdTeste .crd-op').forEach(c => c.classList.toggle('selected', c.dataset.value === k));
+  $('crdAgora').hidden = q !== 'Agora'; $('crdDepois').hidden = q !== 'Depois pelo app';
+  const corpo = $('crdCorpo'); if (q !== 'Agora' || !t) { corpo.innerHTML = ''; return; }
+  if (corpo.dataset.k !== k) { corpo.dataset.k = k;
+    corpo.innerHTML = `<div class="field-group"><label>${t.n}: como fazer</label><p class="ts-para"><b>Onde:</b> ${t.onde}</p>${CARDIO.passosHTML(k)}${CARDIO.guiaFC()}<p class="crd-seg">${CARDIO.SEGURANCA}</p></div>
+      <div class="field-group"><label for="crdValor">${t.campos[0][1]}</label><input type="number" id="crdValor" inputmode="numeric" placeholder="${t.campos[0][2]}" value="${esconderHTML(respostas.q_cardioValor || '')}"><div class="hint">${k === 'cooper' ? 'Em metros. Ex: 5 voltas e meia numa pista de 400 m = 2200.' : 'Em batimentos por minuto. Contou 15 segundos? Multiplique por 4.'}</div></div>
+      <button type="button" class="btn btn-secondary" id="crdCalc" style="width:100%">Calcular o meu resultado</button><div id="crdRes">${crdResultadoHTML()}</div>`; }
+}
+function crdCalcular() {
+  const k = respostas.q_cardioTeste, el = $('crdValor'); if (!k || !el) return;
+  const v = el.value.trim(), r = CARDIO.calcular(k, { m: v, fc: v }, crdPessoa());
+  if (r.erro) { delete respostas.q_cardioVO2; delete respostas.q_cardioClass; $('crdRes').innerHTML = ''; toast('⚠️ ' + (/sexo|peso/.test(r.erro) ? r.erro.replace(/\.$/, '') + ': volte à primeira etapa e preencha.' : r.erro)); return; }
+  const p = crdPessoa(), c = CARDIO.classificar(r.vo2, p.sexo, p.idade);
+  respostas.q_cardioValor = String(Math.round(parseFloat(v.replace(',', '.')))); respostas.q_cardioVO2 = String(r.vo2); if (c) respostas.q_cardioClass = c.n + ' (' + c.faixa + ')'; else delete respostas.q_cardioClass;
+  $('crdRes').innerHTML = crdResultadoHTML(); salvarRascunho(); $('crdRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+document.addEventListener('click', ev => {
+  const pn = ev.target.closest('#crdPainel'); if (!pn) return;
+  const q = ev.target.closest('#crdQuando .chip'); if (q) { respostas.q_cardio = q.dataset.value; if (q.dataset.value !== 'Agora') { delete respostas.q_cardioVO2; delete respostas.q_cardioClass; delete respostas.q_cardioValor; } crdMostrar(); salvarRascunho(); return; }
+  const t = ev.target.closest('#crdTeste .crd-op'); if (t) { if (respostas.q_cardioTeste !== t.dataset.value) { delete respostas.q_cardioVO2; delete respostas.q_cardioClass; delete respostas.q_cardioValor; } respostas.q_cardioTeste = t.dataset.value; crdMostrar(); salvarRascunho(); return; }
+  if (ev.target.closest('#crdCalc')) crdCalcular();
+});
+/* mudou o número depois de calcular: o resultado antigo deixa de valer */
+document.addEventListener('input', ev => { if (ev.target.id === 'crdValor' && respostas.q_cardioVO2 && ev.target.value.trim() !== respostas.q_cardioValor) { delete respostas.q_cardioVO2; delete respostas.q_cardioClass; const r = $('crdRes'); if (r) r.innerHTML = ''; } });
+
+/* ---------- avaliação postural: quatro fotos, juntas numa imagem só (grade 2×2) ---------- */
+const PST_ORD = [['frente', 'De frente'], ['lado-direito', 'Lado direito'], ['costas', 'De costas'], ['lado-esquerdo', 'Lado esquerdo']];
+const PST = {}; let PST_ENVIADA = null;
+function pstMostrar() {
+  const v = respostas.q_postura, f = $('pstFotos'), d = $('pstDepois'); if (!f) return;
+  f.hidden = v !== 'Agora'; d.hidden = v !== 'Depois pelo app';
+}
+(function () {
+  const box = $('pstFotos'); if (!box) return;
+  box.querySelectorAll('.pst-s').forEach(lab => {
+    const inp = lab.querySelector('input'), k = lab.dataset.k;
+    inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      if (!/^image\//.test(f.type)) { toast('⚠️ Escolha uma foto'); return; }
+      PST[k] = f; PST_ENVIADA = null;
+      const u = URL.createObjectURL(f); lab.classList.add('tem'); lab.querySelector('.pst-i').innerHTML = `<img src="${u}" alt="">`;
+    });
+  });
+})();
+/* cada foto entra numa célula de 720×1280 (sem cortar nada); a ordem é a de PST_ORD, em duas linhas */
+async function pstMontar() {
+  const CW = 720, CH = 1280, c = document.createElement('canvas'); c.width = CW * 2; c.height = CH * 2;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  for (let n = 0; n < PST_ORD.length; n++) {
+    const f = PST[PST_ORD[n][0]], url = URL.createObjectURL(f);
+    try {
+      const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const s = Math.min(CW / im.naturalWidth, CH / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+      g.drawImage(im, (n % 2) * CW + (CW - w) / 2, Math.floor(n / 2) * CH + (CH - h) / 2, w, h);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+async function pstEnviar(id) {
+  try {
+    const b64 = await pstMontar();
+    const corpo = Object.assign({ acao: 'anexo' }, C_AN ? { c: C_AN } : {}, { id, i: 7, tipo: 'image/jpeg', b64 });
+    const r = await fetch(APP_INBOX_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo) }).then(x => x.json());
+    return r && r.ok && r.p ? { p: r.p, nome: 'postura-4-fotos.jpg', tipo: 'jpg', kb: Math.round(b64.length * 0.75 / 1024) } : null;
+  } catch (e) { return null; }
+}
+/* ---------- plano atual: PDF, prints ou texto do treino e da dieta que a pessoa segue ---------- */
+const ANX = [];
+function anxTam(b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+function anxDesenha() {
+  const L = $('anxL'); if (!L) return;
+  L.innerHTML = ANX.map((f, i) => `<div class="anx-f"><span></span><small>${anxTam(f.size)}</small><button type="button" data-i="${i}" aria-label="Tirar arquivo">×</button></div>`).join('');
+  L.querySelectorAll('.anx-f span').forEach((s, i) => { s.textContent = ANX[i].name; });
+}
+(function () {
+  const inp = $('anxIn'), L = $('anxL'); if (!inp) return;
+  inp.addEventListener('change', () => {
+    for (const f of inp.files) {
+      if (ANX.length >= 6) { alert('Até 6 arquivos.'); break; }
+      if (!/pdf|image/.test(f.type) && !/\.pdf$/i.test(f.name)) { alert(f.name + ': envie PDF ou imagem.'); continue; }
+      if (f.size > 15e6) { alert(f.name + ' passa de 15 MB.'); continue; }
+      ANX.push(f);
+    }
+    inp.value = ''; anxDesenha();
+  });
+  L.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { ANX.splice(+b.dataset.i, 1); anxDesenha(); } });
+})();
+function anxB64(buf) { const by = new Uint8Array(buf); let s = ''; for (let i = 0; i < by.length; i += 0x8000) s += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(s); }
+async function anxJpeg(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const s = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.86).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+/* manda cada arquivo para o script, que guarda no repositório; devolve os que chegaram */
+async function enviarAnexos(id, aviso) {
+  const ok = [], falhou = [];
+  for (let i = 0; i < ANX.length; i++) {
+    const f = ANX[i]; aviso && aviso(i + 1, ANX.length);
+    try {
+      const pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+      const b64 = pdf ? anxB64(await f.arrayBuffer()) : await anxJpeg(f);
+      const corpo = Object.assign({ acao: 'anexo' }, C_AN ? { c: C_AN } : {}, { id, i, tipo: pdf ? 'application/pdf' : 'image/jpeg', b64 });
+      const r = await fetch(APP_INBOX_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo) }).then(x => x.json());
+      if (r && r.ok && r.p) ok.push({ p: r.p, nome: String(f.name).slice(0, 80), tipo: pdf ? 'pdf' : 'jpg', kb: Math.round(b64.length * 0.75 / 1024) }); else falhou.push(f.name);
+    } catch (e) { falhou.push(f.name); }
+  }
+  return { ok, falhou };
+}
+let ANX_ENVIADOS = null;
+function enviarParaApp() {
+  if (!APP_INBOX_URL) return;
+  try {
+    coletarRespostasParciais();
+    const txAnx = (($('anxTxt') || {}).value || '').trim();
+    if (ANX_ENVIADOS || txAnx) {
+      const E = ANX_ENVIADOS || { ok: [], falhou: [] };
+      respostas.q_planoAnterior = [E.ok.length ? 'Enviou ' + (E.ok.length === 1 ? '1 arquivo' : E.ok.length + ' arquivos') + ': ' + E.ok.map(f => f.nome).join(', ') : '', E.falhou.length ? 'Não chegaram: ' + E.falhou.join(', ') : '', txAnx ? 'Colou o texto do plano (' + txAnx.length + ' caracteres)' : ''].filter(Boolean).join('. ');
+    }
+    const limpas = {};
+    Object.keys(respostas).forEach(k => {
+      const v = respostas[k];
+      if (Array.isArray(v) ? v.length : String(v == null ? '' : v).trim()) limpas[k] = v;
+    });
+    const pacote = { tipo: 'mgcoach_anamnese_v2', id: idDoEnvio(), enviadaEm: new Date().toISOString(), respostas: limpas, secoes: montarSecoesAnamnese().concat(respostas.q_envioCodigo ? [secaoEnvio()] : []) };
+    if (ANX_ENVIADOS && ANX_ENVIADOS.ok.length) pacote.anexos = ANX_ENVIADOS.ok;
+    if (PST_ENVIADA) pacote.anexos = [PST_ENVIADA].concat(pacote.anexos || []).slice(0, 8);
+    if (txAnx) pacote.planoTxt = txAnx.slice(0, 30000);
+    if (C_AN) { pacote.c = C_AN;
+      return fetch(APP_INBOX_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(pacote) }).then(r => r.text()).then(t => { t = String(t).trim(); if (t !== '201' && t !== '422') throw new Error('app ' + t); return true; }); }
+    const corpoApp = JSON.stringify(pacote);   /* keepalive só aceita até 64 KB: com texto do plano colado, vai sem ele */
+    fetch(APP_INBOX_URL, { method: 'POST', mode: 'no-cors', keepalive: corpoApp.length < 60000, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: corpoApp }).catch(() => {});
+  } catch (e) { if (C_AN) return Promise.reject(e); /* o e-mail segue normalmente */ }
+}
+
+/* ---------- origem do acesso, tempo de preenchimento e sinais de teste (só a equipe vê) ---------- */
+(function guardarOrigem() {
+  try {
+    if (localStorage.getItem('anam_origem')) return;
+    const q = new URLSearchParams(location.search), ua = (navigator.userAgent || '').toLowerCase();
+    let ref = '';
+    try { if (document.referrer) { const u = new URL(document.referrer); ref = u.hostname === location.hostname ? 'site:' + u.pathname : u.hostname.replace(/^www\./, ''); } } catch (e) {}
+    const app = ua.includes('instagram') ? 'Instagram' : (ua.includes('fbav') || ua.includes('fban')) ? 'Facebook' : (ua.includes('musical_ly') || ua.includes('bytedance')) ? 'TikTok' : ua.includes('linkedinapp') ? 'LinkedIn' : '';
+    const disp = /iphone|ipad|ipod/.test(ua) ? 'iPhone' : /android/.test(ua) ? 'Android' : 'computador';
+    const link = [q.get('origem') || q.get('o') || q.get('ref') || '', q.get('utm_source') || '', q.get('utm_medium') || '', q.get('utm_campaign') || '']
+      .map(x => String(x).trim().slice(0, 40)).filter(Boolean).join(' / ');
+    localStorage.setItem('anam_origem', JSON.stringify({ link, app, ref, disp, em: new Date().toISOString() }));
+  } catch (e) {}
+})();
+function nomeDaOrigem(h) {
+  if (!h) return '';
+  if (h.indexOf('site:') === 0) { const c = h.slice(5); return 'página da AnabTech' + (c && c !== '/' ? ' (' + c.slice(0, 40) + ')' : ''); }
+  const M = [[/instagram\.com$/, 'Instagram'], [/facebook\.com$|fb\.me$/, 'Facebook'], [/tiktok\.com$/, 'TikTok'], [/linktr\.ee$/, 'Linktree'], [/bio\.site$/, 'Bio Sites'],
+    [/(^|\.)google\./, 'Google'], [/whatsapp\.com$|wa\.me$/, 'WhatsApp'], [/youtube\.com$|youtu\.be$/, 'YouTube'], [/^t\.co$|(^|\.)x\.com$|twitter\.com$/, 'X'], [/linkedin\.com$|lnkd\.in$/, 'LinkedIn']];
+  for (const [re, n] of M) if (re.test(h)) return n;
+  return h;
+}
+function descreverOrigem(o) {
+  const P = [];
+  if (o.link) P.push('link marcado: ' + o.link);
+  if (o.app) P.push('abriu pelo navegador do ' + o.app);
+  const r = nomeDaOrigem(o.ref); if (r && r !== o.app) P.push('veio de ' + r);
+  if (!o.link && !o.app && !r) P.push('acesso direto (link colado, salvo ou digitado)');
+  if (o.disp) P.push(o.disp);
+  return P.join(' · ');
+}
+const DDD_BR = new Set('11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99'.split(' '));
+function sinaisDeTeste(min) {
+  const r = respostas, S = [];
+  const nome = String(r.q_nome || '').trim(), letras = nome.replace(/[^A-Za-zÀ-ÿ]/g, '');
+  if (letras.length < 3 || /\d/.test(nome) || /^(teste?|test|asd|qwe|aaa+|xxx+|abc|fulano|ningu[eé]m)\b/i.test(nome)) S.push('nome inválido ("' + nome.slice(0, 30) + '")');
+  const bruto = String(r.q_whatsapp || '').trim(); let d = bruto.replace(/\D/g, '');
+  const estrangeiro = bruto.startsWith('+') && !bruto.replace(/\s/g, '').startsWith('+55');
+  if (!estrangeiro) {
+    if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+    const local = d.slice(2), seq = '012345678901234567890', inv = '987654321098765432109';
+    if (d.length < 10 || d.length > 11) S.push('WhatsApp com quantidade de dígitos errada');
+    else if (!DDD_BR.has(d.slice(0, 2))) S.push('WhatsApp com DDD que não existe (' + d.slice(0, 2) + ')');
+    else if (/^(\d)\1+$/.test(local.slice(-8)) || seq.includes(local.slice(-8)) || inv.includes(local.slice(-8))) S.push('WhatsApp com número repetido ou em sequência');
+    else if (d.length === 11 && d[2] !== '9') S.push('WhatsApp de celular sem o 9 na frente');
+  }
+  const idade = parseFloat(r.q_idade), peso = parseFloat(r.q_peso), alt = parseFloat(r.q_altura);
+  if (idade && (idade < 12 || idade > 90)) S.push('idade improvável (' + idade + ')');
+  if (peso && alt) { const imc = peso / Math.pow(alt / 100, 2); if (imc < 14 || imc > 60) S.push('peso e altura incompatíveis (' + peso + ' kg, ' + alt + ' cm)'); }
+  const sem = [];
+  document.querySelectorAll('input[type=text][id^="q_"], textarea[id^="q_"]').forEach(el => {
+    if (el.id === 'q_nome') return;
+    const v = String(el.value || '').trim();
+    if (v && (/^[\d\s.,;:\-\/]{1,6}$/.test(v) || /^(.)\1{2,}$/i.test(v) || /^(teste?|test|asdf?|qwe|abc|xxx+|k{3,})$/i.test(v))) sem.push(v.slice(0, 8));
+  });
+  if (sem.length >= 2) S.push(sem.length + ' respostas escritas sem sentido (ex.: "' + sem.slice(0, 3).join('", "') + '")');
+  if (min != null && min < 4) S.push('preenchida em ' + (min < 1 ? 'menos de 1 minuto' : min + ' min') + ' (o normal passa de 8)');
+  return S;
+}
+function marcarEnvio() {
+  coletarRespostasParciais();
+  let o = {}; try { o = JSON.parse(localStorage.getItem('anam_origem') || '{}') || {}; } catch (e) {}
+  let ini = 0; try { ini = +(localStorage.getItem('anam_inicio') || 0); } catch (e) {}
+  const min = ini ? Math.round((Date.now() - ini) / 60000) : null;
+  respostas.q_envioCodigo = idDoEnvio().slice(-5).toUpperCase();
+  respostas.q_envioOrigem = descreverOrigem(o);
+  respostas.q_envioTempo = min == null ? 'não medido' : min > 180
+    ? 'começou em ' + new Date(ini).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' e terminou depois (retomou o rascunho)'
+    : (min < 1 ? 'menos de 1 minuto' : min + ' min') + ' do início ao envio';
+  const S = sinaisDeTeste(min);
+  if (S.length) respostas.q_envioAlerta = 'Provável teste: ' + S.join('; '); else delete respostas.q_envioAlerta;
+}
+function secaoEnvio() {
+  const r = respostas, it = [];
+  if (r.q_envioAlerta) it.push(['Atenção', r.q_envioAlerta]);
+  it.push(['Por onde chegou', r.q_envioOrigem || '—'], ['Tempo de preenchimento', r.q_envioTempo || '—'], ['Código do envio', r.q_envioCodigo || '—']);
+  return { t: 'Envio', itens: it };
+}
+function textoEnvioEmail() {
+  const r = respostas;
+  return (r.q_envioAlerta ? '*ATENÇÃO — ' + r.q_envioAlerta + '*\n\n' : '') +
+    'Por onde chegou: ' + (r.q_envioOrigem || '—') + '\nTempo de preenchimento: ' + (r.q_envioTempo || '—') + '\nCódigo do envio: ' + (r.q_envioCodigo || '—') + '\n\n';
+}
+let ULTIMO_CODIGO = '';
+function mostrarAvisoWA() {
+  const b = $('blocoAvisoWA'); if (!b || !WHATSAPP_COACH) return;
+  const nome = String(respostas.q_nome || '').trim(), quem = (MK.quem || 'A equipe').replace(/^O |^A /, '');
+  const msg = 'Oi' + (MK.quem && /^O /.test(MK.quem) ? ', ' + quem : '') + '! Acabei de enviar a minha anamnese.' + (nome ? ' Sou ' + nome + '.' : '') + (ULTIMO_CODIGO ? ' Código: ' + ULTIMO_CODIGO : '');
+  $('avisoWATxt').textContent = 'Pra agilizar, avise pelo WhatsApp que já enviou. A mensagem já vai pronta, é só tocar em enviar.';
+  const a = $('btnAvisoWA'), ic = document.querySelector('#btnEnviarWA svg');
+  a.href = 'https://wa.me/' + WHATSAPP_COACH + '?text=' + encodeURIComponent(msg);
+  a.innerHTML = (ic ? ic.outerHTML : '') + 'Avisar ' + (/^O /.test(MK.quem || '') ? 'o ' + quem : 'a equipe') + ' no WhatsApp';
+  b.hidden = false;
+}
+
+async function handleEnviarEmail() {
+  const btn = $('btnEnviarEmail');
+  const htmlOriginal = btn.innerHTML;
+  btn.disabled = true;
+  btn.style.opacity = '0.7';
+  esconderErroEnvio();
+  marcarEnvio(); ULTIMO_CODIGO = respostas.q_envioCodigo || '';
+  /* os arquivos do plano atual sobem antes; se algum falhar, a anamnese segue e avisa a equipe */
+  if (ANX.length && APP_INBOX_URL && !ANX_ENVIADOS) {
+    btn.innerHTML = '⏳ Enviando arquivos...';
+    ANX_ENVIADOS = await enviarAnexos(idDoEnvio(), (i, n) => { btn.innerHTML = n > 1 ? `⏳ Enviando arquivo ${i} de ${n}...` : '⏳ Enviando arquivo...'; });
+  }
+  if (respostas.q_postura === 'Agora' && APP_INBOX_URL && !PST_ENVIADA && PST_ORD.every(([k]) => PST[k])) {
+    btn.innerHTML = '⏳ Enviando as fotos da postura...';
+    PST_ENVIADA = await pstEnviar(idDoEnvio());
+    if (!PST_ENVIADA) respostas.q_postura = 'Depois pelo app (as fotos não chegaram)';
+  }
+  btn.innerHTML = '⏳ Enviando...';
+  const noApp = enviarParaApp();
+
+  try {
+    if (C_AN) await noApp; else await enviarPorEmail();   /* outro treinador: as respostas vão só para o app dele */
+    limparRascunho();
+    mostrarTelaEnviado();
+  } catch (e) {
+    console.error('Erro ao enviar e-mail:', e);
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.innerHTML = htmlOriginal;
+    mostrarErroEnvio();
+  }
+}
+
+function mostrarTelaEnviado() {
+  const nome = (respostas.q_nome || '').split(' ')[0] || '';
+  $('successTitle').textContent = nome ? `Recebido, ${nome}! ✅` : 'Recebido! ✅';
+  $('successText').textContent = 'Sua anamnese chegou direto pra equipe ' + (C_AN ? (MK.nome || '') : 'multiprofissional AnabTech') + ', que vai montar o seu plano. ' + MK.quem + ' te chama no WhatsApp em até 24h pra começar.';
+
+  const card = $('summaryCard');
+  if (card) card.style.display = 'none';
+
+  const btnEmail = $('btnEnviarEmail');
+  if (btnEmail) btnEmail.style.display = 'none';
+
+  const notaEmail = $('notaEnvioEmail');
+  if (notaEmail) notaEmail.style.display = 'none';
+
+  const blocoWA = $('blocoWhatsappSecundario');
+  if (blocoWA) blocoWA.style.display = 'none';
+
+  const btnPDF = $('btnSoPDF');
+  if (btnPDF) btnPDF.style.display = 'none';
+
+  mostrarAvisoWA();
+  esconderErroEnvio();
+}
+
+function mostrarErroEnvio() {
+  let box = $('erroEnvioEmail');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'erroEnvioEmail';
+    box.style.cssText = 'background:rgba(220,53,69,.12);border:1px solid rgba(220,53,69,.4);border-radius:10px;padding:12px 14px;margin-top:14px;text-align:left;';
+    $('btnEnviarEmail').insertAdjacentElement('afterend', box);
+  }
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div style="color:var(--error);font-weight:700;font-size:0.85rem;margin-bottom:4px;">⚠️ Não foi possível enviar agora</div>
+    <div style="color:var(--text-2);font-size:0.82rem;line-height:1.5;">Verifique sua internet e toque em "Enviar Anamnese" de novo. Se persistir, use a opção de WhatsApp abaixo.</div>
+  `;
+}
+
+function esconderErroEnvio() {
+  const box = $('erroEnvioEmail');
+  if (box) box.style.display = 'none';
+}
+
+// ============================================================
+// ENVIO POR WHATSAPP — CANAL SECUNDÁRIO (opcional)
+// ============================================================
+async function enviarWhatsApp() {
+  marcarEnvio();
+  enviarParaApp();
+  
+  const ambiente = detectarAmbiente();
+  const msg = construirMensagemWA();
+  const encoded = encodeURIComponent(msg);
+  const linkWA = `https://wa.me/${WHATSAPP_COACH}?text=${encoded}`;
+  
+  console.log('Ambiente detectado:', ambiente);
+  
+  // CAMINHO 1: Navegador in-app do Instagram/Facebook — mostra instrução pra abrir externamente
+  if (ambiente.isInApp) {
+    mostrarModalInstrucoes({ isInApp: true, nomeApp: ambiente.nomeApp, linkWA });
+    return;
+  }
+  
+  // CAMINHO 2: Mobile com Web Share API (caminho preferido — anexa PDF E texto)
+  if (ambiente.suportaShareComArquivos) {
+    try {
+      const blob = gerarBlobPDF();
+      if (!blob) throw new Error('Falha ao gerar PDF');
+      
+      const arquivo = new File([blob], nomeArquivoPDF(), { type: 'application/pdf' });
+      
+      // Tenta compartilhar com arquivo + texto
+      const dadosShare = {
+        files: [arquivo],
+        title: 'Anamnese ' + (MK.nome || ''),
+        text: msg
+      };
+      
+      if (navigator.canShare(dadosShare)) {
+        try {
+          await navigator.share(dadosShare);
+          limparRascunho();
+          // Mostra modal de confirmação reforçando que precisa apertar enviar no WhatsApp
+          mostrarModalConfirmacao({ viaWebShare: true, linkWA });
+          return;
+        } catch (errShare) {
+          // Usuário cancelou ou erro — não trata como erro fatal
+          if (errShare.name === 'AbortError') {
+            console.log('Usuário cancelou o share');
+            return;
+          }
+          console.warn('Share falhou, caindo no fallback:', errShare);
+          // continua pro fallback
+        }
+      }
+    } catch (e) {
+      console.error('Erro no Web Share:', e);
+      // continua pro fallback
+    }
+  }
+  
+  // CAMINHO 3: Desktop ou fallback — baixa PDF + abre WhatsApp + mostra instruções
+  let pdfBaixado = false;
+  try {
+    const pdf = gerarPDFAnamnese();
+    if (pdf) {
+      pdf.save(nomeArquivoPDF());
+      pdfBaixado = true;
+    }
+  } catch (e) {
+    console.error('Erro ao gerar PDF:', e);
+    toast('⚠️ Erro ao gerar PDF — vou abrir o WhatsApp só com texto', 4000);
+  }
+  
+  limparRascunho();
+  
+  if (ambiente.isMobile && pdfBaixado) {
+    // Mobile sem Web Share: modal com instruções
+    setTimeout(() => {
+      mostrarModalInstrucoes({ isInApp: false, linkWA });
+    }, 500);
+  } else {
+    // Desktop: comportamento original (abre WhatsApp Web em nova aba)
+    setTimeout(() => {
+      window.open(linkWA, '_blank');
+      if (pdfBaixado) {
+        toast('✅ PDF baixado! Abrindo WhatsApp Web... Anexe o PDF lá manualmente.', 5000);
+      } else {
+        toast('✅ Abrindo WhatsApp...');
+      }
+    }, 600);
+  }
+}
+
+function baixarSomentePDF() {
+  coletarRespostasParciais();
+  try {
+    const pdf = gerarPDFAnamnese();
+    if (pdf) {
+      pdf.save(nomeArquivoPDF());
+      toast('✅ PDF baixado!');
+    }
+  } catch (e) {
+    console.error(e);
+    toast('⚠️ Erro ao gerar PDF: ' + e.message, 4000);
+  }
+}
+
+// ============================================================
+// INICIALIZAÇÃO
+// ============================================================
+function init() {
+  initChipsAndCards();
+  
+  $('btnAvancar').addEventListener('click', () => navegar('next'));
+  $('btnVoltar').addEventListener('click', () => navegar('prev'));
+  $('btnEnviarEmail').addEventListener('click', handleEnviarEmail);
+  $('btnEnviarWA').addEventListener('click', enviarWhatsApp);
+  $('btnSoPDF').addEventListener('click', baixarSomentePDF);
+  $('btnReiniciar').addEventListener('click', () => {
+    if (confirm('Refazer a anamnese? Suas respostas atuais serão apagadas.')) {
+      limparRascunho();
+      location.reload();
+    }
+  });
+  
+  // Auto-save em inputs
+  $$('input, textarea, select').forEach(el => {
+    el.addEventListener('input', salvarRascunho);
+    el.addEventListener('change', () => {
+      salvarRascunho();
+      // Trigger dependency check on sexo
+      if (el.id === 'q_sexo') {
+        coletarRespostasParciais();
+      }
+    });
+  });
+  
+  // Tentar carregar rascunho
+  const rascunho = carregarRascunho();
+  if (rascunho && rascunho.step > 0 && rascunho.step < 14) {
+    const continuar = confirm('Você tem uma anamnese em andamento. Quer continuar de onde parou?');
+    if (continuar) {
+      Object.assign(respostas, rascunho.respostas || {});
+      // Restaurar valores nos inputs
+      Object.keys(respostas).forEach(key => {
+        const el = $(key);
+        if (el && !Array.isArray(respostas[key])) {
+          el.value = respostas[key];
+        }
+      });
+      // Restaurar chips single
+      $$('[data-single]').forEach(group => {
+        const key = group.dataset.single;
+        const val = respostas[key];
+        if (val) {
+          const chip = Array.from(group.querySelectorAll('.chip, .option-card, .scale-item'))
+            .find(c => c.dataset.value === val);
+          if (chip) chip.classList.add('selected');
+          // Dispara dependência (mostrar campos condicionais)
+          handleDependencies(key, val);
+        }
+      });
+      // Restaurar chips multi
+      $$('[data-multi]').forEach(group => {
+        const key = group.dataset.multi;
+        const vals = respostas[key] || [];
+        vals.forEach(v => {
+          const chip = Array.from(group.querySelectorAll('.chip, .option-card'))
+            .find(c => c.dataset.value === v);
+          if (chip) chip.classList.add('selected');
+        });
+      });
+      currentStep = rascunho.step;
+    } else {
+      limparRascunho();
+    }
+  }
+  
+  renderStep();
+  
+  // Aviso preventivo se estiver dentro de in-app browser do Instagram/Facebook
+  setTimeout(() => {
+    const amb = detectarAmbiente();
+    if (amb.isInApp && currentStep === 0) {
+      mostrarBannerInApp(amb.nomeApp);
+    }
+  }, 800);
+  
+  console.log('✅ Anamnese carregada');
+}
+
+// Banner sutil no topo se estiver no Instagram
+function mostrarBannerInApp(nomeApp) {
+  if (document.getElementById('bannerInApp')) return;
+  const banner = document.createElement('div');
+  banner.id = 'bannerInApp';
+  banner.style.cssText = `
+    position: fixed; top: 4px; left: 0; right: 0; z-index: 200;
+    background: rgba(17,18,20,.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.14);
+    color: #fff; padding: 10px 14px; font-size: 0.82rem; font-weight: 600;
+    display: flex; align-items: center; gap: 10px; justify-content: space-between;
+    animation: slideIn 0.4s; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  `;
+  banner.innerHTML = `
+    <div style="flex:1;line-height:1.4;">
+      👋 Você abriu pelo <strong>${nomeApp}</strong>. Sem problema — no final, o botão <strong>"Enviar Anamnese"</strong> funciona perfeitamente aqui dentro.
+    </div>
+    <button onclick="document.getElementById('bannerInApp').remove()" style="background:#f4f4f1;color:#0b0c0e;border:none;padding:6px 12px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;flex-shrink:0;">OK</button>
+  `;
+  document.body.appendChild(banner);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+if (C_AN) fetch(APP_INBOX_URL + '?acao=marca&tr=' + C_AN, { cache: 'no-store' }).then(r => r.json()).then(j => {
+  if (j && j.ok && j.anam) anAplicar(j.anam);
+  if (j && j.ok && j.nome) { const p = String(j.coach || '').trim().split(/\s+/)[0]; let wa = String(j.wa || '').replace(/\D/g, ''); if (wa.length === 10 || wa.length === 11) wa = '55' + wa;
+    MK = { nome: String(j.nome).slice(0, 40), quem: p || 'A equipe', wa }; try { localStorage.setItem('anam_mk_' + C_AN, JSON.stringify(MK)); } catch (e) {} }
+  else if (j && j.erro) { MK = { nome: 'Link indisponível', quem: 'A equipe', wa: '' }; }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aplicarMarcaAnamnese); else aplicarMarcaAnamnese();
+}).catch(() => { if (document.readyState !== 'loading') aplicarMarcaAnamnese(); });
+} else {
+  init();
+}
+
+// PWA Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>

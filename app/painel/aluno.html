@@ -589,7 +589,7 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <script>
 'use strict';
 const VERSAO_AL = '2.19.1';
-const API = 'https://script.google.com/macros/s/AKfycbySZvMkRRn4x4WagqeLlU2m8urelZt2q_vnlHVDwHLYGnLgj891lNzCCE-AArD_MRBYFA/exec';
+const API = 'https://qhtewuqonbqzbuwbgxgz.supabase.co/functions/v1/aluno';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = {
@@ -616,7 +616,7 @@ function aviso(t, ms = 2600) { const el = $('st'); el.textContent = t; el.classL
 /* ---------- link e código ---------- */
 /* ---------- veio do endereço antigo (mgcoach.github.io): traz o que estava guardado no celular ---------- */
 /* treinador dono desta página: vem no link (#t=…&c=…) e fica guardado junto com ele. Sem "c", é a AnabTech */
-const C_URL = (() => { try { const c = new URLSearchParams(location.hash.slice(1)).get('c') || new URLSearchParams(location.search).get('c') || ''; return /^[a-z0-9]{4,12}$/.test(c) ? c : ''; } catch (e) { return ''; } })();
+const C_URL = (() => { try { const c = new URLSearchParams(location.hash.slice(1)).get('c') || new URLSearchParams(location.search).get('c') || ''; return /^[a-z0-9]{4,12}$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(c) ? c : ''; } catch (e) { return ''; } })();
 const hashT = t => (t ? '#t=' + t + (C_URL ? '&c=' + C_URL : '') : '');
 let MIGROU = false;
 let ABRIR_REL = /[#&]rel=1(?:&|$)/.test(location.hash);   /* link do relatório que o treinador mandou */

@@ -5176,7 +5176,7 @@ function testar() {
 }
 function blocoAnamnese() {
   if (IN_CLAUDE) return '';
-  if (!ehDono()) { const link = 'https://anabtech.github.io/anamnese/?c=' + treinadorId();
+  if (!ehDono()) { const link = 'https://seulogbook.github.io/anamnese/?c=' + treinadorId();
     return `<div class="block"><h3>Sua anamnese</h3><p>Mande este link para quem vai começar com você. A pessoa responde e já vira aluno aqui, com a ficha preenchida e uma sugestão de dieta para você revisar.</p>
       <div class="rows" style="margin-top:8px"><div class="r"><span>Link</span><b style="font-weight:500;user-select:all;word-break:break-all">${esc(link.replace('https://', ''))}</b></div></div>
       <div class="btns" style="margin-top:10px"><button class="btn btn-ink" type="button" data-act="copiarLinkAnamnese">Copiar o link</button><a class="btn btn-line" target="_blank" rel="noopener" href="${esc(link)}">Abrir</a></div></div>`; }
@@ -5194,7 +5194,7 @@ function blocoAnamnese() {
     <p class="note" style="margin-top:10px">Se a pessoa já for sua aluna (mesmo WhatsApp ou mesmo nome), a anamnese entra na ficha dela e atualiza peso, altura e idade, sem criar outro aluno.</p>
     <p class="note" style="margin-top:6px"><b>Já configurou antes?</b> Para atualizar o script, cole o código novo, salve e vá em Implantar → Gerenciar implantações → lápis → Versão: Nova versão → Implantar. O endereço continua o mesmo.</p></div>`;
 }
-ACT.copiarLinkAnamnese = async () => { const ok = await copiarTexto('https://anabtech.github.io/anamnese/?c=' + treinadorId()); toast(ok ? 'Link da anamnese copiado' : 'Não deu para copiar'); };
+ACT.copiarLinkAnamnese = async () => { const ok = await copiarTexto('https://seulogbook.github.io/anamnese/?c=' + treinadorId()); toast(ok ? 'Link da anamnese copiado' : 'Não deu para copiar'); };
 ACT.copiarAppsScript = async () => {
   const c = codigoAppsScript(SYNC.repo, SYNC.token);
   try { await navigator.clipboard.writeText(c); toast('Código copiado. Agora cole no Apps Script.'); }
@@ -5206,8 +5206,8 @@ ACT.copiarAppsScript = async () => {
    O app publica um retrato do protocolo em portal/<t>.json no repositório privado. O aluno lê e
    envia registros pelo Google Apps Script, que grava em portal-in/. Ao sincronizar, o app junta
    esses registros no aluno, apaga os arquivos e republica o retrato com o histórico atualizado. */
-const PORTAL_API = 'https://script.google.com/macros/s/AKfycbySZvMkRRn4x4WagqeLlU2m8urelZt2q_vnlHVDwHLYGnLgj891lNzCCE-AArD_MRBYFA/exec';
-const PORTAL_URL = 'https://anabtech.github.io/app/aluno.html';
+const PORTAL_API = 'https://qhtewuqonbqzbuwbgxgz.supabase.co/functions/v1/aluno';
+const PORTAL_URL = 'https://seulogbook.github.io/app/painel/aluno.html';
 SECS.push(['registros', 'Registros']);
 let PORTAL_IN = new Map(), PORTAL_SHA = new Map(), _portalBusy = false;
 let PORTAL_FEITO = new Set((() => { try { return JSON.parse(localStorage.getItem('anab.portalFeito') || '[]'); } catch (e) { return []; } })());   /* entradas do portal que já entraram neste aparelho */
@@ -5724,7 +5724,7 @@ ACT.revAbrir = el => { const a = ALUNOS.find(x => x.id === el.dataset.id); if (!
 ACT.revAgenda = async () => {
   const sx = revSexta(), d0 = (dObj(sx) < dObj(todayISO()) ? isoMenosDias(sx, -7) : sx).replace(/-/g, ''), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AnabTech//Consultoria//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', 'UID:anabtech-conferir-relatorios@anabtech', `DTSTAMP:${stamp}`, `DTSTART:${d0}T090000`, 'DURATION:PT30M', 'RRULE:FREQ=WEEKLY;BYDAY=FR',
-    `SUMMARY:${icsEsc('Conferir os relatórios dos alunos (' + marcaNome() + ')')}`, `DESCRIPTION:${icsEsc('Abra o app: a lista com todos os alunos ativos está em Hoje > Conferir os relatórios da semana.')}`, 'URL:https://anabtech.github.io/app/#revisao', 'TRANSP:TRANSPARENT',
+    `SUMMARY:${icsEsc('Conferir os relatórios dos alunos (' + marcaNome() + ')')}`, `DESCRIPTION:${icsEsc('Abra o app: a lista com todos os alunos ativos está em Hoje > Conferir os relatórios da semana.')}`, 'URL:https://seulogbook.github.io/app/painel/#revisao', 'TRANSP:TRANSPARENT',
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc('Conferir os relatórios dos alunos')}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].map(icsFold).join('\r\n') + '\r\n';
   if (await compartilharArquivo('conferir-relatorios-sexta.ics', ics, 'text/calendar', 'Lembrete toda sexta')) toast('Abra o arquivo para pôr na agenda');
 };
@@ -6567,7 +6567,7 @@ ACT.trocarPin = () => { const a = cur(); confirmar({ title: 'Trocar o código de
 ACT.ativarPortal = () => { const a = cur(); const at = a.portal.ativo;
   confirmar({ title: at ? 'Desativar a página?' : 'Reativar a página?', text: at ? 'O link para de abrir para o aluno. Os registros que ele já mandou continuam aqui.' : 'O mesmo link e o mesmo código voltam a funcionar.', ok: at ? 'Desativar' : 'Reativar', onOk: async () => {
     a.portal.ativo = !at; touch(a); await flush(); try { await publicarPortal(a); } catch (e) {} renderPane(); } }); };
-const GUIA_URL = 'https://anabtech.github.io/app/guia.html';
+const GUIA_URL = 'https://seulogbook.github.io/app/painel/guia.html';
 function mensagemPortal(a) {
   return `Fala, ${primeiroNome(a.dados.nome) || 'tudo bem'}! 💪
 
