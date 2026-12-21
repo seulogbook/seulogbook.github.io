@@ -13,7 +13,7 @@ if not exist "%ProgramFiles%\nodejs\node.exe" ( echo  ERRO: falta o Node.js. Rod
 if not exist "site\app\3d\fonte\blender\node_modules\playwright" ( echo  ERRO: falta o exportador. Rode antes "AnabTech - renderizar etapa.bat" uma vez. & pause & exit /b 1 )
 
 echo  Baixando o estudio do Seu Logbook...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; Invoke-WebRequest 'https://github.com/seulogbook/seulogbook.github.io/releases/download/estudio-3d/estudio-3d.zip' -OutFile estudio_sl.zip; if (Test-Path estudio_sl) { Remove-Item estudio_sl -Recurse -Force }; Expand-Archive estudio_sl.zip estudio_sl; Remove-Item estudio_sl.zip" >> "%LOG%" 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; Invoke-WebRequest 'https://seulogbook.github.io/estudio/estudio-3d.zip' -OutFile estudio_sl.zip; if (Test-Path estudio_sl) { Remove-Item estudio_sl -Recurse -Force }; Expand-Archive estudio_sl.zip estudio_sl; Remove-Item estudio_sl.zip" >> "%LOG%" 2>&1
 if not exist "estudio_sl\3d\fonte\blender\exporta.js" ( echo  ERRO: nao consegui baixar o estudio. Veja preparar_log.txt & pause & exit /b 1 )
 copy /y "estudio_sl\3d\fonte\blender\notebook\lote_sl.py" "%~dp0lote_sl.py" >nul
 if not exist "%~dp0fila_sl.txt" copy /y "estudio_sl\3d\fonte\blender\notebook\fila_sl.txt" "%~dp0fila_sl.txt" >nul
