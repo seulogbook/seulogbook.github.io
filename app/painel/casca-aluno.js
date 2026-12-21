@@ -26,6 +26,8 @@
     if (a === 'treino') {
       s = sessaoHoje();
       var desc = !s || /descanso/i.test(s);
+      var semPlano = false; try { semPlano = !diasDeTreino().length; } catch (e) {}
+      if (semPlano) return { m: hojeTxt(), t: (n ? 'Olá, ' + esc(n) + '.' : 'Olá.') + '<br><b>Seu treino chega em breve.</b>' };
       return { m: hojeTxt(), t: (n ? 'Bom treino, ' + esc(n) + '.' : 'Bom treino.') + '<br><b>' + (desc ? 'Hoje é descanso.' : 'Hoje é ' + esc(s) + '.') + '</b>' };
     }
     if (a === 'dieta') {
@@ -35,6 +37,7 @@
         return { m: (c.hoje ? 'Hoje' : 'Dia registrado') + ' · ' + pc + '% do plano', t: '<b>' + fmt(c.m[0]) + '</b> de ' + fmt(c.al[0]) + ' kcal.<br>' + (pc >= 95 ? 'Plano do dia cumprido.' : 'O plano vem primeiro.') };
       }
       var k = txt('#app .pg-d .alvo h1');
+      if (!D.querySelector('#app .pg-d article.ref') && !(parseFloat(String(k).replace(/\D+/g, '')) > 0)) return { m: 'Sua dieta', t: 'Sua dieta<br><b>chega em breve.</b>' };
       return { m: 'Hoje · meta do dia', t: (k ? '<b>' + esc(k) + '</b> no plano.' : '<b>Seu plano</b> do dia.') + '<br>Uma refeição de cada vez.' };
     }
     if (a === 'evolucao') return evoHeroi() || { m: 'Sua evolução', t: 'Cada registro<br><b>vira resultado.</b>' };
