@@ -88,12 +88,18 @@
   var luz = function () { return claro ? 'source-over' : 'lighter'; };
   /* área da cena: o alto da tela, ao lado do título (no celular, um pouco abaixo dele) */
   function area() {
+    var m = D.querySelector('#view .sx-meio');
+    if (m) {
+      var r = m.getBoundingClientRect();
+      return { cx: (r.left + r.width / 2) * dpr, cy: (r.top + r.height / 2) * dpr, R: Math.max(30, Math.min(r.height * 0.46, r.width * 0.4)) * dpr, meio: r };
+    }
     var larga = innerWidth >= 900, R = Math.min(W * (larga ? 0.12 : 0.24), Hh * (larga ? 0.12 : 0.1));
     return { cx: W * (larga ? 0.79 : 0.74), cy: Hh * (larga ? 0.2 : 0.15), R: R };
   }
 
   function constel(t, al) {
-    var A = area(), cx = A.cx, cy = A.cy, R = A.R * 1.25;
+    var A = area(), cx = A.cx, cy = A.cy, R = A.R * (A.meio ? 1 : 1.25);
+    if (cy + R * 1.5 < 0 || cy - R * 1.5 > Hh) return;
     halo(cx, cy, R * 1.9, 0.2 * al);
     g.globalCompositeOperation = luz();
     if (proprioFundo) { g.fillStyle = 'rgb(' + base + ')'; estrelas.forEach(function (s) { g.globalAlpha = (0.05 + s[2] * 0.25 * (0.6 + 0.4 * Math.sin(t + s[2] * 50))) * al; g.fillRect(s[0] * W, s[1] * Hh, dpr, dpr); }); }
@@ -112,13 +118,22 @@
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
   function atleta(t, al) {
-    var A = area(), topo = 64, base = innerHeight * 0.3;
+    var A = area();
+    if (A.meio) {
+      if (A.meio.bottom < -200 || A.meio.top > innerHeight + 200) return;
+      var esc0 = Math.max(0.9 * dpr, A.meio.height * dpr * 1.05 / 175);
+      atletaEm(t, al, A.cx, A.cy, esc0); return;
+    }
+    var topo = 64, base = innerHeight * 0.3;
     try {
       var hb = D.querySelector('header.bar'), sn = D.querySelector('#view .subnav');
       if (hb) topo = hb.getBoundingClientRect().bottom + 8;
       if (sn) { var r = sn.getBoundingClientRect(); base = Math.max(topo + 120, r.top - 6); }
     } catch (e) {}
     var alto = Math.max(base - topo, innerHeight * 0.4) * dpr, esc = Math.max(0.9 * dpr, alto / 180), fy = topo * dpr + 90 * esc, cx = A.cx;
+    atletaEm(t, al, cx, fy, esc);
+  }
+  function atletaEm(t, al, cx, fy, esc) {
     halo(cx, fy - 30 * esc, 130 * esc, 0.3 * al);
     var ang = Math.sin(t * 0.3) * 0.75 + 0.3, ca = Math.cos(ang), sa = Math.sin(ang), scanY = ((t * 30) % 176) - 86;
     g.globalCompositeOperation = luz(); g.fillStyle = 'rgb(' + base + ')';

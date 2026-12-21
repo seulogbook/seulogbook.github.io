@@ -20,6 +20,8 @@
         <div class="r"><span>Última sincronização</span><b>${quando(SYNC && SYNC.last)}</b></div></div>
       <div class="btns" style="margin-top:10px"><button class="btn btn-ink" type="button" data-act="syncAgora">Sincronizar agora</button><button class="btn btn-line" type="button" onclick="SL_sair()">Sair da conta</button></div></div>`;
   };
+  /* o servidor agora é o do Seu Logbook: nada de "atualize o script do Google" */
+  try { blocoScript = function () { return ''; }; precisaScript = function () { return false; }; } catch (e) {}
   /* primeira abertura neste aparelho: busca o que já está na conta */
   setTimeout(() => { try { sincronizar(); } catch (e) {} }, 600);
 })();
