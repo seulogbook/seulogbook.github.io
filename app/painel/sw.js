@@ -8,7 +8,7 @@ const GL = ['./glass.css?v=12', './glass.js?v=8', './cartao.js?v=4']; // visual 
 const TEC_JS = './tec.js?v=2'; // técnicas de treino, usado pelos dois apps: a versão no endereço evita juntar página nova com arquivo velho
 // 2.21: métodos, periodização e testes (usados pelos dois apps) e as telas novas de cada um
 const PLUS_JS = ['./metodos.js?v=1', './period.js?v=1', './plus.css?v=2'];
-const DO_COACH = ['./', './index.html', './manifest.json', TEC_JS, './plus.js?v=1', ...PLUS_JS, ...GL], DO_ALUNO = ['./aluno.html', './guia.html', './novidades.json', TEC_JS, './cardio.js?v=1', './aluno-plus.js?v=1', ...PLUS_JS, ...GL];
+const DO_COACH = ['./', './index.html', './manifest.json', TEC_JS, './plus.js?v=1', ...PLUS_JS, ...GL], DO_ALUNO = ['./aluno.html', './guia.html', './novidades.json', TEC_JS, './cardio.js?v=1', './aluno-plus.js?v=2', ...PLUS_JS, ...GL];
 // Quem instala decide o que guardar: a página do aluno não precisa baixar o app do treinador, e vice-versa.
 self.addEventListener('install', e => { e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cl => {
   const aluno = cl.some(c => /\/(aluno|guia)\.html/.test(c.url)), coach = cl.some(c => !/\/(aluno|guia)\.html/.test(c.url)) || !cl.length;
