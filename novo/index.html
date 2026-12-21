@@ -171,6 +171,13 @@ section{position:relative}
 .bc.claro p{color:#4a4f5c}
 .bc.claro .big{font-size:64px;font-weight:300;letter-spacing:-.06em;line-height:1}
 .bc canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ia-alvo{flex:1;min-height:230px}
+.mini-rel{border-radius:18px;padding:14px 16px;background:#0c1020;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.mini-rel small{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--luz)}
+.mini-rel b{display:block;font-size:18px;font-weight:650;letter-spacing:-.03em;margin-top:6px}
+.mini-rel div{display:flex;gap:18px;margin-top:10px}
+.mini-rel span{font-size:12px;color:var(--mut2)}
+.mini-rel strong{display:block;font-size:22px;font-weight:300;color:var(--ink);letter-spacing:-.04em}
 .bc .sobre{position:relative;z-index:1}
 .anel{position:relative;width:132px;height:132px;margin:auto}
 .anel svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -260,6 +267,15 @@ section{position:relative}
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--edge);margin-top:34px}
 .seg button{height:42px;padding:0 18px;border-radius:999px;font-size:14.5px;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--ink);color:#05060a;font-weight:600}
+.versoes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:38px;text-align:left}
+.versoes button{text-align:left;padding:22px 22px 20px;border-radius:24px;box-shadow:inset 0 0 0 1px var(--edge2);background:rgba(255,255,255,.03);transition:background .3s,box-shadow .3s}
+.versoes button[aria-pressed=true]{background:linear-gradient(180deg,rgba(143,166,255,.2),rgba(143,166,255,.05));box-shadow:inset 0 0 0 2px var(--luz)}
+.versoes small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--luz)}
+.versoes b{display:block;font-size:28px;font-weight:600;letter-spacing:-.04em;margin-top:8px}
+.versoes span{display:block;font-size:14.5px;color:var(--mut);margin-top:4px}
+.versoes em{display:block;font-style:normal;font-size:14px;color:var(--mut2);margin-top:14px}
+.versoes strong{font-size:22px;color:var(--ink);font-weight:600}
+@media (max-width:760px){.versoes{grid-template-columns:1fr}.versoes button{padding:16px 18px}.versoes b{font-size:23px}}
 .planos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
 .pl{position:relative;padding:28px 26px 24px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px var(--edge);display:flex;flex-direction:column}
 .pl.dest{background:linear-gradient(180deg,rgba(143,166,255,.16),rgba(143,166,255,.03));box-shadow:inset 0 0 0 1px rgba(143,166,255,.5),0 40px 90px -40px rgba(143,166,255,.6)}
@@ -323,9 +339,9 @@ footer nav a:hover{color:#fff}
  <canvas id="cenaHeroi" aria-hidden="true"></canvas>
  <div class="wrap h-in">
   <div>
-   <span class="pilula"><i></i>Consultoria on-line · com a sua marca</span>
+   <span class="pilula"><i></i>Para consultorias, treinadores e nutricionistas</span>
    <h1>O app da sua consultoria. <b class="furta">Com a sua marca.</b></h1>
-   <p class="lead">Treino, dieta, evolução e o relatório da semana num app só. Seu aluno registra cada série e cada refeição. Você enxerga tudo, ajusta e responde, sem planilha, PDF ou print.</p>
+   <p class="lead">Treino, dieta, evolução e o relatório da semana num app só. Seu aluno registra cada série e cada refeição. Você enxerga tudo, ajusta e responde, sem planilha, PDF ou print. Na versão completa, só treino ou só nutrição.</p>
    <div class="ctas"><a class="btn btn-w" href="#planos">Ver planos e preços</a><a class="btn btn-g" href="#painel">Conhecer o app ↓</a></div>
   </div>
   <div class="h-lado">
@@ -394,7 +410,8 @@ footer nav a:hover{color:#fff}
    <article class="bc b2x2" data-r id="bcIa">
     <canvas data-cena="nucleo" aria-hidden="true"></canvas>
     <div class="sobre"><span class="eb">IA no prato</span><h3>Comeu outra coisa? <br>Uma foto resolve.</h3><p>O aluno fotografa o prato, descreve ou mostra o rótulo. A IA separa os itens e calcula calorias e macros. Ele confere e salva.</p></div>
-    <div class="sobre rod"><div class="mac"><div><b>563</b>kcal</div><div><b>41 g</b>proteína</div><div><b>58 g</b>carbo</div><div><b>17 g</b>gordura</div></div></div>
+    <div class="ia-alvo" aria-hidden="true"></div>
+    <div class="sobre"><div class="mac"><div><b>563</b>kcal</div><div><b>41 g</b>proteína</div><div><b>58 g</b>carbo</div><div><b>17 g</b>gordura</div></div></div>
    </article>
    <article class="bc claro" data-r><span class="eb" style="color:#3a48c8">Exercícios em 3D</span><div class="big">200+</div><p>com as fases do movimento, os ângulos e os músculos que trabalham.</p></article>
    <article class="bc br2 postura" data-r><span class="eb">Avaliação postural</span><h3>17 pontos e a linha de prumo.</h3><p>Fotos de frente e de lado. O app marca os pontos e mostra os desvios.</p>
@@ -402,7 +419,7 @@ footer nav a:hover{color:#fff}
      <circle cx="100" cy="34" r="3.5"/><circle cx="70" cy="70" r="3.5"/><circle cx="131" cy="73" r="3.5"/><circle cx="60" cy="130" r="3"/><circle cx="142" cy="128" r="3"/><circle cx="84" cy="140" r="3.5"/><circle cx="118" cy="142" r="3.5"/><circle cx="80" cy="196" r="3"/><circle cx="122" cy="198" r="3"/><circle cx="78" cy="250" r="3"/><circle cx="126" cy="250" r="3"/></g>
      <line x1="70" y1="70" x2="131" y2="73" stroke="#ffd58a" stroke-width="1.5"/><line x1="84" y1="140" x2="118" y2="142" stroke="#ffd58a" stroke-width="1.5"/><text x="140" y="66" fill="#ffd58a" font-size="10" font-family="JetBrains Mono">+3°</text></svg>
    </article>
-   <article class="bc" data-r><span class="eb">Relatório de sexta</span><h3>A semana numa imagem.</h3><p>Veredito, números e o que ajustar. Vai pelo WhatsApp com o seu recado.</p><div class="rod"><img src="/img/n/c-rel.jpg" alt="" loading="lazy" style="border-radius:14px;height:120px;width:100%;object-fit:cover;object-position:0 18%;opacity:.9"></div></article>
+   <article class="bc" data-r><span class="eb">Relatório de sexta</span><h3>A semana numa imagem.</h3><p>Veredito, números e o que ajustar. Vai pelo WhatsApp com o seu recado.</p><div class="rod"><div class="mini-rel" aria-hidden="true"><small>RELATÓRIO DE 7 DIAS</small><b>Semana muito boa, Lucas.</b><div><span><strong>5/5</strong>treinos</span><span><strong>92%</strong>dieta</span><span><strong>3</strong>recordes</span></div></div></div></article>
    <article class="bc b2" data-r id="bcPer"><span class="eb">Periodização</span><h3>24 semanas, planejadas.</h3><p>Mesociclos, semanas de base, choque e regenerativa, e a meta de carga de cada exercício.</p>
     <div class="barras" aria-hidden="true"></div><div class="leg"><span><i></i>Base</span><span><i style="background:#ff9fb1"></i>Choque</span><span><i style="background:#7fe3b0"></i>Regenerativa</span></div></article>
    <article class="bc exec" data-r><span class="eb">Análise de execução</span><h3>Ângulos do vídeo.</h3><p>Pontos do corpo no vídeo do aluno e relatório técnico em PDF.</p>
@@ -449,9 +466,13 @@ footer nav a:hover{color:#fff}
 <section id="planos" class="sec" style="padding-top:0">
  <div class="wrap" style="text-align:center">
   <span class="eb" data-r>Planos</span>
-  <h2 data-r style="margin-top:22px">Pague pelo que <b>você usa.</b></h2>
-  <p class="lead" data-r style="margin:22px auto 0">Escolha o formato da sua consultoria e a quantidade de alunos. O app mostra só o que o seu plano cobre.</p>
-  <div class="seg" role="group" aria-label="Formato do plano"><button aria-pressed="true" data-t="completa">Consultoria completa</button><button aria-pressed="false" data-t="treino">Só treino</button><button aria-pressed="false" data-t="nutricao">Só nutrição</button></div>
+  <h2 data-r style="margin-top:22px">Três versões. <b>Escolha a sua.</b></h2>
+  <p class="lead" data-r style="margin:22px auto 0">Uma para a consultoria on-line completa, uma só para treinadores e uma só para nutricionistas. O app mostra só o que a sua versão cobre.</p>
+  <div class="versoes" role="group" aria-label="Versão do plano">
+   <button type="button" aria-pressed="true" data-t="completa"><small>CONSULTORIA ON-LINE</small><b>Completa</b><span>Treino e dieta, para equipes e consultorias</span><em>a partir de <strong>R$ 40</strong>/mês</em></button>
+   <button type="button" aria-pressed="false" data-t="treino"><small>PARA TREINADORES</small><b>Só treino</b><span>Treino, periodização e avaliações</span><em>a partir de <strong>R$ 15</strong>/mês</em></button>
+   <button type="button" aria-pressed="false" data-t="nutricao"><small>PARA NUTRICIONISTAS</small><b>Só nutrição</b><span>Dieta, IA no prato e antropometria</span><em>a partir de <strong>R$ 15</strong>/mês</em></button>
+  </div>
   <div class="planos" id="planosG" style="text-align:left"></div>
   <p class="pl-rod">Valores mensais. Cobrança por Pix, boleto ou cartão. Seus alunos pagam você direto, pelo seu Pix.</p>
  </div>
@@ -473,7 +494,7 @@ footer nav a:hover{color:#fff}
    <details><summary>Meu aluno precisa baixar alguma coisa?</summary><p>Não. Ele abre o seu link no celular e coloca o app na tela inicial, como um aplicativo. Funciona sem internet na academia e sincroniza quando a conexão volta. As versões para App Store e Google Play estão a caminho.</p></details>
    <details><summary>Meus alunos vão ver o nome Seu Logbook?</summary><p>Não. O app do aluno abre com o nome da sua consultoria, e o ícone na tela inicial leva a sua inicial.</p></details>
    <details><summary>Serve para nutricionista?</summary><p>Sim. A parte de dieta tem refeições com substituições, ciclo de carboidrato, divisão de calorias, banco de alimentos e o registro do que o aluno comeu, inclusive o que saiu do plano, com a IA estimando calorias e macros por texto ou foto. O plano “Só nutrição” mostra só essa parte.</p></details>
-   <details><summary>Quanto custa?</summary><p>Consultoria completa: R$ 40 até 25 alunos, R$ 70 até 50 e R$ 100 sem limite. Só treino ou só nutrição: R$ 15 até 7 alunos, R$ 30 até 20 e R$ 55 sem limite. Valores mensais, e você começa com 14 dias grátis.</p></details>
+   <details><summary>Quanto custa?</summary><p>São três versões. Consultoria on-line completa: R$ 40 até 25 alunos, R$ 70 até 50 e R$ 100 sem limite. Só para treinadores (só treino) e só para nutricionistas (só nutrição): R$ 15 até 7 alunos, R$ 30 até 20 e R$ 55 sem limite. Valores mensais, e você começa com 14 dias grátis.</p></details>
    <details><summary>Dá para trabalhar em equipe?</summary><p>Dá. Você chama quem ajuda na consultoria por um link. A pessoa entra com a conta dela e vê e edita os seus alunos, sem acesso à sua assinatura.</p></details>
    <details><summary>Funciona para treino presencial?</summary><p>Sim. Você separa os alunos on-line dos presenciais e, no presencial, anota a carga proposta e a carga feita, com observações e relatório da sessão.</p></details>
    <details><summary>Como o aluno me paga?</summary><p>Direto para você, pelo seu Pix. O app avisa os vencimentos e monta a mensagem de cobrança no WhatsApp. O Seu Logbook não fica com nenhuma parte.</p></details>
@@ -580,7 +601,7 @@ const Cena = (() => {
       g.globalCompositeOperation = 'source-over';
     }
     function nucleo(t) {
-      const k = Math.min(W, H) / 420, cx = W * .62, cy = H * .62, esc = 1 * k, rgb = '143,166,255', base = '150,168,225';
+      const al = cv.parentNode.querySelector('.ia-alvo'), A = cv.getBoundingClientRect(), B = al ? al.getBoundingClientRect() : A, bw = B.width * dpr, bh = B.height * dpr, k = Math.min(bw / 420, bh / 230), cx = (B.left - A.left) * dpr + bw * .5, cy = (B.top - A.top) * dpr + bh * .5, esc = .95 * k, rgb = '143,166,255', base = '150,168,225';
       halo(cx, cy, Math.max(W, H) * .6, .3, rgb); g.globalCompositeOperation = 'lighter';
       const ry = t * .25, cr = Math.cos(ry), sr = Math.sin(ry), fill = .72;
       for (let pass = 0; pass < 2; pass++) { g.fillStyle = pass ? `rgb(${rgb})` : `rgb(${base})`;
@@ -694,12 +715,12 @@ $('#d3b').addEventListener('click', abre3d);
 $$('#d3c button').forEach(b => b.addEventListener('click', () => { d3 = b.dataset.ex; $$('#d3c button').forEach(x => x.classList.toggle('on', x === b)); abre3d(); }));
 
 /* planos */
-const PL = { completa: ['Consultoria completa', 'Treino, periodização, dieta e acompanhamento', [[25, 40], [50, 70], [0, 100]]], treino: ['Só treino', 'Anamnese, avaliações, treino e periodização', [[7, 15], [20, 30], [0, 55]]], nutricao: ['Só nutrição', 'Anamnese, dieta, antropometria e registro', [[7, 15], [20, 30], [0, 55]]] };
+const PL = { completa: ['Consultoria completa', 'Treino, periodização, dieta e acompanhamento', [[25, 40], [50, 70], [0, 100]]], treino: ['Só treino · treinadores', 'Anamnese, avaliações, treino e periodização', [[7, 15], [20, 30], [0, 55]]], nutricao: ['Só nutrição · nutricionistas', 'Anamnese, dieta, antropometria e registro', [[7, 15], [20, 30], [0, 55]]] };
 const ITENS = { completa: ['Tudo de treino e de dieta', 'App do aluno com a sua marca', 'Relatório da semana e avisos', 'Equipe e financeiro'], treino: ['Treino, métodos e 3D', 'Periodização de 24 semanas', 'Postura, execução e testes', 'Feedback e relatório'], nutricao: ['Dieta com trocas e ciclo de carbo', 'IA no prato para o aluno', 'Avaliação antropométrica', 'Feedback e relatório'] };
-const pintaPl = t => { const p = PL[t]; $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+const pintaPl = t => { const p = PL[t]; $$('.versoes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
   $('#planosG').innerHTML = p[2].map(([lim, preco], i) => { const faixa = lim ? `Até ${lim} alunos` : 'Alunos sem limite', dest = i === 1;
     return `<div class="pl${dest ? ' dest' : ''}">${dest ? '<span class="top">MAIS ESCOLHIDO</span>' : ''}<span class="faixa">${faixa}</span><h3>${p[0]}</h3><div class="preco"><b>R$ ${preco}</b><span>/mês</span></div><ul>${ITENS[t].map(x => `<li>${x}</li>`).join('')}<li>14 dias grátis</li></ul><a class="btn ${dest ? 'btn-w' : 'btn-g'}" target="_blank" rel="noopener" href="${ZAP + encodeURIComponent(`Olá! Sou profissional e quero o plano ${p[0]} · ${faixa} do Seu Logbook.`)}">Quero esse plano</a></div>`; }).join(''); };
-$$('.seg button').forEach(b => b.onclick = () => pintaPl(b.dataset.t)); pintaPl('completa');
+$$('.versoes button').forEach(b => b.onclick = () => pintaPl(b.dataset.t)); pintaPl('completa');
 
 /* números */
 const nio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const n = +e.target.dataset.n; conta(e.target, n, n >= 200 ? '+' : ''); nio.unobserve(e.target); } }), { threshold: .6 });
