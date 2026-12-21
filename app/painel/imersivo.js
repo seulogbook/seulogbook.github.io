@@ -112,14 +112,20 @@
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
   function atleta(t, al) {
-    var A = area(), esc = Math.max(1.1 * dpr, A.R * 2.1 / 175), cx = A.cx, fy = A.cy + 82 * esc;
-    halo(cx, A.cy, A.R * 2.2, 0.26 * al);
+    var A = area(), topo = 64, base = innerHeight * 0.3;
+    try {
+      var hb = D.querySelector('header.bar'), sn = D.querySelector('#view .subnav');
+      if (hb) topo = hb.getBoundingClientRect().bottom + 8;
+      if (sn) { var r = sn.getBoundingClientRect(); base = Math.max(topo + 120, r.top - 6); }
+    } catch (e) {}
+    var alto = Math.min(base - topo, innerHeight * 0.42) * dpr, esc = Math.max(0.9 * dpr, alto / 180), fy = base * dpr - 8 * esc, cx = A.cx;
+    halo(cx, fy - 90 * esc, 120 * esc, 0.3 * al);
     var ang = Math.sin(t * 0.3) * 0.75 + 0.3, ca = Math.cos(ang), sa = Math.sin(ang), scanY = ((t * 30) % 176) - 86;
     g.globalCompositeOperation = luz(); g.fillStyle = 'rgb(' + base + ')';
-    var sz = esc / 5.4, r0 = 2.6 * sz;
+    var sz = Math.max(0.55 * dpr, esc / 4.2), r0 = 2.6 * sz;
     for (var i = 0; i < NP; i++) {
       var x = PX[i] * ca + PZ[i] * sa, z = -PX[i] * sa + PZ[i] * ca, f = 420 / (420 - z), d = (z + 22) / 44;
-      var a = 0.3 + d * 0.55; a = a < 0.15 ? 0.15 : a > 1 ? 1 : a; a *= (0.7 + 0.3 * Math.sin(t * 2.2 + PK[i])) * (claro ? 0.5 : 0.62) * al;
+      var a = 0.3 + d * 0.55; a = a < 0.15 ? 0.15 : a > 1 ? 1 : a; a *= (0.7 + 0.3 * Math.sin(t * 2.2 + PK[i])) * (claro ? 0.6 : 0.9) * al;
       g.globalAlpha = a; var r = r0 * (0.65 + d * 0.6);
       g.fillRect(cx + x * esc * f - r / 2, fy - PY[i] * esc * f - r / 2, r, r);
     }
