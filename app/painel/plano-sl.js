@@ -82,6 +82,15 @@
     };
   }
 
+  /* a página do aluno leva o formato do plano: o app do aluno mostra só o que o plano cobre */
+  var mp0 = window.montarPortal;
+  if (typeof mp0 === 'function') {
+    window.montarPortal = function () {
+      var r = mp0.apply(this, arguments), por = function (o) { if (o && o.ativo) o.tipoPlano = efetivo().tipo; return o; };
+      return r && typeof r.then === 'function' ? r.then(por) : por(r);
+    };
+  }
+
   aplicar();
   window.addEventListener('sl-plano', function () { aplicar(); try { render(); } catch (e) {} });
 })();

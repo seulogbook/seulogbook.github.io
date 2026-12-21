@@ -70,3 +70,22 @@ html.sxa.sxa #app .day{border-radius:16px;background:var(--sx-card);box-shadow:i
 /* rótulos em mono */
 html.sxa.sxa #app :is(.grp,.ev-s small,.nv-d){font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sx-mut)}
 html.sxa #app :focus-visible{outline:2px solid var(--im-luz);outline-offset:2px}
+
+/* painel do treino na abertura: anéis de séries, refeições e água + botão do treino de hoje */
+.sx-painel{border-radius:28px;padding:16px;margin:0 0 12px;background:var(--sx-glass);box-shadow:inset 0 1px 0 var(--sx-edge),inset 0 0 0 1px var(--sx-edge),0 30px 60px -24px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3)}
+.sx-aneis{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.sx-anel{display:flex;align-items:center;gap:9px;text-align:left;min-height:46px;color:var(--sx-ink);background:none;border:0;padding:0}
+.sx-anel svg{flex:none}.sx-anel .tr{stroke:var(--sx-edge2);opacity:.6}
+.sx-anel b{display:block;font-size:16px;font-weight:500}.sx-anel small{display:block;font-size:11.5px;color:var(--sx-mut)}
+.sx-cta{width:100%;height:54px;border-radius:27px;background:var(--sx-cta);color:var(--sx-cta-ink);display:flex;align-items:center;justify-content:space-between;padding:0 7px 0 22px;font-weight:600;font-size:16px;border:0;transition:transform .12s}
+.sx-cta:active{transform:scale(.98)}
+.sx-cta span{width:40px;height:40px;border-radius:50%;background:var(--sx-cta-ink);color:var(--sx-cta);display:grid;place-items:center}
+.sx-cta.lin{background:transparent;color:var(--sx-ink);box-shadow:inset 0 0 0 1px var(--sx-edge2);justify-content:center}
+.sx-heroi .sx-meio{margin-bottom:6px}
+/* Primeiros passos recolhido numa linha */
+html.sxa.sxa #ppAv .pp:not(.aberto) ol{display:none}
+html.sxa.sxa #ppAv .pp-h{cursor:pointer;min-height:44px;align-items:center}
+html.sxa.sxa #ppAv .pp-h b::after{content:'';display:inline-block;width:7px;height:7px;margin-left:10px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-3px);opacity:.7;transition:transform .2s}
+html.sxa.sxa #ppAv .pp.aberto .pp-h b::after{transform:rotate(-135deg) translateY(-1px)}
+html.sxa.sxa #ppAv .pp{padding-top:6px;padding-bottom:6px}
+html.sxa label[hidden]{display:none!important}
