@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060b">
+<meta name="robots" content="noindex">
+<title>Administração · Seu Logbook</title>
+<link rel="icon" href="../icone.png">
+<style>
+@font-face{font-family:'Inter Tight';src:url(../../fonts/inter-tight-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(../../fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap}
+:root{--luz:#8fa6ff;--ink:#f2f4f8;--mut:rgba(242,244,248,.74);--glass:rgba(16,19,30,.72);--fill:rgba(255,255,255,.07);--edge:rgba(255,255,255,.13);--edge2:rgba(255,255,255,.28);--erro:#ff8f9c;--ok:#7fe3b0;--am:#ffd58a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:#04060b;color:var(--ink);font:16px/1.45 'Inter Tight',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 16px calc(max(8px,env(safe-area-inset-bottom),var(--sl-inf,0px)) + 28px)}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.marca{display:flex;align-items:center;gap:12px;text-decoration:none}
+.marca img{width:40px;height:40px;border-radius:11px;box-shadow:0 0 34px -6px rgba(91,99,255,.55)}
+.marca span{font-size:21px;letter-spacing:-.04em;color:#8a8d97;font-weight:500}.marca b{color:#fff;font-weight:600}
+.voltar{color:var(--mut);font-size:14px;text-decoration:none;padding:10px 4px}.voltar:hover{color:var(--ink)}
+.cartao{border-radius:28px;padding:22px 20px;background:var(--glass);box-shadow:inset 0 1px 0 var(--edge),inset 0 0 0 1px var(--edge),0 40px 80px -30px rgba(0,0,0,.8);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3)}
+.cartao+.cartao{margin-top:14px}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--luz)}
+h1{margin:6px 0 0;font-size:32px;line-height:1.05;font-weight:300;letter-spacing:-.04em}h1 b{font-weight:600}
+h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.02em}
+.sub{margin:8px 0 0;color:var(--mut);font-size:15px}
+.abas{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);margin:18px 0 0}
+.abas button{flex:1;height:42px;border-radius:999px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}
+.abas button[aria-selected=true]{background:var(--ink);color:#05060a;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.kpi{border-radius:18px;padding:12px 12px 10px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.kpi b{display:block;font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.kpi span{font-size:12.5px;color:var(--mut)}
+.kpi[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--luz)}
+.busca{margin-top:14px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+input[type=email],input[type=text],input[type=search],input[type=date],input[type=number],select{width:100%;height:50px;border:0;border-radius:16px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);padding:0 14px;font:inherit;font-size:16px;color:var(--ink);outline:none;appearance:none}
+select option{color:#0b0d12}
+input:focus,select:focus{box-shadow:inset 0 0 0 2px var(--luz)}
+input::placeholder{color:rgba(242,244,248,.5)}
+.lista{list-style:none;margin:12px 0 0;padding:0}
+.cli{padding:14px 0;border-top:1px solid var(--edge)}
+.cli-a{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cli-n{font-weight:600;font-size:16px;letter-spacing:-.01em}
+.cli-e{font-size:13.5px;color:var(--mut);overflow-wrap:anywhere}
+.pill{flex:none;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);white-space:nowrap}
+.pill.ok{color:var(--ok);box-shadow:inset 0 0 0 1px rgba(127,227,176,.45)}
+.pill.te{color:var(--luz);box-shadow:inset 0 0 0 1px rgba(143,166,255,.5)}
+.pill.co{color:var(--am);box-shadow:inset 0 0 0 1px rgba(255,213,138,.45)}
+.pill.in{color:var(--erro);box-shadow:inset 0 0 0 1px rgba(255,143,156,.45)}
+.cli-d{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13.5px;color:var(--mut)}
+.cli-d b{color:var(--ink);font-weight:600}
+.vazio{padding:18px 0 4px;color:var(--mut);font-size:14.5px;border-top:1px solid var(--edge);margin-top:12px}
+form{display:grid;gap:12px;margin-top:14px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dica{font-size:12.5px;color:var(--mut);margin-top:6px}
+.cta{height:52px;border-radius:26px;border:0;background:var(--ink);color:#05060a;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:transform .12s,opacity .2s}
+.cta:active{transform:scale(.98)}.cta[disabled]{opacity:.55;cursor:wait}
+.sec{height:40px;padding:0 14px;border-radius:20px;border:0;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2);font:inherit;font-size:14px;cursor:pointer}
+.sec.perigo{color:var(--erro);box-shadow:inset 0 0 0 1px rgba(255,143,156,.45)}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.novo{margin-top:14px;border-radius:18px;padding:14px;background:rgba(143,166,255,.1);box-shadow:inset 0 0 0 1px rgba(143,166,255,.4)}
+.novo code{display:block;margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:13px;overflow-wrap:anywhere;color:var(--ink)}
+.msg{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;display:none;margin-top:12px}
+.msg.on{display:block}.msg.erro{background:rgba(255,120,140,.12);box-shadow:inset 0 0 0 1px rgba(255,143,156,.5);color:#ffd2d8}.msg.ok{background:rgba(110,220,170,.1);box-shadow:inset 0 0 0 1px rgba(127,227,176,.45);color:#d4f7e5}
+.carregando{color:var(--mut);font-size:14.5px;padding:14px 0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--luz);outline-offset:2px}
+h1:focus,h2:focus{outline:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}.duas{grid-template-columns:1fr}h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cena" aria-hidden="true"></canvas>
+<main>
+ <div class="topo">
+  <a class="marca" href="../" aria-label="Seu Logbook, voltar para a conta"><img src="../icone.png" alt=""><span><b>Seu</b>Logbook</span></a>
+  <a class="voltar" href="../">← Minha conta</a>
+ </div>
+
+ <section class="cartao" id="vNega" hidden>
+  <div class="mono">Administração</div>
+  <h1>Área <b>restrita.</b></h1>
+  <p class="sub" id="negaTxt">Esta área é só para administradores do Seu Logbook.</p>
+ </section>
+
+ <div id="vAdm" hidden>
+ <section class="cartao">
+  <div class="mono">Administração</div>
+  <h1 id="tAdm" tabindex="-1">Painel do <b>Seu Logbook.</b></h1>
+  <p class="sub">Contas dos profissionais, convites de uso grátis e quem administra. Os dados dos alunos de cada consultoria não aparecem aqui.</p>
+  <div class="abas" role="tablist" aria-label="Seções">
+   <button role="tab" id="aCli" aria-selected="true" aria-controls="pCli">Clientes</button>
+   <button role="tab" id="aCon" aria-selected="false" aria-controls="pCon" tabindex="-1">Convites</button>
+   <button role="tab" id="aAdm" aria-selected="false" aria-controls="pAdm" tabindex="-1">Admins</button>
+  </div>
+ </section>
+
+ <section class="cartao" id="pCli" role="tabpanel" aria-labelledby="aCli">
+  <h2>Clientes</h2>
+  <div class="kpis" role="group" aria-label="Filtrar clientes">
+   <button class="kpi" data-f="todos" aria-pressed="true"><b id="kTodos">–</b><span>Todos</span></button>
+   <button class="kpi" data-f="ativos" aria-pressed="false"><b id="kAtivos">–</b><span>Ativos</span></button>
+   <button class="kpi" data-f="cortesia" aria-pressed="false"><b id="kCortesia">–</b><span>Teste e cortesia</span></button>
+   <button class="kpi" data-f="inativos" aria-pressed="false"><b id="kInativos">–</b><span>Inativos</span></button>
+  </div>
+  <div class="busca"><label for="busca" class="vh">Buscar cliente</label><input type="search" id="busca" placeholder="Buscar por nome, consultoria ou e-mail" autocomplete="off"></div>
+  <div class="carregando" id="cliCarregando">Carregando…</div>
+  <ul class="lista" id="cliLista" aria-live="polite"></ul>
+  <div class="msg" id="mCli" role="alert"></div>
+ </section>
+
+ <section class="cartao" id="pCon" role="tabpanel" aria-labelledby="aCon" hidden>
+  <h2>Convites de uso grátis</h2>
+  <p class="sub">Quem abrir o link cria a conta (ou entra na que já tem) e usa o app de graça até a data escolhida. Depois disso, a conta passa a pedir assinatura.</p>
+  <form id="fCon" novalidate>
+   <div class="duas">
+    <div><label for="cAte">Grátis até</label><input type="date" id="cAte" required></div>
+    <div><label for="cUsos">Quantas pessoas podem usar</label><input type="number" id="cUsos" min="1" max="1000" value="1" inputmode="numeric"></div>
+   </div>
+   <div><label for="cPlano">Formato liberado</label><select id="cPlano"><option value="">O que a pessoa escolher</option><option value="completa-25">Consultoria completa · até 25 alunos</option><option value="completa-50">Consultoria completa · até 50 alunos</option><option value="completa-ilimitado">Consultoria completa · ilimitado</option><option value="treino-7">Só treino · até 7 alunos</option><option value="treino-20">Só treino · até 20 alunos</option><option value="treino-ilimitado">Só treino · ilimitado</option><option value="nutricao-7">Só nutrição · até 7 alunos</option><option value="nutricao-20">Só nutrição · até 20 alunos</option><option value="nutricao-ilimitado">Só nutrição · ilimitado</option></select></div>
+   <div><label for="cNota">Para quem é (só você vê)</label><input type="text" id="cNota" maxlength="120" placeholder="Ex.: Lucas, parceria" autocomplete="off"></div>
+   <button class="cta" type="submit">Criar convite</button>
+  </form>
+  <div class="novo" id="novo" hidden>
+   <div class="mono">Link do convite</div>
+   <code id="novoLink"></code>
+   <div class="acoes"><button class="sec" type="button" id="novoCopiar">Copiar link</button><button class="sec" type="button" id="novoEnviar" hidden>Enviar…</button></div>
+  </div>
+  <div class="msg" id="mCon" role="alert"></div>
+  <ul class="lista" id="conLista"></ul>
+ </section>
+
+ <section class="cartao" id="pAdm" role="tabpanel" aria-labelledby="aAdm" hidden>
+  <h2>Administradores</h2>
+  <p class="sub">Quem é administrador vê esta área. Cada um continua com a própria consultoria normalmente.</p>
+  <ul class="lista" id="admLista"></ul>
+  <form id="fAdm" novalidate>
+   <div><label for="admEmail">E-mail de quem vai ser administrador</label><input type="email" id="admEmail" autocomplete="off" inputmode="email" aria-describedby="admDica"><div class="dica" id="admDica">A pessoa precisa já ter uma conta no Seu Logbook com esse e-mail.</div></div>
+   <button class="cta" type="submit">Tornar administrador</button>
+  </form>
+  <div class="msg" id="mAdm" role="alert"></div>
+ </section>
+ </div>
+</main>
+
+<script src="../supabase.js"></script>
+<script>
+{
+const URL_SB = 'https://qhtewuqonbqzbuwbgxgz.supabase.co';
+const CHAVE_PUBLICA = 'sb_publishable_0hY5tbdjpAtFvuPHhGOsuQ_ySBGCR-5';
+const sb = supabase.createClient(URL_SB, CHAVE_PUBLICA, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, lock: async (_n, _e, fn) => await fn() } });
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const msg = (id, txt, tipo = 'erro') => { const el = $(id); el.textContent = txt; el.className = `msg on ${tipo}`; };
+const limpa = id => { $(id).className = 'msg'; $(id).textContent = ''; };
+const hoje = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
+const iso = d => d.toISOString().slice(0, 10);
+const dataBR = d => d ? new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+const quando = t => { if (!t) return 'nunca'; const dias = Math.floor((Date.now() - new Date(t).getTime()) / 864e5); return dias <= 0 ? 'hoje' : dias === 1 ? 'ontem' : dias < 30 ? `há ${dias} dias` : new Date(t).toLocaleDateString('pt-BR'); };
+const PLANOS = { 'completa-25': 'Completa · 25', 'completa-50': 'Completa · 50', 'completa-ilimitado': 'Completa · ilimitado', 'treino-7': 'Só treino · 7', 'treino-20': 'Só treino · 20', 'treino-ilimitado': 'Só treino · ilimitado', 'nutricao-7': 'Só nutrição · 7', 'nutricao-20': 'Só nutrição · 20', 'nutricao-ilimitado': 'Só nutrição · ilimitado' };
+const ERROS = { sem_permissao: 'Você não é administrador.', sem_usuario: 'Não existe conta com esse e-mail. Peça para a pessoa criar a conta primeiro.', ultimo_admin: 'Precisa ficar pelo menos um administrador.', data_invalida: 'Escolha uma data entre hoje e daqui a 2 anos.' };
+const erroTxt = e => { const m = (e && e.message) || ''; for (const k in ERROS) if (m.includes(k)) return ERROS[k]; return /fetch|network/i.test(m) ? 'Sem conexão. Confira a internet e tente de novo.' : 'Não deu certo agora. Tente de novo em instantes.'; };
+
+/* situação de cada conta */
+function situacao(c) {
+  const vencido = c.vence_em && c.vence_em < iso(hoje());
+  if (c.status === 'ativa') return { k: 'ativos', t: 'Ativa', cl: 'ok' };
+  if (c.status === 'teste' && !vencido) return c.convite ? { k: 'cortesia', t: 'Cortesia', cl: 'co', ativo: true } : { k: 'cortesia', t: 'Teste', cl: 'te', ativo: true };
+  if (c.status === 'atrasada') return { k: 'inativos', t: 'Pagamento pendente', cl: 'in' };
+  if (c.status === 'cancelada') return { k: 'inativos', t: 'Cancelada', cl: 'in' };
+  if (vencido) return { k: 'inativos', t: c.status === 'teste' ? (c.convite ? 'Cortesia acabou' : 'Teste acabou') : 'Vencida', cl: 'in' };
+  return { k: 'inativos', t: c.status || 'Sem assinatura', cl: 'in' };
+}
+
+let CLI = [], filtro = 'todos';
+async function carregarClientes() {
+  const { data, error } = await sb.rpc('admin_clientes');
+  $('cliCarregando').hidden = true;
+  if (error) { msg('mCli', erroTxt(error)); return; }
+  CLI = (data || []).map(c => Object.assign(c, { sit: situacao(c) }));
+  const n = k => CLI.filter(c => k === 'ativos' ? c.sit.k === 'ativos' || c.sit.ativo : c.sit.k === k).length;
+  $('kTodos').textContent = CLI.length; $('kAtivos').textContent = n('ativos'); $('kCortesia').textContent = n('cortesia'); $('kInativos').textContent = n('inativos');
+  pintarClientes();
+}
+function pintarClientes() {
+  const q = $('busca').value.trim().toLowerCase();
+  const lista = CLI.filter(c => filtro === 'todos' || (filtro === 'ativos' ? c.sit.k === 'ativos' || c.sit.ativo : c.sit.k === filtro))
+    .filter(c => !q || [c.nome, c.marca, c.email].some(v => String(v || '').toLowerCase().includes(q)));
+  const ul = $('cliLista');
+  if (!lista.length) { ul.innerHTML = `<li class="vazio">${CLI.length ? 'Nenhum cliente nesse filtro.' : 'Ainda não há contas.'}</li>`; return; }
+  ul.innerHTML = lista.map(c => `<li class="cli">
+    <div class="cli-a"><div><div class="cli-n">${esc(c.marca || c.nome)}${c.admin ? ' <span class="pill te" title="Administrador">Admin</span>' : ''}</div><div class="cli-e">${esc(c.nome)} · ${esc(c.email)}</div></div><span class="pill ${c.sit.cl}">${esc(c.sit.t)}</span></div>
+    <div class="cli-d"><span>Plano <b>${esc(PLANOS[c.plano_id] || 'não escolhido')}</b></span><span>${c.status === 'ativa' ? 'Próxima cobrança' : 'Até'} <b>${dataBR(c.vence_em)}</b></span><span>Alunos <b>${c.alunos || 0}</b></span>${c.equipe ? `<span>Equipe <b>${c.equipe}</b></span>` : ''}<span>Último uso <b>${quando(c.ultimo_uso)}</b></span><span>Desde <b>${dataBR(c.criado_em)}</b></span></div>
+  </li>`).join('');
+}
+document.querySelectorAll('.kpi').forEach(b => b.onclick = () => { filtro = b.dataset.f; document.querySelectorAll('.kpi').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarClientes(); });
+$('busca').oninput = pintarClientes;
+
+/* convites */
+const linkConvite = c => `https://seulogbook.github.io/app/?convite=${c}`;
+async function copiar(txt, onde) { try { await navigator.clipboard.writeText(txt); msg(onde, 'Link copiado.', 'ok'); } catch (e) { msg(onde, 'Não deu para copiar. Segure o link para copiar.'); } }
+async function carregarConvites() {
+  const { data, error } = await sb.rpc('admin_convites');
+  if (error) { msg('mCon', erroTxt(error)); return; }
+  const ul = $('conLista'), h = iso(hoje());
+  if (!data || !data.length) { ul.innerHTML = '<li class="vazio">Nenhum convite criado ainda.</li>'; return; }
+  ul.innerHTML = data.map(c => { const valido = c.ativo && c.ate >= h && c.usos < c.usos_max; const st = !c.ativo ? ['Desativado', 'in'] : c.ate < h ? ['Expirou', 'in'] : c.usos >= c.usos_max ? ['Usado', 'ok'] : ['Válido', 'te'];
+    return `<li class="cli"><div class="cli-a"><div><div class="cli-n">${esc(c.nota || 'Convite')}</div><div class="cli-e">Grátis até ${dataBR(c.ate)} · ${esc(PLANOS[c.plano_id] || 'formato livre')}</div></div><span class="pill ${st[1]}">${st[0]}</span></div>
+    <div class="cli-d"><span>Usos <b>${c.usos} de ${c.usos_max}</b></span>${c.usado_por ? `<span>Usado por <b>${esc(c.usado_por)}</b></span>` : ''}<span>Criado <b>${dataBR(c.criado_em)}</b></span></div>
+    ${valido ? `<div class="acoes"><button class="sec" type="button" data-copiar="${esc(c.codigo)}">Copiar link</button><button class="sec perigo" type="button" data-desativar="${esc(c.codigo)}">Desativar</button></div>` : ''}</li>`; }).join('');
+}
+$('conLista').onclick = async e => {
+  const cp = e.target.closest('[data-copiar]'), ds = e.target.closest('[data-desativar]');
+  if (cp) copiar(linkConvite(cp.dataset.copiar), 'mCon');
+  if (ds) { if (!confirm('Desativar este convite? Quem já usou continua com o período grátis.')) return; const { error } = await sb.rpc('admin_convite_desativar', { p_codigo: ds.dataset.desativar }); if (error) msg('mCon', erroTxt(error)); else { msg('mCon', 'Convite desativado.', 'ok'); carregarConvites(); } }
+};
+{ const d = hoje(); d.setDate(d.getDate() + 30); $('cAte').value = iso(d); $('cAte').min = iso(hoje()); const m = hoje(); m.setDate(m.getDate() + 730); $('cAte').max = iso(m); }
+$('fCon').onsubmit = async e => {
+  e.preventDefault(); limpa('mCon');
+  const ate = $('cAte').value; if (!ate) { msg('mCon', 'Escolha até quando o uso é grátis.'); $('cAte').focus(); return; }
+  const b = e.target.querySelector('.cta'); b.disabled = true;
+  const { data, error } = await sb.rpc('admin_convite_criar', { p_ate: ate, p_plano: $('cPlano').value, p_usos: Math.max(1, +$('cUsos').value || 1), p_nota: $('cNota').value });
+  b.disabled = false;
+  if (error) { msg('mCon', erroTxt(error)); return; }
+  const link = linkConvite(data); $('novoLink').textContent = link; $('novo').hidden = false; $('cNota').value = '';
+  $('novoCopiar').onclick = () => copiar(link, 'mCon');
+  $('novoEnviar').hidden = !navigator.share; $('novoEnviar').onclick = () => navigator.share({ title: 'Seu Logbook', text: `Convite para usar o Seu Logbook de graça até ${dataBR(ate)}:`, url: link }).catch(() => {});
+  carregarConvites();
+};
+
+/* administradores */
+async function carregarAdmins() {
+  const { data, error } = await sb.rpc('admin_admins');
+  if (error) { msg('mAdm', erroTxt(error)); return; }
+  $('admLista').innerHTML = (data || []).map(a => `<li class="cli"><div class="cli-a"><div><div class="cli-n">${esc(a.email)}${a.eu ? ' <span class="pill te">Você</span>' : ''}</div><div class="cli-e">Administrador desde ${dataBR(a.criado_em)}</div></div>${a.eu ? '' : `<button class="sec perigo" type="button" data-tirar="${esc(a.user_id)}" data-email="${esc(a.email)}">Remover</button>`}</div></li>`).join('');
+}
+$('admLista').onclick = async e => { const b = e.target.closest('[data-tirar]'); if (!b) return; if (!confirm(`Tirar ${b.dataset.email} dos administradores? A conta e a consultoria dessa pessoa continuam normais.`)) return; const { error } = await sb.rpc('admin_admin_remover', { p_user: b.dataset.tirar }); if (error) msg('mAdm', erroTxt(error)); else { msg('mAdm', 'Removido dos administradores.', 'ok'); carregarAdmins(); carregarClientes(); } };
+$('fAdm').onsubmit = async e => {
+  e.preventDefault(); limpa('mAdm');
+  const email = $('admEmail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('mAdm', 'Confira o e-mail digitado.'); $('admEmail').focus(); return; }
+  const b = e.target.querySelector('.cta'); b.disabled = true;
+  const { error } = await sb.rpc('admin_admin_adicionar', { p_email: email });
+  b.disabled = false;
+  if (error) { msg('mAdm', erroTxt(error)); return; }
+  $('admEmail').value = ''; msg('mAdm', `${email} agora é administrador.`, 'ok'); carregarAdmins(); carregarClientes();
+};
+
+/* abas */
+const ABAS = [['aCli', 'pCli'], ['aCon', 'pCon'], ['aAdm', 'pAdm']];
+const carregado = {};
+function abrir(id) { for (const [a, p] of ABAS) { const sel = a === id; $(a).setAttribute('aria-selected', sel); $(a).tabIndex = sel ? 0 : -1; $(p).hidden = !sel; }
+  if (id === 'aCon' && !carregado.con) { carregado.con = 1; carregarConvites(); }
+  if (id === 'aAdm' && !carregado.adm) { carregado.adm = 1; carregarAdmins(); } }
+ABAS.forEach(([a], i) => { $(a).onclick = () => abrir(a); $(a).onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = ABAS[(i + d + ABAS.length) % ABAS.length][0]; abrir(n); $(n).focus(); }; });
+
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.replace('../?volta=admin'); return; }
+  const { data: eh, error } = await sb.rpc('eh_admin');
+  if (error || !eh) { $('vNega').hidden = false; if (error) $('negaTxt').textContent = 'Não deu para conferir o acesso agora. Atualize a página em instantes.'; return; }
+  $('vAdm').hidden = false; carregarClientes();
+})();
+}
+</script>
+
+<script>
+{
+const cv = document.getElementById('cena'), g = cv.getContext('2d', { alpha: false });
+const reduz = matchMedia('(prefers-reduced-motion: reduce)');
+let W, H, dpr, P = [];
+function tam() { dpr = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; P = Array.from({ length: Math.round(Math.min(220, W * H / 9000)) }, () => [Math.random(), Math.random(), Math.random() * .3 + .1, Math.random()]); }
+function quadro(t) {
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#03050a'); bg.addColorStop(.6, '#070b16'); bg.addColorStop(1, '#05070d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const h = g.createRadialGradient(W * .7, H * .2, 0, W * .7, H * .2, Math.max(W, H) * .7); h.addColorStop(0, 'rgba(143,166,255,.22)'); h.addColorStop(1, 'rgba(143,166,255,0)'); g.fillStyle = h; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgb(143,166,255)';
+  for (const p of P) { const y = ((p[1] - t * p[2] * .00005) % 1 + 1) % 1, x = p[0] * W + Math.sin(t * .0004 + p[3] * 9) * 12 * dpr; g.globalAlpha = .15 + .4 * p[3]; const r = (1 + p[3] * 2) * dpr; g.fillRect(x, y * H, r, r); }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+let raf; const loop = t => { quadro(t); raf = requestAnimationFrame(loop); };
+addEventListener('resize', () => { tam(); if (reduz.matches) quadro(0); });
+document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden && !reduz.matches) raf = requestAnimationFrame(loop); });
+tam(); if (reduz.matches) quadro(0); else raf = requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

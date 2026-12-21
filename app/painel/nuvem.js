@@ -125,11 +125,12 @@
   const DO_PAINEL = ['resumo', 'importar', 'pushAluno', 'pushTreinador'];
   const paraPainel = async (corpo) => {
     const s = (await sb.auth.getSession()).data.session;
+    try { const o = JSON.parse(corpo); o.c = prof.id; corpo = JSON.stringify(o); } catch (e) {}
     return fetch0(F_PAINEL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', Authorization: 'Bearer ' + ((s && s.access_token) || '') }, body: corpo });
   };
   /* plano da assinatura (tipo e limite de alunos), guardado para as telas usarem */
   SL.plano = ler('sl.plano', null);
-  sb.rpc('meu_plano').then(({ data }) => { const p = Array.isArray(data) ? data[0] : data; if (p) { SL.plano = p; try { localStorage.setItem('sl.plano', JSON.stringify(p)); } catch (e) {} try { window.dispatchEvent(new Event('sl-plano')); } catch (e) {} } }).catch(() => {});
+  sb.rpc('plano_da', { p_prof: prof.id }).then(({ data }) => { const p = Array.isArray(data) ? data[0] : data; if (p) { SL.plano = p; try { localStorage.setItem('sl.plano', JSON.stringify(p)); } catch (e) {} try { window.dispatchEvent(new Event('sl-plano')); } catch (e) {} } }).catch(() => {});
 
   const fetch0 = window.fetch.bind(window);
   window.fetch = function (entrada, init) {

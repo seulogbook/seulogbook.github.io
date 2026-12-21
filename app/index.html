@@ -53,6 +53,13 @@ input::placeholder{color:rgba(242,244,248,.5)}
 h1:focus,h1:focus-visible{outline:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #abrirPainel[aria-disabled]{opacity:.45;pointer-events:none}
+.cta.lin{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)}
+.novo{margin-top:10px;border-radius:16px;padding:12px 14px;background:rgba(143,166,255,.1);box-shadow:inset 0 0 0 1px rgba(143,166,255,.4)}
+.novo code{display:block;margin-top:4px;font-family:'JetBrains Mono',monospace;font-size:12.5px;overflow-wrap:anywhere}
+.mini{height:38px;padding:0 14px;border-radius:19px;border:0;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2);font:inherit;font-size:14px;cursor:pointer;flex:none}
+.mini.perigo{color:var(--erro);box-shadow:inset 0 0 0 1px rgba(255,143,156,.45)}
+.dados li.eq{align-items:center}.dados li.eq span{flex:1;color:var(--ink);overflow-wrap:anywhere}
+.convite{margin:16px 0 0}
 </style>
 </head>
 <body>
@@ -67,6 +74,7 @@ h1:focus,h1:focus-visible{outline:none}
   </div>
   <h1 id="tEntrar">Bem-vindo<br><b>de volta.</b></h1>
   <p class="sub" id="subEntrar">Entre para acompanhar os seus alunos.</p>
+  <div class="msg ok convite" id="mConvite" role="status"></div>
 
   <form id="fEntrar" novalidate>
    <div><label for="eEmail">E-mail</label><input type="email" id="eEmail" autocomplete="username" inputmode="email" required></div>
@@ -117,6 +125,12 @@ h1:focus,h1:focus-visible{outline:none}
    <li><span>E-mail</span><b id="contaEmail">—</b></li>
    <li><span>Plano</span><b id="contaPlano">—</b></li>
   </ul>
+  <div id="contaTroca" hidden style="margin-top:14px">
+   <label for="contaSel">Consultoria aberta no painel</label>
+   <select id="contaSel"></select>
+   <div class="dica">Você tem acesso a mais de uma consultoria. O painel abre a que estiver escolhida aqui.</div>
+  </div>
+  <p class="sub" id="contaEquipeTxt" hidden></p>
   <div id="contaEscolha" hidden style="margin-top:14px">
    <label for="contaPlanoSel">Formato do seu plano</label>
    <select id="contaPlanoSel"><option value="">Ainda não sei</option><option value="completa-25">Consultoria completa · até 25 alunos · R$ 40/mês</option><option value="completa-50">Consultoria completa · até 50 alunos · R$ 70/mês</option><option value="completa-ilimitado">Consultoria completa · ilimitado · R$ 100/mês</option><option value="treino-7">Só treino · até 7 alunos · R$ 15/mês</option><option value="treino-20">Só treino · até 20 alunos · R$ 30/mês</option><option value="treino-ilimitado">Só treino · ilimitado · R$ 55/mês</option><option value="nutricao-7">Só nutrição · até 7 alunos · R$ 15/mês</option><option value="nutricao-20">Só nutrição · até 20 alunos · R$ 30/mês</option><option value="nutricao-ilimitado">Só nutrição · ilimitado · R$ 55/mês</option></select>
@@ -131,8 +145,17 @@ h1:focus,h1:focus-visible{outline:none}
    <a class="cta" id="assPagar" hidden target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Pagar a mensalidade</a>
    <button class="link" type="button" id="assCancelar" hidden>Cancelar assinatura</button>
   </div>
+  <div id="contaEquipe" hidden style="margin-top:20px">
+   <div class="mono">Sua equipe</div>
+   <p class="sub" style="margin-top:6px">Chame alguém para ajudar na sua consultoria. A pessoa entra com a conta dela e vê e edita os seus alunos, sem acesso à sua assinatura.</p>
+   <ul class="dados" id="equipeLista"></ul>
+   <button class="cta lin" type="button" id="equipeConvidar" style="width:100%;margin-top:10px">Convidar para a equipe</button>
+   <div class="novo" id="equipeLink" hidden><div class="mono">Link do convite · vale 7 dias, para 1 pessoa</div><code id="equipeLinkTxt"></code><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="mini" type="button" id="equipeCopiar">Copiar link</button><button class="mini" type="button" id="equipeEnviar" hidden>Enviar…</button></div></div>
+  </div>
   <div class="msg" id="mConta" role="alert"></div>
   <a class="cta" id="abrirPainel" href="painel/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:18px" aria-disabled="true">Abrir o painel</a>
+  <a class="cta lin" id="irAdmin" href="admin/" hidden style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px">Administração</a>
+  <button class="link" type="button" id="sairEquipe" hidden style="display:block;margin:10px auto 0">Sair desta equipe</button>
   <form id="fSair" style="margin-top:18px"><button class="cta" type="submit" style="background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)">Sair</button></form>
  </section>
 
@@ -189,7 +212,7 @@ $('fCriar').onsubmit = e => { e.preventDefault(); limpa('mCriar'); const f = e.t
   if (!senhaOk(senha)) return msg('mCriar', 'A senha precisa ter pelo menos 8 caracteres, com letras e números.');
   if (!$('cAceite').checked) return msg('mCriar', 'Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.');
   ocupado(f, async () => {
-    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: VOLTA, data: { nome, marca: marca || nome, plano: $('cPlano').value || undefined, aceite_termos_em: new Date().toISOString() } } });
+    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: VOLTA, data: { nome, marca: marca || nome, plano: $('cPlano').value || undefined, aceite_termos_em: new Date().toISOString(), cortesia: pendente('sl.convite') || undefined, equipe: pendente('sl.equipe') || undefined } } });
     if (error) return msg('mCriar', traduz(error));
     if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) return msg('mCriar', 'Já existe uma conta com esse e-mail. Tente entrar ou use "Esqueci a senha".');
     if (!data.session) { f.reset(); msg('mCriar', `Quase lá! Mandamos um link de confirmação para ${email}. Abra o e-mail (veja também o spam) e depois entre por aqui.`, 'ok'); }
@@ -211,25 +234,104 @@ const dataBR = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : 
 const comPrazo = (p, ms = 8000) => Promise.race([p, new Promise(r => setTimeout(() => r({ data: null, error: { message: 'prazo' } }), ms))]);
 let mostrando = null;
 function mostraConta(user) { if (!mostrando) mostrando = mostraConta_(user).finally(() => { mostrando = null; }); return mostrando; }
+const ler = (k, pad) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : pad; } catch (e) { return pad; } };
+const Q = new URLSearchParams(location.search);
+/* convite de uso grátis (?convite=) e convite de equipe (?equipe=): guardados até a pessoa entrar */
+const CODIGO = /^[a-f0-9]{14}$/;
+if (CODIGO.test(Q.get('convite') || '')) try { localStorage.setItem('sl.convite', Q.get('convite')); } catch (e) {}
+if (CODIGO.test(Q.get('equipe') || '')) try { localStorage.setItem('sl.equipe', Q.get('equipe')); } catch (e) {}
+if (Q.has('convite') || Q.has('equipe')) history.replaceState(null, '', location.pathname + (Q.get('volta') ? '?volta=' + Q.get('volta') : ''));
+const pendente = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const esquece = k => { try { localStorage.removeItem(k); } catch (e) {} };
+let CORTESIA = null;
+(async () => {
+  const cv = pendente('sl.convite'), eq = pendente('sl.equipe');
+  if (cv) { const { data } = await sb.rpc('ver_convite', { p_codigo: cv }); const c = Array.isArray(data) ? data[0] : data;
+    if (c && c.valido) { CORTESIA = c; msg('mConvite', `Você recebeu um convite: use o Seu Logbook de graça até ${dataBR(c.ate)}. Crie sua conta ou entre na que já tem.`, 'ok'); if (!$('vEntrar').hidden) { aba('criar'); } $('fCriar').querySelector('.cta').textContent = `Criar conta · grátis até ${dataBR(c.ate)}`; }
+    else { esquece('sl.convite'); msg('mConvite', 'Esse convite não vale mais. Você ainda pode criar a conta com 14 dias grátis.', 'erro'); } }
+  else if (eq) msg('mConvite', 'Você foi chamado para a equipe de uma consultoria. Entre com a sua conta (ou crie uma) para aceitar.', 'ok');
+})();
+/* depois de entrar: usa o convite guardado */
+async function usarPendentes() {
+  const avisos = [];
+  const cv = pendente('sl.convite');
+  if (cv) { const { data, error } = await sb.rpc('usar_convite', { p_codigo: cv }); esquece('sl.convite');
+    if (!error) avisos.push(`Convite aplicado: sua conta fica grátis até ${dataBR(data)}.`);
+    else if (/ja_assinante/.test(error.message)) avisos.push('Sua assinatura já está ativa, então o convite não foi usado.');
+    else if (/sem_conta/.test(error.message)) {} else avisos.push('Esse convite não vale mais.'); }
+  const eq = pendente('sl.equipe');
+  if (eq) { const { data, error } = await sb.rpc('equipe_entrar', { p_codigo: eq }); esquece('sl.equipe');
+    if (!error) { avisos.push(`Você entrou na equipe de ${data}. Escolha abaixo qual consultoria abrir.`); return { avisos, equipe: data }; }
+    avisos.push(/convite_usado/.test(error.message) ? 'Esse convite de equipe já foi usado por outra pessoa. Peça um novo.' : 'Esse convite de equipe expirou. Peça um novo.'); }
+  return { avisos };
+}
+let CONS = [], ATUAL = null;
 async function mostraConta_(user) {
   if (!user) return mostra('vEntrar');
   $('contaEmail').textContent = user.email;
   mostra('vConta'); $('contaNome').textContent = (user.user_metadata && user.user_metadata.nome) || 'profissional';
-  const [{ data: prof, error: e1 }, { data: ass }] = await Promise.all([comPrazo(sb.from('profissionais').select('id, nome, marca').limit(1).maybeSingle()), comPrazo(sb.from('assinaturas').select('status, vence_em, plano_id, planos(tipo, limite_alunos, preco_centavos)').limit(1).maybeSingle())]);
-  if (e1) msg('mConta', 'Entrou, mas não deu para carregar os dados da consultoria agora. Atualize a página em instantes.');
-  $('contaNome').textContent = (prof && prof.nome) || (user.user_metadata && user.user_metadata.nome) || 'profissional';
-  $('contaMarca').textContent = (prof && prof.marca && prof.marca.nome) || '—';
-  if (prof && prof.id) {
-    try { localStorage.setItem('sl.prof', JSON.stringify({ id: prof.id, nome: prof.nome, marca: (prof.marca && prof.marca.nome) || prof.nome, email: user.email })); } catch (e) {}
-    $('abrirPainel').removeAttribute('aria-disabled');
-    if (new URLSearchParams(location.search).get('volta') === 'painel') location.replace('painel/');
-  }
-  if (ass) { const fase = { teste: `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; const pl = ass.planos, nomeTipo = pl ? { completa: 'Consultoria completa', treino: 'Só treino', nutricao: 'Só nutrição' }[pl.tipo] + ' · ' + (pl.limite_alunos ? 'até ' + pl.limite_alunos + ' alunos' : 'ilimitado') : ''; $('contaPlano').textContent = fase + (nomeTipo ? ' · depois: ' + nomeTipo : ''); $('contaFase').textContent = ass.status === 'teste' ? 'Período de teste' : 'Conta ativa';
-    $('contaEscolha').hidden = false; $('salvarPlano').hidden = ass.status !== 'teste'; $('contaPlanoSel').value = ass.plano_id || '';
-    carregarAss();
-    if (new URLSearchParams(location.search).get('conta') === 'plano') setTimeout(() => (ass.status === 'teste' ? $('contaPlanoSel') : $('contaPlano')).scrollIntoView({ block: 'center' }), 50); }
-  else $('contaPlano').textContent = '—';
+  const pend = (pendente('sl.convite') || pendente('sl.equipe')) ? await usarPendentes() : { avisos: [] };
+  const [{ data: cons, error: e1 }, { data: adm }] = await Promise.all([comPrazo(sb.rpc('minhas_consultorias')), comPrazo(sb.rpc('eh_admin'))]);
+  $('irAdmin').hidden = !adm;
+  if (e1) { msg('mConta', 'Entrou, mas não deu para carregar os dados da consultoria agora. Atualize a página em instantes.'); return; }
+  CONS = cons || [];
+  if (!CONS.length) { $('contaMarca').textContent = '—'; $('contaPlano').textContent = '—'; msg('mConta', 'Sua conta ainda não está ligada a nenhuma consultoria. Se recebeu um convite de equipe, abra o link de novo.'); return; }
+  const dono = CONS.find(c => c.papel === 'dono');
+  const antes = ler('sl.prof', null);
+  const quer = pend.equipe ? CONS.find(c => c.marca === pend.equipe && c.papel === 'equipe') : null;
+  ATUAL = quer || CONS.find(c => antes && c.prof === antes.id) || CONS[0];
+  $('contaNome').textContent = (dono && dono.nome) || (user.user_metadata && user.user_metadata.nome) || 'profissional';
+  $('contaSel').innerHTML = CONS.map(c => `<option value="${c.prof}">${c.papel === 'dono' ? 'Minha · ' : 'Equipe · '}${String(c.marca || c.nome).replace(/[<>&]/g, '')}</option>`).join('');
+  $('contaSel').value = ATUAL.prof; $('contaTroca').hidden = CONS.length < 2;
+  await pintarAtual(user, antes);
+  if (pend.avisos.length) msg('mConta', pend.avisos.join(' '), /não|expirou/.test(pend.avisos.join(' ')) && !pend.equipe ? 'erro' : 'ok');
+  if (Q.get('volta') === 'admin' && adm) location.replace('admin/');
+  else if (Q.get('volta') === 'painel') location.replace('painel/');
 }
+async function pintarAtual(user, antes) {
+  const meu = ATUAL.papel === 'dono';
+  $('contaMarca').textContent = ATUAL.marca || ATUAL.nome || '—';
+  try { localStorage.setItem('sl.prof', JSON.stringify({ id: ATUAL.prof, nome: ATUAL.nome, marca: ATUAL.marca || ATUAL.nome, email: user.email, papel: ATUAL.papel })); if (!antes || antes.id !== ATUAL.prof) localStorage.removeItem('sl.plano'); } catch (e) {}
+  $('abrirPainel').removeAttribute('aria-disabled');
+  $('contaEquipeTxt').hidden = meu; $('sairEquipe').hidden = meu;
+  if (!meu) $('contaEquipeTxt').textContent = `Você ajuda na consultoria ${ATUAL.marca || ATUAL.nome} como equipe. A assinatura dela fica com quem é dono.`;
+  $('contaEquipe').hidden = !meu; if (meu) carregarEquipe();
+  const { data: ass } = await comPrazo(sb.from('assinaturas').select('status, vence_em, plano_id, convite, planos(tipo, limite_alunos, preco_centavos)').eq('profissional_id', ATUAL.prof).maybeSingle());
+  if (ass) { const cort = ass.convite && ass.status === 'teste';
+    const fase = { teste: cort ? `Cortesia até ${dataBR(ass.vence_em)}` : `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; const pl = ass.planos, nomeTipo = pl ? { completa: 'Consultoria completa', treino: 'Só treino', nutricao: 'Só nutrição' }[pl.tipo] + ' · ' + (pl.limite_alunos ? 'até ' + pl.limite_alunos + ' alunos' : 'ilimitado') : ''; $('contaPlano').textContent = fase + (nomeTipo ? ' · depois: ' + nomeTipo : ''); $('contaFase').textContent = !meu ? 'Equipe' : cort ? 'Cortesia' : ass.status === 'teste' ? 'Período de teste' : 'Conta ativa';
+    $('contaEscolha').hidden = !meu; $('salvarPlano').hidden = ass.status !== 'teste'; $('contaPlanoSel').value = ass.plano_id || '';
+    if (meu) carregarAss(); else $('contaAss').hidden = true;
+    if (meu && Q.get('conta') === 'plano') setTimeout(() => (ass.status === 'teste' ? $('contaPlanoSel') : $('contaPlano')).scrollIntoView({ block: 'center' }), 50); }
+  else { $('contaPlano').textContent = '—'; $('contaEscolha').hidden = true; $('contaAss').hidden = true; }
+}
+$('contaSel').onchange = async () => {
+  const novo = CONS.find(c => c.prof === $('contaSel').value); if (!novo || !ATUAL || novo.prof === ATUAL.prof) return;
+  const antes = ler('sl.prof', null); ATUAL = novo; limpa('mConta');
+  /* os dados da outra consultoria guardados neste aparelho saem; a cópia na nuvem fica */
+  limparPainel();
+  const { data: { session } } = await sb.auth.getSession(); if (session) await pintarAtual(session.user, antes);
+  msg('mConta', `Pronto: o painel agora abre a consultoria ${novo.marca || novo.nome}.`, 'ok');
+};
+/* equipe */
+async function carregarEquipe() {
+  const { data } = await sb.rpc('equipe_listar');
+  const L = (data || []).filter(m => m.papel !== 'dono');
+  $('equipeLista').innerHTML = L.length ? L.map(m => `<li class="eq"><span>${String(m.email).replace(/[<>&]/g, '')}</span><button class="mini perigo" type="button" data-tirar="${m.user_id}">Remover</button></li>`).join('') : '<li><span>Ninguém na equipe ainda.</span></li>';
+}
+$('equipeLista').onclick = async e => { const b = e.target.closest('[data-tirar]'); if (!b) return; if (!confirm('Tirar esta pessoa da equipe? Ela deixa de ver os seus alunos na hora.')) return; const { error } = await sb.rpc('equipe_remover', { p_user: b.dataset.tirar }); if (error) msg('mConta', 'Não deu para remover agora. Tente de novo.'); else { msg('mConta', 'Removido da equipe.', 'ok'); carregarEquipe(); } };
+$('equipeConvidar').onclick = async () => {
+  const b = $('equipeConvidar'); b.disabled = true;
+  const { data, error } = await sb.rpc('equipe_convite_criar'); b.disabled = false;
+  if (error) { msg('mConta', /limite/.test(error.message) ? 'Muitos convites hoje. Tente amanhã.' : 'Não deu para criar o convite agora.'); return; }
+  const link = `https://seulogbook.github.io/app/?equipe=${data}`; $('equipeLinkTxt').textContent = link; $('equipeLink').hidden = false;
+  $('equipeCopiar').onclick = async () => { try { await navigator.clipboard.writeText(link); msg('mConta', 'Link copiado. Mande para a pessoa que vai ajudar.', 'ok'); } catch (e) { msg('mConta', 'Não deu para copiar. Segure o link para copiar.'); } };
+  $('equipeEnviar').hidden = !navigator.share; $('equipeEnviar').onclick = () => navigator.share({ title: 'Seu Logbook', text: 'Convite para a equipe da minha consultoria no Seu Logbook:', url: link }).catch(() => {});
+};
+$('sairEquipe').onclick = async () => {
+  if (!ATUAL || ATUAL.papel !== 'equipe' || !confirm(`Sair da equipe de ${ATUAL.marca || ATUAL.nome}? Você deixa de ver os alunos dessa consultoria.`)) return;
+  const { error } = await sb.rpc('equipe_sair', { p_prof: ATUAL.prof }); if (error) { msg('mConta', 'Não deu para sair agora. Tente de novo.'); return; }
+  limparPainel(); const { data: { session } } = await sb.auth.getSession(); if (session) await mostraConta(session.user); msg('mConta', 'Você saiu da equipe.', 'ok');
+};
 $('salvarPlano').onclick = async () => {
   const b = $('salvarPlano'); b.disabled = true; b.textContent = 'Salvando…';
   const { error } = await sb.rpc('escolher_plano', { p_plano: $('contaPlanoSel').value });
