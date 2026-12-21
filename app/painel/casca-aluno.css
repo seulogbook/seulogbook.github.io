@@ -181,3 +181,16 @@ html.sxa.sxa #app .pg-f form.fbf label.c>span{display:block;font-size:13px;font-
 /* cartões de aviso (tarefa da semana e outros .mgc): texto sempre na cor do tema */
 html.sxa.sxa #app .mgc :is(p,small,span:not(.sx-ok)){color:var(--sx-mut)!important}
 html.sxa.sxa #app .mgc h3{color:var(--sx-ink)!important}
+
+/* ajuda e atalhos no fim da aba */
+.sx-fim{margin:22px 0 0;display:flex;flex-direction:column;gap:10px}
+.sx-fim:empty{display:none}
+.sx-fim>a.ajuda{text-align:center;padding:8px 0}
+/* na aba Feedback o próprio formulário é a tarefa: o aviso "Responder agora" sai */
+html.sxa[data-aba=feedback] #mgAv{display:none!important}
+/* tarefa pendente no topo: contorno na cor do tema e rótulo em mono, como "Pendente" no protótipo */
+html.sxa.sxa #app #mgAv .mgc{box-shadow:inset 0 0 0 1.5px rgba(var(--im-luz-rgb,143,166,255),.7)!important}
+html.sxa.sxa #app #mgAv .mgc h3::before{content:'Pendente';display:block;margin-bottom:6px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--im-luz)}
+/* protocolo e novidades não têm cena no meio: o conteúdo começa logo */
+html.sxa[data-aba=protocolo] .sx-meio.curto,html.sxa[data-aba=novidades] .sx-meio.curto{height:14px}
+html.sxa.sxa #app #mgAv .mgc h3{display:block!important}

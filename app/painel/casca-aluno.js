@@ -237,6 +237,20 @@
     return null;
   }
 
+
+  /* ---------- avisos: no topo só o que pede ação agora; ajuda, primeiros passos e lembretes vão para o fim da aba ---------- */
+  function arrumarAjuda() {
+    var main = D.querySelector('#app main.wrap'); if (!main) return;
+    var fim = D.getElementById('sxFim');
+    if (!fim) { fim = D.createElement('div'); fim.id = 'sxFim'; fim.className = 'sx-fim'; }
+    var foot = main.querySelector(':scope>.foot');
+    if (fim.parentNode !== main || (foot && fim.nextElementSibling !== foot)) main.insertBefore(fim, foot || null);
+    ['gdW', 'ppAv', 'lembAv'].forEach(function (id) { var e = D.getElementById(id); if (e && e.parentNode !== fim) fim.appendChild(e); });
+    var aj = main.querySelector(':scope>a.ajuda'); if (aj) fim.appendChild(aj);
+    var fb = D.querySelector('#app .pg-f>form.fbf'), lc = D.querySelector('#app .pg-f>.lcal');
+    if (fb && lc && fb.nextElementSibling !== lc) fb.parentNode.insertBefore(lc, fb.nextSibling);
+  }
+
   var heroi = null;
   function pintar() {
     var main = D.querySelector('#app main.wrap'); if (!main) return;
@@ -251,7 +265,7 @@
     /* "Registrando: Hoje" fica logo acima do título, como no protótipo */
     var dr = dr0 || D.getElementById('dreg'); if (dr && dr.parentNode !== heroi) heroi.insertBefore(dr, heroi.firstChild);
     H.dataset.aba = ab;
-    try { sanfonaDieta(); sanfonaProt(); abrirExercicio(); } catch (e) {}
+    try { arrumarAjuda(); sanfonaDieta(); sanfonaProt(); abrirExercicio(); } catch (e) {}
     if (window.IM) window.IM.atualizar();
   }
   function topo() {
