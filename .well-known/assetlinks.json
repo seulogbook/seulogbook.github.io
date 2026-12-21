@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.seulogbook.app",
+      "sha256_cert_fingerprints": [
+        "B3:7E:D0:9B:38:1E:AC:64:64:27:A5:6D:96:33:4E:A9:A2:1B:6C:C5:1A:EB:5B:F7:88:B5:DF:54:BD:1E:04:93"
+      ]
+    }
+  }
+]
