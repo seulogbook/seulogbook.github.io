@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-# AnabTech · lote dos vídeos de execução na máquina alugada.
+# Seu Logbook · lote dos vídeos de execução na máquina alugada (SL=1, padrão: estética Seu Logbook; SL=0 volta à AnabTech).
 # Uso: python3 pipeline.py [slug ...]   (sem slugs: todos de slugs.txt). Retoma sozinho: o que já está em saida/feitos é pulado.
 # Para cada exercício: exporta a cena do app (60 qps) -> separa os quadros únicos a 30 qps -> renderiza só o boneco (faixa de cima)
 # -> interpola para 60 qps e põe a camada de textos -> versão mestre 1080p, versão do app 720p, capa e boneco limpo.
 import os, sys, json, subprocess, shutil, threading, queue, time
 import numpy as np
 R = os.environ.get('RAIZ', '/workspace'); AQ = os.path.dirname(os.path.abspath(__file__)); F = os.path.dirname(AQ)
-SITE = os.environ.get('SITE', os.path.abspath(os.path.join(F, '../../../..')))
+SITE = os.environ.get('SITE', os.path.abspath(os.path.join(F, '../../../../..')))
 BL = os.environ.get('BLENDER', f'{R}/blender/blender'); CORPO = os.environ.get('CORPO', f'{R}/corpo.npz')
 TRAB, OUT = f'{R}/trab', f'{R}/saida'
 SPP, ESC, DEV = os.environ.get('SPP', '32'), os.environ.get('ESC', '1'), os.environ.get('DEV', 'GPU')
+SL = os.environ.get('SL', '1') == '1'
 FPS = 60; CORTE = 1360; ADIANTE = int(os.environ.get('ADIANTE', '2'))
 for p in ('mestre', 'app', 'limpo', 'feitos', 'erros'): os.makedirs(f'{OUT}/{p}', exist_ok=True)
 os.makedirs(TRAB, exist_ok=True)
@@ -27,7 +28,10 @@ def exporta(slug):
     if os.path.exists(f'{d}/exportado'): return
     shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     teste = os.environ.get('TESTE_SEG')  # só para testar o roteiro: exporta poucos segundos
-    run(['node', f'{F}/exporta.js', slug, str(FPS), d] + (['16', str(16 + float(teste))] if teste else []), f'{d}/exporta.log', cwd=F)
+    env = dict(os.environ, BASE=os.environ.get('BASE', '/app/painel/3d'), **({'MARCA': 'sl'} if SL else {}))
+    with open(f'{d}/exporta.log', 'a') as lf:
+        r = subprocess.run(['node', f'{F}/exporta.js', slug, str(FPS), d] + (['16', str(16 + float(teste))] if teste else []), stdout=lf, stderr=subprocess.STDOUT, cwd=F, env=env)
+    if r.returncode: raise RuntimeError(f'exporta saiu com {r.returncode}')
     # quadros únicos a 30 qps: corpo, câmera, músculos e aparelhos iguais (dentro de 2 mm) reaproveitam o mesmo render
     L = open(f'{d}/quadros.jsonl').read().splitlines(); Q = [json.loads(l) for l in L]
     def vec(q):
@@ -46,7 +50,7 @@ def exporta(slug):
     open(f'{d}/exportado', 'w').write(f'{len(Q)} {len(esc)}')
 
 def render(slug):
-    d = f'{TRAB}/{slug}'; args = [f'dir={d}/eco', f'out={d}/q', 'eng=CYCLES', f'dev={DEV}', f'spp={SPP}', 'fmt=JPEG', f'corte={CORTE}', f'corpo={CORPO}', f'esc={ESC}']
+    d = f'{TRAB}/{slug}'; args = [f'dir={d}/eco', f'out={d}/q', 'eng=CYCLES', f'dev={DEV}', f'spp={SPP}', 'fmt=JPEG', f'corte={CORTE}', f'corpo={CORPO}', f'esc={ESC}'] + (['sl=1'] if SL else [])
     cmd = [BL, f'{F}/estudio_bl.py'] + args if BL.endswith('python3') else [BL, '--background', '--factory-startup', '--python', f'{F}/estudio_bl.py', '--'] + args
     run(cmd, f'{d}/render.log')
 
@@ -57,9 +61,14 @@ def compor(slug):
     W, H = int(round(1080 * float(ESC))), int(round(1920 * float(ESC))); CH = int(round(CORTE * float(ESC)))
     mi = 'minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'
     m = f'{OUT}/mestre/{slug}.mp4'
-    run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', f'{d}/seq/%05d.jpg', '-framerate', '60', '-i', f'{d}/camada/%05d.png', '-filter_complex',
-         f'[0]{mi},pad={W}:{H}:0:0:black[b];[1]scale={W}:{H}[c];[b][c]overlay=0:0:shortest=1,format=yuv420p', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium',
-         '-r', '60', '-movflags', '+faststart', m + '.tmp.mp4'], f'{d}/compor.log'); os.replace(m + '.tmp.mp4', m)
+    if SL:  # boneco a 60 qps -> fundo animado do Seu Logbook + camada de textos no vidro (montar_sl.py)
+        run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', f'{d}/seq/%05d.jpg', '-vf', mi, '-c:v', 'libx264', '-crf', '12', '-preset', 'fast', '-pix_fmt', 'yuv420p',
+             f'{d}/b60.mp4'], f'{d}/compor.log')
+        run(['python3', f'{F}/sl/montar_sl.py', f'{d}/b60.mp4', f'{d}/camada', f'{F}/sl/fundo_sl.mp4', m], f'{d}/compor.log')
+    else:
+        run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', f'{d}/seq/%05d.jpg', '-framerate', '60', '-i', f'{d}/camada/%05d.png', '-filter_complex',
+             f'[0]{mi},pad={W}:{H}:0:0:black[b];[1]scale={W}:{H}[c];[b][c]overlay=0:0:shortest=1,format=yuv420p', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium',
+             '-r', '60', '-movflags', '+faststart', m + '.tmp.mp4'], f'{d}/compor.log'); os.replace(m + '.tmp.mp4', m)
     a = f'{OUT}/app/{slug}.mp4'
     run(['ffmpeg', '-v', 'error', '-y', '-i', m, '-vf', 'scale=720:1280:flags=lanczos', '-c:v', 'libx264', '-crf', '26', '-preset', 'slow', '-profile:v', 'high',
          '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', a + '.tmp.mp4'], f'{d}/compor.log'); os.replace(a + '.tmp.mp4', a)
