@@ -9,7 +9,7 @@ html.sx:is(.gl-papel,:not(.gl)){--sx-glass:rgba(255,255,255,.7);--sx-card:rgba(2
   --sx-ink:#0f1116;--sx-mut:rgba(15,17,22,.66);--sx-cta:#0f1116;--sx-cta-ink:#fff}
 /* os tokens do app antigo passam a ser os do protótipo */
 html.sx.sx{--card:var(--sx-card);--paper:rgba(255,255,255,.06);--rule:var(--sx-edge);--rule-soft:var(--sx-edge);--ink:var(--sx-ink);--ink-2:var(--sx-mut);--ink-3:var(--sx-mut);
-  --r-card:22px;--r-field:16px;--r-pill:999px;--bar-glass:var(--sx-glass);--gl-sheet:var(--sx-sheet);--accent:var(--im-luz);--data:var(--im-luz)}
+  --r-card:22px;--r-field:16px;--r-pill:999px;--bar-glass:var(--sx-glass);--gl-sheet:var(--sx-sheet);--accent:var(--im-luz);--data:var(--im-luz);--on-accent:var(--im-luz-ink,#06070a);--acr:var(--im-luz-rgb,143,166,255);--accent-ink:var(--im-luz)}
 html.sx:is(.gl-papel,:not(.gl)){--paper:rgba(15,17,22,.05)}
 html.sx{--font-sans:'Inter Tight',system-ui,-apple-system,sans-serif;--num:'Inter Tight',system-ui,sans-serif;--gl-f:'Inter Tight',system-ui,sans-serif}
 html.sx body{font-family:'Inter Tight',system-ui,sans-serif;color:var(--sx-ink)}
@@ -122,6 +122,11 @@ html.sx.sx details.fin-sp>summary{font-family:'JetBrains Mono',monospace;font-si
 html.sx.sx .pd-seg{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--sx-glass)!important;box-shadow:inset 0 0 0 1px var(--sx-edge);border:0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html.sx.sx .pd-seg button{flex:1;height:38px;border-radius:999px;font-size:14px;color:var(--sx-mut);background:none!important;box-shadow:none!important;border:0}
 html.sx.sx .pd-seg button.on,html.sx.sx .pd-seg button[aria-selected=true]{background:var(--sx-cta)!important;color:var(--sx-cta-ink)!important;font-weight:600}
+html.sx.sx .rl-lb{background:var(--im-luz)!important;color:var(--im-luz-ink,#06070a)!important;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
+/* rodapé das folhas: botões sem quebrar o texto; com três, o principal ocupa a linha toda */
+html.sx.sx .sh-f{flex-wrap:wrap;border-top:1px solid var(--sx-edge)}
+html.sx.sx .sh-f .btn{white-space:nowrap;flex:1 1 0}
+html.sx.sx .sh-f:has(.btn:nth-child(3)) .btn-ink{flex:1 1 100%;order:-1}
 /* seletor da Biblioteca (Padrões, Exercícios, Alimentos) */
 .sx-seg{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--sx-glass);box-shadow:inset 0 0 0 1px var(--sx-edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;margin:4px 4px 14px}
 .sx-seg button{height:38px;padding:0 16px;border-radius:999px;font-size:14px;color:var(--sx-mut);white-space:nowrap}
