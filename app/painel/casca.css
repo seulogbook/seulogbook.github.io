@@ -11,7 +11,9 @@ html.sx:is(.gl-papel,:not(.gl)){--sx-glass:rgba(255,255,255,.7);--sx-card:rgba(2
 html.sx.sx{--card:var(--sx-card);--paper:rgba(255,255,255,.06);--rule:var(--sx-edge);--rule-soft:var(--sx-edge);--ink:var(--sx-ink);--ink-2:var(--sx-mut);--ink-3:var(--sx-mut);
   --r-card:22px;--r-field:16px;--r-pill:999px;--bar-glass:var(--sx-glass);--gl-sheet:var(--sx-sheet);--accent:var(--im-luz);--data:var(--im-luz)}
 html.sx:is(.gl-papel,:not(.gl)){--paper:rgba(15,17,22,.05)}
+html.sx{--font-sans:'Inter Tight',system-ui,-apple-system,sans-serif;--num:'Inter Tight',system-ui,sans-serif;--gl-f:'Inter Tight',system-ui,sans-serif}
 html.sx body{font-family:'Inter Tight',system-ui,sans-serif;color:var(--sx-ink)}
+html.sx.sx :is(h1,h2,h3,.hj-h1,.kv,.sheet-t,.title){font-family:'Inter Tight',system-ui,sans-serif}
 
 /* ---------- casca: topo e barra de baixo ---------- */
 html.sx header.bar,html.sx nav.tabbar{display:none!important}
