@@ -23,7 +23,7 @@ html.sxa #app .bar .sino{width:42px;height:42px;border-radius:50%;display:grid;p
 html.sxa #app .bar .nvdot{background:var(--im-luz)!important;box-shadow:0 0 8px var(--im-luz)}
 
 /* ---------- barra de baixo ---------- */
-html.sxa #app .tabbar{left:50%!important;right:auto!important;top:auto!important;bottom:max(12px,env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%);width:min(620px,calc(100% - 20px))!important;height:64px;margin:0!important;flex-direction:row!important;
+html.sxa #app .tabbar{left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(2px,env(safe-area-inset-bottom,0px),var(--sl-inf,0px)) + 10px)!important;transform:translateX(-50%);width:min(620px,calc(100% - 20px))!important;height:64px;margin:0!important;flex-direction:row!important;
   padding:0 4px!important;border-radius:32px;border:0;background:var(--sx-glass)!important;box-shadow:inset 0 1px 0 var(--sx-edge),inset 0 0 0 1px var(--sx-edge),0 10px 30px -10px rgba(0,0,0,.5)!important;-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 html.sxa #app .tabbar .gl-tbi{display:none}
 html.sxa #app .tabbar label{flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;font-size:11px;color:var(--sx-mut)!important;background:none!important;border-radius:26px;position:relative}
@@ -91,7 +91,7 @@ html.sxa.sxa #ppAv .pp{padding-top:6px;padding-bottom:6px}
 html.sxa label[hidden]{display:none!important}
 
 /* prévia aberta pelo painel */
-#sxPrevia{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 72px);z-index:70;padding:7px 14px;border-radius:999px;background:var(--im-luz);color:var(--im-luz-ink,#06070a);font:600 12px/1.3 'Inter Tight',system-ui,sans-serif;box-shadow:0 8px 24px -8px rgba(0,0,0,.5);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#sxPrevia{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(2px,env(safe-area-inset-bottom,0px),var(--sl-inf,0px)) + 82px);z-index:70;padding:7px 14px;border-radius:999px;background:var(--im-luz);color:var(--im-luz-ink,#06070a);font:600 12px/1.3 'Inter Tight',system-ui,sans-serif;box-shadow:0 8px 24px -8px rgba(0,0,0,.5);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 
 /* ---------- a cena se apaga ao rolar ---------- */
 html.sxa #imCena{opacity:var(--sx-cena-op,1);transition:opacity .15s linear}
@@ -243,3 +243,27 @@ html.sxa.sxa #app .lg-add{min-height:44px;padding:0 12px}
 html.gl-tx.sxa.sxa #app .week{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(58px,1fr);overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 html.gl-tx.sxa.sxa #app .week::-webkit-scrollbar{display:none}
 html.gl-tx.sxa.sxa #app .day .s{overflow:visible;text-overflow:clip}
+
+/* ================= tablet e computador: barra lateral, abertura fixa à esquerda e conteúdo à direita (a partir de 960 px) ================= */
+@media (min-width:960px){
+  html.sxa{--sx-trilho:92px;--sx-heroi:min(40vw,500px)}
+  html.sxa #app .tabbar{left:max(16px,env(safe-area-inset-left,0px))!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:76px!important;height:auto!important;padding:8px 4px!important;border-radius:30px;grid-auto-flow:row!important;grid-auto-rows:auto;grid-auto-columns:auto!important;gap:2px}
+  html.sxa #app .tabbar label{min-height:64px!important;max-width:none}
+  html.sxa #app .bar .wrap{max-width:none!important;padding-left:calc(var(--sx-trilho) + 16px)!important;padding-right:24px!important}
+  html.sxa #app main.wrap{transform:none!important;width:auto!important;max-width:none!important;margin-left:calc(var(--sx-trilho) + 28px + var(--sx-heroi) + 48px)!important;margin-right:max(32px,calc(100vw - var(--sx-trilho) - 28px - var(--sx-heroi) - 48px - 760px - 32px))!important;padding-left:0!important;padding-right:0!important}
+  html.sxa #sxHeroi{position:fixed;left:calc(var(--sx-trilho) + 28px);top:calc(64px + env(safe-area-inset-top,0px));width:var(--sx-heroi);max-height:calc(100vh - 64px - 16px - env(safe-area-inset-top,0px));overflow-y:auto;scrollbar-width:none;padding-bottom:16px;z-index:5}
+  html.sxa #sxHeroi::-webkit-scrollbar{display:none}
+  html.sxa #sxHeroi h1{font-size:clamp(34px,3.3vw,46px)}
+  html.sxa #sxHeroi .sx-meio{height:clamp(240px,40vh,400px)}
+  html.sxa #sxHeroi .sx-meio.curto{height:clamp(160px,26vh,260px)}
+  html.sxa[data-aba=protocolo] #sxHeroi .sx-meio.curto,html.sxa[data-aba=novidades] #sxHeroi .sx-meio.curto{height:clamp(160px,26vh,260px)}
+  /* o conteúdo começa na altura do título */
+  html.sxa #app main.wrap>:not(#sxHeroi):first-of-type{margin-top:0}
+  #sxPrevia{left:calc(var(--sx-trilho) + 28px + var(--sx-heroi) + 48px);transform:none;bottom:16px}
+}
+
+/* o fim da página não fica atrás da barra de abas nem da barra do tablet */
+html.sxa #app main.wrap{padding-bottom:calc(max(2px,env(safe-area-inset-bottom,0px),var(--sl-inf,0px)) + 100px)!important}
+@media (min-width:960px){html.sxa #app main.wrap{padding-bottom:calc(max(2px,env(safe-area-inset-bottom,0px),var(--sl-inf,0px)) + 32px)!important}}
+/* tablet em pé (700 a 959 px): uma coluna, um pouco mais larga */
+@media (min-width:700px) and (max-width:959px){html.sxa #app main.wrap,html.sxa #app .bar .wrap{max-width:740px!important;transform:none!important}html.sxa #app .tabbar{width:min(680px,calc(100% - 40px))!important}}

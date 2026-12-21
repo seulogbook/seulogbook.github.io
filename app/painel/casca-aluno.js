@@ -109,7 +109,9 @@
 
   /* ---------- a cena some ao rolar: o conteúdo fica limpo, como no protótipo ---------- */
   var rolF = 0;
-  function rolar() { var y = window.scrollY || 0; H.style.setProperty('--sx-cena-op', Math.max(0.1, 1 - y / 520).toFixed(3)); }
+  var largoA = window.matchMedia('(min-width: 960px)');
+  /* na tela larga a abertura fica parada ao lado: a cena não apaga */
+  function rolar() { var y = largoA.matches ? 0 : (window.scrollY || 0); H.style.setProperty('--sx-cena-op', Math.max(0.1, 1 - y / 520).toFixed(3)); }
   window.addEventListener('scroll', function () { if (rolF) return; rolF = requestAnimationFrame(function () { rolF = 0; rolar(); }); }, { passive: true });
   rolar();
 

@@ -4,7 +4,7 @@
    rótulos em JetBrains Mono, cartões de 22 px, botão principal em pílula branca, barra de baixo com ícones. */
 
 html.sx{--sx-glass:rgba(14,17,26,.62);--sx-card:rgba(14,17,26,.8);--sx-sheet:rgba(12,14,20,.97);--sx-edge:rgba(255,255,255,.12);--sx-edge2:rgba(255,255,255,.26);
-  --sx-ink:#f2f4f8;--sx-mut:rgba(242,244,248,.74);--sx-cta:#f2f4f8;--sx-cta-ink:#06070a;--sx-top:64px;--sx-bot:max(12px,env(safe-area-inset-bottom,0px))}
+  --sx-ink:#f2f4f8;--sx-mut:rgba(242,244,248,.74);--sx-cta:#f2f4f8;--sx-cta-ink:#06070a;--sx-top:64px;--sx-bot:calc(max(2px,env(safe-area-inset-bottom,0px),var(--sl-inf,0px)) + 10px)}
 html.sx:is(.gl-papel,:not(.gl)){--sx-glass:rgba(255,255,255,.7);--sx-card:rgba(255,255,255,.88);--sx-sheet:rgba(250,250,248,.98);--sx-edge:rgba(15,17,22,.1);--sx-edge2:rgba(15,17,22,.22);
   --sx-ink:#0f1116;--sx-mut:rgba(15,17,22,.66);--sx-cta:#0f1116;--sx-cta-ink:#fff}
 /* os tokens do app antigo passam a ser os do protótipo */
@@ -190,3 +190,27 @@ html.sx:is(.gl-papel,:not(.gl)) #view .up{color:#17583a!important;opacity:1!impo
 html.gl-ct.sx.sx{--sx-mut:rgba(242,244,248,.93);--sx-edge:rgba(255,255,255,.3);--sx-edge2:rgba(255,255,255,.5);--sx-glass:rgba(9,11,16,.9);--sx-card:rgba(9,11,16,.95)}
 html.gl-ct.sx.sx:is(.gl-papel,:not(.gl)){--sx-mut:rgba(15,17,22,.88);--sx-edge:rgba(15,17,22,.32);--sx-edge2:rgba(15,17,22,.55);--sx-glass:rgba(255,255,255,.94);--sx-card:rgba(255,255,255,.98)}
 html.gl-tx.sx body{zoom:1.18}
+
+/* ================= tablet e computador: barra lateral e duas colunas (a partir de 960 px) ================= */
+@media (min-width:960px){
+  html.sx{--sx-trilho:92px}
+  #sxAbas{left:max(16px,env(safe-area-inset-left,0px));top:50%;bottom:auto;transform:translateY(-50%);width:76px;height:auto;grid-auto-flow:row;grid-auto-rows:auto;grid-auto-columns:auto;padding:8px 4px;border-radius:30px;gap:2px}
+  #sxAbas button{min-height:64px;padding:6px 0}
+  #sxAbas .ct{top:4px}
+  html.sx main#view{max-width:1240px;padding-left:calc(var(--sx-trilho) + 28px)!important;padding-right:32px!important;padding-bottom:48px}
+  #sxTopo .in{max-width:1240px;padding-left:calc(var(--sx-trilho) + 16px)}
+  html.sx main#view>.sx-col-a{position:sticky;top:calc(var(--sx-top) + env(safe-area-inset-top,0px) + 8px);align-self:start;max-height:calc(100vh - var(--sx-top) - 24px);overflow:visible}
+  html.sx main#view:has(>.sx-col-a){display:grid;grid-template-columns:minmax(340px,5fr) minmax(0,7fr);column-gap:48px;align-items:start}
+  html.sx main#view>.sx-col-b{padding-top:6px;min-width:0}
+  html.sx .sx-col-a .sx-meio{height:clamp(220px,38vh,380px)!important}
+  html.sx .sx-col-a .hj-k{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.sx .sx-col-a .head h1{font-size:clamp(34px,3.4vw,46px)}
+  html.sx .sx-col-b>.sx-painel:first-child,html.sx .sx-col-b>*:first-child{margin-top:0}
+  /* biblioteca e outras telas de uma coluna: mais largas */
+  html.sx main#view:not(:has(>.sx-col-a)) .lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px}
+  /* janelas (folhas) no centro, como caixa */
+  html.sx .sheet{max-width:760px}
+}
+@media (min-width:1500px){html.sx main#view{max-width:1360px}#sxTopo .in{max-width:1360px}}
+/* tablet em pé (700 a 959 px): uma coluna, um pouco mais larga */
+@media (min-width:700px) and (max-width:959px){html.sx main#view{max-width:740px}#sxTopo .in{max-width:740px}#sxAbas{width:min(680px,calc(100% - 40px))}}

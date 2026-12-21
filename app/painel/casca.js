@@ -139,8 +139,27 @@
       else if (UI.tab === 'backup') remontarCabeca('Mais', 'Sua conta<br><b>e ajustes.</b>');
       else if (BIB.some(function (b) { return b[0] === UI.tab; })) { ultimaBib = UI.tab; try { localStorage.setItem('sl.bib', UI.tab); } catch (e) {} remontarBiblioteca(); }
     } catch (e) { if (window.console) console.warn('casca', e); }
+    try { colunas(); } catch (e) {}
     pintaAbas(); pintaMarca();
   }
+
+  /* ---------- tablet e computador (tela larga): duas colunas ----------
+     à esquerda a abertura da tela (título, números e a cena), parada; à direita o conteúdo, que rola. */
+  var largo = window.matchMedia('(min-width: 960px)');
+  function colunas() {
+    if (!largo.matches || typeof UI === 'undefined') return;
+    if (!['hoje', 'alunos', 'financeiro', 'backup'].includes(UI.tab)) return;
+    if (view.querySelector(':scope>.sx-col-a')) return;
+    var meio = view.querySelector(':scope>.sx-meio'); if (!meio) return;
+    var A = D.createElement('div'), B = D.createElement('div'), antes = true;
+    A.className = 'sx-col-a'; B.className = 'sx-col-b';
+    [].slice.call(view.children).forEach(function (k) { (antes ? A : B).appendChild(k); if (k === meio) antes = false; });
+    view.appendChild(A); view.appendChild(B);
+    if (window.IM) window.IM.atualizar();
+  }
+  var mudouLargura = function () { D.documentElement.classList.toggle('sx-largo', largo.matches); try { render(); } catch (e) {} };
+  if (largo.addEventListener) largo.addEventListener('change', mudouLargura); else if (largo.addListener) largo.addListener(mudouLargura);
+  D.documentElement.classList.toggle('sx-largo', largo.matches);
   var agendado = false;
   new MutationObserver(function () { if (agendado) return; agendado = true; Promise.resolve().then(function () { agendado = false; remontar(); }); }).observe(view, { childList: true });
   ['tabHojeCt', 'tabFinCt'].forEach(function (id) { var el = D.getElementById(id); if (el) new MutationObserver(pintaAbas).observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); });
