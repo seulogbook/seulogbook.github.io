@@ -92,3 +92,92 @@ html.sxa label[hidden]{display:none!important}
 
 /* prévia aberta pelo painel */
 #sxPrevia{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 72px);z-index:70;padding:7px 14px;border-radius:999px;background:var(--im-luz);color:var(--im-luz-ink,#06070a);font:600 12px/1.3 'Inter Tight',system-ui,sans-serif;box-shadow:0 8px 24px -8px rgba(0,0,0,.5);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+
+/* ---------- a cena se apaga ao rolar ---------- */
+html.sxa #imCena{opacity:var(--sx-cena-op,1);transition:opacity .15s linear}
+
+/* ---------- dieta: macros na abertura ---------- */
+.sx-mac{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.sx-mac small{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--sx-mut);margin-bottom:4px}
+.sx-mac span{font-size:19px;font-weight:300;letter-spacing:-.02em;color:var(--sx-mut)}.sx-mac b{font-weight:500;color:var(--sx-ink)}
+
+/* ---------- sanfona das refeições ---------- */
+html.sxa.sxa #app article.ref.sx-sf{padding-top:0;padding-bottom:0;transition:box-shadow .2s}
+html.sxa.sxa #app article.ref.sx-sf>.ref-top{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0;cursor:pointer;min-height:64px;position:relative}
+html.sxa.sxa #app article.ref.sx-sf>.ref-top>div:not(.ref-k){flex:1;min-width:0}
+html.sxa.sxa #app article.ref.sx-sf>.ref-top::after{content:'';flex:none;width:8px;height:8px;margin:0 4px 0 2px;border-right:1.6px solid var(--sx-mut);border-bottom:1.6px solid var(--sx-mut);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+html.sxa.sxa #app article.ref.sx-sf.sx-ab>.ref-top::after{transform:rotate(-135deg) translateY(-1px)}
+html.sxa.sxa #app article.ref.sx-sf:not(.sx-ab)>:not(.ref-top){display:none!important}
+html.sxa.sxa #app article.ref.sx-sf.sx-ab{padding-bottom:14px}
+html.sxa.sxa #app article.ref.sx-sf.sx-feita{box-shadow:inset 0 1px 0 var(--sx-edge),inset 0 0 0 1px rgba(var(--im-luz-rgb,143,166,255),.55)!important}
+.sx-ok{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--sx-edge2);color:transparent}
+.sx-ok svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sx-feita .sx-ok{background:var(--im-luz);box-shadow:none;color:var(--im-luz-ink,#06070a)}
+html.sxa.sxa #app article.ref.sx-sf .ref-nome{margin:0;font-size:16.5px;font-weight:500;letter-spacing:-.01em}
+html.sxa.sxa #app article.ref.sx-sf .ref-quando{font-size:12.5px;color:var(--sx-mut)}
+
+/* ---------- sanfona do protocolo ---------- */
+html.sxa.sxa #app .pg-p .block.sx-sf{padding-top:0;padding-bottom:0}
+html.sxa.sxa #app .pg-p .block.sx-sf>h3{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:17px 0;min-height:58px;cursor:pointer;font-size:16.5px;font-weight:500}
+html.sxa.sxa #app .pg-p .block.sx-sf>h3::after{content:'+';flex:none;font-size:22px;font-weight:300;line-height:1;color:var(--sx-mut);transition:transform .2s}
+html.sxa.sxa #app .pg-p .block.sx-sf.sx-ab>h3::after{transform:rotate(45deg)}
+html.sxa.sxa #app .pg-p .block.sx-sf:not(.sx-ab)>:not(h3){display:none!important}
+html.sxa.sxa #app .pg-p .block.sx-sf.sx-ab{padding-bottom:16px}
+
+/* ---------- animação dos métodos: cortina na cor do cartão, linha na cor do tema ---------- */
+html.sxa{--sx-an:#0d1017}
+html.sxa:is(.gl-papel,:not(.gl)){--sx-an:#f1f2f4}
+html.sxa.sxa .an{background:var(--sx-an)!important;box-shadow:inset 0 0 0 1px var(--sx-edge)}
+html.sxa.sxa .an svg{background:transparent!important}
+html.sxa.sxa .an svg .an-cv rect{fill:var(--sx-an)!important}
+html.sxa.sxa .an svg .an-cv line{stroke:var(--im-luz)!important}
+html.sxa.sxa .an svg>line{stroke:var(--sx-edge2)!important}
+html.sxa.sxa .an .an-l{fill:var(--sx-mut)!important}
+html.sxa.sxa .an-h{color:var(--sx-ink)}
+
+
+
+/* "Seu dia" (soma das opções escolhidas) no mesmo vidro dos outros cartões */
+html.sxa.sxa #app .pg-d .hoje{border-radius:22px;border:0!important;background:var(--sx-card)!important;box-shadow:inset 0 1px 0 var(--sx-edge),inset 0 0 0 1px var(--sx-edge)!important;color:var(--sx-ink)!important}
+html.sxa.sxa #app .pg-d .hoje .hl{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--sx-mut)!important}
+html.sxa.sxa #app .pg-d .hoje .hv{font-weight:300;letter-spacing:-.03em;color:var(--sx-ink)!important}
+html.sxa.sxa #app .pg-d .hoje .hm{color:var(--sx-mut)!important}
+/* marcar a refeição: botão cheio, como "Marcar almoço" no protótipo; os ajustes ficam em contorno */
+html.sxa.sxa #app article.ref .ck:not(.on){border:0!important;background:var(--sx-cta)!important;color:var(--sx-cta-ink)!important;min-height:50px;font-size:15px}
+html.sxa.sxa #app article.ref .ck.on{border:0!important;background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--im-luz)!important;color:var(--sx-ink)!important;min-height:50px}
+html.sxa.sxa #app article.ref .pc-bt{border:0!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--sx-edge2)!important;color:var(--sx-ink)!important;border-radius:999px}
+html.sxa.sxa #app article.ref .opt{border-radius:999px}
+
+/* ---------- feedback: a semana em pontos ---------- */
+.sx-sem{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:22px 0 0}
+.sx-sem>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;border-radius:14px;background:var(--sx-glass);box-shadow:inset 0 0 0 1px var(--sx-edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.sx-sem>div.hj{box-shadow:inset 0 0 0 1.5px var(--im-luz)}
+.sx-sem>div.fut{opacity:.55}
+.sx-sem small{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--sx-mut)}
+.sx-sem b{font-size:16px;font-weight:500;color:var(--sx-ink)}
+.sx-sem span{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.sx-sem i{width:5px;height:5px;border-radius:50%;background:var(--sx-edge2)}
+.sx-sem i.on{background:var(--im-luz)}.sx-sem i.am.on{background:#f5b851}
+.sx-sem-l{margin:10px 0 18px;font-size:12px;color:var(--sx-mut)}
+/* ---------- feedback: cada pergunta num cartão ---------- */
+html.sxa.sxa #app .pg-f form.fbf{background:transparent!important;box-shadow:none!important;padding:0!important;border:0!important}
+html.sxa.sxa #app .pg-f form.fbf>.c{display:block;margin:0 0 10px;padding:16px;border-radius:22px;background:var(--sx-card);box-shadow:inset 0 1px 0 var(--sx-edge),inset 0 0 0 1px var(--sx-edge);color:var(--sx-ink)}
+html.sxa.sxa #app .pg-f form.fbf>.c>label.c,html.sxa.sxa #app .pg-f form.fbf>label.c{font-size:16px;font-weight:500}
+html.sxa.sxa #app .pg-f .esc button{border-radius:14px;min-height:48px;border:0;background:transparent;box-shadow:inset 0 0 0 1px var(--sx-edge2);color:var(--sx-ink)}
+html.sxa.sxa #app .pg-f .esc button.on{background:var(--sx-cta);color:var(--sx-cta-ink);box-shadow:none}
+
+/* treino: cartões ao lado do atleta */
+.sx-meio-w{position:relative}
+.sx-meio.com-lado{width:56%}
+.sx-lado{position:absolute;right:0;top:10px;width:44%;max-width:190px;display:flex;flex-direction:column;gap:10px}
+.sx-k{padding:13px 14px;border-radius:18px;background:var(--sx-glass);box-shadow:inset 0 0 0 1px var(--sx-edge);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.sx-k small{display:block;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--sx-mut);margin-bottom:6px}
+.sx-k b{display:block;font-size:15px;font-weight:500;line-height:1.25;color:var(--sx-ink)}
+.sx-k b.g{font-size:24px;font-weight:300;letter-spacing:-.02em}
+.sx-k b em{font-style:normal;font-size:12.5px;color:var(--im-luz);font-weight:500}
+.sx-k span{display:block;font-size:12px;color:var(--sx-mut);margin-top:3px}
+/* feedback: a explicação da pergunta fica embaixo do título */
+html.sxa.sxa #app .pg-f form.fbf label.c>span{display:block;font-size:13px;font-weight:400;color:var(--sx-mut);margin:4px 0 10px}
+/* cartões de aviso (tarefa da semana e outros .mgc): texto sempre na cor do tema */
+html.sxa.sxa #app .mgc :is(p,small,span:not(.sx-ok)){color:var(--sx-mut)!important}
+html.sxa.sxa #app .mgc h3{color:var(--sx-ink)!important}

@@ -602,7 +602,7 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="imersivo.css?v=5">
-<link rel="stylesheet" href="casca-aluno.css?v=4">
+<link rel="stylesheet" href="casca-aluno.css?v=5">
 <script src="glass.js?v=8"></script>
 <script src="cartao.js?v=4"></script>
 <script src="postura/familias.js?v=1"></script>
@@ -615,7 +615,7 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <script src="period.js?v=1"></script>
 <script src="cardio.js?v=1"></script>
 <script src="tec.js?v=2"></script>
-<script src="aluno-plus.js?v=1"></script>
+<script src="aluno-plus.js?v=2"></script>
 <script>
 'use strict';
 const VERSAO_AL = '2.19.1';
@@ -2956,7 +2956,7 @@ else if (PIN && SNAP) { montar(); atualizarSnap(); enviarFila(); }
 else if (PIN) { buscar(PIN).then(r => { if (r.ok) { SNAP = r.dados; LS.set('snap', SNAP); aplicarTecs(); montar(); enviarFila(); } else if (r.erro === 'link') telaInativa(); else telaPin(); }).catch(() => telaPin('Sem internet. Conecte e tente de novo.')); }
 else telaPin();
 </script>
-<script src="casca-aluno.js?v=3"></script>
+<script src="casca-aluno.js?v=4"></script>
 <script src="imersivo.js?v=15"></script>
 </body>
 </html>

@@ -63,7 +63,7 @@ A.ex = (art, div, x, k, h, i, r0) => {
 };
 
 /* ---------- cada sessão: aviso do tipo do treino e escolha lista ou completo ---------- */
-A.vista = () => (LS.get('exVista', 'cheio') === 'lista' ? 'lista' : 'cheio');
+A.vista = () => (LS.get('exVista', 'lista') === 'cheio' ? 'cheio' : 'lista');
 function aplicarVista() { const v = A.vista(); document.querySelectorAll('.sess').forEach(s => s.classList.toggle('ap-lista', v === 'lista')); document.querySelectorAll('.ap-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 A.sess = (sess, k) => {
   try {

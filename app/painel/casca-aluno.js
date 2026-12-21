@@ -29,10 +29,15 @@
       return { m: hojeTxt(), t: (n ? 'Bom treino, ' + esc(n) + '.' : 'Bom treino.') + '<br><b>' + (desc ? 'Hoje é descanso.' : 'Hoje é ' + esc(s) + '.') + '</b>' };
     }
     if (a === 'dieta') {
+      var c = consumo();
+      if (c && c.al) {
+        var pc = Math.round(c.m[0] / c.al[0] * 100);
+        return { m: (c.hoje ? 'Hoje' : 'Dia registrado') + ' · ' + pc + '% do plano', t: '<b>' + fmt(c.m[0]) + '</b> de ' + fmt(c.al[0]) + ' kcal.<br>' + (pc >= 95 ? 'Plano do dia cumprido.' : 'O plano vem primeiro.') };
+      }
       var k = txt('#app .pg-d .alvo h1');
       return { m: 'Hoje · meta do dia', t: (k ? '<b>' + esc(k) + '</b> no plano.' : '<b>Seu plano</b> do dia.') + '<br>Uma refeição de cada vez.' };
     }
-    if (a === 'evolucao') return { m: 'Sua evolução', t: 'Cada registro<br><b>vira resultado.</b>' };
+    if (a === 'evolucao') return evoHeroi() || { m: 'Sua evolução', t: 'Cada registro<br><b>vira resultado.</b>' };
     if (a === 'feedback') return { m: 'Feedback da semana', t: 'Como foi<br><b>a sua semana?</b>' };
     if (a === 'protocolo') return { m: 'Seu plano', t: 'Seu plano.<br><b>Tudo explicado.</b>' };
     return { m: 'Novidades', t: 'O que há de novo<br><b>no seu app.</b>' };
@@ -95,6 +100,140 @@
       var tg = function (e) { if (e.target.closest('#ppX')) return; var ab = pp.classList.toggle('aberto'); h.setAttribute('aria-expanded', String(ab)); };
       h.addEventListener('click', tg); h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(e); } }); }
   }
+
+  /* ---------- a cena some ao rolar: o conteúdo fica limpo, como no protótipo ---------- */
+  var rolF = 0;
+  function rolar() { var y = window.scrollY || 0; H.style.setProperty('--sx-cena-op', Math.max(0.1, 1 - y / 520).toFixed(3)); }
+  window.addEventListener('scroll', function () { if (rolF) return; rolF = requestAnimationFrame(function () { rolF = 0; rolar(); }); }, { passive: true });
+  rolar();
+
+  /* ---------- dieta: quanto já entrou do plano do dia ---------- */
+  var fmt = function (n) { return Math.round(n || 0).toLocaleString('pt-BR'); };
+  function consumo() {
+    try {
+      var d = dataReg(), e = LS.get('dieta.' + d, { feitas: {} }), t = tipoDoDia(d), Dd = (snap() || {}).dieta || {}, al = (Dd.alvo || {})[t] || null;
+      var fo = foraDia(e), m = detDia(t, e).reduce(function (s, x) { return x.m ? s.map(function (v, i) { return v + (+x.m[i] || 0); }) : s; }, fo ? fo.m.slice() : [0, 0, 0, 0]);
+      return { m: m, al: al && +al[0] ? al : null, hoje: d === hojeISO() };
+    } catch (err) { return null; }
+  }
+  function macrosHeroi() {
+    var c = consumo(); if (!c || !c.al) return '';
+    var it = [['Proteína', 1], ['Carbo', 2], ['Gordura', 3]];
+    return '<div class="sx-mac">' + it.map(function (x) { return '<div><small>' + x[0] + '</small><span><b>' + fmt(c.m[x[1]]) + '</b>/' + fmt(c.al[x[1]]) + ' g</span></div>'; }).join('') + '</div>';
+  }
+
+  /* ---------- sanfona: refeições e seções do protocolo abrem uma de cada vez ---------- */
+  var memo = {};
+  function chaveRef(art, i) { var ck = art.querySelector('.ck'); return ck ? ck.dataset.t + ':' + ck.dataset.j : 'r' + i; }
+  function abrirRef(art, ab) { art.classList.toggle('sx-ab', ab); var t = art.querySelector('.ref-top'); if (t) t.setAttribute('aria-expanded', String(ab)); }
+  function sanfonaDieta() {
+    var grupos = new Map();
+    D.querySelectorAll('#app .pg-d article.ref').forEach(function (art, i) {
+      var top = art.querySelector('.ref-top'); if (!top) return;
+      if (!art.dataset.sx) {
+        art.dataset.sx = '1'; art.classList.add('sx-sf');
+        top.insertAdjacentHTML('afterbegin', '<span class="sx-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>');
+        top.setAttribute('role', 'button'); top.tabIndex = 0;
+        var tg = function (ev) { if (ev.target.closest('button,input,select,textarea,a,label')) return; var ab = !art.classList.contains('sx-ab'); memo[chaveRef(art, i)] = ab; abrirRef(art, ab); };
+        top.addEventListener('click', tg);
+        top.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tg(ev); } });
+      }
+      var feita = !!art.querySelector('.ck.on'); art.classList.toggle('sx-feita', feita);
+      var g = art.parentElement; if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push([art, i, feita]);
+    });
+    grupos.forEach(function (L) {
+      var prim = L.find(function (x) { return !x[2]; });
+      L.forEach(function (x) { var k = chaveRef(x[0], x[1]); abrirRef(x[0], k in memo ? memo[k] : !!prim && x === prim); });
+    });
+  }
+  /* marcar a refeição devolve a escolha ao app: a feita fecha e a próxima abre */
+  D.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#app .ap-seg button')) setTimeout(abrirExercicio, 0); }, false);
+  D.addEventListener('click', function (e) { var ck = e.target.closest && e.target.closest('#app .pg-d article.ref .ck'); if (ck) delete memo[ck.dataset.t + ':' + ck.dataset.j]; }, true);
+  function sanfonaProt() {
+    D.querySelectorAll('#app .pg-p .block').forEach(function (b, i) {
+      if (b.dataset.sx) return; var h = b.querySelector(':scope>h3'); if (!h) return;
+      b.dataset.sx = '1'; b.classList.add('sx-sf');
+      var ab0 = i === 0; b.classList.toggle('sx-ab', ab0);
+      h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', String(ab0));
+      var tg = function () { var ab = b.classList.toggle('sx-ab'); h.setAttribute('aria-expanded', String(ab)); };
+      h.addEventListener('click', tg);
+      h.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tg(); } });
+    });
+  }
+  /* treino em lista: o primeiro exercício por fazer já vem aberto */
+  function abrirExercicio() {
+    D.querySelectorAll('#app .sess.ap-lista').forEach(function (s) {
+      if (s.dataset.sxab) return; s.dataset.sxab = '1';
+      if (s.querySelector('article.ex.ap-ab')) return;
+      var a = s.querySelector('article.ex:not(.ap-fim):not(.feito)'); if (!a) return;
+      a.classList.add('ap-ab'); var b = a.querySelector('.ap-nm'); if (b) b.setAttribute('aria-expanded', 'true');
+    });
+  }
+  if (typeof pintarDieta === 'function') {
+    var pd0 = pintarDieta;
+    pintarDieta = function () { var r = pd0.apply(this, arguments); try { sanfonaDieta(); if (heroi && heroi.dataset.aba === 'dieta') agenda(); } catch (e) {} return r; };
+  }
+
+
+  /* ---------- feedback: a semana em pontos (treino feito em cima, dieta marcada em âmbar) ---------- */
+  function semanaHeroi() {
+    try {
+      var tp = tipoPlano(), hoje = hojeISO(), d0 = new Date(hoje + 'T12:00:00'), dw = (d0.getDay() + 6) % 7;
+      var feitos = (LS.get('feitos', []) || []).concat((snap() || {}).treinosFeitos || []);
+      var L = 'STQQSSD', h = '';
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(d0); d.setDate(d0.getDate() - dw + i);
+        var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        var tr = feitos.some(function (t) { return t && t.data === iso && t.dia !== 'tst'; });
+        var e = LS.get('dieta.' + iso, null), di = !!(e && e.feitas && Object.keys(e.feitas).some(function (k) { return (e.feitas[k] || []).length; }));
+        var dots = (tp !== 'nutricao' ? '<i class="' + (tr ? 'on' : '') + '"></i>' : '') + (tp !== 'treino' ? '<i class="am' + (di ? ' on' : '') + '"></i>' : '');
+        h += '<div class="' + (iso === hoje ? 'hj' : '') + (iso > hoje ? ' fut' : '') + '"><small>' + L[i] + '</small><b>' + d.getDate() + '</b><span>' + dots + '</span></div>';
+      }
+      var leg = tp === 'treino' ? 'Ponto aceso: treino feito.' : tp === 'nutricao' ? 'Ponto âmbar: dieta marcada.' : 'Ponto de cima: treino feito. Ponto âmbar: dieta marcada.';
+      return '<div class="sx-sem" aria-label="Sua semana">' + h + '</div><p class="sx-sem-l">' + leg + '</p>';
+    } catch (err) { return ''; }
+  }
+
+
+  /* ---------- treino: foco do dia e peso ao lado do atleta, como no protótipo ---------- */
+  function pesoTend() {
+    try {
+      var hoje = hojeISO(), d0 = new Date(hoje + 'T12:00:00'), P = [];
+      for (var i = 0; i < 21; i++) { var d = new Date(d0); d.setDate(d0.getDate() - i); var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); var e = LS.get('dieta.' + iso, null); if (e && +e.peso > 0) P.push([i, +e.peso]); }
+      if (!P.length) return null;
+      var ult = P[0], ant = P.find(function (x) { return x[0] - ult[0] >= 6; });
+      return { v: ult[1], dif: ant ? ult[1] - ant[1] : null };
+    } catch (err) { return null; }
+  }
+  function ladoTreino() {
+    var c = [], sess = D.querySelector('#app .sess.s-' + diaK()), s = sessaoHoje();
+    if (tipoPlano() !== 'nutricao' && sess && s && !/descanso/i.test(s)) {
+      var fo = txt('#app .sess.s-' + diaK() + ' .head .foco'), st = sess.querySelectorAll('.head .stat'), info = [];
+      if (st[0]) info.push([].map.call(st[0].children, function (x) { return x.textContent.trim(); }).join(' ')); if (st[2]) info.push(st[2].querySelector('.n').textContent.trim());
+      if (fo || info.length) c.push('<div class="sx-k"><small>Foco</small><b>' + esc(fo || s) + '</b>' + (info.length ? '<span>' + esc(info.join(' · ')) + '</span>' : '') + '</div>');
+    }
+    var p = tipoPlano() !== 'treino' || true ? pesoTend() : null;
+    if (p) c.push('<div class="sx-k"><small>Peso · tendência</small><b class="g">' + String(p.v).replace('.', ',') + (p.dif != null && Math.abs(p.dif) >= 0.05 ? ' <em>' + (p.dif > 0 ? '+' : '−') + Math.abs(p.dif).toFixed(1).replace('.', ',') + '</em>' : '') + '</b></div>');
+    return c.length ? '<div class="sx-lado">' + c.join('') + '</div>' : '';
+  }
+
+
+  /* ---------- evolução: a abertura conta o que mudou, quando já há dados ---------- */
+  function evoHeroi() {
+    try {
+      var hoje = hojeISO(), d0 = new Date(hoje + 'T12:00:00'), P = [];
+      for (var i = 0; i < 120; i++) { var d = new Date(d0); d.setDate(d0.getDate() - i); var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); var e = LS.get('dieta.' + iso, null); if (e && +e.peso > 0) P.push([i, +e.peso]); }
+      var feitos = (LS.get('feitos', []) || []).concat((snap() || {}).treinosFeitos || []), vistos = {}, nt = 0;
+      feitos.forEach(function (t) { if (t && t.data && t.dia !== 'tst' && !vistos[t.data + t.dia]) { vistos[t.data + t.dia] = 1; nt++; } });
+      if (P.length >= 2 && P[P.length - 1][0] - P[0][0] >= 7) {
+        var dif = P[0][1] - P[P.length - 1][1], sem = Math.max(1, Math.round((P[P.length - 1][0] - P[0][0]) / 7));
+        return { m: sem + (sem === 1 ? ' semana' : ' semanas'), t: '<b>' + (dif > 0 ? '+' : dif < 0 ? '−' : '') + Math.abs(dif).toFixed(1).replace('.', ',') + ' kg</b> em ' + sem + (sem === 1 ? ' semana' : ' semanas') + (nt ? ',<br>' + nt + (nt === 1 ? ' treino feito.' : ' treinos feitos.') : '.') + '<br>Isso é método.' };
+      }
+      if (nt) return { m: 'Sua evolução', t: '<b>' + nt + (nt === 1 ? ' treino' : ' treinos') + '</b> registrados.<br>Cada registro vira resultado.' };
+    } catch (err) {}
+    return null;
+  }
+
   var heroi = null;
   function pintar() {
     var main = D.querySelector('#app main.wrap'); if (!main) return;
@@ -104,10 +243,12 @@
     }
     var a = abertura(), ab = aba();
     heroi.dataset.aba = ab;
-    heroi.innerHTML = '<p class="sx-m">' + esc(a.m) + '</p><h1>' + a.t + '</h1><div class="sx-meio' + (ab === 'treino' || ab === 'dieta' ? '' : ' curto') + '" aria-hidden="true"></div>' + (ab === 'treino' ? painelTreino() : '');
+    var dr0 = D.getElementById('dreg'); if (dr0 && heroi.contains(dr0)) heroi.removeChild(dr0);
+    heroi.innerHTML = '<p class="sx-m">' + esc(a.m) + '</p><h1>' + a.t + '</h1>' + (ab === 'feedback' ? semanaHeroi() : (function () { var lado = ab === 'treino' ? ladoTreino() : ''; return '<div class="sx-meio-w"><div class="sx-meio' + (ab === 'treino' || ab === 'dieta' ? '' : ' curto') + (lado ? ' com-lado' : '') + '" aria-hidden="true"></div>' + lado + '</div>'; })()) + (ab === 'treino' ? painelTreino() : ab === 'dieta' ? macrosHeroi() : '');
     /* "Registrando: Hoje" fica logo acima do título, como no protótipo */
-    var dr = D.getElementById('dreg'); if (dr && dr.parentNode !== heroi) heroi.insertBefore(dr, heroi.firstChild);
+    var dr = dr0 || D.getElementById('dreg'); if (dr && dr.parentNode !== heroi) heroi.insertBefore(dr, heroi.firstChild);
     H.dataset.aba = ab;
+    try { sanfonaDieta(); sanfonaProt(); abrirExercicio(); } catch (e) {}
     if (window.IM) window.IM.atualizar();
   }
   function topo() {
