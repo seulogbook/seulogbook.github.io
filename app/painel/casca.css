@@ -177,3 +177,16 @@ html.sx.sx .rl .rl-h .rl-vd,html.sx.sx .rl .rl-ak b,html.sx.sx .rl .rl-h h1{colo
 html:is(.gl-papel,:not(.gl)) .rl .rl-h .rl-g>b{color:#fff!important}
 html:is(.gl-papel,:not(.gl)) .rl .rl-al .ok li i{background:#7ee0a4!important}
 html:is(.gl-papel,:not(.gl)) .rl .rl-h .rl-lb{background:#fff!important;color:#0b0c0e!important}
+
+/* tema claro: fundo de reserva claro, caso a foto ainda não tenha carregado */
+html.sx.gl-papel{background-color:#eceef1!important}
+
+/* contraste no tema claro: legendas dos números do Hoje */
+html.sx:is(.gl-papel,:not(.gl)) .kpi .ks,html.sx:is(.gl-papel,:not(.gl)) .kpi .ks span:not(.up){color:#55585f!important}
+html.sx:is(.gl-papel,:not(.gl)) .kpi .ks .up{color:#1f6e48!important}
+html.sx:is(.gl-papel,:not(.gl)) #view .up{color:#17583a!important;opacity:1!important}
+
+/* ---------- acessibilidade: "Mais contraste" e "Texto maior" de Aparência valem também no desenho novo ---------- */
+html.gl-ct.sx.sx{--sx-mut:rgba(242,244,248,.93);--sx-edge:rgba(255,255,255,.3);--sx-edge2:rgba(255,255,255,.5);--sx-glass:rgba(9,11,16,.9);--sx-card:rgba(9,11,16,.95)}
+html.gl-ct.sx.sx:is(.gl-papel,:not(.gl)){--sx-mut:rgba(15,17,22,.88);--sx-edge:rgba(15,17,22,.32);--sx-edge2:rgba(15,17,22,.55);--sx-glass:rgba(255,255,255,.94);--sx-card:rgba(255,255,255,.98)}
+html.gl-tx.sx body{zoom:1.18}

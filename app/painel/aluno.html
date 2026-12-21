@@ -602,7 +602,7 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="imersivo.css?v=5">
-<link rel="stylesheet" href="casca-aluno.css?v=7">
+<link rel="stylesheet" href="casca-aluno.css?v=8">
 <script src="glass.js?v=8"></script>
 <script src="cartao.js?v=4"></script>
 <script src="postura/familias.js?v=1"></script>
@@ -789,7 +789,7 @@ function montar() { iconePerfil();
   ult.insertAdjacentHTML('afterend', '<input type="radio" class="rd" name="tab" id="tb-f">');
   app.querySelector('.navs').insertAdjacentHTML('beforeend', '<label class="linkbtn" for="tb-f">Feedback</label>');
   app.querySelector('#tb-f').insertAdjacentHTML('afterend', '<input type="radio" class="rd" name="tab" id="tb-n">');
-  app.querySelector('.bar-in').insertAdjacentHTML('beforeend', '<label class="sino" for="tb-n" role="button" aria-label="Novidades do app"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><i class="nvdot" id="nvDot" hidden></i></label>');
+  app.querySelector('.bar-in').insertAdjacentHTML('beforeend', '<label class="sino" for="tb-n"><span class="sx-vh">Novidades do app</span><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><i class="nvdot" id="nvDot" hidden></i></label>');
   app.querySelector('#tb-n').insertAdjacentHTML('afterend', '<input type="radio" class="rd" name="tab" id="tb-e">');
   { const lt = app.querySelector('.navs label[for=tb-t]'); (lt || app.querySelector('.navs label')).insertAdjacentHTML('afterend', '<label class="linkbtn" for="tb-e">Evolução</label>'); }
   const main = app.querySelector('main');
@@ -825,7 +825,7 @@ function fecharRel(viaVoltar) { const o = $('relov'); if (!o) return; o.remove()
 function abrirRel() {
   const R = SNAP && SNAP.rel; if (!R || !R.html) return; if ($('relov')) fecharRel();
   const o = document.createElement('div'); o.id = 'relov'; o.className = 'relov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', `Relatório de ${R.n} dias`);
-  o.innerHTML = `<div class="relov-b"><button type="button" class="relov-x" aria-label="Fechar">‹ Voltar</button><b>Relatório de ${R.n} dias</b></div><div class="relov-c"><style>${R.css || ''}</style>${R.html}</div>`;
+  o.innerHTML = `<div class="relov-b"><button type="button" class="relov-x" aria-label="Voltar">‹ Voltar</button><b>Relatório de ${R.n} dias</b></div><div class="relov-c"><style>${R.css || ''}</style>${R.html}</div>`;
   o.dataset.em = String(R.em || '');
   document.body.appendChild(o); document.body.style.overflow = 'hidden'; o.querySelector('.relov-x').onclick = () => fecharRel();
   try { history.pushState({ rel: 1 }, ''); } catch (e) {}
@@ -2956,7 +2956,7 @@ else if (PIN && SNAP) { montar(); atualizarSnap(); enviarFila(); }
 else if (PIN) { buscar(PIN).then(r => { if (r.ok) { SNAP = r.dados; LS.set('snap', SNAP); aplicarTecs(); montar(); enviarFila(); } else if (r.erro === 'link') telaInativa(); else telaPin(); }).catch(() => telaPin('Sem internet. Conecte e tente de novo.')); }
 else telaPin();
 </script>
-<script src="casca-aluno.js?v=6"></script>
+<script src="casca-aluno.js?v=7"></script>
 <script src="imersivo.js?v=15"></script>
 </body>
 </html>

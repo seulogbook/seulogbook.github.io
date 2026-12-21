@@ -29,7 +29,7 @@
   D.body.appendChild(topo);
   var inTopo = topo.firstChild;
   function marca() { var p = SL.prof || {}; var n = ''; try { n = (typeof marcaNome === 'function' && marcaNome()) || ''; } catch (e) {} return p.marca || n || p.nome || 'Seu Logbook'; }
-  function pintaMarca() { var s = D.querySelector('#sxMarca span'); if (s) s.textContent = marca(); }
+  function pintaMarca() { var s = D.querySelector('#sxMarca span'); if (s) s.textContent = marca(); var b = D.getElementById('sxMarca'); if (b) b.setAttribute('aria-label', (marca() ? marca() + ' · ' : '') + 'aparência do app'); }
   ['saveSt', 'barAct'].forEach(function (id) { var el = D.getElementById(id); if (el) inTopo.appendChild(el); });
   D.getElementById('sxMarca').onclick = function () { var b = D.getElementById('glbt'); if (b) b.click(); };
 
@@ -216,4 +216,9 @@
       /* desenhos animados do protocolo têm cores próprias: ficam num cartão claro e legível */
       "figure.an,.an{background:#eef0f4!important;color:#0b0c0e!important;border-radius:18px;--ink:#0b0c0e;--ink-2:#4a4f58;--ink-3:#5d626a;--rule:#d9dce3;--card:#fff}figure.an *{color:inherit}";
   }
+
+  /* acessibilidade: tabelas que rolam para o lado recebem foco pelo teclado e um nome */
+  function rolaveis() { D.querySelectorAll('.evo-t:not([tabindex]),.rl-tb:not([tabindex])').forEach(function (e, i) { var h = e.previousElementSibling; while (h && !/^H[2-4]$/.test(h.tagName)) h = h.previousElementSibling; var th = e.querySelector('th'); e.tabIndex = 0; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Tabela' + (h ? ': ' + h.textContent.trim() : th ? ': ' + th.textContent.trim() + ' (' + (i + 1) + ')' : ' ' + (i + 1)) + ', role para o lado'); }); }
+  var rolA = false;
+  new MutationObserver(function () { if (rolA) return; rolA = true; setTimeout(function () { rolA = false; rolaveis(); }, 150); }).observe(D.body, { childList: true, subtree: true });
 })();

@@ -152,7 +152,7 @@ html.sxa.sxa #app article.ref .opt{border-radius:999px}
 .sx-sem{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:22px 0 0}
 .sx-sem>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;border-radius:14px;background:var(--sx-glass);box-shadow:inset 0 0 0 1px var(--sx-edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .sx-sem>div.hj{box-shadow:inset 0 0 0 1.5px var(--im-luz)}
-.sx-sem>div.fut{opacity:.55}
+.sx-sem>div.fut{opacity:.75}
 .sx-sem small{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--sx-mut)}
 .sx-sem b{font-size:16px;font-weight:500;color:var(--sx-ink)}
 .sx-sem span{display:flex;flex-direction:column;gap:3px;margin-top:2px}
@@ -209,3 +209,37 @@ html.sxa.sxa .rl .rl-h .rl-vd,html.sxa.sxa .rl .rl-ak b,html.sxa.sxa .rl .rl-h h
 html:is(.gl-papel,:not(.gl)) .rl .rl-h .rl-g>b{color:#fff!important}
 html:is(.gl-papel,:not(.gl)) .rl .rl-al .ok li i{background:#7ee0a4!important}
 html:is(.gl-papel,:not(.gl)) .rl .rl-h .rl-lb{background:#fff!important;color:#0b0c0e!important}
+
+/* ---------- acessibilidade: botões reais nos títulos que abrem e fecham ---------- */
+.sx-sfb{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:17px 0;cursor:pointer;font:inherit;color:inherit}
+html.sxa.sxa #app .pg-p .block.sx-sf>h3{display:block;padding:0;min-height:0}
+html.sxa.sxa #app .pg-p .block.sx-sf>h3::after{content:none}
+.sx-sfb::after{content:'+';flex:none;font-size:22px;font-weight:300;line-height:1;color:var(--sx-mut);transition:transform .2s}
+.sx-ab>h3>.sx-sfb::after{transform:rotate(45deg)}
+.sx-sfb:focus-visible,.pp-tg:focus-visible{outline:2px solid var(--im-luz);outline-offset:3px;border-radius:8px}
+.pp-tg{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:inherit}
+/* contraste: cargas de aquecimento ainda sem número e faixas de frequência cardíaca */
+html.sxa.sxa #app .aq-v{opacity:1}html.sxa.sxa #app .aq-v :is(span,i,b){color:var(--sx-mut)!important}
+html.sxa.sxa #app .ev-z th{color:#ff7a9c}
+html.sxa:is(.gl-papel,:not(.gl)) #app .ev-z th{color:#b0124a}
+/* tema claro: fundo de reserva claro, caso a foto ainda não tenha carregado */
+html.sxa.gl-papel{background-color:#eceef1!important}
+
+.sx-vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- acessibilidade: "Mais contraste" e "Texto maior" de Aparência valem também no desenho novo ---------- */
+html.gl-ct.sxa.sxa{--sx-mut:rgba(242,244,248,.93);--sx-edge:rgba(255,255,255,.3);--sx-edge2:rgba(255,255,255,.5);--sx-glass:rgba(9,11,16,.9);--sx-card:rgba(9,11,16,.95)}
+html.gl-ct.sxa.sxa:is(.gl-papel,:not(.gl)){--sx-mut:rgba(15,17,22,.88);--sx-edge:rgba(15,17,22,.32);--sx-edge2:rgba(15,17,22,.55);--sx-glass:rgba(255,255,255,.94);--sx-card:rgba(255,255,255,.98)}
+html.gl-tx.sxa body{zoom:1.18}
+
+/* foco visível nas abas de baixo (o rádio fica escondido; o foco aparece no rótulo) */
+html.sxa #tb-t:focus-visible~.tabbar label[for=tb-t],html.sxa #tb-d:focus-visible~.tabbar label[for=tb-d],html.sxa #tb-e:focus-visible~.tabbar label[for=tb-e],html.sxa #tb-f:focus-visible~.tabbar label[for=tb-f],html.sxa #tb-p:focus-visible~.tabbar label[for=tb-p],html.sxa #tb-n:focus-visible~.bar .sino{outline:2px solid var(--im-luz);outline-offset:-3px}
+/* toques de pelo menos 44 px nos controles pequenos do treino */
+html.sxa.sxa #app .ap-seg button{min-height:44px}
+html.sxa.sxa #app .ap-ck{width:44px;height:44px}
+html.sxa.sxa #app .lg-ok{min-width:44px;min-height:44px}
+html.sxa.sxa #app .lg-add{min-height:44px;padding:0 12px}
+/* texto maior: a semana de treinos rola para o lado em vez de cortar as siglas */
+html.gl-tx.sxa.sxa #app .week{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(58px,1fr);overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+html.gl-tx.sxa.sxa #app .week::-webkit-scrollbar{display:none}
+html.gl-tx.sxa.sxa #app .day .s{overflow:visible;text-overflow:clip}

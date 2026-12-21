@@ -49,7 +49,7 @@
   var diaK = function () { return ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][new Date().getDay()]; };
   function anel(v, n, f, a) {
     f = Math.max(0, Math.min(1, f || 0));
-    return '<button type="button" class="sx-anel" data-sx="' + a + '" aria-label="' + esc(v + ' ' + n) + '"><svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="18" fill="none" stroke-width="4"/><circle pathLength="1" cx="22" cy="22" r="18" fill="none" stroke="var(--im-luz)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + f.toFixed(3) + ' 1" transform="rotate(-90 22 22)"/></svg><span><b>' + esc(v) + '</b><small>' + esc(n) + '</small></span></button>';
+    return '<button type="button" class="sx-anel" data-sx="' + a + '"><svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="18" fill="none" stroke-width="4"/><circle pathLength="1" cx="22" cy="22" r="18" fill="none" stroke="var(--im-luz)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + f.toFixed(3) + ' 1" transform="rotate(-90 22 22)"/></svg><span><b>' + esc(v) + '</b> <small>' + esc(n) + '</small></span></button>';
   }
   function tipoPlano() { var s = snap(); return (s && s.tipoPlano) || 'completa'; }
   function painelTreino() {
@@ -98,11 +98,14 @@
   function passos() {
     var pp = D.querySelector('#ppAv .pp'); if (!pp || pp.dataset.sx) return;
     pp.dataset.sx = '1';
-    var h = pp.querySelector('.pp-h');
-    if (h) { h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', 'false');
-      var tg = function (e) { if (e.target.closest('#ppX')) return; var ab = pp.classList.toggle('aberto'); h.setAttribute('aria-expanded', String(ab)); };
-      h.addEventListener('click', tg); h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(e); } }); }
+    var h = pp.querySelector('.pp-h'), b = h && h.querySelector(':scope>b'); if (!b) return;
+    var bt = D.createElement('button'); bt.type = 'button'; bt.className = 'pp-tg'; bt.setAttribute('aria-expanded', 'false');
+    b.parentNode.insertBefore(bt, b); bt.appendChild(b);
+    var tg = function () { var ab = pp.classList.toggle('aberto'); bt.setAttribute('aria-expanded', String(ab)); };
+    bt.addEventListener('click', function (e) { e.stopPropagation(); tg(); });
+    h.addEventListener('click', function (e) { if (e.target.closest('button')) return; tg(); });
   }
+
 
   /* ---------- a cena some ao rolar: o conteúdo fica limpo, como no protótipo ---------- */
   var rolF = 0;
@@ -157,10 +160,9 @@
       if (b.dataset.sx) return; var h = b.querySelector(':scope>h3'); if (!h) return;
       b.dataset.sx = '1'; b.classList.add('sx-sf');
       var ab0 = i === 0; b.classList.toggle('sx-ab', ab0);
-      h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', String(ab0));
-      var tg = function () { var ab = b.classList.toggle('sx-ab'); h.setAttribute('aria-expanded', String(ab)); };
-      h.addEventListener('click', tg);
-      h.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tg(); } });
+      var bt = D.createElement('button'); bt.type = 'button'; bt.className = 'sx-sfb'; bt.setAttribute('aria-expanded', String(ab0));
+      while (h.firstChild) bt.appendChild(h.firstChild); h.appendChild(bt);
+      bt.addEventListener('click', function () { var ab = b.classList.toggle('sx-ab'); bt.setAttribute('aria-expanded', String(ab)); });
     });
   }
   /* treino em lista: o primeiro exercício por fazer já vem aberto */
@@ -271,7 +273,7 @@
   function topo() {
     var mk = D.querySelector('#app header.bar .mark');
     if (mk && !mk.dataset.sx) {
-      mk.dataset.sx = '1'; mk.setAttribute('role', 'button'); mk.tabIndex = 0; mk.setAttribute('aria-label', 'Aparência do app: fundo e cor');
+      mk.dataset.sx = '1'; mk.setAttribute('role', 'button'); mk.tabIndex = 0; mk.setAttribute('aria-label', (mk.textContent.trim() ? mk.textContent.trim() + ' · ' : '') + 'aparência do app');
       var abre = function () { var b = D.getElementById('glbt'); if (b) b.click(); };
       mk.addEventListener('click', abre); mk.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abre(); } });
     }
@@ -293,4 +295,9 @@
     var ag0 = agenda; agenda = function () { ag0(); setTimeout(function () { abrirAba(); faixaPrevia(); }, 30); };
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', agenda); else agenda();
+
+  /* acessibilidade: tabelas que rolam para o lado recebem foco pelo teclado e um nome */
+  function rolaveis() { D.querySelectorAll('.rl-tb:not([tabindex]),.ex-tb:not([tabindex])').forEach(function (e, i) { var h = e.previousElementSibling; while (h && !/^H[2-4]$/.test(h.tagName)) h = h.previousElementSibling; var th = e.querySelector('th'); e.tabIndex = 0; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Tabela' + (h ? ': ' + h.textContent.trim() : th ? ': ' + th.textContent.trim() + ' (' + (i + 1) + ')' : ' ' + (i + 1)) + ', role para o lado'); }); }
+  var rolA = false;
+  new MutationObserver(function () { if (rolA) return; rolA = true; setTimeout(function () { rolA = false; rolaveis(); }, 150); }).observe(D.body, { childList: true, subtree: true });
 })();
