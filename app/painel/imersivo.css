@@ -1,0 +1,41 @@
+/* Seu Logbook · visual imersivo (vale com html.im, ligado pelo imersivo.js)
+   Tipografia Inter Tight, títulos leves, marca LB, cor de destaque do tema, cena de partículas no fundo.
+   Acessibilidade: foco sempre visível, áreas de toque de pelo menos 44 px, texto que acompanha o tamanho do aparelho. */
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-tight-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2')}
+
+html.im{--gl-f:'Inter Tight','Inter',system-ui,-apple-system,sans-serif;--im-mono:'JetBrains Mono',ui-monospace,monospace;--im-luz:#8fa6ff;--im-luz-rgb:143,166,255}
+html.im body{font-family:var(--gl-f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+/* fundo: a cena de partículas fica entre a paisagem e o véu; com a luz como fundo, ela substitui a luz 3D */
+#imCena{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+html.im.cn-luz #glbg .glbg-gl{display:none}
+html.im #glbg{background:#03050a}
+html.im.gl-papel #glbg{background:#f4f4f1}
+
+/* títulos: leves, apertados, com a parte importante em negrito */
+html.im h1,html.im .hj-h1{font-weight:300;letter-spacing:-.045em;line-height:1.04}
+html.im h1 b,html.im h1 strong,html.im .hj-h1 span:first-child{font-weight:600}
+html.im .hj-h1{font-size:clamp(30px,5.2vw,52px)}
+html.im h2,html.im .sub-t{letter-spacing:-.025em}
+html.im .foco{font-family:var(--im-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--im-luz)}
+html.im .kpi .kv{font-weight:300;letter-spacing:-.04em}
+html.im .kpi .kl,html.im .tab-ct{font-variant-numeric:tabular-nums}
+
+/* marca LB antes do nome da consultoria (no painel do profissional) */
+html.im.im-painel .bar .mark::before,html.im.im-painel .side-mark .mark::before{content:"";display:inline-block;width:26px;height:26px;margin-right:9px;vertical-align:-7px;border-radius:7px;background:url(icone-lb-192.png) center/cover;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+html.im.im-painel .bar .mark>i,html.im.im-painel .side-mark .mark>i{display:none}
+
+/* destaque com a cor do tema */
+html.im .hj-bar i,html.im .barra i{background:var(--im-luz)}
+html.im .tab.on,html.im .tab[aria-current=page]{color:var(--ink)}
+html.im .tab-ct{background:var(--im-luz);color:#06070a}
+
+/* acessibilidade */
+html.im :focus-visible{outline:2px solid var(--im-luz);outline-offset:2px;border-radius:10px}
+html.im .btn,html.im button.tab,html.im .pill-btn,html.im .li,html.im .td-c,html.im .td-m{min-height:44px}
+html.im .btn-sm{min-height:40px}
+html.im input[type=checkbox],html.im input[type=radio]{min-width:22px;min-height:22px}
+html.im .note,html.im .ks,html.im .kl{color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){html.im *,html.im *::before,html.im *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html.im.gl-rm *,html.im.gl-rm *::before,html.im.gl-rm *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
