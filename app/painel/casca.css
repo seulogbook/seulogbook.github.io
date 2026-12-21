@@ -33,7 +33,7 @@ html.sx main#view{margin-left:auto!important;margin-right:auto!important;padding
 #sxAbas svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #sxAbas button[aria-current=page]{color:var(--sx-ink);font-weight:600}
 #sxAbas button[aria-current=page] svg{stroke:var(--im-luz)}
-#sxAbas .ct{position:absolute;top:7px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--im-luz);color:#06070a!important;box-shadow:0 0 0 2px var(--sx-glass);font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+#sxAbas .ct{position:absolute;top:7px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--im-luz);color:var(--im-luz-ink,#06070a)!important;box-shadow:0 0 0 2px var(--sx-glass);font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
 html.sx .toast{bottom:calc(var(--sx-bot) + 76px)}
 html.sx .side-vis{display:none!important}
 
@@ -83,7 +83,7 @@ html.sx.gl .td+.td{border-top:1px solid var(--sx-edge)!important;border-radius:0
 html.sx.gl .td-c{width:26px;height:26px;min-width:26px;min-height:0;flex:none;border-radius:50%;border:1.5px solid var(--sx-edge2);background:none;padding:0}
 html.sx.gl .td-c::before{content:'';position:absolute;inset:-9px;border-radius:50%}
 html.sx.gl .td.ok .td-c{background:var(--im-luz);border-color:var(--im-luz)}
-html.sx.gl .td.ok .td-c::after{border-color:#06070a;left:7.5px;top:3px}
+html.sx.gl .td.ok .td-c::after{border-color:var(--im-luz-ink,#06070a);left:7.5px;top:3px}
 html.sx.gl .td-t{font-size:15px;font-weight:500}
 html.sx.gl .td-t i{width:9px;height:9px}
 html.sx.gl .td-s{font-size:12.5px;color:var(--sx-mut)}
@@ -143,7 +143,9 @@ html.sx.gl .aviso{padding:16px;color:var(--sx-ink)}
 /* fundo com paisagem: a foto escurecida como no protótipo; as partículas ficam por cima do véu */
 html.sx #glbg .glbg-i{filter:brightness(.55) saturate(.95)}
 html.sx #glbg .glbg-s{background:linear-gradient(180deg,rgba(4,5,8,.55) 0%,rgba(4,5,8,.25) 30%,rgba(4,5,8,.3) 60%,rgba(4,5,8,.7) 100%)!important}
-html.sx.gl-papel #glbg .glbg-i{filter:none}
+html.sx.gl-papel #glbg .glbg-i{filter:brightness(1.04) saturate(.85)}
+html.sx.gl-papel #glbg .glbg-s{background:linear-gradient(180deg,rgba(246,246,243,.7) 0%,rgba(246,246,243,.45) 35%,rgba(246,246,243,.5) 65%,rgba(246,246,243,.8) 100%)!important}
+html.sx.gl-papel.gl .hj-h1,html.sx.gl-papel.gl .head h1{text-shadow:none}
 
 /* acessibilidade */
 html.sx :focus-visible{outline:2px solid var(--im-luz);outline-offset:2px}

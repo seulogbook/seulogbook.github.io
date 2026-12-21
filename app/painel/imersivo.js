@@ -73,10 +73,15 @@
     /* cor automática (branco) numa paisagem: usa a cor da paisagem, como no protótipo */
     if (foto && k === 'branco') { luzC = PAIS[cena][0]; bgC = PAIS[cena][1]; baseC = PAIS[cena][2]; }
     else { if (k === 'branco' && !foto) k = 'indigo'; luzC = CORES[k][0]; bgC = CORES[k][2]; baseC = CORES[k][1]; }
-    rgb = [1, 3, 5].map(function (i) { return parseInt(luzC.slice(i, i + 2), 16); }).join(',');
+    claro = H.classList.contains('gl-papel');
+    var c3 = [1, 3, 5].map(function (i) { return parseInt(luzC.slice(i, i + 2), 16); });
+    var lum = function (c) { var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    /* no tema claro a cor de destaque escurece até ter contraste com o fundo claro (mantém o tom) */
+    if (claro) { var n = 0; while (lum(c3) > 0.12 && n++ < 12) c3 = c3.map(function (v) { return Math.round(v * 0.82); }); luzC = '#' + c3.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); baseC = '40,46,64'; }
+    rgb = c3.join(',');
+    H.style.setProperty('--im-luz-ink', lum(c3) > 0.35 ? '#06070a' : '#ffffff');
     base = baseC; bgc = bgC;
     proprioFundo = H.classList.contains('cn-luz');
-    claro = H.classList.contains('gl-papel');
     var R = H.style;
     R.setProperty('--im-luz', luzC);
     R.setProperty('--im-luz-rgb', rgb);

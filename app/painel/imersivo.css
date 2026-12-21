@@ -28,7 +28,7 @@ html.im.im-painel .bar .mark>i,html.im.im-painel .side-mark .mark>i{display:none
 /* destaque com a cor do tema */
 html.im .hj-bar i,html.im .barra i{background:var(--im-luz)}
 html.im .tab.on,html.im .tab[aria-current=page]{color:var(--ink)}
-html.im .tab-ct{background:var(--im-luz);color:#06070a}
+html.im .tab-ct{background:var(--im-luz);color:var(--im-luz-ink,#06070a)}
 
 /* acessibilidade */
 html.im :focus-visible{outline:2px solid var(--im-luz);outline-offset:2px;border-radius:10px}
