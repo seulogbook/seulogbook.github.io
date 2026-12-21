@@ -708,3 +708,9 @@ window.__ELA0 = window.__ELA0 ?? 5; window.__ELC = window.__ELC ?? 17;
   const e2 = CE['elevacao-lateral-unilateral']; if (e2 && !e2._el2) { e2._el2 = 1; const s = e2.pose.toString();
     if (s.includes(A2)) e2.pose = eval('(' + s.replace(/^pose\(/, 'function(').replace(A2, 'h.clone().cross(p(0,0,1)).normalize()').replace('s=v(z(8,88,i))', 's=v(z(window.__ELA0,88,i))').replace('pt(d,"Left",h,v(14)', 'pt(d,"Left",h,v(window.__ELC)') + ')');
     else console.warn('elevação lateral unilateral: padrão não achado'); } }
+
+/* ---------- volta ao mundo: mesmo ajuste da elevação lateral (cotovelo dobra para a frente, não para fora) ---------- */
+{ const e3 = CE['volta-ao-mundo']; const A3 = 'pt(s,l,d,v(10),p(0,0,c),';
+  if (e3 && !e3._el2) { e3._el2 = 1; const s = e3.pose.toString();
+    if (s.includes(A3)) e3.pose = eval('(' + s.replace(/^pose\(/, 'function(').replace(A3, 'pt(s,l,d,v(12),d.clone().cross(p(0,0,1)).normalize(),') + ')');
+    else console.warn('volta ao mundo: padrão não achado'); } }

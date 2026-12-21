@@ -40,6 +40,7 @@ if args.get('modo')=='compor':
     sc.render.filepath=os.path.join(OUT,'video.mp4'); t0=time.time(); bpy.ops.render.render(animation=True)
     print('video pronto',round(time.time()-t0,1),'s'); sys.exit(0)
 SPP=int(args.get('spp','48')); ESC=float(args.get('esc','1')); I0=int(args.get('i0','0')); I1=int(args.get('i1','999999')); PASSO=int(args.get('passo','1'))
+SL=args.get('sl','0')=='1'   # estética Seu Logbook: roupa azul, bainhas limpas, pele acetinada, recorte azul e violeta
 CORPO=args.get('corpo',os.path.join(os.path.dirname(os.path.abspath(__file__)),'corpo.npz'))
 cena=json.load(open(DIR+'/cena.json')); Q=[json.loads(l) for l in open(DIR+'/quadros.jsonl')]
 Q=[q for q in Q if I0<=q['i']<=I1 and (q['i']-I0)%PASSO==0]
@@ -68,6 +69,9 @@ me=malha('corpo',np.zeros_like(V),T); me.polygons.foreach_set('use_smooth',np.on
 a=me.attributes.new('cor','FLOAT_COLOR','POINT'); a.data.foreach_set('color',np.c_[cor,np.ones(len(cor))].astype(np.float32).ravel())
 a=me.attributes.new('pano','FLOAT','POINT'); a.data.foreach_set('value',pano)
 me.attributes.new('tinta','FLOAT','POINT'); me.attributes.new('quente','FLOAT','POINT')
+if SL:
+    for nm,val in (('vy',V[:,1]),('vz',V[:,2]),('lado',(ax<.26).astype(np.float32))):
+        a=me.attributes.new(nm,'FLOAT','POINT'); a.data.foreach_set('value',np.asarray(val,np.float32))
 corpo=bpy.data.objects.new('corpo',me); sc.collection.objects.link(corpo)
 def no(nt,t,**kw):
     n=nt.nodes.new(t)
@@ -82,6 +86,44 @@ mix=nt.nodes.new('ShaderNodeMix'); mix.data_type='RGBA'; L(semp.outputs[0],mix.i
 mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value=.36; mr.inputs['To Max'].default_value=.78; L(ap.outputs['Fac'],mr.inputs['Value']); L(mr.outputs['Result'],bs.inputs['Roughness'])
 mc=nt.nodes.new('ShaderNodeMapRange'); mc.inputs['To Min'].default_value=.45; mc.inputs['To Max'].default_value=0; L(ap.outputs['Fac'],mc.inputs['Value']); L(mc.outputs['Result'],bs.inputs['Coat Weight'])
 bs.inputs['Coat Roughness'].default_value=.16; bs.inputs['Subsurface Weight'].default_value=.04; bs.inputs['Subsurface Radius'].default_value=(.02,.015,.012); bs.inputs['Subsurface Scale'].default_value=.01
+if SL:
+    # cor e "pano" calculados por pixel a partir da altura de repouso: bainha do short, cós, meia e tênis com borda reta e nítida
+    def atr(nome): n=nt.nodes.new('ShaderNodeAttribute'); n.attribute_name=nome; return n.outputs['Fac']
+    def passo(v,a,b):
+        n=nt.nodes.new('ShaderNodeMapRange'); n.interpolation_type='SMOOTHSTEP'
+        L(v,n.inputs['Value']) if not isinstance(v,float) else None
+        for k_,x_ in (('From Min',a),('From Max',b)):
+            if isinstance(x_,float): n.inputs[k_].default_value=x_
+            else: L(x_,n.inputs[k_])
+        return n.outputs['Result']
+    def op(o,a,b):
+        n=nt.nodes.new('ShaderNodeMath'); n.operation=o
+        for i_,x_ in enumerate((a,b)):
+            if isinstance(x_,float): n.inputs[i_].default_value=x_
+            else: L(x_,n.inputs[i_])
+        return n.outputs[0]
+    def misc(a,b,f):
+        n=nt.nodes.new('ShaderNodeMix'); n.data_type='RGBA'
+        for k_,x_ in (('A',a),('B',b)):
+            if isinstance(x_,tuple): n.inputs[k_].default_value=(*x_,1)
+            else: L(x_,n.inputs[k_])
+        L(f,n.inputs['Factor']); return n.outputs['Result']
+    # alturas medidas na malha do corpo (a malha de referência das cores é a do corpo antigo e deixava a bainha serrilhada)
+    vy,vz,ld=atr('vy'),atr('vz'),atr('lado'); E=.0015
+    lin_=lambda a_,b_: op('ADD',op('MULTIPLY',vz,a_),b_)   # a*vz + b
+    tp=lin_(-.0859,.1083); tpm=lin_(-.0665,.0679)
+    sh=op('MULTIPLY',op('MULTIPLY',passo(vy,-.2611-E,-.2611+E),op('SUBTRACT',1.,passo(vy,op('SUBTRACT',tp,E),op('ADD',tp,E)))),ld)
+    cs=op('MULTIPLY',sh,passo(vy,op('SUBTRACT',tpm,E),op('ADD',tpm,E)))
+    me_=op('MULTIPLY',passo(vy,-.8959-E,-.8959+E),op('SUBTRACT',1.,passo(vy,-.7595-E,-.7595+E)))
+    te=op('SUBTRACT',1.,passo(vy,-.8959-E,-.8959+E)); so=op('SUBTRACT',1.,passo(vy,-.9672-E,-.9672+E))
+    PELE=(.56,.555,.54); SHORT=(.006,.010,.060); COS=(.008,.009,.014); MEIA=(.009,.010,.014); TENIS=(.013,.014,.018); SOLA=(.30,.38,1.0)
+    c=misc(PELE,SHORT,sh); c=misc(c,COS,cs); c=misc(c,MEIA,me_); c=misc(c,TENIS,te); c=misc(c,SOLA,op('MULTIPLY',te,so))
+    L(c,mix.inputs['A'])
+    pano_=op('MAXIMUM',op('MAXIMUM',sh,me_),te)
+    for n_ in (mr,mc,inv): L(pano_,n_.inputs['Value'] if n_ is not inv else n_.inputs[1])
+    mr.inputs['To Min'].default_value=.40; mr.inputs['To Max'].default_value=.62   # pele acetinada, tecido com leve brilho
+    mc.inputs['To Min'].default_value=.22                                           # menos verniz: tira o ar de plástico
+    bs.inputs['Coat Roughness'].default_value=.22; bs.inputs['Subsurface Weight'].default_value=.10; bs.inputs['Subsurface Radius'].default_value=(.035,.022,.018)
 corpo.data.materials.append(m)
 # ---------- aparelhos ----------
 usados=sorted({k for q in Q for k,a in enumerate(q['ap']) if a and cena['meshes'][k]['mat']['tipo']!='MeshLambertMaterial'})
@@ -95,8 +137,9 @@ def mat_aparelho(M,idx):
     if M['cor'] in ('c9cbcd','e3e7ea','b6bbc0','d0d4d8'):   # aço/cromo: brilho forte e reflexo
         b.inputs['Metallic'].default_value=1; b.inputs['Roughness'].default_value=.16 if M['cor']=='c9cbcd' else .24
         nz=nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=900; bp=nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.08; nt.links.new(nz.outputs['Fac'],bp.inputs['Height']); nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
-    elif M['cor']=='c8ff3d':                                  # verde da marca: acetinado com leve brilho próprio
-        b.inputs['Roughness'].default_value=.32; b.inputs['Emission Color'].default_value=(*c,1); b.inputs['Emission Strength'].default_value=.35
+    elif M['cor']=='c8ff3d':                                  # verde da marca: acetinado com leve brilho próprio (no Seu Logbook, o azul do LB)
+        if SL: c=lin('8fa6ff'); b.inputs['Base Color'].default_value=(*c,1)
+        b.inputs['Roughness'].default_value=.32; b.inputs['Emission Color'].default_value=(*c,1); b.inputs['Emission Strength'].default_value=.35 if not SL else .6
     elif lum<.05:                                             # borracha / pintura escura: borda arredondada pega a luz
         b.inputs['Roughness'].default_value=.42; b.inputs['Coat Weight'].default_value=.25; b.inputs['Coat Roughness'].default_value=.3
         bv=nt.nodes.new('ShaderNodeBevel'); bv.inputs['Radius'].default_value=.004; nt.links.new(bv.outputs['Normal'],b.inputs['Normal'])
@@ -105,6 +148,11 @@ def mat_aparelho(M,idx):
     if M['map']:
         fn=f"{OUT}/tex{idx}.png"; open(fn,'wb').write(base64.b64decode(M['map']['url'].split(',')[1]))
         im=bpy.data.images.load(fn); tx=nt.nodes.new('ShaderNodeTexImage'); tx.image=im; tx.interpolation='Cubic'
+        if SL:   # verde-lima das texturas (anel e número do halter, anilhas) vira o azul do LB
+            px=np.empty(len(im.pixels),np.float32); im.pixels.foreach_get(px); px=px.reshape(-1,4); r_,g_,b_=px[:,0],px[:,1],px[:,2]
+            ver=(g_>r_*1.08)&(g_>b_*1.6)&(g_>.12)
+            if ver.any():
+                lv=g_[ver]; px[ver,0]=lv*.56; px[ver,1]=lv*.65; px[ver,2]=lv*1.0; im.pixels.foreach_set(px.ravel()); im.update()
         if M['map']['rep']!=[1,1]:
             mp=nt.nodes.new('ShaderNodeMapping'); tc=nt.nodes.new('ShaderNodeTexCoord'); mp.inputs['Scale'].default_value=(M['map']['rep'][0],M['map']['rep'][1],1); nt.links.new(tc.outputs['UV'],mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'],tx.inputs['Vector'])
         mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=1; mx.inputs['A'].default_value=(*c,1); nt.links.new(tx.outputs['Color'],mx.inputs['B']); nt.links.new(mx.outputs['Result'],b.inputs['Base Color'])
@@ -129,7 +177,7 @@ rig=bpy.data.objects.new('rig',None); sc.collection.objects.link(rig)
 def luz(nome,loc,alvo,pot,tam,cor=(1,1,1)):
     l=bpy.data.lights.new(nome,'AREA'); l.energy=pot; l.size=tam; l.color=cor; o=bpy.data.objects.new(nome,l); sc.collection.objects.link(o); o.parent=rig; o.location=loc
     o.rotation_mode='QUATERNION'; o.rotation_quaternion=(Vector(alvo)-Vector(loc)).to_track_quat('-Z','Y'); return o
-luz('principal',(-2.6,-2.2,3.6),(0,0,1.0),420,1.2,(1,.97,.93)); luz('contra1',(-2.6,2.4,2.6),(0,0,1.1),700,.7,(.9,.95,1)); luz('contra2',(2.6,2.2,2.8),(0,0,1.1),700,.7,(.9,.95,1)); luz('fill',(2.6,-3.0,1.2),(0,0,1.0),40,2.5)
+luz('principal',(-2.6,-2.2,3.6),(0,0,1.0),420,1.2,(1,.97,.93)); luz('contra1',(-2.6,2.4,2.6),(0,0,1.1),700 if not SL else 820,.7,(.9,.95,1) if not SL else (.62,.72,1)); luz('contra2',(2.6,2.2,2.8),(0,0,1.1),700 if not SL else 820,.7,(.9,.95,1) if not SL else (.82,.72,1)); luz('fill',(2.6,-3.0,1.2),(0,0,1.0),40,2.5)
 sc.world=bpy.data.worlds.new('w'); sc.world.use_nodes=True; sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value=0
 cam=bpy.data.cameras.new('c'); cam.sensor_fit='VERTICAL'; co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
 W,H=1080,1920; sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.resolution_percentage=int(100*ESC)
