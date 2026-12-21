@@ -41,5 +41,42 @@
       if (ev && ev.canGoBack && history.length > 1) history.back(); else P.App.minimizeApp ? P.App.minimizeApp() : P.App.exitApp();
     });
   }
+
+  /* ---------- notificações do celular ----------
+     O site pede o registro do aparelho ao Firebase do navegador (que não existe dentro do app).
+     Aqui o app entrega o registro do próprio Android pelo mesmo caminho: o resto do site não muda. */
+  var PN = P.PushNotifications;
+  if (PN) {
+    var perm = 'default', mapa = function (r) { return r === 'granted' ? 'granted' : r === 'denied' ? 'denied' : 'default'; };
+    try { PN.checkPermissions().then(function (r) { perm = mapa(r && r.receive); }); } catch (e) {}
+    var N = function () {}; Object.defineProperty(N, 'permission', { get: function () { return perm; } });
+    N.requestPermission = function () { return PN.requestPermissions().then(function (r) { perm = mapa(r && r.receive); return perm; }); };
+    window.Notification = N;
+    if (!('PushManager' in window)) window.PushManager = function () {};
+    var regFalso = { update: function () {}, unregister: function () { return Promise.resolve(true); }, showNotification: function () { return Promise.resolve(); }, pushManager: {} };
+    try {
+      if (navigator.serviceWorker) Object.defineProperty(navigator.serviceWorker, 'ready', { value: Promise.resolve(regFalso), configurable: true });
+      else Object.defineProperty(navigator, 'serviceWorker', { value: { register: function () { return Promise.resolve(regFalso); }, ready: Promise.resolve(regFalso), getRegistrations: function () { return Promise.resolve([]); }, addEventListener: function () {} }, configurable: true });
+    } catch (e) {}
+    try { PN.createChannel({ id: 'avisos', name: 'Avisos e lembretes', description: 'Lembretes de refeição e treino, fim do descanso e mensagens da equipe', importance: 5, visibility: 1 }); } catch (e) {}
+    var tokenNativo = function () {
+      return new Promise(function (ok, erro) {
+        var fim = false, acaba = function (f, v) { if (fim) return; fim = true; f(v); };
+        PN.addListener('registration', function (t) { acaba(ok, t && t.value); });
+        PN.addListener('registrationError', function () { acaba(erro, new Error('registro')); });
+        PN.register().catch(function () { acaba(erro, new Error('registro')); });
+        setTimeout(function () { acaba(erro, new Error('tempo')); }, 20000);
+      });
+    };
+    var falso = function () { return Promise.resolve({ getToken: tokenNativo }); };
+    var trocar = function () { if (typeof window.carregarFirebase === 'function') window.carregarFirebase = falso; if (typeof window.fbCarregar === 'function') window.fbCarregar = falso; };
+    document.addEventListener('DOMContentLoaded', trocar); window.addEventListener('load', trocar);
+    /* com o app aberto, o aviso aparece por cima (o Android só mostra sozinho com o app fechado) */
+    PN.addListener('pushNotificationReceived', function (m) {
+      var d = (m && m.data) || {}, LN = P.LocalNotifications; if (!LN || !d.t) return;
+      LN.schedule({ notifications: [{ id: Math.floor(Math.random() * 2e9), title: d.t, body: d.b || '', smallIcon: 'ic_stat_icon', channelId: 'avisos', extra: { u: d.u || '' } }] }).catch(function () {});
+    });
+    if (P.LocalNotifications) P.LocalNotifications.addListener('localNotificationActionPerformed', function (a) { var u = a && a.notification && a.notification.extra && a.notification.extra.u, i = u && interno(u); if (i) location.href = i; });
+  }
   if (P.StatusBar) { try { P.StatusBar.setStyle({ style: 'DARK' }); P.StatusBar.setBackgroundColor({ color: '#06070a' }); } catch (e) {} }
 })();
