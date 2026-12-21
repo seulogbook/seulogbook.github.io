@@ -129,7 +129,7 @@
   };
   /* plano da assinatura (tipo e limite de alunos), guardado para as telas usarem */
   SL.plano = ler('sl.plano', null);
-  sb.rpc('meu_plano').then(({ data }) => { const p = Array.isArray(data) ? data[0] : data; if (p) { SL.plano = p; try { localStorage.setItem('sl.plano', JSON.stringify(p)); } catch (e) {} } }).catch(() => {});
+  sb.rpc('meu_plano').then(({ data }) => { const p = Array.isArray(data) ? data[0] : data; if (p) { SL.plano = p; try { localStorage.setItem('sl.plano', JSON.stringify(p)); } catch (e) {} try { window.dispatchEvent(new Event('sl-plano')); } catch (e) {} } }).catch(() => {});
 
   const fetch0 = window.fetch.bind(window);
   window.fetch = function (entrada, init) {

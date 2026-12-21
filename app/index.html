@@ -78,7 +78,7 @@ h1:focus,h1:focus-visible{outline:none}
   <form id="fCriar" novalidate hidden>
    <div><label for="cNome">Seu nome</label><input type="text" id="cNome" autocomplete="name" required></div>
    <div><label for="cMarca">Nome da sua consultoria</label><input type="text" id="cMarca" autocomplete="organization" placeholder="É o nome que seus alunos vão ver"></div>
-   <div><label for="cPlano">Plano que pretende usar</label><select id="cPlano"><option value="">Ainda não sei</option><option value="completa-25">Consultoria completa · até 25 alunos · R$ 40/mês</option><option value="completa-50">Consultoria completa · até 50 alunos · R$ 70/mês</option><option value="completa-ilimitado">Consultoria completa · ilimitado · R$ 100/mês</option><option value="treino-7">Só treino · até 7 alunos · R$ 15/mês</option><option value="treino-20">Só treino · até 20 alunos · R$ 30/mês</option><option value="treino-ilimitado">Só treino · ilimitado · R$ 40/mês</option><option value="nutricao-7">Só nutrição · até 7 alunos · R$ 15/mês</option><option value="nutricao-20">Só nutrição · até 20 alunos · R$ 30/mês</option><option value="nutricao-ilimitado">Só nutrição · ilimitado · R$ 40/mês</option></select><div class="dica">Nos 14 dias de teste tudo fica liberado. Você confirma ou troca o plano no fim do teste.</div></div>
+   <div><label for="cPlano">Plano que pretende usar</label><select id="cPlano"><option value="">Ainda não sei</option><option value="completa-25">Consultoria completa · até 25 alunos · R$ 40/mês</option><option value="completa-50">Consultoria completa · até 50 alunos · R$ 70/mês</option><option value="completa-ilimitado">Consultoria completa · ilimitado · R$ 100/mês</option><option value="treino-7">Só treino · até 7 alunos · R$ 15/mês</option><option value="treino-20">Só treino · até 20 alunos · R$ 30/mês</option><option value="treino-ilimitado">Só treino · ilimitado · R$ 40/mês</option><option value="nutricao-7">Só nutrição · até 7 alunos · R$ 15/mês</option><option value="nutricao-20">Só nutrição · até 20 alunos · R$ 30/mês</option><option value="nutricao-ilimitado">Só nutrição · ilimitado · R$ 40/mês</option></select><div class="dica">Nos 14 dias de teste não há limite de alunos. O painel já mostra o formato escolhido, e dá para trocar até o fim do teste. Em “Ainda não sei”, tudo fica liberado.</div></div>
    <div><label for="cEmail">E-mail</label><input type="email" id="cEmail" autocomplete="email" inputmode="email" required></div>
    <div><label for="cSenha">Senha</label><div class="campo"><input type="password" id="cSenha" autocomplete="new-password" required aria-describedby="cDica"><button type="button" class="olho" data-olho="cSenha" aria-label="Mostrar senha">Mostrar</button></div><div class="dica" id="cDica">Pelo menos 8 caracteres, com letras e números.</div></div>
    <label class="aceite"><input type="checkbox" id="cAceite" required><span>Li e aceito os Termos de Uso e a Política de Privacidade.</span></label>
@@ -116,6 +116,12 @@ h1:focus,h1:focus-visible{outline:none}
    <li><span>E-mail</span><b id="contaEmail">—</b></li>
    <li><span>Plano</span><b id="contaPlano">—</b></li>
   </ul>
+  <div id="contaEscolha" hidden style="margin-top:14px">
+   <label for="contaPlanoSel">Formato do seu plano</label>
+   <select id="contaPlanoSel"><option value="">Ainda não sei</option><option value="completa-25">Consultoria completa · até 25 alunos · R$ 40/mês</option><option value="completa-50">Consultoria completa · até 50 alunos · R$ 70/mês</option><option value="completa-ilimitado">Consultoria completa · ilimitado · R$ 100/mês</option><option value="treino-7">Só treino · até 7 alunos · R$ 15/mês</option><option value="treino-20">Só treino · até 20 alunos · R$ 30/mês</option><option value="treino-ilimitado">Só treino · ilimitado · R$ 40/mês</option><option value="nutricao-7">Só nutrição · até 7 alunos · R$ 15/mês</option><option value="nutricao-20">Só nutrição · até 20 alunos · R$ 30/mês</option><option value="nutricao-ilimitado">Só nutrição · ilimitado · R$ 40/mês</option></select>
+   <div class="dica">O painel mostra só o que o plano cobre: só treino esconde a dieta; só nutrição esconde treino e periodização. Durante o teste dá para trocar quantas vezes quiser, sem limite de alunos.</div>
+   <button class="cta" type="button" id="salvarPlano" style="margin-top:10px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)">Salvar formato</button>
+  </div>
   <div class="msg" id="mConta" role="alert"></div>
   <a class="cta" id="abrirPainel" href="painel/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:18px" aria-disabled="true">Abrir o painel</a>
   <form id="fSair" style="margin-top:18px"><button class="cta" type="submit" style="background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)">Sair</button></form>
@@ -200,7 +206,7 @@ async function mostraConta_(user) {
   if (!user) return mostra('vEntrar');
   $('contaEmail').textContent = user.email;
   mostra('vConta'); $('contaNome').textContent = (user.user_metadata && user.user_metadata.nome) || 'profissional';
-  const [{ data: prof, error: e1 }, { data: ass }] = await Promise.all([comPrazo(sb.from('profissionais').select('id, nome, marca').limit(1).maybeSingle()), comPrazo(sb.from('assinaturas').select('status, vence_em, planos(tipo, limite_alunos, preco_centavos)').limit(1).maybeSingle())]);
+  const [{ data: prof, error: e1 }, { data: ass }] = await Promise.all([comPrazo(sb.from('profissionais').select('id, nome, marca').limit(1).maybeSingle()), comPrazo(sb.from('assinaturas').select('status, vence_em, plano_id, planos(tipo, limite_alunos, preco_centavos)').limit(1).maybeSingle())]);
   if (e1) msg('mConta', 'Entrou, mas não deu para carregar os dados da consultoria agora. Atualize a página em instantes.');
   $('contaNome').textContent = (prof && prof.nome) || (user.user_metadata && user.user_metadata.nome) || 'profissional';
   $('contaMarca').textContent = (prof && prof.marca && prof.marca.nome) || '—';
@@ -209,9 +215,20 @@ async function mostraConta_(user) {
     $('abrirPainel').removeAttribute('aria-disabled');
     if (new URLSearchParams(location.search).get('volta') === 'painel') location.replace('painel/');
   }
-  if (ass) { const fase = { teste: `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; const pl = ass.planos, nomeTipo = pl ? { completa: 'Consultoria completa', treino: 'Só treino', nutricao: 'Só nutrição' }[pl.tipo] + ' · ' + (pl.limite_alunos ? 'até ' + pl.limite_alunos + ' alunos' : 'ilimitado') : ''; $('contaPlano').textContent = fase + (nomeTipo ? ' · depois: ' + nomeTipo : ''); $('contaFase').textContent = ass.status === 'teste' ? 'Período de teste' : 'Conta ativa'; }
+  if (ass) { const fase = { teste: `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; const pl = ass.planos, nomeTipo = pl ? { completa: 'Consultoria completa', treino: 'Só treino', nutricao: 'Só nutrição' }[pl.tipo] + ' · ' + (pl.limite_alunos ? 'até ' + pl.limite_alunos + ' alunos' : 'ilimitado') : ''; $('contaPlano').textContent = fase + (nomeTipo ? ' · depois: ' + nomeTipo : ''); $('contaFase').textContent = ass.status === 'teste' ? 'Período de teste' : 'Conta ativa';
+    $('contaEscolha').hidden = ass.status !== 'teste'; $('contaPlanoSel').value = ass.plano_id || '';
+    if (new URLSearchParams(location.search).get('conta') === 'plano') setTimeout(() => (ass.status === 'teste' ? $('contaPlanoSel') : $('contaPlano')).scrollIntoView({ block: 'center' }), 50); }
   else $('contaPlano').textContent = '—';
 }
+$('salvarPlano').onclick = async () => {
+  const b = $('salvarPlano'); b.disabled = true; b.textContent = 'Salvando…';
+  const { error } = await sb.rpc('escolher_plano', { p_plano: $('contaPlanoSel').value });
+  b.disabled = false; b.textContent = 'Salvar formato';
+  if (error) { msg('mConta', /so_no_teste/.test(error.message) ? 'Depois do teste, a troca de plano é feita pela assinatura.' : 'Não deu para salvar agora. Tente de novo em instantes.'); return; }
+  try { localStorage.removeItem('sl.plano'); } catch (e) {}
+  const { data: { session } } = await sb.auth.getSession(); if (session) await mostraConta(session.user);
+  msg('mConta', 'Formato salvo. O painel já abre assim.', 'ok');
+};
 let recuperando = /type=recovery/.test(location.hash);
 sb.auth.onAuthStateChange((ev, sessao) => {
   if (ev === 'PASSWORD_RECOVERY') { recuperando = true; mostra('vNova'); return; }
