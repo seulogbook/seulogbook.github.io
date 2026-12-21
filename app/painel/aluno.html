@@ -1266,8 +1266,8 @@ function cardFb() {
 /* ---------- notificações no celular (Firebase Cloud Messaging) ----------
    O aluno escolhe: lembrete de cada refeição no horário dele, um aviso à noite se faltar marcar algo,
    avisos da equipe e o pedido de feedback na sexta. Quem manda é o script do Google; o service worker mostra. */
-const FB_CFG = { apiKey: 'AIzaSyACN04lbptxlfemGDcOgF_z9olwH9Ql4k8', authDomain: 'anabtech-1d07c.firebaseapp.com', projectId: 'anabtech-1d07c', storageBucket: 'anabtech-1d07c.firebasestorage.app', messagingSenderId: '1050061410844', appId: '1:1050061410844:web:9417a6d26d4aab160605d9' }; /* Firebase: dados públicos do app web (projeto anabtech-1d07c) */
-const FB_VAPID = 'BHEMF4RhAZAZPKhsqe16t6R_kLMz_Z89iJQST9oDMFKvXE91mvpu58WtbttTrhDXps1Z5Qw7KhYGRFpxqSEORGQ';
+const FB_CFG = { apiKey: 'AIzaSyCzOHvkQiw9_Ab16h1IPXXpofpW4j4wkqk', authDomain: 'seu-logbook-f40b2.firebaseapp.com', projectId: 'seu-logbook-f40b2', storageBucket: 'seu-logbook-f40b2.firebasestorage.app', messagingSenderId: '598946873775', appId: '1:598946873775:web:ebe88f347a7e3ddb0caf5a' }; /* Firebase: dados públicos do app web (projeto seu-logbook-f40b2) */
+const FB_VAPID = 'BDH8I-QNMk0VFd0MtNY_ERfxpDL9dle5ztzn0jXC1hbsKaowfryI96LMFndT-S63l9OdHgvlqC2Dr9CQHJVVFIo';
 const FB_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const ehIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const naTelaInicial = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
