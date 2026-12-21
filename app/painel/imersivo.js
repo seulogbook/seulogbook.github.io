@@ -120,7 +120,7 @@
   var luz = function () { return claro ? 'source-over' : 'lighter'; };
   /* área da cena: o alto da tela, ao lado do título (no celular, um pouco abaixo dele) */
   function area() {
-    var m = D.querySelector('#view .sx-meio');
+    var m = D.querySelector('#view .sx-meio, #sxHeroi .sx-meio');
     if (m) {
       var r = m.getBoundingClientRect();
       return { cx: (r.left + r.width / 2) * dpr, cy: (r.top + r.height / 2) * dpr, R: Math.max(30, Math.min(r.height * 0.46, r.width * 0.4)) * dpr, meio: r };
@@ -181,7 +181,7 @@
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
   function nucleo(t, al) {
-    var A = area(), cx = A.cx, cy = A.cy, esc = A.R / 70;
+    var A = area(), cx = A.cx, cy = A.cy, esc = A.R / (A.meio ? 100 : 70);
     halo(cx, cy, A.R * 2, 0.26 * al);
     g.globalCompositeOperation = luz();
     var ry = t * 0.25, cr = Math.cos(ry), sr = Math.sin(ry), fill = 0.62;

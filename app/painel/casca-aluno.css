@@ -1,0 +1,72 @@
+/* Seu Logbook · casca do app do aluno no desenho do protótipo "Imersivo" (vale com html.sxa).
+   Mesma linguagem do painel: vidro sobre a cena, título leve com negrito, rótulos em mono, pílulas. */
+html.sxa{--sx-glass:rgba(14,17,26,.62);--sx-card:rgba(14,17,26,.8);--sx-sheet:rgba(12,14,20,.97);--sx-edge:rgba(255,255,255,.12);--sx-edge2:rgba(255,255,255,.26);
+  --sx-ink:#f2f4f8;--sx-mut:rgba(242,244,248,.74);--sx-cta:#f2f4f8;--sx-cta-ink:#06070a;
+  --font-sans:'Inter Tight',system-ui,-apple-system,sans-serif;--num:'Inter Tight',system-ui,sans-serif;--gl-f:'Inter Tight',system-ui,sans-serif}
+html.sxa:is(.gl-papel,:not(.gl)){--sx-glass:rgba(255,255,255,.72);--sx-card:rgba(255,255,255,.9);--sx-sheet:rgba(250,250,248,.98);--sx-edge:rgba(15,17,22,.1);--sx-edge2:rgba(15,17,22,.22);
+  --sx-ink:#0f1116;--sx-mut:rgba(15,17,22,.66);--sx-cta:#0f1116;--sx-cta-ink:#fff;--paper:rgba(15,17,22,.05)}
+html.sxa.sxa{--card:var(--sx-card);--rule:var(--sx-edge);--rule-soft:var(--sx-edge);--ink:var(--sx-ink);--ink-2:var(--sx-mut);--ink-3:var(--sx-mut);
+  --bar-glass:var(--sx-glass);--gl-sheet:var(--sx-sheet);--accent:var(--im-luz);--data:var(--im-luz);--on-accent:var(--im-luz-ink,#06070a);--acr:var(--im-luz-rgb,143,166,255);--accent-ink:var(--im-luz)}
+html.sxa:not(.gl) body{background:#f4f4f1}
+html.sxa body{font-family:'Inter Tight',system-ui,sans-serif;color:var(--sx-ink)}
+html.sxa.sxa :is(h1,h2,h3,.sheet-t,.nv-t){font-family:'Inter Tight',system-ui,sans-serif}
+
+/* ---------- topo: pílula com a marca e o sino ---------- */
+html.sxa #app .bar{background:transparent!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.sxa #app .bar::before{display:none}
+html.sxa #app .bar .wrap{transform:none!important}
+html.sxa #app .bar .navs,html.sxa #app #glbt{display:none!important}
+html.sxa #app .bar .mark{display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 16px 0 6px;border-radius:999px;background:var(--sx-glass);box-shadow:inset 0 0 0 1px var(--sx-edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:13.5px!important;font-weight:500;color:var(--sx-ink);cursor:pointer;max-width:70vw;overflow:hidden;white-space:nowrap}
+html.sxa #app .bar .mark .sym{width:30px;height:30px;border-radius:50%!important;background:var(--sx-cta)!important;color:var(--sx-cta-ink)!important;font:700 13px 'Inter Tight',sans-serif!important;flex:none}
+html.sxa #app .bar .mark>span:last-child{overflow:hidden;text-overflow:ellipsis;font-family:'Inter Tight',sans-serif}
+html.sxa #app .bar .sino{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--sx-glass);box-shadow:inset 0 0 0 1px var(--sx-edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--sx-ink)}
+html.sxa #app .bar .nvdot{background:var(--im-luz)!important;box-shadow:0 0 8px var(--im-luz)}
+
+/* ---------- barra de baixo ---------- */
+html.sxa #app .tabbar{left:50%!important;right:auto!important;top:auto!important;bottom:max(12px,env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%);width:min(620px,calc(100% - 20px))!important;height:64px;margin:0!important;flex-direction:row!important;
+  padding:0 4px!important;border-radius:32px;border:0;background:var(--sx-glass)!important;box-shadow:inset 0 1px 0 var(--sx-edge),inset 0 0 0 1px var(--sx-edge),0 10px 30px -10px rgba(0,0,0,.5)!important;-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+html.sxa #app .tabbar .gl-tbi{display:none}
+html.sxa #app .tabbar label{flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;font-size:11px;color:var(--sx-mut)!important;background:none!important;border-radius:26px;position:relative}
+html.sxa #app .tabbar .ic{height:22px;width:auto!important;display:grid;place-items:center;background:none!important;box-shadow:none!important;color:inherit!important}
+html.sxa #app .tabbar svg{width:22px;height:22px}
+html.sxa #tb-t:checked~.tabbar label[for=tb-t],html.sxa #tb-d:checked~.tabbar label[for=tb-d],html.sxa #tb-e:checked~.tabbar label[for=tb-e],html.sxa #tb-f:checked~.tabbar label[for=tb-f],html.sxa #tb-p:checked~.tabbar label[for=tb-p]{color:var(--sx-ink)!important;font-weight:600}
+html.sxa #tb-t:checked~.tabbar label[for=tb-t] svg,html.sxa #tb-d:checked~.tabbar label[for=tb-d] svg,html.sxa #tb-e:checked~.tabbar label[for=tb-e] svg,html.sxa #tb-f:checked~.tabbar label[for=tb-f] svg,html.sxa #tb-p:checked~.tabbar label[for=tb-p] svg{color:var(--im-luz);stroke:var(--im-luz)}
+html.sxa #app .tabbar .tbdot{background:var(--im-luz)!important}
+@media (min-width:900px){html.sxa #app .bar .wrap,html.sxa #app main.wrap{max-width:640px}}
+
+/* ---------- abertura de cada aba ---------- */
+.sx-heroi{padding:8px 4px 0}
+.sx-heroi .sx-m{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--im-luz);margin:14px 0 0}
+.sx-heroi h1{margin:8px 0 0;font-family:'Inter Tight',system-ui,sans-serif;font-size:clamp(30px,8.6vw,42px);line-height:1.04;font-weight:300;letter-spacing:-.045em;color:var(--sx-ink);text-shadow:0 2px 24px rgba(0,0,0,.35)}
+html.sxa:is(.gl-papel,:not(.gl)) .sx-heroi h1{text-shadow:none}
+.sx-heroi h1 b{font-weight:600}
+.sx-meio{height:clamp(200px,34vh,320px);position:relative;pointer-events:none}
+.sx-meio.curto{height:clamp(120px,20vh,190px)}
+/* Registrando: Hoje, em pílula acima do título */
+html.sxa.sxa .sx-heroi .dreg{display:inline-flex!important;width:auto;margin:4px 0 0;padding:0 8px 0 14px;height:38px;gap:6px;border:0;border-radius:999px;background:var(--sx-glass);box-shadow:inset 0 0 0 1px var(--sx-edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:13.5px}
+html.sxa.sxa .sx-heroi .dreg label{color:var(--sx-mut)}
+html.sxa.sxa .sx-heroi .dreg select{background:transparent!important;border:0!important;box-shadow:none!important;font-weight:600;color:var(--sx-ink);min-height:0;padding:0 4px}
+html.sxa:not([data-aba=treino]):not([data-aba=dieta]) .sx-heroi .dreg{display:none!important}
+/* o que a abertura já diz não se repete logo abaixo */
+html.sxa #app .pg-t .ola,html.sxa #app .pg-d .alvo,html.sxa #app .pg-e>.sheet-t,html.sxa #app .pg-p>.sheet-t,html.sxa #app .pg-f>.head,html.sxa #app .pg-n>.nv-t{display:none}
+/* aviso antigo de "visual novo" da AnabTech: não vale para o Seu Logbook */
+html.sxa #nvAv{display:none!important}
+
+/* ---------- cartões, botões e listas no desenho do protótipo ---------- */
+html.sxa.sxa #app :is(article.ex,.sess>.head),html.sxa.sxa :is(.mgc,.pp,.agua,.pesp,.sem,.ader,.dhoje,.lemb,.nv,.pgs,.eq,.ev-b,.ev-c,.ev-i,.ev-k div,.atv-c,.gd-c,.lg-sess,.mes,.relc,.bv,.lcal,.dnota,.ev-vz,.block,.ref,.kpis>div,.lv,.av){
+  border-radius:22px;border:0!important;background:var(--sx-card)!important;box-shadow:inset 0 1px 0 var(--sx-edge),inset 0 0 0 1px var(--sx-edge)!important;color:var(--sx-ink)}
+html.sxa.sxa #app .sess>.head{border-radius:28px;background:var(--sx-glass)!important;-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:inset 0 1px 0 var(--sx-edge),inset 0 0 0 1px var(--sx-edge),0 30px 60px -24px rgba(0,0,0,.55)!important}
+html.sxa.sxa #app .sess>.head h1{font-weight:500;letter-spacing:-.03em}
+html.sxa.sxa #app .sess>.head .foco,html.sxa.sxa #app .sess>.head .stat .l{color:var(--sx-mut)}
+html.sxa.sxa #app .sess>.head .stat .n{font-weight:300;letter-spacing:-.03em}
+html.sxa.sxa #app .go-bt{height:54px;border-radius:27px;background:var(--sx-cta)!important;color:var(--sx-cta-ink)!important;font-weight:600}
+html.sxa.sxa #app .go-b{background:var(--sx-edge)}html.sxa.sxa #app .go-b i{background:var(--im-luz)}
+html.sxa.sxa #app .bt,html.sxa.sxa #app .lb button:not(.ln){border-radius:999px;background:var(--sx-cta);color:var(--sx-cta-ink);border:0;min-height:46px;font-weight:600}
+html.sxa.sxa #app .ln,html.sxa.sxa #app .lb .ln{border-radius:999px;background:transparent;color:var(--sx-ink);box-shadow:inset 0 0 0 1px var(--sx-edge2);border:0;min-height:46px}
+html.sxa.sxa #app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:16px;background:var(--paper,rgba(255,255,255,.06));border:0;box-shadow:inset 0 0 0 1px var(--sx-edge);color:var(--sx-ink)}
+/* dias da semana do treino em pílulas */
+html.sxa.sxa #app .week{gap:6px}
+html.sxa.sxa #app .day{border-radius:16px;background:var(--sx-card);box-shadow:inset 0 0 0 1px var(--sx-edge)}
+/* rótulos em mono */
+html.sxa.sxa #app :is(.grp,.ev-s small,.nv-d){font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sx-mut)}
+html.sxa #app :focus-visible{outline:2px solid var(--im-luz);outline-offset:2px}
