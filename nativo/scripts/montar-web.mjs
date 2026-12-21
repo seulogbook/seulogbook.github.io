@@ -14,4 +14,5 @@ const anda = d => readdirSync(d).forEach(f => { const p = join(d, f); if (statSy
   const m = h.match(/<head[^>]*>/i); if (!m) return;
   h = h.replace(m[0], m[0] + '\n<script src="/nativo.js"></script>'); writeFileSync(p, h); n++; });
 anda(WWW);
+writeFileSync(join(WWW, 'versao.json'), JSON.stringify({ data: new Date().toISOString(), sha: (process.env.GITHUB_SHA || 'local').slice(0, 7) }));
 console.log(`www pronta: ${n} páginas com a ponte nativa`);

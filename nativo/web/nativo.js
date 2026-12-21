@@ -79,4 +79,27 @@
     if (P.LocalNotifications) P.LocalNotifications.addListener('localNotificationActionPerformed', function (a) { var u = a && a.notification && a.notification.extra && a.notification.extra.u, i = u && interno(u); if (i) location.href = i; });
   }
   if (P.StatusBar) { try { P.StatusBar.setStyle({ style: 'DARK' }); P.StatusBar.setBackgroundColor({ color: '#06070a' }); } catch (e) {} }
+
+  /* versão de teste: o app traz os arquivos dentro dele, então mudança no site só chega instalando o APK novo.
+     Ao abrir, confere se saiu um APK mais novo e mostra uma faixa com o botão de baixar. */
+  var APK = 'https://github.com/seulogbook/seulogbook.github.io/releases/download/android-teste/SeuLogbook-teste.apk';
+  window.SL_VERSAO = null;
+  var dom = new Promise(function (ok) { if (document.readyState !== 'loading') ok(); else document.addEventListener('DOMContentLoaded', ok); });
+  fetch('/versao.json').then(function (r) { return r.json(); }).then(function (v) { return dom.then(function () { return v; }); }).then(function (v) {
+    window.SL_VERSAO = v; var rod = document.querySelector('.rodape');
+    var quando = new Date(v.data).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    if (rod) rod.textContent = 'Ambiente de teste · app de ' + quando;
+    var ult = 0; try { ult = +localStorage.getItem('sl.apkVisto') || 0; } catch (e) {}
+    if (Date.now() - ult < 30 * 60e3) return;
+    try { localStorage.setItem('sl.apkVisto', String(Date.now())); } catch (e) {}
+    return fetch('https://api.github.com/repos/seulogbook/seulogbook.github.io/releases/tags/android-teste').then(function (r) { return r.json(); }).then(function (j) {
+      var a = (j.assets || []).filter(function (x) { return /\.apk$/.test(x.name); })[0]; if (!a) return;
+      if (new Date(a.updated_at) - new Date(v.data) < 3 * 60e3) return;
+      var f = document.createElement('div'); f.setAttribute('role', 'status');
+      f.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;background:rgba(16,19,30,.96);color:#f2f4f8;box-shadow:0 0 0 1px rgba(143,166,255,.5),0 20px 50px -20px #000;font:500 14px/1.35 "Inter Tight",system-ui,sans-serif;max-width:560px;margin:0 auto';
+      f.innerHTML = '<span style="flex:1">Tem uma versão nova do app de teste.</span><a href="' + APK + '" style="flex:none;padding:9px 14px;border-radius:999px;background:#f2f4f8;color:#05060a;text-decoration:none;font-weight:600">Baixar</a><button type="button" aria-label="Fechar" style="flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#f2f4f8;font-size:20px">×</button>';
+      f.querySelector('button').onclick = function () { f.remove(); };
+      document.body.appendChild(f);
+    });
+  }).catch(function () {});
 })();
