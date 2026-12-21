@@ -1016,8 +1016,9 @@ function primeiroNome(n) { return String(n || '').trim().split(/\s+/)[0] || ''; 
 function resumoAluno(a) {
   const dias = DIAS.filter(([k]) => a.treino.dias[k].ex.length).length;
   const meta = metasDieta(a, 'unico');
-  const parts = [];
-  if (dias) parts.push(`${dias} ${dias === 1 ? 'dia' : 'dias'} de treino`);
+  const parts = [], tp = (() => { try { return window.SL_planoEfetivo ? SL_planoEfetivo().tipo : 'completa'; } catch (e) { return 'completa'; } })();
+  if (dias && tp !== 'nutricao') parts.push(`${dias} ${dias === 1 ? 'dia' : 'dias'} de treino`);
+  if (tp === 'treino') return parts.join(' · ') || 'Sem treino ainda';
   const kc = kcalPlano(planoDe(a, a.dieta.ciclo.ativa ? 'alto' : 'unico'));
   if (kc > 0) parts.push(`${fk(kc)} kcal`);
   else if (meta.ok) parts.push(`meta ${fk(meta.kcal)} kcal`);
@@ -2350,7 +2351,7 @@ function cicloAplicarPadroes(a) {
 /* ================= dieta: tela ================= */
 function paneDieta(p, a) {
   const D = a.dieta; const ciclo = D.ciclo.ativa;
-  const swOff = `<div class="block"><div class="row-sw"><div><h3 style="margin-bottom:2px">Dieta</h3><span class="note">${D.off ? 'Desligada: o aluno acompanha só o treino' : 'Desligue se o aluno quiser só o treino'}</span></div><label class="switch"><input type="checkbox" data-act="toggleDietaOff" ${D.off ? '' : 'checked'} aria-label="Dieta ligada"><i></i></label></div></div>`;
+  const swOff = (() => { try { return window.SL_planoEfetivo && SL_planoEfetivo().tipo === 'nutricao'; } catch (e) { return false; } })() ? '' : `<div class="block"><div class="row-sw"><div><h3 style="margin-bottom:2px">Dieta</h3><span class="note">${D.off ? 'Desligada: o aluno acompanha só o treino' : 'Desligue se o aluno quiser só o treino'}</span></div><label class="switch"><input type="checkbox" data-act="toggleDietaOff" ${D.off ? '' : 'checked'} aria-label="Dieta ligada"><i></i></label></div></div>`;
   if (!a._rasc && !a._modelo && !_dopBase.has(a.id)) _dopBase.set(a.id, JSON.stringify(a.dieta));
   if (D.off) { p.innerHTML = dopHTML(a) + swOff + `<div class="block"><p class="note">Com a dieta desligada, a página do aluno fica sem a aba Dieta (refeições, água e peso), os lembretes de refeição param e o protocolo sai só com treino. O plano que já existir fica guardado e volta se você ligar de novo.</p></div>`; return; }
   if (!ciclo) UI.plano = 'unico'; else if (UI.plano !== 'unico' && !cicloTipos(D).includes(UI.plano)) UI.plano = 'alto';
@@ -8127,14 +8128,16 @@ function hjPainel(P) {
   const semReg = B.filter(a => a.portal && a.portal.ativo && (() => { const u = ultRegistro(a); return !u || difDias(u, hoje) >= 3; })()).length;
   let fin = null; try { fin = finResumo(hoje.slice(0, 7)); } catch (e) {}
   const venc = B.filter(a => a.fin && finOn(a) && dOk(a.fin.venc) && (() => { const d = difDias(hoje, a.fin.venc); return d >= 0 && d <= 5; })());
+  const soTreino = (() => { try { return window.SL_planoEfetivo && SL_planoEfetivo().tipo === 'treino'; } catch (e) { return false; } })();
+  const sem0 = maisDias(hoje, -6), trA = B.map(a => ((a.registros || {}).treinos || []).filter(t => t && t.data >= sem0 && t.data <= hoje).length), trSem = trA.reduce((s, n) => s + n, 0), trQuem = trA.filter(n => n > 0).length;
   const h1 = `${quem ? plur(quem, 'aluno registrou', 'alunos registraram') + ' hoje.' : 'Ninguém registrou hoje ainda.'} <span>${P.length ? plur(P.length, 'pendência esperando', 'pendências esperando') + ' você.' : 'Nada pendente.'}</span>`;
   const kpis = `<div class="hj-k"><div class="kpi"><span class="kv">${B.length}</span><span class="kl">${B.length === 1 ? 'aluno ativo' : 'alunos ativos'}</span><span class="ks">${semReg ? semReg + ' sem registro há 3 dias ou mais' : 'todos registrando'}</span></div>
-    <div class="kpi"><span class="kv">${media == null ? '—' : media + '<small>%</small>'}</span><span class="kl">dieta seguida na semana</span><span class="ks">${com.length ? 'média de ' + plur(com.length, 'aluno') : 'sem refeições marcadas'}</span></div>
+    ${soTreino ? `<div class="kpi"><span class="kv">${trSem}</span><span class="kl">${trSem === 1 ? 'treino registrado' : 'treinos registrados'} na semana</span><span class="ks">${trQuem ? 'de ' + plur(trQuem, 'aluno') : 'nenhum ainda'}</span></div>` : `<div class="kpi"><span class="kv">${media == null ? '—' : media + '<small>%</small>'}</span><span class="kl">dieta seguida na semana</span><span class="ks">${com.length ? 'média de ' + plur(com.length, 'aluno') : 'sem refeições marcadas'}</span></div>`}
     <div class="kpi"><span class="kv">${fin ? brl(fin.recebido) : '—'}</span><span class="kl">recebido em ${MESES_N[dObj(hoje).getMonth()]}</span><span class="ks">${fin && fin.aReceber ? brl(fin.aReceber) + ' a receber' : 'nada a receber no mês'}</span></div>
     <div class="kpi"><span class="kv">${venc.length}</span><span class="kl">${venc.length === 1 ? 'plano vence' : 'planos vencem'} em 5 dias</span><span class="ks">${venc.length ? esc(venc.map(pnA).slice(0, 3).join(' · ')) + (venc.length > 3 ? '…' : '') : 'nenhum por agora'}</span></div></div>`;
   const feed = `<div class="block hj-fd"><h3>Registros de hoje</h3>${F.length ? `<div class="kvs">${F.slice(0, 12).map(x => `<button class="kvr" type="button" data-act="hjAluno" data-id="${esc(x.a.id)}" data-sec="registros" style="display:block;width:100%;text-align:left"><span>${x.h ? x.h + ' · ' : ''}${esc(pnA(x.a))}</span><b>${esc(x.t)}</b></button>`).join('')}</div>${F.length > 12 ? `<p class="note" style="margin-top:8px">E mais ${F.length - 12} hoje.</p>` : ''}` : '<p>Os treinos, refeições, feedbacks e fotos de hoje aparecem aqui assim que chegam.</p>'}</div>`;
   const ades = `<div class="block"><h3>Dieta na semana</h3>${AD.length ? `<div class="hj-ad">${AD.slice(0, 14).map(x => `<button type="button" data-act="hjAluno" data-id="${esc(x.a.id)}" data-sec="registros" class="${x.v == null ? 'sr' : x.v < 80 ? 'bx' : ''}"><span class="n">${esc(pnA(x.a))}</span>${x.v == null ? '<span class="b"></span><span class="v">sem registro</span>' : `<span class="b"><i style="width:${x.v}%"></i></span><span class="v">${x.v}%</span>`}</button>`).join('')}</div><p class="note" style="margin-top:12px">Refeições marcadas nos últimos 7 dias. Abaixo de 80%, a barra fica cinza: é quem pede atenção primeiro.</p>` : '<p>Sem alunos ativos ainda.</p>'}</div>`;
-  return { h1, kpis, feed, ades };
+  return { h1, kpis, feed, ades: soTreino ? '' : ades };
 }
 function renderHoje(v) {
   hojeCfg();
