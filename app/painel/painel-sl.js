@@ -1,0 +1,25 @@
+/* Seu Logbook · ajustes do painel herdado: a sincronização agora é a própria conta. */
+(function () {
+  if (window.SL_PARAR || !window.SL) return;
+  window.SL_sair = async function () {
+    if (!confirm('Sair da conta neste aparelho? Os dados continuam guardados na sua conta.')) return;
+    try { if (typeof flush === 'function' && _dirty.size) await flush(); if (typeof sincronizar === 'function') await sincronizar(); } catch (e) {}
+    try { localStorage.removeItem('sl.prof'); Object.keys(localStorage).filter(k => k.startsWith('mgcons.')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try { await SL.sb.auth.signOut(); } catch (e) {}
+    const r = indexedDB.deleteDatabase('mgcoach_consultoria'); r.onsuccess = r.onerror = r.onblocked = () => location.replace('../');
+  };
+  const quando = t => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'ainda não';
+  blocoSync = function () {
+    const p = SL.prof;
+    return `<div class="block"><div class="row-sw"><h3 style="margin:0">Sua conta</h3><span class="tag up">Sincronizando</span></div>
+      <p style="margin-top:6px">Tudo o que você muda aqui fica guardado na sua conta do Seu Logbook e aparece em qualquer aparelho em que você entrar.</p>
+      ${SYNC_ERR ? `<div class="aviso" style="margin:10px 0 0">${esc(SYNC_ERR)}</div>` : ''}
+      <div class="rows" style="margin-top:8px">
+        <div class="r"><span>Consultoria</span><b>${esc(p.marca || p.nome || '')}</b></div>
+        <div class="r"><span>E-mail</span><b>${esc(p.email || '')}</b></div>
+        <div class="r"><span>Última sincronização</span><b>${quando(SYNC && SYNC.last)}</b></div></div>
+      <div class="btns" style="margin-top:10px"><button class="btn btn-ink" type="button" data-act="syncAgora">Sincronizar agora</button><button class="btn btn-line" type="button" onclick="SL_sair()">Sair da conta</button></div></div>`;
+  };
+  /* primeira abertura neste aparelho: busca o que já está na conta */
+  setTimeout(() => { try { sincronizar(); } catch (e) {} }, 600);
+})();

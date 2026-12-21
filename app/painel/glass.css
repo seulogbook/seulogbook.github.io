@@ -1,0 +1,460 @@
+/* AnabTech · visual de vidro. Tudo aqui vale só com html.gl (estilo Vidro escuro ou Vidro claro).
+   No estilo Clássico nada deste arquivo se aplica. As cores da marca não mudam. */
+
+/* ---------- cores ---------- */
+html.gl{--gl-bf:blur(26px) saturate(1.7);--gl-f:'Manrope','Inter',system-ui,-apple-system,sans-serif;--font-sans:var(--gl-f);--num:var(--gl-f);background:#0b0c0e}
+html.gl.gl-leve{--gl-bf:blur(10px) saturate(1.3)}
+html.gl-vidro{color-scheme:dark;
+  --paper:rgba(255,255,255,.07);--card:rgba(17,21,27,.46);--bar-glass:rgba(14,17,22,.5);--fill:rgba(255,255,255,.07);
+  --rule:rgba(255,255,255,.14);--rule-soft:rgba(255,255,255,.09);--grid:rgba(255,255,255,.1);
+  --ink:#f5f6f4;--ink-hover:#fff;--ink-2:rgba(236,239,243,.78);--ink-3:rgba(224,229,236,.64);--spark:rgba(224,229,236,.5);
+  --ink-bg:rgba(255,255,255,.17);--on-ink:#fff;--on-solid:#0b0c0e;
+  --on-ink-day:rgba(255,255,255,.6);--on-ink-label:rgba(255,255,255,.62);--on-ink-2:rgba(255,255,255,.72);
+  --accent-ink:rgb(var(--acr));--accent-soft:rgba(var(--acr),.14);--accent-line:rgba(var(--acr),.42);--alert-text:#e3ff96;
+  --data:#8fcbff;--data-track:rgba(143,203,255,.22);--data-wash:rgba(143,203,255,.13);
+  --up:#63e3a4;--up-soft:rgba(99,227,164,.16);--ok:#63e3a4;--ok-soft:rgba(99,227,164,.16);
+  --down:#ff977d;--down-soft:rgba(255,151,125,.16);--down-line:rgba(255,151,125,.42);
+  --shadow-focus:0 0 0 3px rgba(var(--acr),.35);
+  --gl-sheet:rgba(15,18,24,.78);--gl-rim:rgba(255,255,255,.38);--gl-hi:rgba(255,255,255,.08);--gl-sh:0 24px 60px -30px rgba(0,0,0,.7);
+  --gl-scrim:linear-gradient(180deg,rgba(6,9,14,.78) 0%,rgba(6,9,14,.46) 30%,rgba(6,9,14,.30) 55%,rgba(6,9,14,.52) 80%,rgba(6,9,14,.88) 100%)}
+html.gl-papel{
+  --paper:rgba(255,255,255,.42);--card:rgba(255,255,255,.66);--bar-glass:rgba(250,251,248,.6);--fill:rgba(11,12,14,.05);
+  --rule:rgba(11,12,14,.11);--rule-soft:rgba(11,12,14,.07);
+  --ink-bg:var(--ink);--on-solid:#fff;
+  --gl-sheet:rgba(246,247,243,.86);--gl-rim:rgba(255,255,255,.95);--gl-hi:rgba(255,255,255,.5);--gl-sh:0 24px 50px -32px rgba(30,40,55,.5);
+  --gl-scrim:linear-gradient(180deg,rgba(242,243,239,.84) 0%,rgba(242,243,239,.58) 35%,rgba(242,243,239,.52) 60%,rgba(242,243,239,.72) 82%,rgba(242,243,239,.92) 100%)}
+/* cenários claros ou cheios de luz pedem mais véu atrás do texto */
+html.gl-vidro.cn-neve,html.gl-vidro.cn-praia,html.gl-vidro.cn-deserto,html.gl-vidro.cn-floresta,html.gl-vidro.cn-oceano{--card:rgba(14,18,24,.52);
+  --gl-scrim:linear-gradient(180deg,rgba(8,12,18,.84) 0%,rgba(8,12,18,.60) 30%,rgba(8,12,18,.44) 55%,rgba(8,12,18,.64) 80%,rgba(8,12,18,.92) 100%)}
+html.gl-vidro.cn-cidade{--card:rgba(12,12,22,.52);--gl-scrim:linear-gradient(180deg,rgba(4,4,12,.80) 0%,rgba(4,4,12,.66) 30%,rgba(4,4,12,.52) 55%,rgba(4,4,12,.50) 78%,rgba(4,4,12,.86) 100%)}
+html.gl-vidro.cn-noite,html.gl-vidro.cn-aurora{--gl-scrim:linear-gradient(180deg,rgba(2,4,8,.42) 0%,rgba(2,4,8,.20) 40%,rgba(2,4,8,.34) 75%,rgba(2,4,8,.74) 100%)}
+html.gl-vidro.cn-por-do-sol{--gl-scrim:linear-gradient(180deg,rgba(14,8,14,.70) 0%,rgba(14,8,14,.40) 34%,rgba(14,8,14,.30) 54%,rgba(14,8,14,.60) 78%,rgba(14,8,14,.90) 100%)}
+
+/* ---------- fundo ---------- */
+html.gl body{background:transparent!important}
+html.gl body::before{background:transparent!important}
+#glbg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#1b212a}
+html.gl-papel #glbg{background:#e9ebe6}
+.glbg-i{position:absolute;inset:-3%;background-position:center 58%;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity 1.5s ease;animation:glDrift 40s ease-in-out infinite alternate;will-change:transform}
+.glbg-i.on{opacity:1}
+.glbg-s{position:absolute;inset:0;background:var(--gl-scrim)}
+.glbg-fx{position:absolute;inset:0}
+.glbg-fx.neve i{position:absolute;top:-3%;border-radius:50%;background:#fff;filter:blur(.4px);animation:glNeve linear infinite}
+.glbg-fx.aurora{background:radial-gradient(70% 45% at 50% 15%,rgba(120,255,140,.22),transparent 70%);mix-blend-mode:screen;animation:glAur 7s ease-in-out infinite alternate}
+@keyframes glDrift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1.2%,-.8%,0)}}
+@keyframes glNeve{to{transform:translate3d(var(--dx),112vh,0)}}
+@keyframes glAur{from{opacity:.2}to{opacity:.9}}
+html.gl-leve .glbg-i{animation:none}
+
+/* ---------- letra ---------- */
+html.gl body,html.gl button,html.gl input,html.gl select,html.gl textarea{font-family:var(--gl-f)}
+html.gl :is(h1,h2,h3,h4,b,strong,th,td,label,summary,small,span,p,div,li,a,em,i,text):not(.mark):not(.mark *):not(.mk):not(.mk *):not(.rs-mk):not(.rs-mk *){font-family:var(--gl-f)}
+html.gl :is(h1,h2,.sheet-t,.nv-t){letter-spacing:-.035em}
+
+/* ---------- entrada suave ---------- */
+@keyframes glRise{from{opacity:0;transform:translateY(10px)}}
+html.gl.gl-ent #app main>.pg>*:nth-child(-n+6),html.gl.gl-ent #view>*:nth-child(-n+6){animation:glRise .26s cubic-bezier(.2,.8,.2,1) both}
+html.gl.gl-ent #app main>.pg>*:nth-child(2),html.gl.gl-ent #view>*:nth-child(2){animation-delay:.025s}
+html.gl.gl-ent #app main>.pg>*:nth-child(3),html.gl.gl-ent #view>*:nth-child(3){animation-delay:.05s}
+html.gl.gl-ent #app main>.pg>*:nth-child(4),html.gl.gl-ent #view>*:nth-child(4){animation-delay:.075s}
+html.gl.gl-ent #app main>.pg>*:nth-child(5),html.gl.gl-ent #view>*:nth-child(5){animation-delay:.1s}
+html.gl.gl-ent #app main>.pg>*:nth-child(6),html.gl.gl-ent #view>*:nth-child(6){animation-delay:.12s}
+html.gl #app main>.pg{animation:none}
+
+/* ---------- peças comuns ---------- */
+html.gl :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html.gl-vidro ::placeholder{color:rgba(224,229,236,.5)!important}
+html.gl-vidro select option{background:#161a20;color:#f5f6f4}
+html.gl-vidro input,html.gl-vidro textarea,html.gl-vidro select{color:var(--ink)}
+html.gl-vidro img[src$=".svg"]:not([class]){filter:none}
+/* botão da aparência */
+.gl-bt{display:none}
+html .gl-bt{display:grid;place-items:center;flex:none;width:40px;height:40px;margin-left:auto;border-radius:50%;border:0;background:none;color:inherit;opacity:.8;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gl-bt:hover{opacity:1}
+/* painel Aparência (vale também no clássico, para poder voltar) */
+#glsh{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;font-family:'Manrope','Inter',system-ui,sans-serif}
+.glsh-f{position:absolute;inset:0;border:0;background:rgba(0,0,0,.36);cursor:default}
+.glsh-c{position:relative;width:calc(100% - 20px);max-width:520px;max-height:calc(100% - 24px);margin-bottom:max(10px,env(safe-area-inset-bottom));overflow-y:auto;border-radius:30px;padding:18px 18px 16px;color:#f5f6f4;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 60%),rgba(15,18,24,.74);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);box-shadow:0 30px 70px -20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.14);animation:glUp .5s cubic-bezier(.16,.84,.3,1) both;scrollbar-width:none}
+@keyframes glUp{from{opacity:0;transform:translateY(36px) scale(.98)}}
+.glsh-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.glsh-h b{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.glsh-x{display:grid;place-items:center;width:44px;height:44px;margin-right:-6px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:inherit;cursor:pointer}
+.glsh-l{display:block;margin:12px 2px 8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(236,239,243,.74)}
+.glsh-m{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.09)}
+.glsh-m button{flex:1;min-height:40px;border:0;border-radius:999px;background:none;color:rgba(236,239,243,.85);font:600 13px/1.2 inherit;font-family:inherit;cursor:pointer;transition:background .25s,color .25s}
+.glsh-m button[aria-checked=true]{background:#f5f6f4;color:#0b0c0e;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.glsh-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:4px}
+.glsh-g.off{opacity:.4}
+.glsh-g button{display:flex;flex-direction:column;gap:7px;padding:4px 4px 6px;border:0;border-radius:18px;background:none;color:#f5f6f4;font:600 12px/1.25 inherit;font-family:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.glsh-g button i{display:block;aspect-ratio:4/3;border-radius:14px;background:#2a3038 center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:box-shadow .25s}
+.glsh-g button[aria-checked=true] i{box-shadow:0 0 0 2px rgb(var(--acr)),0 0 0 6px rgba(var(--acr),.22)}
+.glsh-n{margin:12px 2px 0;font-size:12.5px;line-height:1.45;color:rgba(224,229,236,.7)}
+#glsh :focus-visible{outline:2px solid rgb(var(--acr));outline-offset:2px}
+@media (min-width:900px){#glsh{align-items:flex-start;justify-content:flex-end}.glsh-c{margin:70px 24px 0 0;max-height:calc(100% - 94px)}}
+
+/* borda de luz do vidro nos blocos principais */
+html.gl :is(.ex,.ov-c,.sheet,.glx){position:relative}
+
+/* ---------- página do aluno ---------- */
+/* topo */
+html.gl #app .bar{background:transparent;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.gl #app .bar::before{content:'';position:absolute;inset:0 0 -14px;z-index:-1;background:linear-gradient(180deg,rgba(6,9,14,.62),rgba(6,9,14,0));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent);pointer-events:none}
+html.gl-papel #app .bar::before{background:linear-gradient(180deg,rgba(242,243,239,.8),rgba(242,243,239,0))}
+html.gl-papel #app .bar .mark{color:var(--ink)}html.gl-papel #app .bar .mark b{color:var(--accent-ink)}
+html.gl-papel .sino,html.gl-papel #app .gl-bt{color:var(--ink-2)}
+html.gl #app .gl-bt{color:rgba(255,255,255,.78);margin-right:0}
+html.gl-papel #app .gl-bt{color:var(--ink-2)}
+html.gl .sino{margin-right:-8px}
+html.gl-vidro .sino .nvdot{border-color:transparent}
+/* menu de baixo: cápsula de vidro flutuante */
+html.gl #app .tabbar{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;max-width:536px;margin:0 auto;padding:6px!important;border-radius:30px;border:0;background:linear-gradient(180deg,var(--gl-hi),rgba(255,255,255,0) 70%),var(--card);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--gl-sh),inset 0 0 0 1px var(--rule)}
+html.gl #app .tabbar label{max-width:none;min-height:52px;justify-content:center;padding:3px 0;border-radius:24px;color:var(--ink-2);transition:color .3s,background .3s}
+html.gl #app .tabbar .ic{width:auto;height:26px;background:none!important}
+html.gl #tb-t:checked~.tabbar label[for=tb-t],html.gl #tb-d:checked~.tabbar label[for=tb-d],html.gl #tb-e:checked~.tabbar label[for=tb-e],html.gl #tb-f:checked~.tabbar label[for=tb-f],html.gl #tb-p:checked~.tabbar label[for=tb-p]{color:var(--ink);background:rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+html.gl-papel #tb-t:checked~.tabbar label[for=tb-t],html.gl-papel #tb-d:checked~.tabbar label[for=tb-d],html.gl-papel #tb-e:checked~.tabbar label[for=tb-e],html.gl-papel #tb-f:checked~.tabbar label[for=tb-f],html.gl-papel #tb-p:checked~.tabbar label[for=tb-p]{background:rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(30,40,55,.12)}
+html.gl-vidro #app #tb-t:checked~.tabbar label[for=tb-t] .ic,html.gl-vidro #tb-d:checked~.tabbar label[for=tb-d] .ic,html.gl-vidro #tb-e:checked~.tabbar label[for=tb-e] .ic,html.gl-vidro #tb-f:checked~.tabbar label[for=tb-f] .ic,html.gl-vidro #tb-p:checked~.tabbar label[for=tb-p] .ic{color:var(--accent)}
+html.gl #app .tabbar .tbdot{border-color:transparent}
+html.gl #app main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+html.gl .st{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+html.gl body.tmr-on .st{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
+/* cartões */
+html.gl #app article.ex,html.gl #app .sess>.head,html.gl .mgc,html.gl .pp,html.gl .dreg,html.gl .agua,html.gl .pesp,html.gl .sem,html.gl .ader,html.gl .dhoje,html.gl .lemb,html.gl .nv,html.gl .pgs,html.gl .eq,html.gl .ev-b,html.gl .ev-c,html.gl .ev-i,html.gl .ev-k div,html.gl .atv-c,html.gl .gd-c,html.gl .fzb,html.gl .lg-sess,html.gl .mes,html.gl .relc,html.gl .bv,html.gl .lcal,html.gl .dnota,html.gl .ev-vz{border-radius:22px;-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf);box-shadow:var(--gl-sh),inset 0 1px 0 var(--gl-hi)}
+html.gl #app article.ex{box-shadow:var(--gl-sh),inset 0 1px 0 var(--gl-hi)}
+html.gl #app .sess>.head{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 70%),var(--card);border:1px solid var(--rule);color:var(--ink)}
+html.gl #app .sess>.head::before{display:none}
+html.gl-papel #app .sess>.head h1,html.gl-papel #app .sess>.head .stat .n{color:var(--ink)}
+html.gl-papel #app .sess>.head .foco,html.gl-papel #app .sess>.head .stat .l,html.gl-papel #app .sess>.head .go-n{color:var(--ink-2)}
+html.gl-papel #app .sess>.head .stats{border-top-color:var(--rule)}html.gl-papel #app .sess>.head .go-b{background:var(--rule)}html.gl-papel #app .sess>.head .go-b i{background:var(--ink)}
+html.gl #app .sess>.head h1{font-size:30px;font-weight:700;letter-spacing:-.035em}
+html.gl #app .ex-name{font-weight:700;letter-spacing:-.025em}
+html.gl .ola{text-shadow:0 1px 12px rgba(0,0,0,.35)}html.gl-papel .ola{text-shadow:none}
+/* dias da semana */
+html.gl #app .day{border-radius:14px;-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf)}
+html.gl #d-seg:checked~.week label[for=d-seg],html.gl #d-ter:checked~.week label[for=d-ter],html.gl #d-qua:checked~.week label[for=d-qua],html.gl #d-qui:checked~.week label[for=d-qui],html.gl #d-sex:checked~.week label[for=d-sex],html.gl #d-sab:checked~.week label[for=d-sab],html.gl #d-dom:checked~.week label[for=d-dom]{background:#f5f6f4!important;border-color:transparent!important;box-shadow:0 6px 20px -8px rgba(0,0,0,.5)}
+html.gl #d-seg:checked~.week label[for=d-seg] :is(.d,.s),html.gl #d-ter:checked~.week label[for=d-ter] :is(.d,.s),html.gl #d-qua:checked~.week label[for=d-qua] :is(.d,.s),html.gl #d-qui:checked~.week label[for=d-qui] :is(.d,.s),html.gl #d-sex:checked~.week label[for=d-sex] :is(.d,.s),html.gl #d-sab:checked~.week label[for=d-sab] :is(.d,.s),html.gl #d-dom:checked~.week label[for=d-dom] :is(.d,.s){color:#0b0c0e!important}
+html.gl-papel #d-seg:checked~.week label[for=d-seg],html.gl-papel #d-ter:checked~.week label[for=d-ter],html.gl-papel #d-qua:checked~.week label[for=d-qua],html.gl-papel #d-qui:checked~.week label[for=d-qui],html.gl-papel #d-sex:checked~.week label[for=d-sex],html.gl-papel #d-sab:checked~.week label[for=d-sab],html.gl-papel #d-dom:checked~.week label[for=d-dom]{background:#0b0c0e!important}
+html.gl-papel #d-seg:checked~.week label[for=d-seg] :is(.d,html.gl-papel .s),html.gl-papel #d-ter:checked~.week label[for=d-ter] :is(.d,html.gl-papel .s),html.gl-papel #d-qua:checked~.week label[for=d-qua] :is(.d,html.gl-papel .s),html.gl-papel #d-qui:checked~.week label[for=d-qui] :is(.d,html.gl-papel .s),html.gl-papel #d-sex:checked~.week label[for=d-sex] :is(.d,html.gl-papel .s),html.gl-papel #d-sab:checked~.week label[for=d-sab] :is(.d,html.gl-papel .s),html.gl-papel #d-dom:checked~.week label[for=d-dom] :is(.d,html.gl-papel .s){color:#fff!important}
+/* folhas que sobem */
+html.gl .ov,html.gl .evx,html.gl .vov{background:rgba(0,0,0,.42)}
+html.gl .ov-c,html.gl .evx-c,html.gl .vov-c{background:linear-gradient(180deg,var(--gl-hi),rgba(255,255,255,0) 40%),var(--gl-sheet);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);border-radius:28px 28px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+html.gl .ov-h,html.gl .ov-f{background:transparent;border-color:var(--rule)}
+html.gl .relov{background:var(--gl-sheet);-webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6)}
+html.gl .relov-b{background:transparent;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html.gl-vidro .ov3d{background:#0b0c0e}
+/* cronômetro de descanso */
+html.gl .tmr{bottom:calc(84px + env(safe-area-inset-bottom,0px));border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 70%),rgba(12,15,20,.72);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--gl-sh),inset 0 0 0 1px rgba(255,255,255,.14)}
+html.gl .tmr.fim{background:var(--accent)}
+html.gl .tmr-l b{font-weight:300;font-size:32px;letter-spacing:-.03em}
+/* telas cheias escuras (resumo do treino, comparar fotos): ficam com o cenário por trás */
+html.gl .rs:not(.block),html.gl .cmp{background:rgba(8,10,14,.72);-webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6)}
+/* tela do código */
+html.gl .tela h1{font-weight:700;letter-spacing:-.035em}
+html.gl .pin input{-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf)}
+/* números grandes mais leves, como no vidro do iOS */
+html.gl :is(.ev-n,.ev-k b,.pg-v b,.ag-t b,.ader-t b){font-weight:500;letter-spacing:-.03em}
+
+/* notebook e tablet deitado: menu vira coluna de vidro à esquerda */
+@media (min-width:900px){
+  html.gl #app .tabbar{left:max(14px,calc(50% - 392px));right:auto;top:84px;bottom:auto;width:104px;margin:0;flex-direction:column;justify-content:flex-start;gap:4px;padding:8px!important}
+  html.gl #app .tabbar label{flex:none;min-height:62px;width:100%}
+  html.gl #app main{padding-bottom:48px}
+  html.gl #app .wrap{max-width:620px}
+  html.gl #app main.wrap,html.gl #app .bar .wrap{transform:translateX(52px)}
+  html.gl .tmr{bottom:20px}html.gl .st{bottom:28px}
+}
+
+@media (prefers-reduced-motion:reduce){.glbg-i{animation:none;transition:none}.glbg-fx{display:none}.glsh-c{animation:none}html.gl.gl-ent #app main>.pg>*,html.gl.gl-ent #view>*{animation:none!important}}
+@media print{#glbg,#glsh,.gl-bt{display:none!important}}
+
+/* desenhos e gráficos em SVG com cor fixa de tema claro */
+html.gl-vidro svg [fill="#0b0c0e"],html.gl-vidro svg [fill="#0B0C0E"]{fill:var(--ink)}
+html.gl-vidro svg [stroke="#0b0c0e"]{stroke:var(--ink)}
+html.gl-vidro svg :is([fill="#5d626a"],[fill="#6a6f77"],[fill="#90959c"]){fill:var(--ink-2)}
+html.gl-vidro svg :is([stroke="#5d626a"],[stroke="#6a6f77"],[stroke="#90959c"]){stroke:var(--ink-2)}
+html.gl-vidro svg :is([stroke="#dfe2da"],[stroke="#ecede8"],[stroke="#e5e7e1"]){stroke:var(--rule)}
+html.gl-vidro svg :is([fill="#dfe2da"],[fill="#ecede8"],[fill="#f2f3ef"],[fill="#e6eaee"]){fill:var(--rule)}
+html.gl-vidro svg [fill="#1668a8"]{fill:var(--data)}html.gl-vidro svg [stroke="#1668a8"]{stroke:var(--data)}
+html.gl-vidro svg [fill="#4f6b00"]{fill:var(--accent)}html.gl-vidro svg [stroke="#4f6b00"]{stroke:var(--accent)}
+html.gl-vidro svg [fill="#157a4a"]{fill:var(--up)}html.gl-vidro svg [stroke="#157a4a"]{stroke:var(--up)}
+html.gl-vidro svg [fill="#b8381f"]{fill:var(--down)}html.gl-vidro svg [stroke="#b8381f"]{stroke:var(--down)}
+html.gl-vidro .an{background:rgba(0,0,0,.22)}
+html.gl-vidro .an svg{background:#161b22}
+html.gl-vidro .an svg .an-cv{fill:#161b22}
+html.gl-vidro .an-l{fill:var(--ink-2)}
+html.gl-vidro .nt-sw{background:rgba(255,255,255,.2)}html.gl-vidro .nt-sw[aria-checked=true]{background:var(--accent)}html.gl-vidro .nt-sw i{background:#fff}
+
+/* ---------- app do treinador ---------- */
+html.gl body>.bar{background:transparent;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.gl body>.bar::before{content:'';position:absolute;inset:calc(-1 * env(safe-area-inset-top,0px)) 0 -16px;z-index:-1;background:linear-gradient(180deg,rgba(6,9,14,.78),rgba(6,9,14,.5) 60%,rgba(6,9,14,0));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent);pointer-events:none}
+html.gl-papel body>.bar::before{background:linear-gradient(180deg,rgba(242,243,239,.9),rgba(242,243,239,.6) 60%,rgba(242,243,239,0))}
+html.gl body>.bar .gl-bt{color:var(--ink-2);margin-left:auto;margin-right:-4px}
+html.gl body>.bar .bar-r{flex:none}
+html.gl .bar-cfg:hover,html.gl .bar-cfg.on{background:var(--ink-bg)}
+html.gl .subnav{background:transparent;border-bottom:1px solid var(--rule);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
+html.gl-vidro .subnav{background:rgba(10,13,18,.42)}html.gl-papel .subnav{background:rgba(246,247,243,.6)}
+/* menu: cápsula de vidro (celular e tablet) e coluna flutuante (PC) */
+html.gl nav.tabbar{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));max-width:620px;margin:0 auto;padding:5px;border:0;border-radius:26px;background:linear-gradient(180deg,var(--gl-hi),rgba(255,255,255,0) 70%),var(--card);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--gl-sh),inset 0 0 0 1px var(--rule)}
+html.gl nav.tabbar .tabbar-in{height:48px;gap:2px}
+html.gl nav.tabbar .tab{border-radius:20px;font-weight:600;transition:background .3s,color .3s}
+html.gl nav.tabbar .tab::before{display:none}
+html.gl nav.tabbar .tab.on{background:rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);color:var(--ink)}
+html.gl-papel nav.tabbar .tab.on{background:rgba(255,255,255,.88);box-shadow:0 2px 10px rgba(30,40,55,.12)}
+html.gl:not([data-layout="pc"]) main.wrap{padding-bottom:calc(var(--tab-h) + 56px + env(safe-area-inset-bottom,0px))}
+html.gl:not([data-layout="pc"]) .toast,html.gl:not([data-layout="pc"]) .nova-ver{bottom:calc(var(--tab-h) + 26px + env(safe-area-inset-bottom,0px))}
+html.gl[data-layout="tablet"] nav.tabbar{max-width:760px}html.gl[data-layout="tablet"] nav.tabbar .tabbar-in{max-width:none;height:54px}
+html.gl[data-layout="pc"] nav.tabbar{top:14px;bottom:14px;left:14px;right:auto;width:calc(var(--side) - 22px);max-width:none;margin:0;padding:0 0 14px;border-radius:28px;background:linear-gradient(180deg,var(--gl-hi),rgba(255,255,255,0) 40%),var(--card);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
+html.gl[data-layout="pc"] nav.tabbar .tabbar-in{height:auto;gap:4px}
+html.gl[data-layout="pc"] nav.tabbar .tab{border-radius:16px;min-height:44px}
+html.gl[data-layout="pc"] .side-mark{border-bottom-color:var(--rule)}
+html.gl[data-layout="pc"] .side-vis{border-radius:16px;background:var(--paper)}
+/* blocos */
+html.gl :is(.block,.kpi,.lst,.ex,.ref,.empty,.aviso,.hoje,.hj-pr,.td,.zb){border-radius:20px;-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf);box-shadow:var(--gl-sh),inset 0 1px 0 var(--gl-hi)}
+html.gl .td{border-radius:18px}
+html.gl .kpi.flat{box-shadow:none}
+html.gl .head h1,html.gl .title{font-weight:700;letter-spacing:-.04em;text-shadow:0 2px 24px rgba(0,0,0,.28)}
+html.gl-papel .head h1,html.gl-papel .title{text-shadow:none}
+html.gl :is(.kv,.hv){font-weight:500;letter-spacing:-.03em}
+/* folhas */
+html.gl #ov{background:rgba(0,0,0,.42)}
+html.gl .sheet:not(.exn){background:linear-gradient(180deg,var(--gl-hi),rgba(255,255,255,0) 40%),var(--gl-sheet);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);box-shadow:0 -20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+html.gl .sheet{border-radius:28px 28px 0 0}html.gl.lg .sheet{border-radius:26px}
+html.gl .toast{border-radius:999px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html.gl-vidro .toast{background:rgba(245,246,244,.94);color:#0b0c0e}
+html.gl .day.on{background:#f5f6f4!important;border-color:transparent!important;box-shadow:0 6px 20px -8px rgba(0,0,0,.5)}html.gl .day.on :is(.d,.s){color:#0b0c0e!important}
+html.gl-papel .day.on{background:#0b0c0e!important}html.gl-papel .day.on :is(.d,.s){color:#fff!important}
+html.gl-papel body>.bar .mark{color:var(--ink)}html.gl-papel body>.bar .mark b{color:var(--accent-ink)}html.gl-papel body>.bar .mark span{color:var(--ink-2)}
+html.gl-papel .bar-cfg{color:var(--ink-2)}
+html.gl-papel nav.tabbar .tab{color:var(--ink-2)}html.gl-papel nav.tabbar .tab.on{color:var(--ink)}
+html.gl-papel[data-layout="pc"] .side-mark .mark{color:var(--ink)}
+/* botão da aparência no estilo clássico */
+html:not(.gl) .bar .gl-bt{color:rgba(255,255,255,.78)}
+html:not(.gl)[data-layout="pc"] .bar .gl-bt{color:var(--ink-2)}
+
+/* ===== resumo do dia (aluno, aba Treino) ===== */
+html.gl .gl-rs{margin:6px 0 16px}
+body.em-foco .gl-rs,html:not(.gl) .gl-rs{display:none}
+html.gl .gl-rs-d{font-size:13px;color:var(--gl-t2,rgba(255,255,255,.66));margin:0 0 4px;letter-spacing:0}
+html.gl .gl-rs-t{font-family:Manrope,system-ui,sans-serif;font-size:27px;line-height:1.12;font-weight:700;letter-spacing:-.025em;margin:0 0 14px;color:#fff;text-wrap:balance}
+html.gl .gl-rs-t span{color:rgba(255,255,255,.55)}
+html.gl .gl-rs-an{display:flex;gap:8px}
+html.gl .gl-rs-g{padding:14px 8px;border-radius:22px;background:rgba(18,22,28,.42);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+html.gl .gl-rs-a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:2px 0;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.gl .gl-rs-r{position:relative;width:76px;height:76px;display:block}
+html.gl .gl-rs-r svg{width:100%;height:100%;display:block;background:none}
+html.gl .gl-rs-r circle{fill:none;stroke-width:6;stroke-linecap:round}
+html.gl .gl-rs-r .t{stroke:rgba(255,255,255,.14)}
+html.gl .gl-rs-r .p{stroke:rgb(var(--acr));transition:stroke-dasharray .6s cubic-bezier(.2,.7,.2,1)}
+html.gl .gl-rs-a.rf .p{stroke:#ffb86b}
+html.gl .gl-rs-a.ag .p{stroke:#6bc4ff}
+html.gl .gl-rs-r b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif;font-size:15px;font-weight:700;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+html.gl .gl-rs-l{font-size:12px;color:rgba(255,255,255,.7)}
+html.gl .gl-rs-a:active .gl-rs-r{transform:scale(.96)}
+html.gl-papel .gl-rs-t,html.gl-papel .gl-rs-r b{color:#0b0c0e}
+html.gl-papel .gl-rs-t span{color:rgba(11,12,14,.5)}
+html.gl-papel .gl-rs-d,html.gl-papel .gl-rs-l{color:rgba(11,12,14,.62)}
+html.gl-papel .gl-rs-g{background:rgba(255,255,255,.58);border-color:rgba(255,255,255,.7);box-shadow:0 10px 30px rgba(0,0,0,.08)}
+html.gl-papel .gl-rs-r .t{stroke:rgba(11,12,14,.1)}
+html.gl-papel .gl-rs-r .p{stroke:#6f9d00}
+html.gl-papel .gl-rs-a.rf .p{stroke:#d97a16}
+html.gl-papel .gl-rs-a.ag .p{stroke:#1f86d6}
+@media(min-width:700px){html.gl .gl-rs-t{font-size:34px}html.gl .gl-rs-g{max-width:460px}}
+@media(prefers-reduced-motion:reduce){html.gl .gl-rs-r .p{transition:none}}
+html.gl #glrs~.ola{display:none}
+
+/* recorde na hora */
+html.gl .prt{background:linear-gradient(135deg,rgba(var(--acr),.24),rgba(18,22,28,.78));border-color:rgba(var(--acr),.6);-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf)}
+html.gl-vidro .lg-r.pr .lg-n::after{color:rgb(var(--acr))}
+html.gl-papel .prt{background:rgba(255,255,255,.86);color:#0b0c0e;border-color:#8fbf00}html.gl-papel .prt-t span{color:rgba(11,12,14,.66)}
+html.gl-vidro .prt,html.gl-vidro .prt b{color:#fff}html.gl-vidro .prt .prt-t span{color:rgba(255,255,255,.8)}
+html.gl .gl-rs-q{display:flex;flex-wrap:wrap;gap:7px;margin:14px 8px 2px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+html.gl .gl-rs-c{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.gl .gl-rs-c.rf{border-color:rgba(255,184,107,.55)}html.gl .gl-rs-c.ag{border-color:rgba(107,196,255,.55)}html.gl .gl-rs-c:active{transform:scale(.96)}
+html.gl-papel .gl-rs-q{border-top-color:rgba(11,12,14,.1)}html.gl-papel .gl-rs-c{color:#0b0c0e;background:rgba(255,255,255,.6);border-color:rgba(11,12,14,.16)}html.gl-papel .gl-rs-c.rf{border-color:#d97a16}html.gl-papel .gl-rs-c.ag{border-color:#1f86d6}
+html.gl .st{background:rgba(12,15,19,.92);color:#fff;border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:18px;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+/* peso com tendência */
+html.gl-vidro .pg-l{stroke:rgb(var(--acr))}html.gl-vidro .pg-u{fill:rgb(var(--acr))}html.gl-vidro .pg-k i.l{background:rgb(var(--acr))}html.gl-vidro .pg-g{stroke:rgba(255,255,255,.1)}html.gl-vidro .pg-p{fill:rgba(255,255,255,.5)}html.gl-vidro .pg-x{fill:rgba(255,255,255,.5)}html.gl-vidro .pg-k i.p{background:rgba(255,255,255,.5)}
+html.gl .pg-sv{background:none}
+/* mapa muscular */
+html.gl .mm svg{background:none}
+html.gl-vidro .mm path,html.gl-vidro .mm ellipse{stroke:rgba(10,13,17,.9)}html.gl-vidro .mm-b,html.gl-vidro .mm-0{fill:rgba(255,255,255,.1)}html.gl-vidro .mm-1{fill:#ffb86b}html.gl-vidro .mm-2{fill:rgba(var(--acr),.3)}html.gl-vidro .mm-3{fill:rgba(var(--acr),.62)}html.gl-vidro .mm-4{fill:rgb(var(--acr))}
+html.gl-vidro .mm-k i.mm-2{background:rgba(var(--acr),.3)}html.gl-vidro .mm-k i.mm-3{background:rgba(var(--acr),.62)}html.gl-vidro .mm-k i.mm-4{background:rgb(var(--acr))}html.gl-vidro .mm-k i.mm-1{background:#ffb86b}
+html.gl-papel .mm path,html.gl-papel .mm ellipse{stroke:rgba(255,255,255,.9)}
+/* sua semana */
+html.gl .sw-a svg{background:none}html.gl-vidro .sw-a .t{stroke:rgba(255,255,255,.14)}html.gl-vidro .sw-a .p{stroke:rgb(var(--acr))}html.gl-vidro .sw-a .p.rf{stroke:#ffb86b}html.gl-vidro .sw-a .p.ag{stroke:#6bc4ff}html.gl-vidro .sw-a b{color:#fff}
+html.gl-vidro .sw-q b{color:rgb(var(--acr))}html.gl-vidro .sw-d i{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6)}html.gl-vidro .sw-d i.ok{background:rgba(var(--acr),.18);border-color:rgba(var(--acr),.5);color:#fff}html.gl-vidro .sw-d i.hj{outline-color:rgba(255,255,255,.7)}
+
+/* ===== cor de destaque por cenário: menos cor em bloco, um tom por tema. A logo e as imagens exportadas ficam no verde da marca ===== */
+html.gl{--acr:244,244,241;--acd:#0b0c0e}
+html.gl.cn-montanhas:not(.gl-marca){--acr:195,238,106;--acd:#5f8a00}
+html.gl.cn-floresta:not(.gl-marca){--acr:176,224,140;--acd:#4c7a2a}
+html.gl.cn-por-do-sol:not(.gl-marca){--acr:255,201,138;--acd:#b96512}
+html.gl.cn-deserto:not(.gl-marca){--acr:242,207,154;--acd:#9a6a22}
+html.gl.cn-oceano:not(.gl-marca){--acr:143,216,232;--acd:#1b7890}
+html.gl.cn-praia:not(.gl-marca){--acr:143,224,212;--acd:#147d70}
+html.gl.cn-noite:not(.gl-marca){--acr:169,188,255;--acd:#4658c8}
+html.gl.cn-cidade:not(.gl-marca){--acr:205,188,255;--acd:#6548c8}
+html.gl.cn-neve:not(.gl-marca){--acr:176,216,244;--acd:#2f6f96}
+html.gl.cn-aurora:not(.gl-marca){--acr:143,240,200;--acd:#0f8560}
+html.gl{--ac:rgb(var(--acr));--ac2:rgba(var(--acr),.55);--ac-s:rgba(var(--acr),.14);--ac-b:rgba(var(--acr),.42);--al:var(--ac)}
+html.gl-papel{--al:var(--acd);--ac2:color-mix(in srgb,var(--acd) 55%,transparent);--ac-b:color-mix(in srgb,var(--acd) 45%,transparent)}
+html.gl-vidro{--accent:var(--ac);--accent-ink:var(--ac);--accent-soft:var(--ac-s);--accent-line:var(--ac-b)}
+html.gl-papel{--accent:var(--ac);--accent-ink:var(--acd)}
+/* logo no verde da marca */
+html.gl .sym{background:rgb(var(--acr))!important;color:var(--on-accent,#0b0c0e)!important}
+/* anéis na mesma família */
+html.gl .gl-rs-r .p,html.gl .sw-a .p{stroke:var(--al)!important}html.gl .gl-rs-a.rf .p,html.gl .sw-a .p.rf{stroke:var(--ac2)!important}
+html.gl-vidro .gl-rs-a.ag .p,html.gl-vidro .sw-a .p.ag{stroke:rgba(255,255,255,.6)!important}html.gl-papel .gl-rs-a.ag .p,html.gl-papel .sw-a .p.ag{stroke:rgba(11,12,14,.42)!important}
+html.gl-vidro .gl-rs-c.rf,html.gl-vidro .gl-rs-c.ag{border-color:rgba(255,255,255,.18)!important}html.gl-papel .gl-rs-c.rf,html.gl-papel .gl-rs-c.ag{border-color:rgba(11,12,14,.16)!important}
+/* blocos cheios viram vidro com um fio de cor */
+html.gl #app .ev-rec{background:transparent!important;color:var(--al)!important;border:1px solid var(--ac-b);font-weight:600}
+html.gl #app .ev-bars i,html.gl #app .ev-b div>i:not([class]){background:linear-gradient(180deg,var(--ac2),var(--ac-s))!important;border-top:2px solid var(--al)}
+html.gl #app .ev-mus em{background:var(--ac2)!important}html.gl #app .ev-mus em.ok{background:var(--al)!important}
+html.gl-vidro #app .mes button,html.gl-vidro #app .lb button:first-child{background:rgba(255,255,255,.92)!important;color:#0b0c0e!important;border-color:transparent!important}
+html.gl-vidro #app .lg-r.ok input{background:var(--ac-s)!important;border-color:var(--ac-b)!important}
+html.gl #app .nvav h3,html.gl .sw-q b,html.gl .lg-r.pr .lg-n::after{color:var(--al)!important}
+html.gl .sw-d i.ok{background:var(--ac-s)!important;border-color:var(--ac-b)!important}
+html.gl .pg-l{stroke:var(--al)!important}html.gl .pg-u{fill:var(--al)!important}html.gl .pg-k i.l{background:var(--al)!important}
+html.gl-vidro .prt{background:rgba(14,17,22,.8)!important;border-color:var(--ac-b)!important}html.gl-papel .prt{border-color:var(--ac-b)!important}html.gl .prt-m{background:var(--ac-s)!important;border:1px solid var(--ac-b)}html.gl .prt-m svg{stroke:var(--al)!important}
+html.gl-vidro #app article.ex.feito,html.gl-vidro #app article.ex.cur{border-color:var(--ac-b)!important}
+html.gl-vidro .mm-2{fill:rgba(var(--acr),.3)!important}html.gl-vidro .mm-3{fill:rgba(var(--acr),.62)!important}html.gl-vidro .mm-4{fill:var(--ac)!important}
+html.gl-vidro .mm-k i.mm-2{background:rgba(var(--acr),.3)!important}html.gl-vidro .mm-k i.mm-3{background:rgba(var(--acr),.62)!important}html.gl-vidro .mm-k i.mm-4{background:var(--ac)!important}
+/* treinador: painel de hoje e barras */
+html.gl-vidro .hj-ad .b i{background:var(--ac)!important}html.gl-vidro .hj-bar i{background:var(--ac)!important}
+/* escolha da cor na Aparência */
+html.gl #glsh .glsh-a{display:flex;gap:6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);margin-bottom:4px}html.gl #glsh .glsh-a button{flex:1;min-height:40px;border-radius:999px;border:0;background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+html.gl-vidro #glsh .glsh-a button[aria-checked=true]{background:#f2f3ef;color:#0b0c0e}html.gl-papel #glsh .glsh-a{background:rgba(11,12,14,.06)}html.gl-papel #glsh .glsh-a button[aria-checked=true]{background:#0b0c0e;color:#fff}
+html.gl .mark i{background-color:rgb(var(--acr))!important}
+html.gl-papel.ck-branco .mark i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='20.3,83.5 50,30.3 79.7,83.5 70.8,83.5 50,46.3 29.2,83.5' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='21' r='6' fill='%23ffffff'/%3E%3C/svg%3E")!important}
+html.gl-papel body>.bar .save-st{color:rgba(11,12,14,.6)!important}html.gl-papel body>.bar .bar-cfg{color:#0b0c0e!important}
+/* relatório da semana da dieta (treinador): barras mais calmas, na cor do tema */
+html.gl .block.rs .rs-cb i.ok{background:linear-gradient(180deg,var(--ac2),var(--ac-s))!important;border-top:2px solid var(--al)}
+html.gl .block.rs .rs-cb i.md{background:rgba(234,179,8,.38)!important;border-top:2px solid #c99a06}html.gl .block.rs .rs-cb i.bx{background:rgba(239,68,68,.32)!important;border-top:2px solid #d9534a}
+html.gl-papel .block.rs .rs-cb{background:rgba(11,12,14,.05)}html.gl-vidro .block.rs .rs-cb{background:rgba(255,255,255,.06)}html.gl-vidro .block.rs .rs-cb em{border-top-color:rgba(255,255,255,.7)}
+html.gl-vidro .rs-ag{background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)}html.gl-vidro .rs-ag.ok{background:var(--ac-s);color:var(--ac)}html.gl-papel .rs-ag{background:rgba(11,12,14,.06);color:#0b0c0e}html.gl-papel .rs-ag.ok{background:#0b0c0e;color:#fff}
+/* resumo do treino e relatório de 30 dias do aluno: recordes em vidro com fio de cor */
+html.gl .rs-pr>div{background:rgba(255,255,255,.06)!important;color:#fff!important;border:1px solid var(--ac-b);border-left:3px solid var(--ac)}
+html.gl .rs-pr small{color:var(--ac)!important}html.gl .rs-pr span{color:rgba(255,255,255,.76)}
+/* ===== fluidez (2.21.1) =====
+   O que pesava: a entrada de cada tela durava até 1 s e animava desfoque em blocos que já têm vidro; o cenário se mexia o tempo
+   todo por trás de dezenas de camadas com desfoque, que eram redesenhadas a cada quadro.
+   Agora: entrada de 0,26 s só com opacidade e deslocamento; no celular o cenário fica parado e o vidro usa um desfoque um pouco
+   menor (quase igual sobre a paisagem, bem mais barato); neve e aurora pausam enquanto a tela rola ou troca. */
+@media (hover:none),(pointer:coarse){
+  html.gl{--gl-bf:blur(18px) saturate(1.6)}
+  .glbg-i{animation:none;will-change:auto}
+  html.gl .sheet:not(.exn),html.gl .ov-c,html.gl .evx-c,html.gl .vov-c,html.gl .relov,html.gl .rs:not(.block),html.gl .cmp{-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6)}
+}
+#glbg.mov .glbg-i,#glbg.mov .glbg-fx,#glbg.mov .glbg-fx i{animation-play-state:paused}
+
+/* ===== 2.22 · luz em 3D atrás do vidro =====
+ Cenas de luz: um feixe desenhado em WebGL (glass.js) no lugar da foto. As paisagens continuam na Aparência.
+ Também aqui: botões metálicos (Ouro, Prata, Ônix), aba líquida, borda de luz no vidro e as opções de acessibilidade. */
+html.gl-luz #glbg{background:radial-gradient(ellipse 26% 60% at 88% 96%,rgba(var(--acr),.22),rgba(5,6,7,0) 70%),radial-gradient(ellipse 70% 30% at 0% 0%,rgba(20,58,62,.32),rgba(5,6,7,0) 70%),#050607}
+html.gl-luz.gl-papel #glbg{background:radial-gradient(ellipse 26% 60% at 88% 96%,rgba(var(--acr),.34),rgba(244,239,228,0) 70%),#f4efe4}
+.glbg-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+html.gl-vidro.gl-luz{--gl-scrim:linear-gradient(180deg,rgba(4,5,7,.42) 0%,rgba(4,5,7,.26) 35%,rgba(4,5,7,.26) 70%,rgba(4,5,7,.42) 100%);--card:rgba(16,19,24,.5)}
+html.gl-papel.gl-luz{--gl-scrim:linear-gradient(180deg,rgba(244,239,228,.35),rgba(244,239,228,0) 40%,rgba(244,239,228,.2))}
+/* cor de destaque de cada luz */
+/* bolinhas da Aparência */
+#glsh .glsh-lz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}#glsh .glsh-lz.off{opacity:.4}
+#glsh .glsh-lz button{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:70px;padding:8px 2px 6px;border:0;border-radius:16px;background:none;color:#f5f6f4;font:600 11.5px/1.2 inherit;font-family:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#glsh .glsh-lz button i{display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:box-shadow .25s}
+#glsh .glsh-lz button[aria-checked=true] i{box-shadow:0 0 0 3px #11151b,0 0 0 5px #f5f6f4}
+#glsh .glsh-o{display:flex;flex-direction:column;border-radius:20px;background:rgba(255,255,255,.06);padding:2px 14px}
+#glsh .glsh-o button{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:8px 0;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;color:#f5f6f4;font-family:inherit;text-align:left;cursor:pointer}
+#glsh .glsh-o button:first-child{border-top:0}#glsh .glsh-o b{display:block;font-size:14.5px;font-weight:600}#glsh .glsh-o small{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:rgba(224,229,236,.72)}
+#glsh .glsh-o i{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:rgba(255,255,255,.18);transition:background .25s}
+#glsh .glsh-o i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#f5f6f4;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+#glsh .glsh-o button[aria-checked=true] i{background:rgb(var(--acr))}#glsh .glsh-o button[aria-checked=true] i::after{transform:translateX(18px);background:#0b0c0e}
+/* borda de luz: a quina de cima brilha como vidro e a quina virada para o feixe pega a cor do tema */
+html.gl-luz.gl-vidro #app article.ex,html.gl-luz.gl-vidro #app .sess>.head,html.gl-luz.gl-vidro .mgc,html.gl-luz.gl-vidro .pp,html.gl-luz.gl-vidro .dreg,html.gl-luz.gl-vidro .agua,html.gl-luz.gl-vidro .pesp,html.gl-luz.gl-vidro .sem,html.gl-luz.gl-vidro .ader,html.gl-luz.gl-vidro .dhoje,html.gl-luz.gl-vidro .lemb,html.gl-luz.gl-vidro .nv,html.gl-luz.gl-vidro .pgs,html.gl-luz.gl-vidro .eq,html.gl-luz.gl-vidro .ev-b,html.gl-luz.gl-vidro .ev-c,html.gl-luz.gl-vidro .ev-i,html.gl-luz.gl-vidro .ev-k div,html.gl-luz.gl-vidro .atv-c,html.gl-luz.gl-vidro .gd-c,html.gl-luz.gl-vidro .fzb,html.gl-luz.gl-vidro .lg-sess,html.gl-luz.gl-vidro .mes,html.gl-luz.gl-vidro .relc,html.gl-luz.gl-vidro .bv,html.gl-luz.gl-vidro .lcal,html.gl-luz.gl-vidro .dnota,html.gl-luz.gl-vidro .ev-vz,html.gl-luz.gl-vidro :is(.block,.kpi,.lst,.ex,.ref,.empty,.aviso,.hoje,.hj-pr,.td,.zb){box-shadow:var(--gl-sh),inset 0 1px 0 rgba(255,255,255,.12),inset -1px -1px 0 rgba(var(--acr),.22)!important}
+/* metálicos: botões principais em metal escovado, com um reflexo que passa devagar */
+html.gl-metal{--gl-ma:glMetal 6s ease-in-out infinite}
+@keyframes glMetal{0%{background-position:100% 0}55%{background-position:0% 0}100%{background-position:0% 0}}
+html.gl-metal .gl-rs-r b{background:linear-gradient(172deg,#fff 0%,rgb(var(--acr)) 45%,rgba(var(--acr),.55) 70%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* aba líquida */
+.gl-tbi{position:absolute;left:0;top:0;z-index:0;border-radius:24px;pointer-events:none;opacity:0;background:rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 22px rgba(var(--acr),.14)}
+.gl-tbi.pr{transition:transform .55s cubic-bezier(.3,1.32,.45,1),width .55s cubic-bezier(.3,1.32,.45,1),height .55s cubic-bezier(.3,1.32,.45,1),opacity .2s}
+html:not(.gl) .gl-tbi{display:none}html.gl-papel .gl-tbi{background:rgba(255,255,255,.88);box-shadow:0 2px 10px rgba(30,40,55,.12)}
+html.gl nav.tabbar .tabbar-in{position:relative}html.gl[data-layout="pc"] .gl-tbi{border-radius:16px}html.gl nav.tabbar .gl-tbi{border-radius:20px}
+html.gl.gl-tbi-on #app .tabbar label,html.gl.gl-tbi-on nav.tabbar .tab{position:relative;z-index:1}
+html.gl.gl-tbi-on #app #tb-t:checked~.tabbar label[for=tb-t],html.gl.gl-tbi-on #app #tb-d:checked~.tabbar label[for=tb-d],html.gl.gl-tbi-on #app #tb-e:checked~.tabbar label[for=tb-e],html.gl.gl-tbi-on #app #tb-f:checked~.tabbar label[for=tb-f],html.gl.gl-tbi-on #app #tb-p:checked~.tabbar label[for=tb-p],html.gl.gl-tbi-on #tb-t:checked~.tabbar label[for=tb-t],html.gl.gl-tbi-on #tb-d:checked~.tabbar label[for=tb-d],html.gl.gl-tbi-on #tb-e:checked~.tabbar label[for=tb-e],html.gl.gl-tbi-on #tb-f:checked~.tabbar label[for=tb-f],html.gl.gl-tbi-on #tb-p:checked~.tabbar label[for=tb-p],html.gl.gl-tbi-on nav.tabbar .tab.on{background:transparent!important;box-shadow:none!important}
+/* acessibilidade */
+html.gl-tx body{zoom:1.1}
+html.gl-vidro.gl-ct{--card:rgba(9,11,15,.84);--paper:rgba(255,255,255,.1);--gl-sheet:rgba(10,12,16,.94);--ink-2:rgba(244,246,242,.9);--ink-3:rgba(236,239,243,.8)}
+html.gl-papel.gl-ct{--card:rgba(255,255,255,.92);--paper:rgba(255,255,255,.8);--ink-2:rgba(11,12,14,.84);--ink-3:rgba(11,12,14,.72)}
+html.gl-rm .glbg-i{animation:none;transition:none}html.gl-rm .glbg-fx{display:none}html.gl-rm .glsh-c{animation:none}html.gl-rm.gl-ent #app main>.pg>*,html.gl-rm.gl-ent #view>*{animation:none!important}html.gl-rm .gl-tbi.pr{transition:none}html.gl-rm{--gl-ma:none}
+@media (prefers-reduced-motion:reduce){.gl-tbi.pr{transition:none}html.gl-metal{--gl-ma:none}}
+html.gl-leve{--gl-ma:none}
+@media print{.glbg-gl,.gl-tbi{display:none!important}}
+/* ===== 2.23 · fundo e cor separados: qualquer cor (inclusive os metálicos) sobre qualquer fundo ===== */
+html.gl.ck-branco.ck-branco{--acr:244,244,241;--acd:#0b0c0e}
+html.gl-papel.ck-branco.ck-branco{--acr:17,18,20;--acd:#0b0c0e;--on-accent:#fff;--accent-soft:rgba(17,18,20,.06);--accent-line:rgba(17,18,20,.2);--accent-ink:#0b0c0e}
+html.gl.ck-verde.ck-verde{--acr:200,255,61;--acd:#4f6b00}
+html.gl.ck-indigo.ck-indigo{--acr:170,181,255;--acd:#4658c8}
+html.gl.ck-ambar.ck-ambar{--acr:255,187,122;--acd:#b96512}
+html.gl.ck-gelo.ck-gelo{--acr:214,234,255;--acd:#2f6f96}
+html.gl.ck-turquesa.ck-turquesa{--acr:111,240,223;--acd:#147d70}
+html.gl.ck-grafite.ck-grafite{--acr:196,200,207;--acd:#4a5058}
+html.gl.ck-rose.ck-rose{--acr:246,188,200;--acd:#a8485e}
+html.gl.ck-rubi.ck-rubi{--acr:255,112,112;--acd:#b02a30}
+html.gl.ck-ouro.ck-ouro{--acr:222,192,118;--acd:#7d5f1c}
+html.gl.ck-prata.ck-prata{--acr:198,214,238;--acd:#4b5d78}
+html.gl.ck-onix.ck-onix{--acr:242,242,245;--acd:#111214}
+#glsh .lz-branco{background:radial-gradient(circle at 35% 30%,#fff 0,#e9e9e6 55%,#bdbdb8 100%)}
+#glsh .lz-verde{background:#c8ff3d}
+#glsh .lz-indigo{background:#9aa8ff}
+#glsh .lz-ambar{background:#ffb067}
+#glsh .lz-gelo{background:#dcecff}
+#glsh .lz-turquesa{background:#5ee6d6}
+#glsh .lz-grafite{background:#8f959d}
+#glsh .lz-rose{background:#f2a9b8}
+#glsh .lz-rubi{background:#d9434b}
+#glsh .lz-ouro{background:conic-gradient(from 210deg,#7a5a1e,#fbe7a6,#b98f3e,#fff1c4,#8a6a2a,#e9cf86,#7a5a1e)}
+#glsh .lz-prata{background:conic-gradient(from 210deg,#6f7a8a,#fff,#aebbd0,#f4f7fb,#7e8a9c,#e3ebf6,#6f7a8a)}
+#glsh .lz-onix{background:radial-gradient(circle at 32% 28%,#6a6d73 0,#1a1b1e 38%,#050506 70%)}
+#glsh .lz-auto{background:conic-gradient(#c8ff3d,#5ee6d6,#9aa8ff,#f2a9b8,#ffb067,#c8ff3d);box-shadow:inset 0 0 0 4px #1a1e25,inset 0 0 0 5px rgba(255,255,255,.22)!important}
+#glsh .lz-onix{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+#glsh .glsh-g button i.glsh-luz{background:radial-gradient(ellipse 30% 70% at 82% 100%,rgba(var(--acr),.55),transparent 70%),linear-gradient(90deg,transparent 80.5%,rgba(var(--acr),.35) 81.5%,#fff 82%,rgba(var(--acr),.35) 82.5%,transparent 83.5%),radial-gradient(circle at 20% 20%,rgba(40,80,90,.5),transparent 60%),#050607}
+#glsh .glsh-dica{margin:10px 2px 0}
+/* Ônix: preto de verdade. Cena quase preta, vidro preto e botões em cromo negro com texto claro */
+html.gl-vidro.ck-onix{--card:rgba(3,3,4,.7);--gl-scrim:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.1) 40%,rgba(0,0,0,.4))}
+html.gl-luz.ck-onix #glbg{background:#020203}
+html.ck-onix{--gl-mc:#f5f6f4}
+html.gl-metal.ck-onix{--gl-mf:linear-gradient(110deg,#050506 0%,#1d1f23 24%,#5d626b 40%,#17181b 52%,#050506 70%,#3a3d43 88%,#0a0a0b 100%)}
+html.gl-metal.ck-onix .gl-rs-r b{background:linear-gradient(172deg,#fff 0%,#9a9ea6 50%,#fff 100%);-webkit-background-clip:text;background-clip:text}
+html.gl-papel.ck-onix{--ink:#0a0a0b}
+/* Prata: aço claro e frio, com reflexo azulado */
+html.gl-metal.ck-prata{--gl-mf:linear-gradient(110deg,#7a8597 0%,#c9d3e2 20%,#fff 38%,#b2bdcf 52%,#828da0 70%,#eaf0f8 86%,#9aa5b8 100%)}
+html.gl-metal.ck-ouro{--gl-mf:linear-gradient(110deg,#7a5a1e 0%,#c9a24f 20%,#fbe7a6 38%,#c9a24f 52%,#8a6a2a 70%,#e9cf86 86%,#9a7630 100%)}
+/* vidro claro com a luz: vidro mais transparente para a cor do fundo aparecer */
+html.gl-papel.gl-luz{--paper:rgba(255,255,255,.36);--card:rgba(255,255,255,.5)}
+html.gl-papel.gl-luz #glbg{background:radial-gradient(ellipse 30% 60% at 88% 96%,rgba(var(--acr),.4),rgba(244,239,228,0) 70%),#f1ede4}
+html.gl-papel.ck-ouro{--ink:#1d1a14;--ink-2:rgba(29,26,20,.76);--ink-3:rgba(29,26,20,.64)}
+/* 2.23: paleta enxuta no vidro escuro. Positivo, dados e avisos seguem a cor escolhida; alerta é um tom só */
+html.gl-vidro{--alert-text:#e3ff96;--alert-text:color-mix(in srgb,rgb(var(--acr)) 62%,#fff);--up:rgb(var(--acr));--up-soft:rgba(var(--acr),.14);--ok:rgb(var(--acr));--ok-soft:rgba(var(--acr),.14);--data:#8fcbff;--data:color-mix(in srgb,rgb(var(--acr)) 60%,#fff);--data-track:rgba(var(--acr),.2);--data-wash:rgba(var(--acr),.1);--down:#ff9f8a;--down-soft:rgba(255,159,138,.14)}
+/* relatório do aluno no vidro escuro: o mesmo documento, em versão escura que combina com o app (o PDF continua claro) */
+@media screen{
+html.gl-vidro:not(.rl-imp) .rl{--paper:rgba(255,255,255,.05);--card:rgba(255,255,255,.035);--rule:rgba(255,255,255,.1);--rule-soft:rgba(255,255,255,.07);--ink:#f3f4f1;--ink-2:rgba(236,239,243,.74);--ink-3:rgba(236,239,243,.6);--accent:rgb(var(--acr));--accent-soft:rgba(var(--acr),.14);--data:#8fcbff;--data:color-mix(in srgb,rgb(var(--acr)) 60%,#fff);--data-track:rgba(var(--acr),.2);--up:rgb(var(--acr));--up-soft:rgba(var(--acr),.13);--down:#ff9f8a;--down-soft:rgba(255,159,138,.13);--rl-md:#f0c674}
+html.gl-vidro:not(.rl-imp) .rl .rl-h{background:linear-gradient(155deg,rgba(var(--acr),.16),rgba(255,255,255,.03) 55%);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+html.gl-vidro:not(.rl-imp) .rl .rl-s{border-color:rgba(255,255,255,.08)}
+html.gl-vidro:not(.rl-imp) .rl .rl-lb2.at{background:rgba(240,198,116,.11)}
+html.gl-vidro:not(.rl-imp) .rl .rl-gl em.md{background:#f0c674}html.gl-vidro:not(.rl-imp) .rl .rl-gl em.bx{background:#ff9f8a}
+}
+/* painel Aparência: no computador, duas colunas (fundo à esquerda; cor e acessibilidade à direita), para tudo caber sem rolar */
+.glsh-c{overscroll-behavior:contain}
+@media (min-width:900px){
+.glsh-c{width:min(860px,calc(100vw - 48px));max-width:none;max-height:calc(100vh - 94px);max-height:calc(100dvh - 94px);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+.glsh-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:start}
+#glsh .glsh-col>.glsh-l:first-child{margin-top:4px}
+#glsh .glsh-g{grid-template-columns:repeat(4,minmax(0,1fr))}
+#glsh .glsh-g button{font-size:11.5px}
+}
+@media (min-width:900px) and (max-height:760px){#glsh .glsh-o button{min-height:48px;padding:5px 0}#glsh .glsh-o small{display:none}#glsh .glsh-lz button{min-height:60px;padding:5px 2px 4px}}
+/* 2.24: logo Feixe. O nome fica numa cor só: anab forte, tech leve (o verde fica para a luz) */
+.wordmark b,.mark b,.mk b,.rs-mk b,.brand-text h1 span,.welcome h1 span{color:inherit!important;font-weight:300!important}
+
+/* 2.27: no papel com a cor Branco, a cor de destaque fica escura. Onde o destaque aparece sobre um fundo escuro (guia, cartão do mês), usa o claro */
+html.gl-papel.ck-branco .g-hero small,html.gl-papel.ck-branco .g-n,html.gl-papel.ck-branco .g-rule span,html.gl-papel.ck-branco .g-rule b,html.gl-papel.ck-branco .g-card.dark b,html.gl-papel.ck-branco .g-num,html.gl-papel.ck-branco .g-stages .dark small,html.gl-papel.ck-branco .g-stages .dark em strong,html:not(.gl) .g-hero small,html:not(.gl) .g-n,html:not(.gl) .g-rule span,html:not(.gl) .g-rule b,html:not(.gl) .g-card.dark b,html:not(.gl) .g-num,html:not(.gl) .g-stages .dark small,html:not(.gl) .g-stages .dark em strong{color:#f4f4f1!important}
+html.gl-papel.ck-branco .g-range .edge,html.gl-papel.ck-branco .g-num.acc,html:not(.gl) .g-range .edge,html:not(.gl) .g-num.acc{color:#fff!important}
+html.gl-papel.ck-branco .mes button,html:not(.gl) .mes button{background:#f4f4f1!important;color:#0b0c0e!important}
+html.gl-papel[data-layout="pc"] .side-mark .mark span{color:var(--ink-3)!important}html.gl-papel[data-layout="pc"] .side-vis{color:var(--ink-2)!important;border-color:var(--rule)!important}html.gl-papel[data-layout="pc"] .side-vis b{color:var(--ink)!important}

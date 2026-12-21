@@ -1,0 +1,176 @@
+# Renderiza no Blender os quadros exportados do app: corpo esculpido + aparelhos + câmera igual à do app
+import bpy, numpy as np, json, sys, os, math, time, base64, bmesh
+from mathutils import Matrix, Vector
+args=dict(a.split('=',1) for a in sys.argv[sys.argv.index('--')+1:]) if '--' in sys.argv else dict(a.split('=',1) for a in sys.argv[1:])
+DIR=args['dir']; OUT=args.get('out',DIR+'/bl'); os.makedirs(OUT,exist_ok=True)
+import atexit
+_lf=open(OUT+'/log.txt','w',buffering=1); sys.stdout=_lf; sys.stderr=_lf
+atexit.register(lambda: open(OUT+'/pronto.txt','w').write('ok'))
+if args.get('modo')=='compor':
+    # junta os quadros renderizados (dir) com a camada de instruções (zip) num MP4, no editor de vídeo do Blender
+    import zipfile, glob
+    AQ=os.path.dirname(os.path.abspath(__file__)); FPS=int(args.get('fps','60'))
+    cam_dir=os.path.join(AQ,'camada_'+os.path.basename(DIR)); os.makedirs(cam_dir,exist_ok=True)
+    for z in sorted(glob.glob(os.path.join(AQ,args.get('camada','__nada__')+'*.zip'))):
+        zipfile.ZipFile(z).extractall(cam_dir)
+    base=sorted(os.path.basename(p) for p in glob.glob(DIR+'/[0-9]*.jpg')+glob.glob(DIR+'/[0-9]*.png'))
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
+    sc.render.resolution_x=1080; sc.render.resolution_y=1920; sc.render.resolution_percentage=100; sc.render.fps=FPS
+    sc.frame_start=1; sc.frame_end=len(base)
+    se=sc.sequence_editor_create(); col=se.strips if hasattr(se,'strips') else se.sequences
+    def faixa(nome,pasta,nomes,canal):
+        s=col.new_image(name=nome,filepath=os.path.join(pasta,nomes[0]),channel=canal,frame_start=1)
+        for n in nomes[1:]: s.elements.append(n)
+        return s
+    s1=faixa('base',DIR,base,1)
+    cam=[n for n in (f"{os.path.splitext(b)[0]}.png" for b in base) if os.path.exists(os.path.join(cam_dir,n))]
+    if len(cam)==len(base): s2=faixa('camada',cam_dir,cam,2); s2.blend_type='ALPHA_OVER'
+    else: print('camada incompleta',len(cam),len(base))
+    sc.view_settings.view_transform='Standard'
+    ims=sc.render.image_settings
+    try: ims.media_type='VIDEO'
+    except Exception: pass
+    ims.file_format='FFMPEG'; ff=sc.render.ffmpeg; ff.format='MPEG4'; ff.codec='H264'; ff.constant_rate_factor='HIGH'; ff.ffmpeg_preset='GOOD'
+    sc.render.filepath=os.path.join(OUT,'video.mp4'); t0=time.time(); bpy.ops.render.render(animation=True)
+    print('video pronto',round(time.time()-t0,1),'s'); sys.exit(0)
+SPP=int(args.get('spp','48')); ESC=float(args.get('esc','1')); I0=int(args.get('i0','0')); I1=int(args.get('i1','999999')); PASSO=int(args.get('passo','1'))
+CORPO=args.get('corpo',os.path.join(os.path.dirname(os.path.abspath(__file__)),'corpo.npz'))
+cena=json.load(open(DIR+'/cena.json')); Q=[json.loads(l) for l in open(DIR+'/quadros.jsonl')]
+Q=[q for q in Q if I0<=q['i']<=I1 and (q['i']-I0)%PASSO==0]
+M4=lambda e: np.array(e,dtype=np.float64).reshape(4,4).T
+C=np.array([[1,0,0,0],[0,0,-1,0],[0,1,0,0],[0,0,0,1]],dtype=np.float64)   # three (y para cima) -> blender (z para cima)
+# ---------- corpo ----------
+d=np.load(CORPO); V=d['V'].astype(np.float64); T=d['T']; R=d['R']; J=d['J'].astype(int); Wt=d['W'].astype(np.float64)
+MI=d['MI'].astype(int); MW=d['MW'].astype(np.float64)
+# tênis: casca lisa em volta de cada pé (fecho convexo dos vértices do pé, 1,9 mm para fora), com os pesos dos próprios vértices
+TEN=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tenis.npz')
+if os.path.exists(TEN) and len(V)==371103:
+    tn=np.load(TEN); U=tn['U']; n0=len(V)
+    V=np.r_[V,V[U]+tn['N']*float(tn['off'])]; T=np.r_[T,tn['F']+n0]; R=np.r_[R,R[U]]; J=np.r_[J,J[U]]; Wt=np.r_[Wt,Wt[U]]; MI=np.r_[MI,MI[U]]; MW=np.r_[MW,MW[U]]
+INV=np.array([M4(m) for m in cena['inv']]); B=M4(cena['bind']); Bi=M4(cena['bindInv'])
+Vb=np.c_[V,np.ones(len(V))]@B.T
+y,ax,z=R[:,1],np.abs(R[:,0]),R[:,2]; top=1.015-.018*np.clip(z/.1,0,1)
+short=(y>.665)&(y<top)&(ax<.26); cos=short&(y>top-.038); meia=(y>.085)&(y<.21); tenis=y<=.085; sola=y<.024
+cor=np.tile([.50,.50,.49],(len(R),1)); LIMA=np.array([.22,.45,.02]); cor[short]=LIMA; cor[cos]=.012; cor[meia]=.01; cor[tenis]=[.014,.014,.015]; cor[tenis&sola]=[.58,1.0,.05]
+pano=(short|meia|tenis).astype(np.float32)
+bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
+def malha(nome,P,T):
+    me=bpy.data.meshes.new(nome); me.vertices.add(len(P)); me.vertices.foreach_set('co',P.astype(np.float32).ravel())
+    me.loops.add(T.size); me.loops.foreach_set('vertex_index',T.astype(np.int32).ravel()); me.polygons.add(len(T)); me.polygons.foreach_set('loop_start',np.arange(0,T.size,3,dtype=np.int32)); me.polygons.foreach_set('loop_total',np.full(len(T),3,np.int32))
+    me.update(); return me
+me=malha('corpo',np.zeros_like(V),T); me.polygons.foreach_set('use_smooth',np.ones(len(T),bool))
+a=me.attributes.new('cor','FLOAT_COLOR','POINT'); a.data.foreach_set('color',np.c_[cor,np.ones(len(cor))].astype(np.float32).ravel())
+a=me.attributes.new('pano','FLOAT','POINT'); a.data.foreach_set('value',pano)
+me.attributes.new('tinta','FLOAT','POINT'); me.attributes.new('quente','FLOAT','POINT')
+corpo=bpy.data.objects.new('corpo',me); sc.collection.objects.link(corpo)
+def no(nt,t,**kw):
+    n=nt.nodes.new(t)
+    for k,v in kw.items(): n.inputs[k].default_value=v
+    return n
+m=bpy.data.materials.new('gesso'); m.use_nodes=True; nt=m.node_tree; bs=nt.nodes['Principled BSDF']; L=nt.links.new
+ac=nt.nodes.new('ShaderNodeAttribute'); ac.attribute_name='cor'; ap=nt.nodes.new('ShaderNodeAttribute'); ap.attribute_name='pano'
+at=nt.nodes.new('ShaderNodeAttribute'); at.attribute_name='tinta'; aq=nt.nodes.new('ShaderNodeAttribute'); aq.attribute_name='quente'
+quente=nt.nodes.new('ShaderNodeMix'); quente.data_type='RGBA'; quente.inputs['A'].default_value=(.92,.30,.08,1); quente.inputs['B'].default_value=(.66,.05,.02,1); L(aq.outputs['Fac'],quente.inputs['Factor'])
+semp=nt.nodes.new('ShaderNodeMath'); semp.operation='MULTIPLY'; L(at.outputs['Fac'],semp.inputs[0]); inv=nt.nodes.new('ShaderNodeMath'); inv.operation='SUBTRACT'; inv.inputs[0].default_value=1; L(ap.outputs['Fac'],inv.inputs[1]); L(inv.outputs[0],semp.inputs[1])
+mix=nt.nodes.new('ShaderNodeMix'); mix.data_type='RGBA'; L(semp.outputs[0],mix.inputs['Factor']); L(ac.outputs['Color'],mix.inputs['A']); L(quente.outputs['Result'],mix.inputs['B']); L(mix.outputs['Result'],bs.inputs['Base Color'])
+mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value=.36; mr.inputs['To Max'].default_value=.78; L(ap.outputs['Fac'],mr.inputs['Value']); L(mr.outputs['Result'],bs.inputs['Roughness'])
+mc=nt.nodes.new('ShaderNodeMapRange'); mc.inputs['To Min'].default_value=.45; mc.inputs['To Max'].default_value=0; L(ap.outputs['Fac'],mc.inputs['Value']); L(mc.outputs['Result'],bs.inputs['Coat Weight'])
+bs.inputs['Coat Roughness'].default_value=.16; bs.inputs['Subsurface Weight'].default_value=.04; bs.inputs['Subsurface Radius'].default_value=(.02,.015,.012); bs.inputs['Subsurface Scale'].default_value=.01
+corpo.data.materials.append(m)
+# ---------- aparelhos ----------
+usados=sorted({k for q in Q for k,a in enumerate(q['ap']) if a and cena['meshes'][k]['mat']['tipo']!='MeshLambertMaterial'})
+def lin(h): c=[int(h[i:i+2],16)/255 for i in (0,2,4)]; return [x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in c]
+def mat_aparelho(M,idx):
+    k=json.dumps({x:M[x] for x in ('cor','rough','metal','estr')})+str(bool(M['map']))+(str(idx) if M['map'] else '')
+    if k in matc: return matc[k]
+    mm=bpy.data.materials.new('ap%d'%len(matc)); mm.use_nodes=True; nt=mm.node_tree; b=nt.nodes['Principled BSDF']; c=lin(M['cor'])
+    b.inputs['Base Color'].default_value=(*c,1); b.inputs['Roughness'].default_value=M['rough']; b.inputs['Metallic'].default_value=M['metal']
+    lum=.2126*c[0]+.7152*c[1]+.0722*c[2]
+    if M['cor'] in ('c9cbcd','e3e7ea','b6bbc0','d0d4d8'):   # aço/cromo: brilho forte e reflexo
+        b.inputs['Metallic'].default_value=1; b.inputs['Roughness'].default_value=.16 if M['cor']=='c9cbcd' else .24
+        nz=nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=900; bp=nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.08; nt.links.new(nz.outputs['Fac'],bp.inputs['Height']); nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
+    elif M['cor']=='c8ff3d':                                  # verde da marca: acetinado com leve brilho próprio
+        b.inputs['Roughness'].default_value=.32; b.inputs['Emission Color'].default_value=(*c,1); b.inputs['Emission Strength'].default_value=.35
+    elif lum<.05:                                             # borracha / pintura escura: borda arredondada pega a luz
+        b.inputs['Roughness'].default_value=.42; b.inputs['Coat Weight'].default_value=.25; b.inputs['Coat Roughness'].default_value=.3
+        bv=nt.nodes.new('ShaderNodeBevel'); bv.inputs['Radius'].default_value=.004; nt.links.new(bv.outputs['Normal'],b.inputs['Normal'])
+    if M['estr']:
+        b.inputs['Metallic'].default_value=.7; b.inputs['Roughness'].default_value=.3; bv=nt.nodes.new('ShaderNodeBevel'); bv.inputs['Radius'].default_value=.006; nt.links.new(bv.outputs['Normal'],b.inputs['Normal'])
+    if M['map']:
+        fn=f"{OUT}/tex{idx}.png"; open(fn,'wb').write(base64.b64decode(M['map']['url'].split(',')[1]))
+        im=bpy.data.images.load(fn); tx=nt.nodes.new('ShaderNodeTexImage'); tx.image=im; tx.interpolation='Cubic'
+        if M['map']['rep']!=[1,1]:
+            mp=nt.nodes.new('ShaderNodeMapping'); tc=nt.nodes.new('ShaderNodeTexCoord'); mp.inputs['Scale'].default_value=(M['map']['rep'][0],M['map']['rep'][1],1); nt.links.new(tc.outputs['UV'],mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'],tx.inputs['Vector'])
+        mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=1; mx.inputs['A'].default_value=(*c,1); nt.links.new(tx.outputs['Color'],mx.inputs['B']); nt.links.new(mx.outputs['Result'],b.inputs['Base Color'])
+        nt.links.new(tx.outputs['Alpha'],b.inputs['Alpha'])
+    matc[k]=mm; return mm
+matc={}; obs={}
+for k in usados:
+    G=cena['meshes'][k]; P=np.array(G['pos']).reshape(-1,3); Tt=np.array(G['idx']).reshape(-1,3) if G['idx'] else np.arange(len(P)).reshape(-1,3)
+    me2=malha('ap%d'%k,P,Tt)
+    if G['uv']:
+        uv=np.array(G['uv']).reshape(-1,2); ul=me2.uv_layers.new(); ul.data.foreach_set('uv',uv[Tt.ravel()].astype(np.float32).ravel())
+    if G['nor']:
+        nn=np.array(G['nor']).reshape(-1,3); me2.polygons.foreach_set('use_smooth',np.ones(len(Tt),bool))
+        try: me2.normals_split_custom_set_from_vertices(nn.astype(np.float32).tolist())
+        except Exception: pass
+    me2.materials.append(mat_aparelho(G['mat'],k)); o=bpy.data.objects.new('ap%d'%k,me2); sc.collection.objects.link(o); obs[k]=o
+print('aparelhos usados',len(usados))
+# ---------- piso, luzes, câmera ----------
+bpy.ops.mesh.primitive_plane_add(size=60,location=(0,0,-.002)); pl=bpy.context.object; pm=bpy.data.materials.new('piso'); pm.use_nodes=True; pb=pm.node_tree.nodes['Principled BSDF']
+pb.inputs['Base Color'].default_value=(.004,.004,.005,1); pb.inputs['Roughness'].default_value=.16; pl.data.materials.append(pm)
+rig=bpy.data.objects.new('rig',None); sc.collection.objects.link(rig)
+def luz(nome,loc,alvo,pot,tam,cor=(1,1,1)):
+    l=bpy.data.lights.new(nome,'AREA'); l.energy=pot; l.size=tam; l.color=cor; o=bpy.data.objects.new(nome,l); sc.collection.objects.link(o); o.parent=rig; o.location=loc
+    o.rotation_mode='QUATERNION'; o.rotation_quaternion=(Vector(alvo)-Vector(loc)).to_track_quat('-Z','Y'); return o
+luz('principal',(-2.6,-2.2,3.6),(0,0,1.0),420,1.2,(1,.97,.93)); luz('contra1',(-2.6,2.4,2.6),(0,0,1.1),700,.7,(.9,.95,1)); luz('contra2',(2.6,2.2,2.8),(0,0,1.1),700,.7,(.9,.95,1)); luz('fill',(2.6,-3.0,1.2),(0,0,1.0),40,2.5)
+sc.world=bpy.data.worlds.new('w'); sc.world.use_nodes=True; sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value=0
+cam=bpy.data.cameras.new('c'); cam.sensor_fit='VERTICAL'; co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
+W,H=1080,1920; sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.resolution_percentage=int(100*ESC)
+ENG=args.get('eng','CYCLES')
+if ENG=='EEVEE':
+    sc.render.engine='BLENDER_EEVEE' if 'BLENDER_EEVEE' in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE_NEXT'
+    ee=sc.eevee; ee.taa_render_samples=SPP
+    for k_,v_ in (('use_raytracing',True),('use_shadows',True),('use_gtao',True),('shadow_ray_count',2),('shadow_step_count',8)):
+        try: setattr(ee,k_,v_)
+        except Exception: pass
+    try: ee.ray_tracing_options.resolution_scale='1'; ee.ray_tracing_method='SCREEN'
+    except Exception: pass
+sc.cycles.device=args.get('dev','CPU'); sc.cycles.samples=SPP; sc.cycles.adaptive_threshold=float(args.get('limiar','0.02')); sc.cycles.use_denoising=True
+if ENG!='EEVEE': sc.render.engine='CYCLES'
+try: sc.cycles.denoiser='OPENIMAGEDENOISE'
+except Exception: pass
+sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; FMT=args.get('fmt','PNG'); EXT='.jpg' if FMT=='JPEG' else '.png'; sc.render.image_settings.file_format=FMT;
+if FMT=='JPEG': sc.render.image_settings.quality=93
+sc.render.use_persistent_data=True
+if args.get('dev','CPU')=='CPU': sc.render.threads_mode='FIXED'; sc.render.threads=int(args.get('thr','2'))
+else:
+    pr=bpy.context.preferences.addons['cycles'].preferences
+    for tipo in ('OPTIX','CUDA'):
+        try: pr.compute_device_type=tipo; pr.get_devices(); ds=[d_ for d_ in pr.devices if d_.type==tipo]
+        except Exception: ds=[]
+        if ds:
+            for d_ in pr.devices: d_.use=(d_.type==tipo)
+            print('placa:',tipo,[d_.name for d_ in ds],flush=True); break
+    try: sc.cycles.denoiser='OPTIX'
+    except Exception: pass
+def smooth(e0,e1,x): t=np.clip((x-e0)/(e1-e0),0,1); return t*t*(3-2*t)
+pts=[]
+for q in Q:
+    if os.path.exists(f"{OUT}/{q['i']:05d}{EXT}"): continue   # retoma de onde parou
+    t0=time.time(); MW_=M4(q['mw']); S=np.array([M4(b) for b in q['ossos']])@INV; K=(MW_@Bi)[None]@S
+    pw=np.zeros((len(Vb),4))
+    for k in range(4): pw+=Wt[:,k:k+1]*np.einsum('nij,nj->ni',K[J[:,k]],Vb)
+    X=(pw@C.T)[:,:3]; me.vertices.foreach_set('co',X.astype(np.float32).ravel()); me.update()
+    if q['act']:
+        A=np.array(q['act']); a_=A[MI]; tin=(MW*smooth(.27,.42,a_)).sum(1); qu=(MW*smooth(.27,.42,a_)*smooth(.42,.85,a_)).sum(1)/np.maximum(tin,1e-4)
+        me.attributes['tinta'].data.foreach_set('value',np.clip(tin*.95,0,1).astype(np.float32)); me.attributes['quente'].data.foreach_set('value',qu.astype(np.float32))
+    for k,o in obs.items():
+        a=q['ap'][k]
+        if a: o.hide_render=False; o.matrix_world=Matrix((C@M4(a)).tolist())
+        else: o.hide_render=True
+    Mc=C@M4(q['cam']['m']); co.matrix_world=Matrix(Mc.tolist()); cam.angle_y=math.radians(q['cam']['fov']); cam.shift_y=-q['cam']['off']/H; cam.clip_start=.05; cam.clip_end=60
+    yaw=math.atan2(Mc[0,2],-Mc[1,2]); rig.rotation_euler=(0,0,yaw)   # luzes giram com a câmera (como no app)
+    tp=time.time()-t0; sc.render.filepath=f"{OUT}/{q['i']:05d}{EXT}"; bpy.ops.render.render(write_still=True)
+    print('quadro',q['i'],round(time.time()-t0,1),'s',flush=True)
+    open(OUT+'/progresso.txt','a').write(f"{q['i']} {time.time()-t0:.1f} prep {tp:.1f}\n")
