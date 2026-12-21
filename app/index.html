@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060b">
+<meta name="robots" content="noindex">
+<title>Entrar · Seu Logbook</title>
+<link rel="icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<style>
+@font-face{font-family:'Inter Tight';src:url(../fonts/inter-tight-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(../fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap}
+:root{--luz:#8fa6ff;--ink:#f2f4f8;--mut:rgba(242,244,248,.74);--glass:rgba(16,19,30,.72);--fill:rgba(255,255,255,.07);--edge:rgba(255,255,255,.13);--edge2:rgba(255,255,255,.28);--erro:#ff8f9c;--ok:#7fe3b0;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:#04060b;color:var(--ink);font:16px/1.45 'Inter Tight',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+.marca{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.marca img{width:52px;height:52px;border-radius:13px;box-shadow:0 0 40px -6px rgba(91,99,255,.55)}
+.marca span{font-size:26px;letter-spacing:-.04em;color:#8a8d97;font-weight:500}.marca b{color:#fff;font-weight:600}
+.cartao{width:100%;max-width:420px;border-radius:30px;padding:24px 22px 22px;background:var(--glass);box-shadow:inset 0 1px 0 var(--edge),inset 0 0 0 1px var(--edge),0 40px 80px -30px rgba(0,0,0,.8);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3)}
+h1{margin:0;font-size:30px;line-height:1.08;font-weight:300;letter-spacing:-.04em}h1 b{font-weight:600}
+.sub{margin:8px 0 0;color:var(--mut);font-size:15px}
+.abas{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);margin:0 0 20px}
+.abas button{flex:1;height:40px;border-radius:999px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}
+.abas button[aria-selected=true]{background:var(--ink);color:#05060a;font-weight:600}
+form{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+.campo{position:relative}
+input[type=email],input[type=password],input[type=text]{width:100%;height:52px;border:0;border-radius:16px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);padding:0 16px;font:inherit;font-size:16px;color:var(--ink);outline:none}
+input:focus{box-shadow:inset 0 0 0 2px var(--luz)}
+input::placeholder{color:rgba(242,244,248,.5)}
+.olho{position:absolute;right:6px;top:6px;height:40px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:13px;cursor:pointer}
+.dica{font-size:12.5px;color:var(--mut);margin-top:6px}
+.aceite{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--mut);cursor:pointer}
+.aceite input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--luz)}
+.cta{height:54px;border-radius:27px;border:0;background:var(--ink);color:#05060a;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin-top:4px;transition:transform .12s,opacity .2s}
+.cta:active{transform:scale(.98)}.cta[disabled]{opacity:.55;cursor:wait}
+.link{background:none;border:0;color:var(--luz);font:inherit;font-size:14px;cursor:pointer;padding:8px 0;align-self:center;text-decoration:underline;text-underline-offset:3px}
+.msg{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;display:none}
+.msg.on{display:block}.msg.erro{background:rgba(255,120,140,.12);box-shadow:inset 0 0 0 1px rgba(255,143,156,.5);color:#ffd2d8}.msg.ok{background:rgba(110,220,170,.1);box-shadow:inset 0 0 0 1px rgba(127,227,176,.45);color:#d4f7e5}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--luz)}
+.dados{list-style:none;margin:18px 0 0;padding:0}
+.dados li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--edge);font-size:15px}
+.dados li span{color:var(--mut)}
+.rodape{margin-top:22px;font-size:12.5px;color:rgba(242,244,248,.55);text-align:center}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--luz);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cena" aria-hidden="true"></canvas>
+<main>
+ <div class="marca"><img src="icone.png" alt=""><span><b>Seu</b>Logbook</span></div>
+
+ <section class="cartao" id="vEntrar" aria-labelledby="tEntrar">
+  <div class="abas" role="tablist" aria-label="Acesso">
+   <button role="tab" id="abaEntrar" aria-selected="true" aria-controls="fEntrar">Entrar</button>
+   <button role="tab" id="abaCriar" aria-selected="false" aria-controls="fCriar">Criar conta</button>
+  </div>
+  <h1 id="tEntrar">Bem-vindo<br><b>de volta.</b></h1>
+  <p class="sub" id="subEntrar">Entre para acompanhar os seus alunos.</p>
+
+  <form id="fEntrar" novalidate>
+   <div><label for="eEmail">E-mail</label><input type="email" id="eEmail" autocomplete="username" inputmode="email" required></div>
+   <div><label for="eSenha">Senha</label><div class="campo"><input type="password" id="eSenha" autocomplete="current-password" required><button type="button" class="olho" data-olho="eSenha" aria-label="Mostrar senha">Mostrar</button></div></div>
+   <div class="msg" id="mEntrar" role="alert"></div>
+   <button class="cta" type="submit">Entrar</button>
+   <button class="link" type="button" id="irEsqueci">Esqueci a senha</button>
+  </form>
+
+  <form id="fCriar" novalidate hidden>
+   <div><label for="cNome">Seu nome</label><input type="text" id="cNome" autocomplete="name" required></div>
+   <div><label for="cMarca">Nome da sua consultoria</label><input type="text" id="cMarca" autocomplete="organization" placeholder="É o nome que seus alunos vão ver"></div>
+   <div><label for="cEmail">E-mail</label><input type="email" id="cEmail" autocomplete="email" inputmode="email" required></div>
+   <div><label for="cSenha">Senha</label><div class="campo"><input type="password" id="cSenha" autocomplete="new-password" required aria-describedby="cDica"><button type="button" class="olho" data-olho="cSenha" aria-label="Mostrar senha">Mostrar</button></div><div class="dica" id="cDica">Pelo menos 8 caracteres, com letras e números.</div></div>
+   <label class="aceite"><input type="checkbox" id="cAceite" required><span>Li e aceito os Termos de Uso e a Política de Privacidade.</span></label>
+   <div class="msg" id="mCriar" role="alert"></div>
+   <button class="cta" type="submit">Criar conta · 14 dias grátis</button>
+  </form>
+ </section>
+
+ <section class="cartao" id="vEsqueci" hidden aria-labelledby="tEsqueci">
+  <h1 id="tEsqueci">Esqueceu<br><b>a senha?</b></h1>
+  <p class="sub">Mandamos um link para você criar uma nova.</p>
+  <form id="fEsqueci" novalidate>
+   <div><label for="rEmail">E-mail da conta</label><input type="email" id="rEmail" autocomplete="email" inputmode="email" required></div>
+   <div class="msg" id="mEsqueci" role="alert"></div>
+   <button class="cta" type="submit">Mandar o link</button>
+   <button class="link" type="button" data-voltar>Voltar para entrar</button>
+  </form>
+ </section>
+
+ <section class="cartao" id="vNova" hidden aria-labelledby="tNova">
+  <h1 id="tNova">Crie uma<br><b>senha nova.</b></h1>
+  <form id="fNova" novalidate>
+   <div><label for="nSenha">Senha nova</label><div class="campo"><input type="password" id="nSenha" autocomplete="new-password" required aria-describedby="nDica"><button type="button" class="olho" data-olho="nSenha" aria-label="Mostrar senha">Mostrar</button></div><div class="dica" id="nDica">Pelo menos 8 caracteres, com letras e números.</div></div>
+   <div class="msg" id="mNova" role="alert"></div>
+   <button class="cta" type="submit">Salvar senha</button>
+  </form>
+ </section>
+
+ <section class="cartao" id="vConta" hidden aria-labelledby="tConta">
+  <div class="mono" id="contaFase">Conta ativa</div>
+  <h1 id="tConta" style="margin-top:8px">Olá, <b id="contaNome">profissional</b>.</h1>
+  <p class="sub">Seu login está funcionando. O painel completo chega aqui nas próximas etapas.</p>
+  <ul class="dados">
+   <li><span>Consultoria</span><b id="contaMarca">—</b></li>
+   <li><span>E-mail</span><b id="contaEmail">—</b></li>
+   <li><span>Plano</span><b id="contaPlano">—</b></li>
+  </ul>
+  <div class="msg" id="mConta" role="alert"></div>
+  <form id="fSair" style="margin-top:18px"><button class="cta" type="submit" style="background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)">Sair</button></form>
+ </section>
+
+ <p class="rodape">Ambiente de teste do Seu Logbook</p>
+</main>
+
+<script src="supabase.js"></script>
+<script>
+{
+const URL_SB = 'https://qhtewuqonbqzbuwbgxgz.supabase.co';
+const CHAVE_PUBLICA = 'sb_publishable_0hY5tbdjpAtFvuPHhGOsuQ_ySBGCR-5'; // chave pública (segura no navegador com RLS)
+const sb = supabase.createClient(URL_SB, CHAVE_PUBLICA, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const $ = id => document.getElementById(id);
+const VOLTA = location.origin + location.pathname;
+
+const ERROS = [
+  [/invalid login credentials/i, 'E-mail ou senha incorretos.'],
+  [/email not confirmed/i, 'Falta confirmar o seu e-mail. Abra o link que mandamos na sua caixa de entrada (veja também o spam).'],
+  [/already registered|already been registered/i, 'Já existe uma conta com esse e-mail. Tente entrar ou use "Esqueci a senha".'],
+  [/rate limit|too many|security purposes/i, 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.'],
+  [/password should be|weak password/i, 'Senha fraca. Use pelo menos 8 caracteres, com letras e números.'],
+  [/unable to validate email|invalid email/i, 'Confira o e-mail digitado.'],
+  [/same password|different from the old/i, 'A senha nova precisa ser diferente da anterior.'],
+  [/failed to fetch|network/i, 'Sem conexão com o servidor. Confira a internet e tente de novo.'],
+];
+const traduz = e => { const m = (e && (e.message || e.msg)) || String(e); for (const [r, t] of ERROS) if (r.test(m)) return t; return 'Não deu certo agora. Tente de novo em instantes.'; };
+const msg = (id, txt, tipo = 'erro') => { const el = $(id); el.textContent = txt; el.className = `msg on ${tipo}`; };
+const limpa = id => { $(id).className = 'msg'; $(id).textContent = ''; };
+const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const senhaOk = v => v.length >= 8 && /[a-zA-Z]/.test(v) && /\d/.test(v);
+async function ocupado(form, fn) { const b = form.querySelector('.cta'); b.disabled = true; try { await fn(); } finally { b.disabled = false; } }
+
+function mostra(id) { for (const v of ['vEntrar', 'vEsqueci', 'vNova', 'vConta']) $(v).hidden = v !== id; const h = $(id).querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+function aba(qual) {
+  const criar = qual === 'criar';
+  $('abaEntrar').setAttribute('aria-selected', !criar); $('abaCriar').setAttribute('aria-selected', criar);
+  $('fEntrar').hidden = criar; $('fCriar').hidden = !criar;
+  $('tEntrar').innerHTML = criar ? 'Sua consultoria,<br><b>com a sua marca.</b>' : 'Bem-vindo<br><b>de volta.</b>';
+  $('subEntrar').textContent = criar ? '14 dias grátis. Sem cartão.' : 'Entre para acompanhar os seus alunos.';
+}
+$('abaEntrar').onclick = () => aba('entrar'); $('abaCriar').onclick = () => aba('criar');
+document.querySelectorAll('[data-olho]').forEach(b => b.onclick = () => { const i = $(b.dataset.olho), v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.textContent = v ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-label', v ? 'Ocultar senha' : 'Mostrar senha'); });
+$('irEsqueci').onclick = () => { $('rEmail').value = $('eEmail').value; mostra('vEsqueci'); };
+document.querySelectorAll('[data-voltar]').forEach(b => b.onclick = () => mostra('vEntrar'));
+
+$('fEntrar').onsubmit = e => { e.preventDefault(); limpa('mEntrar'); const f = e.target, email = $('eEmail').value.trim(), senha = $('eSenha').value;
+  if (!emailOk(email)) return msg('mEntrar', 'Confira o e-mail digitado.'); if (!senha) return msg('mEntrar', 'Digite a sua senha.');
+  ocupado(f, async () => { const { error } = await sb.auth.signInWithPassword({ email, password: senha }); if (error) msg('mEntrar', traduz(error)); }); };
+
+$('fCriar').onsubmit = e => { e.preventDefault(); limpa('mCriar'); const f = e.target;
+  const nome = $('cNome').value.trim(), marca = $('cMarca').value.trim(), email = $('cEmail').value.trim(), senha = $('cSenha').value;
+  if (!nome) return msg('mCriar', 'Digite o seu nome.'); if (!emailOk(email)) return msg('mCriar', 'Confira o e-mail digitado.');
+  if (!senhaOk(senha)) return msg('mCriar', 'A senha precisa ter pelo menos 8 caracteres, com letras e números.');
+  if (!$('cAceite').checked) return msg('mCriar', 'Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.');
+  ocupado(f, async () => {
+    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: VOLTA, data: { nome, marca: marca || nome, aceite_termos_em: new Date().toISOString() } } });
+    if (error) return msg('mCriar', traduz(error));
+    if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) return msg('mCriar', 'Já existe uma conta com esse e-mail. Tente entrar ou use "Esqueci a senha".');
+    if (!data.session) { f.reset(); msg('mCriar', `Quase lá! Mandamos um link de confirmação para ${email}. Abra o e-mail (veja também o spam) e depois entre por aqui.`, 'ok'); }
+  }); };
+
+$('fEsqueci').onsubmit = e => { e.preventDefault(); limpa('mEsqueci'); const f = e.target, email = $('rEmail').value.trim();
+  if (!emailOk(email)) return msg('mEsqueci', 'Confira o e-mail digitado.');
+  ocupado(f, async () => { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: VOLTA }); if (error) msg('mEsqueci', traduz(error)); else msg('mEsqueci', 'Se existir uma conta com esse e-mail, o link chega em alguns minutos. Veja também o spam.', 'ok'); }); };
+
+$('fNova').onsubmit = e => { e.preventDefault(); limpa('mNova'); const f = e.target, senha = $('nSenha').value;
+  if (!senhaOk(senha)) return msg('mNova', 'A senha precisa ter pelo menos 8 caracteres, com letras e números.');
+  ocupado(f, async () => { const { error } = await sb.auth.updateUser({ password: senha }); if (error) msg('mNova', traduz(error)); else { recuperando = false; await mostraConta(); msg('mConta', 'Senha nova salva.', 'ok'); } }); };
+
+$('fSair').onsubmit = async e => { e.preventDefault(); await sb.auth.signOut(); mostra('vEntrar'); aba('entrar'); };
+
+const dataBR = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : '';
+async function mostraConta() {
+  const { data: { user } } = await sb.auth.getUser(); if (!user) return mostra('vEntrar');
+  $('contaEmail').textContent = user.email;
+  const [{ data: prof }, { data: ass }] = await Promise.all([sb.from('profissionais').select('nome, marca').limit(1).maybeSingle(), sb.from('assinaturas').select('status, vence_em').limit(1).maybeSingle()]);
+  $('contaNome').textContent = (prof && prof.nome) || (user.user_metadata && user.user_metadata.nome) || 'profissional';
+  $('contaMarca').textContent = (prof && prof.marca && prof.marca.nome) || '—';
+  if (ass) { const fase = { teste: `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; $('contaPlano').textContent = fase; $('contaFase').textContent = ass.status === 'teste' ? 'Período de teste' : 'Conta ativa'; }
+  else $('contaPlano').textContent = '—';
+  mostra('vConta');
+}
+let recuperando = /type=recovery/.test(location.hash);
+sb.auth.onAuthStateChange((ev, sessao) => {
+  if (ev === 'PASSWORD_RECOVERY') { recuperando = true; mostra('vNova'); return; }
+  if (sessao && !recuperando) setTimeout(mostraConta, 0);
+  if (ev === 'SIGNED_OUT') mostra('vEntrar');
+});
+const erroUrl = new URLSearchParams(location.hash.slice(1)).get('error_description') || new URLSearchParams(location.search).get('error_description');
+if (erroUrl) msg('mEntrar', /expired|invalid/i.test(erroUrl) ? 'Esse link expirou ou já foi usado. Peça um novo.' : 'Não deu para abrir o link. Peça um novo.');
+}
+</script>
+
+<script>
+{
+// cenário calmo de partículas (pausa sozinho em segundo plano e com "menos movimento")
+const cv = document.getElementById('cena'), g = cv.getContext('2d', { alpha: false });
+const reduz = matchMedia('(prefers-reduced-motion: reduce)');
+let W, H, dpr, P = [];
+function tam() { dpr = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; P = Array.from({ length: Math.round(Math.min(220, W * H / 9000)) }, () => [Math.random(), Math.random(), Math.random() * .3 + .1, Math.random()]); }
+function quadro(t) {
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#03050a'); bg.addColorStop(.6, '#070b16'); bg.addColorStop(1, '#05070d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const h = g.createRadialGradient(W * .7, H * .2, 0, W * .7, H * .2, Math.max(W, H) * .7); h.addColorStop(0, 'rgba(143,166,255,.22)'); h.addColorStop(1, 'rgba(143,166,255,0)'); g.fillStyle = h; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgb(143,166,255)';
+  for (const p of P) { const y = ((p[1] - t * p[2] * .00005) % 1 + 1) % 1, x = p[0] * W + Math.sin(t * .0004 + p[3] * 9) * 12 * dpr; g.globalAlpha = .15 + .4 * p[3]; const r = (1 + p[3] * 2) * dpr; g.fillRect(x, y * H, r, r); }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+let raf; const loop = t => { quadro(t); raf = requestAnimationFrame(loop); };
+addEventListener('resize', () => { tam(); if (reduz.matches) quadro(0); });
+document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden && !reduz.matches) raf = requestAnimationFrame(loop); });
+tam(); if (reduz.matches) quadro(0); else raf = requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
