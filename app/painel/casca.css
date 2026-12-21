@@ -168,3 +168,12 @@ html.sx .sheet .frame.sx-espelho{width:100%;height:min(78vh,760px);border:0;disp
 /* acessibilidade */
 html.sx :focus-visible{outline:2px solid var(--im-luz);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){html.sx *{transition:none!important;animation:none!important}}
+/* relatório: abertura do protótipo dentro do cabeçalho (veredito, números, foi bem / faltou / ajustar) */
+html.sx.sx .rl .rl-al .ok li i{background:var(--im-luz)}
+.rl-sug{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:10px}.rl-sug .btn{white-space:normal;text-align:left;height:auto;min-height:36px;padding:8px 14px;line-height:1.3}
+
+/* cabeçalho do relatório é sempre escuro: texto claro em qualquer tema */
+html.sx.sx .rl .rl-h .rl-vd,html.sx.sx .rl .rl-ak b,html.sx.sx .rl .rl-h h1{color:#fff!important}
+html:is(.gl-papel,:not(.gl)) .rl .rl-h .rl-g>b{color:#fff!important}
+html:is(.gl-papel,:not(.gl)) .rl .rl-al .ok li i{background:#7ee0a4!important}
+html:is(.gl-papel,:not(.gl)) .rl .rl-h .rl-lb{background:#fff!important;color:#0b0c0e!important}

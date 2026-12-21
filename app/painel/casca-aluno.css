@@ -194,3 +194,18 @@ html.sxa.sxa #app #mgAv .mgc h3::before{content:'Pendente';display:block;margin-
 /* protocolo e novidades não têm cena no meio: o conteúdo começa logo */
 html.sxa[data-aba=protocolo] .sx-meio.curto,html.sxa[data-aba=novidades] .sx-meio.curto{height:14px}
 html.sxa.sxa #app #mgAv .mgc h3{display:block!important}
+/* relatório do treinador: cartão "Do seu treinador" e etiqueta legível no tema */
+html.sxa.sxa #app .relc{border-radius:22px;border:0!important;background:var(--sx-card)!important;box-shadow:inset 0 0 0 1.5px rgba(var(--im-luz-rgb,143,166,255),.7)!important;color:var(--sx-ink)!important;padding:15px 16px}
+html.sxa.sxa #app .relc .relc-i{display:none}
+html.sxa.sxa #app .relc-t b::before{content:'Do seu treinador';display:block;margin-bottom:5px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--im-luz)}
+html.sxa.sxa #app .relc-t b{display:block;font-size:16px;font-weight:500;color:var(--sx-ink)}
+html.sxa.sxa #app .relc-t span{color:var(--sx-mut)}
+html.sxa.sxa #app .relc-go{color:var(--sx-ink)}
+html.sxa .relov .rl-lb{background:var(--im-luz)!important;color:var(--im-luz-ink,#06070a)!important;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+html.sxa .relov .rl .rl-al .ok li i{background:var(--im-luz)}
+
+/* cabeçalho do relatório é sempre escuro: texto claro em qualquer tema */
+html.sxa.sxa .rl .rl-h .rl-vd,html.sxa.sxa .rl .rl-ak b,html.sxa.sxa .rl .rl-h h1{color:#fff!important}
+html:is(.gl-papel,:not(.gl)) .rl .rl-h .rl-g>b{color:#fff!important}
+html:is(.gl-papel,:not(.gl)) .rl .rl-al .ok li i{background:#7ee0a4!important}
+html:is(.gl-papel,:not(.gl)) .rl .rl-h .rl-lb{background:#fff!important;color:#0b0c0e!important}

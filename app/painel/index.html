@@ -666,7 +666,7 @@ html:not(.gl)[data-layout="pc"] .side-vis b{color:#fff}html:not(.gl)[data-layout
 <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="imersivo.css?v=5">
-<link rel="stylesheet" href="casca.css?v=12">
+<link rel="stylesheet" href="casca.css?v=13">
 <script src="cartao.js?v=4"></script>
 <script>(function(){var e='auto';try{e=localStorage.getItem('mgcons.vis')||'auto'}catch(x){}var w=innerWidth,h=innerHeight,m=e!=='auto'?e:(w>=1100&&h>=560?'pc':w>=700&&h>=500?'tablet':'celular');var d=document.documentElement;d.setAttribute('data-layout',m);if(m!=='celular')d.classList.add('lg')})();</script>
 </head>
@@ -5798,15 +5798,47 @@ function relVar(v, w, o = {}) {
 }
 
 /* ----- o relatório em si ----- */
+/* sugestões práticas para a próxima semana, a partir do que pediu atenção (o profissional revisa antes de mandar) */
+function relAjustes(X) {
+  const { A, N, P, espT, espC, agM, ex } = X, out = [], cai = ex.filter(e => e.st === 'cai');
+  if (P.dias && A.diasMus < espT * 0.7) out.push(A.diasMus ? 'Deixe os dias de treino fixos na agenda e ligue o lembrete do app.' : 'Comece pelo primeiro treino da semana, mesmo que seja mais curto.');
+  if (agM && A.agDias && A.dia.filter(z => z.ag >= agM).length < N * 0.7) out.push('Ande com uma garrafa de 500 ml e beba uma no treino e outra à tarde.');
+  else if (agM && !A.agDias && A.regDias) out.push('Marque a água no app: um toque por copo.');
+  if (A.nMac && A.meta[1] && A.macro[1] < A.meta[1] * 0.9) out.push('Comece cada refeição pela proteína do prato.');
+  const pr = Object.entries(A.porRef).filter(([, c]) => c.t >= 3 && c.f / c.t < 0.6).sort((x, y) => x[1].f / x[1].t - y[1].f / y[1].t)[0];
+  if (pr) out.push(`Deixe o ${pr[0].toLowerCase()} pronto ou planejado na véspera.`);
+  if (A.prev && A.diasDieta < N * 0.6) out.push('Marque cada refeição logo depois de comer: leva dois segundos.');
+  if (cai.length || (A.sono != null && A.sono <= 2.5)) out.push('Priorize o sono nesta semana antes de tentar subir carga.');
+  if (espC && A.cMin < espC * 0.6) out.push('Encaixe o cardio logo depois da musculação, nos dias de treino.');
+  if (!A.F.length && N >= 7 && A.regDias) out.push('Responda o feedback de sexta: leva um minuto.');
+  return out.slice(0, 3);
+}
+function relVeredito(X, nome) {
+  const g = X.geral, N = X.N, s = N === 7;
+  if (!X.A.regDias) return s ? `Semana sem registros, ${nome}.` : `${N} dias sem registros, ${nome}.`;
+  if (g == null) return s ? `Sua semana, ${nome}.` : `Seus ${N} dias, ${nome}.`;
+  if (g >= 0.85) return s ? `Semana muito boa, ${nome}.` : `${N} dias muito bons, ${nome}.`;
+  if (g >= 0.6) return s ? `Boa semana, ${nome}. Dá para ajustar.` : `Bons ${N} dias, ${nome}. Dá para ajustar.`;
+  return s ? `Semana abaixo do plano, ${nome}.` : `${N} dias abaixo do plano, ${nome}.`;
+}
 function relHTML(a, N) {
   const X = relDados(a, N), { A, B, J, P, M, get, agM, ex, S } = X, nome = a.dados.nome || 'Aluno', L = relLeitura(X), pc = v => Math.round(v * 100) + '%';
   const vN = { N };
   const kpi = (rot, val, sub, cls = '') => `<div class="rl-k ${cls}"><span>${rot}</span><b>${val}</b>${sub || ''}</div>`;
   const pesoT = (() => { const fim = X.pJ[X.pJ.length - 1], ini = X.pAnt.length ? X.pAnt[X.pAnt.length - 1] : X.pJ[0]; if (!fim) return null; return { ini, fim, d: ini && ini !== fim ? fim[1] - ini[1] : null }; })();
   /* cabeçalho */
-  const head = `<header class="rl-h"><div class="rl-h1"><span class="rl-lb">Relatório de ${N} dias</span><h1>${esc(nome)}</h1>
-      <p>${dataBR(J.ini)} a ${dataBR(J.fim)} · comparado com ${dataBR(X.Q.ini)} a ${dataBR(X.Q.fim)}</p>
-      <p class="rl-h-m">${[a.dados.objetivo, a.dados.nivel, X.peso0 ? fmt(X.peso0, 1) + ' kg no cadastro' : '', S && !S.fim && !S.antes ? `${S.fase[1]} · semana ${S.w} de ${S.sem}` : ''].filter(Boolean).map(esc).join(' · ')}</p></div>
+  const pn = primeiroNome(nome) || nome, rec = ex.filter(e => e.st === 'rec').length, AJ = relAjustes(X);
+  const kAb = [X.P.dias ? [`${A.diasMus}/${X.espT}`, 'treinos'] : null, A.prev ? [pc(A.feitas / A.prev), 'da dieta'] : null,
+    pesoT && pesoT.d != null ? [`${pesoT.d > 0 ? '+' : pesoT.d < 0 ? '−' : ''}${fmt(Math.abs(pesoT.d), 1)} kg`, 'tendência'] : null,
+    ex.length ? [String(rec), rec === 1 ? 'recorde' : 'recordes'] : null, A.agDias && agM ? [`${A.dia.filter(z => z.ag >= agM).length}/${N}`, 'dias de água'] : null,
+    A.cMin ? [relMil(A.cMin), 'min de cardio'] : null].filter(Boolean).slice(0, 4);
+  const abre = `<span class="rl-lb">Relatório de ${N} dias</span><h1 class="rl-vd">${esc(relVeredito(X, pn))}</h1>
+      <p><b>${esc(nome)}</b> · ${dataBR(J.ini)} a ${dataBR(J.fim)} · comparado com ${dataBR(X.Q.ini)} a ${dataBR(X.Q.fim)}</p>`;
+  const numsAb = kAb.length && A.regDias ? `<div class="rl-ak" style="grid-template-columns:repeat(${kAb.length},minmax(0,1fr))">${kAb.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>` : '';
+  const grpAb = [['ok', 'Foi bem', L.bom], ['at', 'Faltou', L.atn], ['aj', 'Ajustar na próxima semana', AJ]].filter(g => g[2].length);
+  const listaAb = grpAb.length ? `<div class="rl-al">${grpAb.map(([c, t, Li]) => `<div class="${c}"><b>${t}</b><ul>${Li.map(d => `<li><i></i><span>${esc(d)}</span></li>`).join('')}</ul></div>`).join('')}</div>` : '';
+  const head = `<header class="rl-h"><div class="rl-h1">${abre}
+      <p class="rl-h-m">${[a.dados.objetivo, a.dados.nivel, X.peso0 ? fmt(X.peso0, 1) + ' kg no cadastro' : '', S && !S.fim && !S.antes ? `${S.fase[1]} · semana ${S.w} de ${S.sem}` : ''].filter(Boolean).map(esc).join(' · ')}</p>${numsAb}${listaAb}</div>
     ${X.geral != null ? `<div class="rl-g"><span>Aderência geral</span><b>${pc(X.geral)}</b><div class="rl-gl">${X.ader.map(([r, v, s]) => `<div><span>${r}</span><i><em style="width:${Math.round(v * 100)}%" class="${v >= 0.85 ? 'ok' : v >= 0.6 ? 'md' : 'bx'}"></em></i><b>${pc(v)}</b><small>${esc(s)}</small></div>`).join('')}</div></div>` : ''}</header>`;
   /* resumo em números */
   const resumo = `<section class="rl-s"><h2>Resumo</h2><div class="rl-kg">
@@ -5904,9 +5936,16 @@ function relHTML(a, N) {
       <td>${z.reg ? `${z.feitas}/${z.prev}` : '—'}</td><td>${z.m ? relMil(z.m[0]) : '—'}</td><td>${z.m ? fk(z.m[1]) + ' g' : '—'}</td><td>${z.ag ? fmt(z.ag / 1000, 1) + ' L' : '—'}</td></tr>`).join('')}</tbody></table></div></section>`;
   const agora = new Date();
   const pe = `<footer class="rl-pe">Gerado em ${dataBR(todayISO())} às ${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')} · ${esc(marcaNome())} · com os registros que ${esc(primeiroNome(nome))} fez no app. Dias sem registro aparecem como “sem registro”, não como zero.</footer>`;
-  return { html: `<div class="rl">${head}${resumo}${leitura}${mapa}${treino}${cardio}${dieta}${agua}${corpo}${diaDia}${pe}</div>`, X, vazio: !A.regDias };
+  return { html: `<div class="rl">${head}${resumo}${mapa}${treino}${cardio}${dieta}${agua}${corpo}${diaDia}${pe}</div>`, X, vazio: !A.regDias };
 }
 const REL_CSS = `
+.rl-h .rl-vd{font-family:'Inter Tight','Inter',system-ui,sans-serif;font-size:27px;font-weight:600;letter-spacing:-.035em;line-height:1.08;margin:2px 0 8px}
+.rl-h p b{font-weight:600;color:#fff}
+.rl-ak{display:grid;gap:8px;margin:16px 0 0}.rl-ak>div{min-width:0}.rl-ak b{display:block;font-size:22px;font-weight:400;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}.rl-ak span{display:block;font-size:11.5px;color:rgba(255,255,255,.65);margin-top:2px}
+.rl-al{margin:16px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.14);display:grid;gap:14px}
+.rl-al>div>b{display:block;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:6px}
+.rl-al ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.rl-al li{display:grid;grid-template-columns:9px 1fr;gap:10px;font-size:13px;line-height:1.4;color:rgba(255,255,255,.88)}
+.rl-al li i{width:8px;height:8px;border-radius:50%;margin-top:5px;background:#fff}.rl-al .ok li i{background:#7ee0a4}.rl-al .at li i{background:#f5b75e}.rl-al .aj li i{background:transparent;box-shadow:inset 0 0 0 2px #fff}
 .rl{--paper:#f2f3ef;--card:#fff;--rule:#dfe2da;--rule-soft:#ecede8;--ink:#0b0c0e;--ink-2:#5d626a;--ink-3:#6a6f77;--accent:#0b0c0e;--on-accent:#fff;--accent-soft:#ebeae6;--data:#1668a8;--data-track:#d8e5f1;--up:#157a4a;--up-soft:#e5f2ea;--down:#b8381f;--down-soft:#fbebe6;--font-sans:'Inter',system-ui,-apple-system,sans-serif;font-family:var(--font-sans);font-variant-numeric:tabular-nums;
   --rl-ok:var(--up);--rl-md:#c98a00;--rl-bx:var(--down);color:var(--ink);font-size:14px;line-height:1.5}
 .rl h2{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin:0 0 10px}
@@ -6016,6 +6055,7 @@ ACT.relAluno = async el => {
   swapSheet(() => relMsgSheet(a, { txt, vazio }, N, { link, comPag }));
 };
 ACT.relMsg = el => ACT.relAluno(el);
+ACT.relSug = el => { const ta = $('relFoco'); if (!ta) return; const t = el.dataset.t || ''; if (!ta.value.split('\n').some(l => l.trim() === t)) ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + t; ta.dispatchEvent(new Event('input', { bubbles: true })); el.disabled = true; };
 /* dados do relatório em imagem: o que foi bem, o que faltou e os números do período, a partir do mesmo cálculo do relatório completo */
 function relImgDados(a, N, o = {}) {
   const X = relDados(a, N), { A, B, J, ex, espT, agM } = X, Lr = relLeitura(X), pc = v => Math.round(v * 100) + '%';
@@ -6057,7 +6097,8 @@ function relMsgSheet(a, r, N, o = {}) {
         <div class="rm-l">${itens.length ? itens.map(([k, t], i) => `<label class="rm-i ${k}"><input type="checkbox" data-i="${i}"${ras.off.includes(t) ? '' : ' checked'}><span>${esc(t)}</span></label>`).join('') : '<p class="note">Sem pontos automáticos neste período.</p>'}</div>
         ${fbs.length ? `<div class="rm-fb"><b>${esc(nome)} escreveu no feedback</b>${fbs.map(f => `<p>${esc(dataBR(f.data))}: ${esc([f.comentario, f.dores ? 'Dores: ' + f.dores : ''].filter(Boolean).join(' · ').slice(0, 320))}</p>`).join('')}</div>` : ''}</div>
       <div class="block rm-b"><h3>Foco da próxima semana</h3><span class="note">Um por linha, com as suas palavras. Aparece no fim da imagem. Deixe em branco para não mostrar.</span>
-        <textarea id="relFoco" rows="3" placeholder="Ex.: fazer a elevação lateral na terça e na quinta">${esc(ras.foco)}</textarea></div>
+        <textarea id="relFoco" rows="3" placeholder="Ex.: fazer a elevação lateral na terça e na quinta">${esc(ras.foco)}</textarea>
+        ${(() => { const AJ = relAjustes(R.X); return AJ.length ? `<div class="rl-sug"><span class="note">Sugestões do app, a partir do que faltou:</span>${AJ.map(t => `<button class="btn btn-line btn-sm" type="button" data-act="relSug" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : ''; })()}</div>
       <div class="block rm-b"><div class="row-sw"><div><h3 style="margin:0">Seu recado</h3><span class="note">Vai como legenda da imagem, como uma mensagem sua. O app não escreve por você.</span></div>${('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) ? '<button class="btn btn-line btn-sm" type="button" id="relMic">Falar</button>' : ''}</div>
         <textarea id="relTxt" rows="6" placeholder="${esc(nome)}, olhei a sua semana...">${esc(ras.txt)}</textarea>
         <div class="btns" style="margin-top:8px"><button class="btn btn-line btn-sm" type="button" data-act="relTxtNum">Colar os números da semana</button>${o.link ? `<button class="btn btn-line btn-sm" type="button" data-act="relTxtLink" data-l="${esc(o.link)}">Colar o link do relatório completo</button>` : ''}</div></div>
