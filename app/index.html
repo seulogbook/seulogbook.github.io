@@ -122,6 +122,14 @@ h1:focus,h1:focus-visible{outline:none}
    <div class="dica">O painel mostra só o que o plano cobre: só treino esconde a dieta; só nutrição esconde treino e periodização. Durante o teste dá para trocar quantas vezes quiser, sem limite de alunos.</div>
    <button class="cta" type="button" id="salvarPlano" style="margin-top:10px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)">Salvar formato</button>
   </div>
+  <div id="contaAss" hidden style="margin-top:18px">
+   <div class="mono">Assinatura</div>
+   <p class="sub" id="assTxt" style="margin-top:6px"></p>
+   <div id="assDocW"><label for="assDoc">CPF ou CNPJ de quem paga</label><input type="text" id="assDoc" inputmode="numeric" autocomplete="off" maxlength="18" aria-describedby="assDocD"><div class="dica" id="assDocD">Vai só para o Asaas, que emite a cobrança. O pagamento é por Pix, boleto ou cartão.</div></div>
+   <button class="cta" type="button" id="assBt" style="margin-top:10px">Assinar e pagar</button>
+   <a class="cta" id="assPagar" hidden target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Pagar a mensalidade</a>
+   <button class="link" type="button" id="assCancelar" hidden>Cancelar assinatura</button>
+  </div>
   <div class="msg" id="mConta" role="alert"></div>
   <a class="cta" id="abrirPainel" href="painel/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:18px" aria-disabled="true">Abrir o painel</a>
   <form id="fSair" style="margin-top:18px"><button class="cta" type="submit" style="background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)">Sair</button></form>
@@ -216,7 +224,8 @@ async function mostraConta_(user) {
     if (new URLSearchParams(location.search).get('volta') === 'painel') location.replace('painel/');
   }
   if (ass) { const fase = { teste: `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; const pl = ass.planos, nomeTipo = pl ? { completa: 'Consultoria completa', treino: 'Só treino', nutricao: 'Só nutrição' }[pl.tipo] + ' · ' + (pl.limite_alunos ? 'até ' + pl.limite_alunos + ' alunos' : 'ilimitado') : ''; $('contaPlano').textContent = fase + (nomeTipo ? ' · depois: ' + nomeTipo : ''); $('contaFase').textContent = ass.status === 'teste' ? 'Período de teste' : 'Conta ativa';
-    $('contaEscolha').hidden = ass.status !== 'teste'; $('contaPlanoSel').value = ass.plano_id || '';
+    $('contaEscolha').hidden = false; $('salvarPlano').hidden = ass.status !== 'teste'; $('contaPlanoSel').value = ass.plano_id || '';
+    carregarAss();
     if (new URLSearchParams(location.search).get('conta') === 'plano') setTimeout(() => (ass.status === 'teste' ? $('contaPlanoSel') : $('contaPlano')).scrollIntoView({ block: 'center' }), 50); }
   else $('contaPlano').textContent = '—';
 }
@@ -228,6 +237,55 @@ $('salvarPlano').onclick = async () => {
   try { localStorage.removeItem('sl.plano'); } catch (e) {}
   const { data: { session } } = await sb.auth.getSession(); if (session) await mostraConta(session.user);
   msg('mConta', 'Formato salvo. O painel já abre assim.', 'ok');
+};
+/* ---------- assinatura (Asaas) ---------- */
+const URL_COB = URL_SB + '/functions/v1/cobranca';
+async function cob(metodo, corpo) {
+  const { data: { session } } = await sb.auth.getSession(); if (!session) throw new Error('login');
+  const r = await fetch(URL_COB, { method: metodo, headers: { 'Content-Type': 'application/json', authorization: 'Bearer ' + session.access_token, apikey: CHAVE_PUBLICA }, body: corpo ? JSON.stringify(corpo) : undefined });
+  return r.json();
+}
+const docOk = d => {
+  d = String(d || '').replace(/\D/g, '');
+  const dv = (b, p) => { let s = 0; for (let i = 0; i < b.length; i++) s += +b[i] * p[i]; const r = s % 11; return r < 2 ? 0 : 11 - r; };
+  if (d.length === 11) { if (/^(\d)\1+$/.test(d)) return false; const a = dv(d.slice(0, 9), [10, 9, 8, 7, 6, 5, 4, 3, 2]), b = dv(d.slice(0, 10), [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]); return a === +d[9] && b === +d[10]; }
+  if (d.length === 14) { if (/^(\d)\1+$/.test(d)) return false; const a = dv(d.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]), b = dv(d.slice(0, 13), [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]); return a === +d[12] && b === +d[13]; }
+  return false;
+};
+let ASS = null;
+async function carregarAss() {
+  let j = null; try { j = await cob('GET'); } catch (e) { return; }
+  if (!j || !j.ok) return;
+  ASS = j; $('contaAss').hidden = false;
+  const ligado = !!j.ligado, assinada = !!j.assinada;
+  $('assTxt').textContent = !ligado ? 'A cobrança pelo app está sendo ligada. Por enquanto, nada é cobrado.'
+    : assinada ? (j.status === 'atrasada' ? 'Tem uma mensalidade em aberto. Pague para continuar usando sem interrupção.' : j.status === 'teste' ? 'Assinatura feita. A primeira cobrança vence no fim do teste.' : 'Assinatura em dia. Para trocar de plano, escolha acima e toque em Trocar plano.')
+    : j.status === 'teste' ? 'Escolha o plano acima e assine quando quiser. A primeira cobrança vence só no fim do teste.' : 'Escolha o plano acima e assine para continuar usando.';
+  $('assDocW').hidden = !ligado || assinada;
+  $('assBt').hidden = !ligado; $('assBt').textContent = assinada ? 'Trocar plano' : 'Assinar e pagar';
+  $('assPagar').hidden = !(ligado && j.link); if (j.link) $('assPagar').href = j.link;
+  $('assCancelar').hidden = !(ligado && assinada);
+}
+$('assDoc').addEventListener('input', e => { const d = e.target.value.replace(/\D/g, '').slice(0, 14); e.target.value = d.length <= 11 ? d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2') : d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2'); });
+$('assBt').onclick = async () => {
+  const plano = $('contaPlanoSel').value;
+  if (!plano) { msg('mConta', 'Escolha um plano na lista acima.'); $('contaPlanoSel').focus(); return; }
+  const assinada = ASS && ASS.assinada, doc = $('assDoc').value;
+  if (!assinada && !docOk(doc)) { msg('mConta', 'Confira o CPF ou CNPJ.'); $('assDoc').focus(); return; }
+  const b = $('assBt'), t0 = b.textContent; b.disabled = true; b.textContent = 'Abrindo…';
+  let j = null; try { j = await cob('POST', { acao: 'assinar', plano_id: plano, cpfCnpj: doc, nome: $('contaNome').textContent }); } catch (e) {}
+  b.disabled = false; b.textContent = t0;
+  if (!j || !j.ok) { msg('mConta', j && j.erro === 'doc' ? 'Confira o CPF ou CNPJ.' : j && j.erro === 'desligado' ? 'A cobrança ainda não está ligada.' : j && j.msg ? 'O Asaas recusou: ' + j.msg : 'Não deu certo agora. Tente de novo em instantes.'); return; }
+  try { localStorage.removeItem('sl.plano'); } catch (e) {}
+  await carregarAss();
+  if (j.link) { msg('mConta', 'Pronto. A página de pagamento abriu numa aba nova.', 'ok'); window.open(j.link, '_blank', 'noopener'); }
+  else msg('mConta', assinada ? 'Plano trocado. A próxima mensalidade já vem no valor novo.' : 'Assinatura feita.', 'ok');
+};
+$('assCancelar').onclick = async () => {
+  if (!confirm('Cancelar a assinatura? Você continua usando até o fim do período já pago.')) return;
+  let j = null; try { j = await cob('POST', { acao: 'cancelar' }); } catch (e) {}
+  if (!j || !j.ok) { msg('mConta', 'Não deu para cancelar agora. Tente de novo em instantes.'); return; }
+  msg('mConta', 'Assinatura cancelada. O acesso continua até o fim do período pago.', 'ok'); carregarAss();
 };
 let recuperando = /type=recovery/.test(location.hash);
 sb.auth.onAuthStateChange((ev, sessao) => {

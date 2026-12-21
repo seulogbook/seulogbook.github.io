@@ -27,7 +27,26 @@
     return { tipo: tipo, limite: p.tudo_liberado ? null : (p.limite_alunos || null), teste: p.status === 'teste', p: p };
   }
   window.SL_planoEfetivo = efetivo;
+  function faixa() {
+    var v = document.getElementById('view'); if (!v || typeof UI === 'undefined' || UI.tab !== 'hoje' || UI.alunoId) return;
+    var SIT = situacao(), f = v.querySelector('.sl-sit');
+    if (!SIT) { if (f) f.remove(); return; }
+    if (f) return;
+    f = document.createElement('div'); f.className = 'aviso sl-sit'; f.setAttribute('role', 'status');
+    f.innerHTML = '<b>' + esc(SIT.t) + '</b> ' + esc(SIT.s) + '<div class="btns"><a class="btn btn-ink btn-sm" href="../?conta=plano">' + (SIT.bloq ? 'Assinar' : 'Pagar agora') + '</a></div>';
+    v.insertBefore(f, v.firstChild);
+  }
 
+  /* teste acabou, mensalidade em aberto ou assinatura encerrada: aviso no topo e sem novos alunos até regularizar */
+  function situacao() {
+    var p = lerPlano(); if (!p) return null;
+    var hj = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), venceu = p.vence_em && p.vence_em < hj;
+    if (p.status === 'atrasada') return { t: 'Tem uma mensalidade em aberto.', s: 'Pague para continuar usando sem interrupção.', bloq: false };
+    if (p.status === 'teste' && venceu) return { t: 'Seu teste grátis acabou.', s: 'Seus dados continuam guardados. Assine para voltar a cadastrar alunos.', bloq: true };
+    if (p.status === 'cancelada' && venceu) return { t: 'Sua assinatura terminou.', s: 'Seus dados continuam guardados. Assine de novo para voltar a cadastrar alunos.', bloq: true };
+    return null;
+  }
+  window.SL_situacao = situacao;
   function emUso() {
     try {
       var L = ALUNOS.filter(function (a) { return !a.exemplo; });
@@ -50,13 +69,17 @@
   /* toda vez que a tela é desenhada, confere a parte e a aba abertas */
   var render0 = window.render;
   if (typeof render0 === 'function') {
-    window.render = function () { aplicar(); return render0.apply(this, arguments); };
+    window.render = function () { aplicar(); var r = render0.apply(this, arguments); try { faixa(); } catch (e) {} return r; };
   }
 
   /* limite de alunos */
   var novo0 = ACT.novoAluno;
   ACT.novoAluno = function () {
-    var E = efetivo();
+    var E = efetivo(), SIT = situacao();
+    if (SIT && SIT.bloq) {
+      openSheet({ title: SIT.t, body: '<p>' + esc(SIT.s) + '</p>', foot: '<button class="btn btn-line" type="button" data-act="closeSheet">Agora não</button><a class="btn btn-ink" href="../?conta=plano">Assinar</a>' });
+      return;
+    }
     if (E.limite && emUso() >= E.limite) {
       openSheet({
         title: 'Limite do plano',
