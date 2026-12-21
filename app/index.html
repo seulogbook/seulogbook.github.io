@@ -123,7 +123,8 @@ input::placeholder{color:rgba(242,244,248,.5)}
 {
 const URL_SB = 'https://qhtewuqonbqzbuwbgxgz.supabase.co';
 const CHAVE_PUBLICA = 'sb_publishable_0hY5tbdjpAtFvuPHhGOsuQ_ySBGCR-5'; // chave pública (segura no navegador com RLS)
-const sb = supabase.createClient(URL_SB, CHAVE_PUBLICA, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+// trava própria desligada: evita que o login fique esperando outra chamada terminar (deixava a tela parada depois de entrar)
+const sb = supabase.createClient(URL_SB, CHAVE_PUBLICA, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, lock: async (_nome, _espera, fn) => await fn() } });
 const $ = id => document.getElementById(id);
 const VOLTA = location.origin + location.pathname;
 
@@ -159,7 +160,7 @@ document.querySelectorAll('[data-voltar]').forEach(b => b.onclick = () => mostra
 
 $('fEntrar').onsubmit = e => { e.preventDefault(); limpa('mEntrar'); const f = e.target, email = $('eEmail').value.trim(), senha = $('eSenha').value;
   if (!emailOk(email)) return msg('mEntrar', 'Confira o e-mail digitado.'); if (!senha) return msg('mEntrar', 'Digite a sua senha.');
-  ocupado(f, async () => { const { error } = await sb.auth.signInWithPassword({ email, password: senha }); if (error) msg('mEntrar', traduz(error)); }); };
+  ocupado(f, async () => { const { data, error } = await sb.auth.signInWithPassword({ email, password: senha }); if (error) return msg('mEntrar', traduz(error)); $('eSenha').value = ''; await mostraConta(data.user); }); };
 
 $('fCriar').onsubmit = e => { e.preventDefault(); limpa('mCriar'); const f = e.target;
   const nome = $('cNome').value.trim(), marca = $('cMarca').value.trim(), email = $('cEmail').value.trim(), senha = $('cSenha').value;
@@ -179,25 +180,29 @@ $('fEsqueci').onsubmit = e => { e.preventDefault(); limpa('mEsqueci'); const f =
 
 $('fNova').onsubmit = e => { e.preventDefault(); limpa('mNova'); const f = e.target, senha = $('nSenha').value;
   if (!senhaOk(senha)) return msg('mNova', 'A senha precisa ter pelo menos 8 caracteres, com letras e números.');
-  ocupado(f, async () => { const { error } = await sb.auth.updateUser({ password: senha }); if (error) msg('mNova', traduz(error)); else { recuperando = false; await mostraConta(); msg('mConta', 'Senha nova salva.', 'ok'); } }); };
+  ocupado(f, async () => { const { data, error } = await sb.auth.updateUser({ password: senha }); if (error) msg('mNova', traduz(error)); else { recuperando = false; await mostraConta(data.user); msg('mConta', 'Senha nova salva.', 'ok'); } }); };
 
 $('fSair').onsubmit = async e => { e.preventDefault(); await sb.auth.signOut(); mostra('vEntrar'); aba('entrar'); };
 
 const dataBR = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : '';
-async function mostraConta() {
-  const { data: { user } } = await sb.auth.getUser(); if (!user) return mostra('vEntrar');
+const comPrazo = (p, ms = 8000) => Promise.race([p, new Promise(r => setTimeout(() => r({ data: null, error: { message: 'prazo' } }), ms))]);
+let mostrando = null;
+function mostraConta(user) { if (!mostrando) mostrando = mostraConta_(user).finally(() => { mostrando = null; }); return mostrando; }
+async function mostraConta_(user) {
+  if (!user) return mostra('vEntrar');
   $('contaEmail').textContent = user.email;
-  const [{ data: prof }, { data: ass }] = await Promise.all([sb.from('profissionais').select('nome, marca').limit(1).maybeSingle(), sb.from('assinaturas').select('status, vence_em').limit(1).maybeSingle()]);
+  mostra('vConta'); $('contaNome').textContent = (user.user_metadata && user.user_metadata.nome) || 'profissional';
+  const [{ data: prof, error: e1 }, { data: ass }] = await Promise.all([comPrazo(sb.from('profissionais').select('nome, marca').limit(1).maybeSingle()), comPrazo(sb.from('assinaturas').select('status, vence_em').limit(1).maybeSingle())]);
+  if (e1) msg('mConta', 'Entrou, mas não deu para carregar os dados da consultoria agora. Atualize a página em instantes.');
   $('contaNome').textContent = (prof && prof.nome) || (user.user_metadata && user.user_metadata.nome) || 'profissional';
   $('contaMarca').textContent = (prof && prof.marca && prof.marca.nome) || '—';
   if (ass) { const fase = { teste: `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; $('contaPlano').textContent = fase; $('contaFase').textContent = ass.status === 'teste' ? 'Período de teste' : 'Conta ativa'; }
   else $('contaPlano').textContent = '—';
-  mostra('vConta');
 }
 let recuperando = /type=recovery/.test(location.hash);
 sb.auth.onAuthStateChange((ev, sessao) => {
   if (ev === 'PASSWORD_RECOVERY') { recuperando = true; mostra('vNova'); return; }
-  if (sessao && !recuperando) setTimeout(mostraConta, 0);
+  if (sessao && !recuperando && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) setTimeout(() => mostraConta(sessao.user), 0);
   if (ev === 'SIGNED_OUT') mostra('vEntrar');
 });
 const erroUrl = new URLSearchParams(location.hash.slice(1)).get('error_description') || new URLSearchParams(location.search).get('error_description');
