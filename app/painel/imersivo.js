@@ -66,13 +66,13 @@
     cidade: ['#c8a8ff', ['#0a0812', '#140f20', '#1b1530', '#09070f'], '200,185,240']
   };
   function tema() {
-    var k = 'indigo', cena = '';
+    var k = 'auto', cena = '';
     Object.keys(CORES).forEach(function (c) { if (H.classList.contains('ck-' + c)) k = c; });
     Object.keys(PAIS).forEach(function (c) { if (H.classList.contains('cn-' + c)) cena = c; });
     var luzC, bgC, baseC, foto = !!cena;
     /* cor automática (branco) numa paisagem: usa a cor da paisagem, como no protótipo */
-    if (foto && k === 'branco') { luzC = PAIS[cena][0]; bgC = PAIS[cena][1]; baseC = PAIS[cena][2]; }
-    else { if (k === 'branco' && !foto) k = 'indigo'; luzC = CORES[k][0]; bgC = CORES[k][2]; baseC = CORES[k][1]; }
+    if (foto && (k === 'branco' || k === 'auto')) { luzC = PAIS[cena][0]; bgC = PAIS[cena][1]; baseC = PAIS[cena][2]; }
+    else { if (k === 'branco' || k === 'auto') k = 'indigo'; luzC = CORES[k][0]; bgC = CORES[k][2]; baseC = CORES[k][1]; }
     claro = H.classList.contains('gl-papel');
     var c3 = [1, 3, 5].map(function (i) { return parseInt(luzC.slice(i, i + 2), 16); });
     var lum = function (c) { var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
