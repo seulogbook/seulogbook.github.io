@@ -146,4 +146,44 @@
   ['tabHojeCt', 'tabFinCt'].forEach(function (id) { var el = D.getElementById(id); if (el) new MutationObserver(pintaAbas).observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); });
   var tb = D.getElementById('tabbar'); if (tb) new MutationObserver(pintaAbas).observe(tb, { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
   remontar();
+
+  /* ---------- protocolo (arquivo e "Como o aluno vê") no desenho do protótipo ---------- */
+  var gp0 = window.gerarProtocoloHTML;
+  if (typeof gp0 === 'function') {
+    window.gerarProtocoloHTML = function () {
+      var h = gp0.apply(this, arguments);
+      try { return String(h).replace('</head>', '<style>' + cssProtocolo() + '</style></head>').replace('<meta name="theme-color" content="#f2f3ef">', '<meta name="theme-color" content="#05060a">'); } catch (e) { return h; }
+    };
+  }
+  function cssProtocolo() {
+    var cs = getComputedStyle(H), luz = (cs.getPropertyValue('--im-luz') || '#8fa6ff').trim() || '#8fa6ff';
+    var rgb = (cs.getPropertyValue('--im-luz-rgb') || '143,166,255').trim() || '143,166,255';
+    /* o arquivo é sempre escuro; se o painel estiver no claro, a cor volta a ser clara para ter contraste */
+    if (H.classList.contains('gl-papel') || !H.classList.contains('gl')) { luz = '#8fa6ff'; rgb = '143,166,255'; }
+    var F = 'https://seulogbook.github.io/fonts/';
+    return "@font-face{font-family:'Inter Tight';font-weight:100 900;font-display:swap;src:url(" + F + "inter-tight-latin-wght-normal.woff2) format('woff2')}" +
+      "@font-face{font-family:'JetBrains Mono';font-weight:100 800;font-display:swap;src:url(" + F + "jetbrains-mono-latin-wght-normal.woff2) format('woff2')}" +
+      ":root{--paper:#05060a;--card:rgba(20,24,34,.82);--bar-glass:rgba(12,14,20,.72);--rule:rgba(255,255,255,.12);--rule-soft:rgba(255,255,255,.08);--ink:#f2f4f8;--ink-2:rgba(242,244,248,.74);--ink-3:rgba(242,244,248,.6);--on-ink:#06070a;--on-ink-day:rgba(6,7,10,.6);--on-ink-label:rgba(242,244,248,.7);--on-ink-2:rgba(242,244,248,.74);" +
+      "--accent:" + luz + ";--accent-ink:" + luz + ";--on-accent:#06070a;--accent-soft:rgba(" + rgb + ",.14);--accent-line:rgba(" + rgb + ",.42);--alert-text:" + luz + ";--data:" + luz + ";--r-card:22px;--r-field:16px;color-scheme:dark}" +
+      "body{background:radial-gradient(70% 38% at 85% 0%,rgba(" + rgb + ",.16),transparent 70%),linear-gradient(180deg,#0a0c12,#05060a 55%);background-attachment:fixed;font-family:'Inter Tight',system-ui,-apple-system,sans-serif}" +
+      "h1,h2,h3,.mark,.hv,.stat .n{font-family:'Inter Tight',system-ui,sans-serif}" +
+      ".bar{background:transparent;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:calc(8px + env(safe-area-inset-top,0px))}" +
+      ".bar-in{height:auto;padding-bottom:8px;flex-wrap:wrap}" +
+      ".mark{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;background:var(--bar-glass);box-shadow:inset 0 0 0 1px var(--rule);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:13.5px;font-weight:500}" +
+      ".navs{gap:4px;padding:3px;border-radius:999px;background:var(--bar-glass);box-shadow:inset 0 0 0 1px var(--rule);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}" +
+      ".linkbtn{padding:8px 14px;border-radius:999px;border:0!important;font-size:13.5px}" +
+      "#tb-t:checked~.bar label[for=tb-t],#tb-d:checked~.bar label[for=tb-d],#tb-p:checked~.bar label[for=tb-p]{background:var(--ink);color:var(--on-ink)!important}" +
+      ".head h1{font-weight:300;letter-spacing:-.045em}.alvo h1{font-weight:600;letter-spacing:-.045em}" +
+      ".head .foco,.sub{color:var(--ink-2)}" +
+      ".ola{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}.ola b{color:var(--accent)}" +
+      ".day{background:var(--card);border-color:var(--rule);border-radius:16px}.day .d{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase}" +
+      ".stat .n{font-weight:300;letter-spacing:-.03em}.stat .l,.kpis .l{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}" +
+      ".ex,.ref,.block,.lv,.av,.cardio{background:var(--card);border:0!important;box-shadow:inset 0 1px 0 var(--rule),inset 0 0 0 1px var(--rule);border-radius:22px}" +
+      ".hoje{background:rgba(" + rgb + ",.12);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(" + rgb + ",.5);border-radius:22px}.hoje .hl{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}.hoje .hv{font-weight:300}" +
+      ".vid-av{background:rgba(245,183,94,.1);border:0;box-shadow:inset 0 0 0 1px rgba(245,183,94,.45);color:#f5c98a;border-radius:16px}" +
+      ".grp{font-family:'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}" +
+      ".foot{color:var(--ink-3)}" +
+      /* desenhos animados do protocolo têm cores próprias: ficam num cartão claro e legível */
+      "figure.an,.an{background:#eef0f4!important;color:#0b0c0e!important;border-radius:18px;--ink:#0b0c0e;--ink-2:#4a4f58;--ink-3:#5d626a;--rule:#d9dce3;--card:#fff}figure.an *{color:inherit}";
+  }
 })();
