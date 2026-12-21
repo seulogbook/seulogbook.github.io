@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Consultoria">
-<title>AnabTech · Consultoria</title>
+<title>Seu Logbook · Painel</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -3761,7 +3761,7 @@ $('fileIn').addEventListener('change', async e => {
 });
 ACT.exportarBackup = async () => {
   const pk = { tipo: 'mgcoach_consultoria_backup', versao: VERSAO, exportadoEm: new Date().toISOString(), alunos: ALUNOS, modelos: MODELOS, biblioteca: BIB.map(b => { const c = { ...b }; delete c.w; delete c.nn; return c; }), versoes: await dbAll('versoes'), config: CFG };
-  const ok = await compartilharArquivo(`mgcoach-backup-${todayISO()}.json`, JSON.stringify(pk), 'application/json', 'Backup AnabTech');
+  const ok = await compartilharArquivo(`mgcoach-backup-${todayISO()}.json`, JSON.stringify(pk), 'application/json', 'Backup Seu Logbook');
   if (ok) { CFG.ultimoBackup = Date.now(); await saveCfg(); render(); toast('Backup gerado'); }
 };
 
@@ -3859,6 +3859,7 @@ const syncAtivo = () => !!(SYNC && SYNC.on && SYNC.token && SYNC.repo);
    Alunos, registros, financeiro e ajustes nunca se misturam: cada treinador lê e grava só no repositório dele. */
 function treinadorId() { return (SYNC && SYNC.c) || ''; }
 function ehDono() { return !treinadorId(); }
+function assinaturaMsg() { return [coachNome(), marcaNome()].filter(Boolean).join(' | '); }
 function marcaNome() { return String(CFG.marca || (ehDono() ? 'AnabTech' : (SYNC && SYNC.nome) || 'Consultoria')).trim(); }
 function coachNome() { return String(CFG.coach || (ehDono() ? 'Matheus Garrido' : '')).trim(); }
 function marcaHTML() { return ehDono() ? 'anab<b>tech</b>' : esc(marcaNome()); }
@@ -5723,7 +5724,7 @@ ACT.revAbrir = el => { const a = ALUNOS.find(x => x.id === el.dataset.id); if (!
   swapSheet(() => { UI.tab = 'alunos'; UI.alunoId = a.id; UI.modeloId = null; UI.sec = 'registros'; saveUI(); render(); relAbrir(7); }); };
 ACT.revAgenda = async () => {
   const sx = revSexta(), d0 = (dObj(sx) < dObj(todayISO()) ? isoMenosDias(sx, -7) : sx).replace(/-/g, ''), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AnabTech//Consultoria//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', 'UID:anabtech-conferir-relatorios@anabtech', `DTSTAMP:${stamp}`, `DTSTART:${d0}T090000`, 'DURATION:PT30M', 'RRULE:FREQ=WEEKLY;BYDAY=FR',
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Seu Logbook//Consultoria//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', 'UID:conferir-relatorios@seulogbook', `DTSTAMP:${stamp}`, `DTSTART:${d0}T090000`, 'DURATION:PT30M', 'RRULE:FREQ=WEEKLY;BYDAY=FR',
     `SUMMARY:${icsEsc('Conferir os relatórios dos alunos (' + marcaNome() + ')')}`, `DESCRIPTION:${icsEsc('Abra o app: a lista com todos os alunos ativos está em Hoje > Conferir os relatórios da semana.')}`, 'URL:https://seulogbook.github.io/app/painel/#revisao', 'TRANSP:TRANSPARENT',
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc('Conferir os relatórios dos alunos')}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].map(icsFold).join('\r\n') + '\r\n';
   if (await compartilharArquivo('conferir-relatorios-sexta.ics', ics, 'text/calendar', 'Lembrete toda sexta')) toast('Abra o arquivo para pôr na agenda');
@@ -7111,14 +7112,14 @@ ACT.finDelPag = el => { const a = ALUNOS.find(x => x.id === el.dataset.id); if (
 
 /* ---------- mensagens prontas ---------- */
 const FIN_MSGS = [
-  ['renovacao', 'Renovação', a => `Olá, ${primeiroNome(a.dados.nome)}! 👋\n\nPassando pra avisar que seu plano${casalPar(a) ? ' casal' : ''}${nomeMod(a.fin) ? ' *' + nomeMod(a.fin) + '*' : ''} com a *${marcaNome()}* vence em breve (${dataCheia(a.fin.venc)}).\n\nPara garantir a continuidade do seu acompanhamento e não perder seu progresso, farei a renovação mediante pagamento de *${brl(a.fin.valor)}* via ${a.fin.forma || 'PIX'}.${pagOn() && a.portal && a.portal.ativo ? `\n\n💳 Você pode pagar direto pelo app, por Pix ou cartão: abra o app e toque em *Pagar plano*.\n👉 ${linkPortal(a)}` : ''}\n\nQualquer dúvida, pode falar comigo! 💪\n\n— Matheus | AnabTech`],
-  ['vencido', 'Plano vencido', a => `Olá, ${primeiroNome(a.dados.nome)}! Tudo bem?\n\nNotei que seu plano com a *${marcaNome()}* venceu em ${dataCheia(a.fin.venc)}. 😊\n\nSe quiser retomar o acompanhamento, fico à disposição! Estamos com ótimos resultados e adoraria continuar trabalhando contigo.\n\nValor para renovação: *${brl(a.fin.valor)}*\n\n— Matheus | AnabTech`],
-  ['feedback', 'Feedback', a => `Oi, ${primeiroNome(a.dados.nome)}! 👊\n\nTá na hora do seu *feedback semanal*! ${a.portal && a.portal.ativo ? `Abra o seu app e toque em *Feedback*, leva menos de 2 minutinhos:\n\n👉 ${linkPortal(a)}` : 'Preenche o formulário abaixo, leva menos de 2 minutinhos:\n\n👉 https://mgcoach.github.io/feedbacksemanal/'}\n\nÉ por lá que consigo acompanhar de perto sua evolução e fazer os ajustes certeiros no seu treino/dieta. Seu progresso depende disso! 💥\n\n— Matheus | AnabTech`],
+  ['renovacao', 'Renovação', a => `Olá, ${primeiroNome(a.dados.nome)}! 👋\n\nPassando pra avisar que seu plano${casalPar(a) ? ' casal' : ''}${nomeMod(a.fin) ? ' *' + nomeMod(a.fin) + '*' : ''} com a *${marcaNome()}* vence em breve (${dataCheia(a.fin.venc)}).\n\nPara garantir a continuidade do seu acompanhamento e não perder seu progresso, farei a renovação mediante pagamento de *${brl(a.fin.valor)}* via ${a.fin.forma || 'PIX'}.${pagOn() && a.portal && a.portal.ativo ? `\n\n💳 Você pode pagar direto pelo app, por Pix ou cartão: abra o app e toque em *Pagar plano*.\n👉 ${linkPortal(a)}` : ''}\n\nQualquer dúvida, pode falar comigo! 💪\n\n— ${assinaturaMsg()}`],
+  ['vencido', 'Plano vencido', a => `Olá, ${primeiroNome(a.dados.nome)}! Tudo bem?\n\nNotei que seu plano com a *${marcaNome()}* venceu em ${dataCheia(a.fin.venc)}. 😊\n\nSe quiser retomar o acompanhamento, fico à disposição! Estamos com ótimos resultados e adoraria continuar trabalhando contigo.\n\nValor para renovação: *${brl(a.fin.valor)}*\n\n— ${assinaturaMsg()}`],
+  ['feedback', 'Feedback', a => `Oi, ${primeiroNome(a.dados.nome)}! 👊\n\nTá na hora do seu *feedback semanal*! ${a.portal && a.portal.ativo ? `Abra o seu app e toque em *Feedback*, leva menos de 2 minutinhos:\n\n👉 ${linkPortal(a)}` : 'Preenche o formulário abaixo, leva menos de 2 minutinhos:\n\n👉 https://mgcoach.github.io/feedbacksemanal/'}\n\nÉ por lá que consigo acompanhar de perto sua evolução e fazer os ajustes certeiros no seu treino/dieta. Seu progresso depende disso! 💥\n\n— ${assinaturaMsg()}`],
   ['registro', 'Registros', a => { const u = ultRegistro(a), sumiu = !u || difDias(u, todayISO()) >= 4;
-    return `Oi, ${primeiroNome(a.dados.nome)}! 👊\n\n${sumiu ? 'Não vi seus registros nos últimos dias, então passando' : 'Passando'} para reforçar uma coisa que faz toda a diferença no seu resultado: *registrar no app*.\n\n🏋️ *Treino:* anote a carga e as repetições de cada série e toque em *Salvar treino*.\n🍽️ *Dieta:* marque as refeições que você fez (e as trocas que escolheu).\n📝 *Observações:* se algo não encaixou, escreve ali que eu te respondo.\n\nÉ com esses dados que eu sei a hora certa de subir a carga ou ajustar a dieta. Sem registro, eu ajusto no escuro. 😉\n\nEsqueceu algum dia? No topo da aba *Treino* ou *Dieta*, em *Registrando*, escolha o dia (dá para voltar até 7 dias).\n\n${a.portal && a.portal.ativo ? `👉 ${linkPortal(a)}\n\n` : ''}Leva 1 minuto por treino. Bora! 💪\n\n— Matheus | AnabTech`; }],
-  ['checkin', 'Check-in', a => `E aí, ${primeiroNome(a.dados.nome)}! Como você está? 💪\n\nPassei para dar um oi e saber como andam os treinos. Qualquer coisa que precisar — dúvida de exercício, ajuste de dieta, ou só dar um desabafo — pode contar comigo!\n\nContinua firme! Os resultados são consequência da consistência. 🔥\n\n— Matheus | AnabTech`],
-  ['aniversario', 'Aniversário', a => `Feliz aniversário, ${primeiroNome(a.dados.nome)}! 🎂🎉\n\nQue esse novo ano de vida seja repleto de saúde, conquistas e muito resultado! Fico muito feliz em fazer parte dessa sua jornada. 💪\n\nUm abraço!\n\n— Matheus | AnabTech`],
-  ['boasvindas', 'Boas-vindas', a => `Bem-vindo(a) à *${marcaNome()}*, ${primeiroNome(a.dados.nome)}! 🌟\n\nFico muito feliz em ter você no time! Daqui pra frente vamos trabalhar juntos para atingir seus objetivos com ciência, dedicação e consistência.\n\nEm breve você receberá seu *${nomeMod(a.fin) || 'plano'}*. Qualquer dúvida pode me chamar.\n\nBora transformar? 💪🔥\n\n— Matheus | AnabTech`]
+    return `Oi, ${primeiroNome(a.dados.nome)}! 👊\n\n${sumiu ? 'Não vi seus registros nos últimos dias, então passando' : 'Passando'} para reforçar uma coisa que faz toda a diferença no seu resultado: *registrar no app*.\n\n🏋️ *Treino:* anote a carga e as repetições de cada série e toque em *Salvar treino*.\n🍽️ *Dieta:* marque as refeições que você fez (e as trocas que escolheu).\n📝 *Observações:* se algo não encaixou, escreve ali que eu te respondo.\n\nÉ com esses dados que eu sei a hora certa de subir a carga ou ajustar a dieta. Sem registro, eu ajusto no escuro. 😉\n\nEsqueceu algum dia? No topo da aba *Treino* ou *Dieta*, em *Registrando*, escolha o dia (dá para voltar até 7 dias).\n\n${a.portal && a.portal.ativo ? `👉 ${linkPortal(a)}\n\n` : ''}Leva 1 minuto por treino. Bora! 💪\n\n— ${assinaturaMsg()}`; }],
+  ['checkin', 'Check-in', a => `E aí, ${primeiroNome(a.dados.nome)}! Como você está? 💪\n\nPassei para dar um oi e saber como andam os treinos. Qualquer coisa que precisar — dúvida de exercício, ajuste de dieta, ou só dar um desabafo — pode contar comigo!\n\nContinua firme! Os resultados são consequência da consistência. 🔥\n\n— ${assinaturaMsg()}`],
+  ['aniversario', 'Aniversário', a => `Feliz aniversário, ${primeiroNome(a.dados.nome)}! 🎂🎉\n\nQue esse novo ano de vida seja repleto de saúde, conquistas e muito resultado! Fico muito feliz em fazer parte dessa sua jornada. 💪\n\nUm abraço!\n\n— ${assinaturaMsg()}`],
+  ['boasvindas', 'Boas-vindas', a => `Bem-vindo(a) à *${marcaNome()}*, ${primeiroNome(a.dados.nome)}! 🌟\n\nFico muito feliz em ter você no time! Daqui pra frente vamos trabalhar juntos para atingir seus objetivos com ciência, dedicação e consistência.\n\nEm breve você receberá seu *${nomeMod(a.fin) || 'plano'}*. Qualquer dúvida pode me chamar.\n\nBora transformar? 💪🔥\n\n— ${assinaturaMsg()}`]
 ];
 function abrirMsgFin(a, tipo) {
   const base = { ...a, fin: a.fin || novoFin(a) }; const st = finStatus(a);
@@ -7144,7 +7145,7 @@ function abrirMsgFin(a, tipo) {
 function ultRegistro(a) { const R = a.registros || {}; return [((R.treinos || [])[0] || {}).data || '', Object.keys(R.dieta || {}).sort().pop() || ''].sort().pop(); }
 /* manda a mensagem junto com a imagem "Eu só ajusto o que eu consigo ver" pelo compartilhar do celular */
 let _imgReg;
-function carregarImgReg() { if (!_imgReg) _imgReg = fetch('img/registro-app.jpg').then(r => r.ok ? r.blob() : Promise.reject()).then(b => new File([b], 'registro-app-anabtech.jpg', { type: 'image/jpeg' })).catch(e => { _imgReg = null; throw e; }); return _imgReg; }
+function carregarImgReg() { if (!_imgReg) _imgReg = fetch('img/registro-app.jpg').then(r => r.ok ? r.blob() : Promise.reject()).then(b => new File([b], 'registro-app.jpg', { type: 'image/jpeg' })).catch(e => { _imgReg = null; throw e; }); return _imgReg; }
 async function mandarComImagem(a, texto, arq) {
   try { navigator.clipboard.writeText(texto).catch(() => {}); } catch (e) {}
   if (arq && navigator.canShare && navigator.canShare({ files: [arq] })) {
@@ -7164,7 +7165,7 @@ function icsFold(l) {
   ps.push(c); return ps.join('\r\n ');
 }
 function gerarICS(lista, dias) {
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AnabTech//Consultoria//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Seu Logbook//Consultoria//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   lista.forEach(a => {
     const f = a.fin, dt = f.venc.replace(/-/g, ''), fim = maisDias(f.venc, 1).replace(/-/g, ''), pn = primeiroNome(a.dados.nome);
@@ -7190,7 +7191,7 @@ ACT.finAgenda = el => {
     foot: `<button class="btn btn-line" type="button" data-act="closeSheet">Agora não</button><button class="btn btn-ink" type="button" id="agOk">Adicionar à agenda</button>`,
     onMount: () => {
       $('agD').onclick = e => { const b = e.target.closest('.opt'); if (!b) return; dias = +b.dataset.v; lsSet('mgcons.avisoDias', dias); $('agD').querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === b)); };
-      $('agOk').onclick = async () => { const ok = await compartilharArquivo(um ? `vencimento-${slug(primeiroNome(um.dados.nome))}.ics` : 'vencimentos-anabtech.ics', gerarICS(lista, dias), 'text/calendar', 'Vencimentos ' + marcaNome()); if (ok) closeSheet(); };
+      $('agOk').onclick = async () => { const ok = await compartilharArquivo(um ? `vencimento-${slug(primeiroNome(um.dados.nome))}.ics` : 'vencimentos.ics', gerarICS(lista, dias), 'text/calendar', 'Vencimentos ' + marcaNome()); if (ok) closeSheet(); };
     } });
 };
 

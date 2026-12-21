@@ -7,13 +7,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AnabTech">
+<meta name="apple-mobile-web-app-title" content="Minha página">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<title>AnabTech · Minha página</title>
+<title>Minha página</title>
 <style>
 :root{--paper:#f2f3ef;--card:#fff;--rule:#dfe2da;--rule-soft:#ecede8;--ink:#0b0c0e;--ink-2:#5d626a;--ink-3:#6a6f77;--accent:#c8ff3d;--accent-ink:#4f6b00;--on-accent:#0b0c0e;--accent-soft:#eefad0;--ok:#16a34a;--ok-soft:#dcfce7;--down:#c2410c}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1204,7 +1204,7 @@ function crc16(t) { let c = 0xFFFF; for (let i = 0; i < t.length; i++) { c ^= t.
 const semAcento = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 .-]/g, '').toUpperCase().trim();
 function pixCopiaCola(px, valor, txid) {
   const p = emv('00', '01') + emv('26', emv('00', 'br.gov.bcb.pix') + emv('01', px.chave)) + emv('52', '0000') + emv('53', '986') + (valor > 0 ? emv('54', valor.toFixed(2)) : '') +
-    emv('58', 'BR') + emv('59', semAcento(px.nome).slice(0, 25) || 'AnabTech') + emv('60', semAcento(px.cidade).slice(0, 15) || 'SALVADOR') + emv('62', emv('05', String(txid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || '***')) + '6304';
+    emv('58', 'BR') + emv('59', semAcento(px.nome).slice(0, 25) || 'CONSULTORIA') + emv('60', semAcento(px.cidade).slice(0, 15) || 'SALVADOR') + emv('62', emv('05', String(txid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || '***')) + '6304';
   return p + crc16(p);
 }
 function cardPag() {
@@ -1325,7 +1325,7 @@ function abrirNotif() {
   const sw = (id, v, lbl) => `<button type="button" class="nt-sw" role="switch" id="${id}" aria-checked="${v ? 'true' : 'false'}" aria-label="${esc(lbl)}"><i></i></button>`;
   const iconeVelho = ehIOS() && est !== 'ios' && !on && LS.get('migrou', false);
   const bloqueio = iconeVelho ? `<div class="nt-aviso"><b>Este ícone é o do endereço antigo e não consegue receber notificações.</b><span>Apague o ícone MG COACH da tela inicial (os seus registros já estão salvos). Abra o link do app que a equipe mandou no Safari, toque em Compartilhar, Adicionar à Tela de Início, deixe Abrir como App Web ligado e abra pelo ícone novo. Depois ative aqui.</span></div>`
-    : est === 'ios' ? `<div class="nt-aviso"><b>No iPhone, as notificações só funcionam pelo ícone do app na tela inicial.</b><span>No Safari, toque em Compartilhar e em Adicionar à Tela de Início. Se aparecer a opção Abrir como App Web, deixe ligada. Depois feche o Safari, abra o app pelo ícone e ative aqui. O AnabTech só aparece em Ajustes, Notificações, depois que você permite por esse caminho.</span><span style="display:block;margin-top:6px">Se você já tem o ícone e mesmo assim está vendo este aviso, ele foi salvo como atalho do Safari: apague o ícone e adicione de novo com Abrir como App Web ligado.</span></div>`
+    : est === 'ios' ? `<div class="nt-aviso"><b>No iPhone, as notificações só funcionam pelo ícone do app na tela inicial.</b><span>No Safari, toque em Compartilhar e em Adicionar à Tela de Início. Se aparecer a opção Abrir como App Web, deixe ligada. Depois feche o Safari, abra o app pelo ícone e ative aqui. O app só aparece em Ajustes, Notificações, depois que você permite por esse caminho.</span><span style="display:block;margin-top:6px">Se você já tem o ícone e mesmo assim está vendo este aviso, ele foi salvo como atalho do Safari: apague o ícone e adicione de novo com Abrir como App Web ligado.</span></div>`
     : est === 'iosVelho' ? `<div class="nt-aviso"><b>Este iPhone precisa de atualização para receber notificações do app.</b><span>As notificações funcionam a partir do iOS 16.4. Atualize em Ajustes, Geral, Atualização de Software e abra o app de novo pelo ícone.</span></div>`
     : est === 'negado' ? `<div class="nt-aviso"><b>As notificações estão bloqueadas para o app.</b><span>${ehIOS() ? `Libere em Ajustes, Notificações, ${marcaTxt()} e volte aqui.` : 'Libere nos ajustes do celular (Notificações) ou nas permissões do site no navegador e volte aqui.'}</span></div>`
     : est === 'sem' ? `<div class="nt-aviso"><b>Este navegador não recebe notificações.</b><span>Abra o app no Chrome (Android) ou pela tela inicial (iPhone).</span></div>`
@@ -2562,7 +2562,7 @@ function abrirMes() {
   const fechar = () => { o.remove(); document.body.style.overflow = ''; };
   o.querySelector('.rs-x').onclick = fechar; o.querySelector('.rs-ok').onclick = fechar;
   o.querySelector('.rs-sh').onclick = async ev => { const b = ev.currentTarget; b.disabled = true; b.textContent = 'Preparando a imagem…';
-    try { const blob = await cardTreino({ k: 'Meus últimos 30 dias', nome: `${R.treinos} ${R.treinos === 1 ? 'treino' : 'treinos'}`, cel: cel.slice(1).concat([[sem, 'por semana']]).slice(0, 3), PR: R.PR, prLab: 'Recorde no período', dv: null }, per), f = new File([blob], 'meu-mes-anabtech.png', { type: 'image/png' });
+    try { const blob = await cardTreino({ k: 'Meus últimos 30 dias', nome: `${R.treinos} ${R.treinos === 1 ? 'treino' : 'treinos'}`, cel: cel.slice(1).concat([[sem, 'por semana']]).slice(0, 3), PR: R.PR, prLab: 'Recorde no período', dv: null }, per), f = new File([blob], 'meu-mes.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); aviso('Imagem salva. Agora é só postar.'); }
     } catch (e) { if (!e || e.name !== 'AbortError') aviso('Não deu para gerar a imagem agora.'); }
