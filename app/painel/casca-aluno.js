@@ -119,12 +119,20 @@
     }
   }
   var agendado = false;
-  function agenda() { if (agendado) return; agendado = true; requestAnimationFrame(function () { agendado = false; topo(); aplicarPlano(); passos(); pintar(); }); }
+  var agenda = function () { if (agendado) return; agendado = true; requestAnimationFrame(function () { agendado = false; topo(); aplicarPlano(); passos(); pintar(); }); };
   D.addEventListener('change', function (e) { if (e.target && e.target.name === 'tab') agenda(); }, true);
   var app = D.getElementById('app');
   if (app) new MutationObserver(function (m) {
     /* o app redesenha o #app inteiro ao entrar e ao atualizar; a abertura volta a ser posta */
     if (!heroi || !app.contains(heroi)) agenda();
   }).observe(app, { childList: true });
+  /* prévia do painel: aviso discreto e a aba pedida pelo profissional */
+  if (window.__PREVIA) {
+    H.classList.add('sxa-previa');
+    var abaIni = (new URLSearchParams(location.hash.slice(1))).get('aba'), feita = false;
+    var abrirAba = function () { if (feita || !abaIni) return; var r = D.getElementById('tb-' + abaIni); if (r) { feita = true; r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } };
+    var faixaPrevia = function () { if (D.getElementById('sxPrevia')) return; var f = D.createElement('div'); f.id = 'sxPrevia'; f.setAttribute('role', 'status'); f.textContent = 'Prévia do aluno · nada aqui é salvo'; D.body.appendChild(f); };
+    var ag0 = agenda; agenda = function () { ag0(); setTimeout(function () { abrirAba(); faixaPrevia(); }, 30); };
+  }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', agenda); else agenda();
 })();

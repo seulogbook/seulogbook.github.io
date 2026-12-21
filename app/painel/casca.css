@@ -163,6 +163,8 @@ html.sx:is(.gl-papel,:not(.gl)).gl .hj-h1,html.sx:is(.gl-papel,:not(.gl)).gl .he
 html.sx:not(.gl) body{background:#f4f4f1}
 html.sx:not(.gl) .hj-h1,html.sx:not(.gl) .head h1{text-shadow:none}
 
+html.sx .sheet .frame.sx-espelho{width:100%;height:min(78vh,760px);border:0;display:block;background:#05060a}
+
 /* acessibilidade */
 html.sx :focus-visible{outline:2px solid var(--im-luz);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){html.sx *{transition:none!important;animation:none!important}}

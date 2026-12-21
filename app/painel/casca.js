@@ -147,6 +147,36 @@
   var tb = D.getElementById('tabbar'); if (tb) new MutationObserver(pintaAbas).observe(tb, { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
   remontar();
 
+  /* ---------- "Como o aluno vê": o próprio app do aluno, com os dados dele (espelho) ---------- */
+  async function espelho(a, aba, voltar) {
+    if (!a) return;
+    var dados = null;
+    try {
+      var b = Object.assign({}, a, { portal: Object.assign({}, a.portal || {}, { ativo: true }) });
+      dados = await window.montarPortal(b);
+    } catch (e) { if (window.console) console.warn('espelho', e); }
+    if (!dados || !dados.ativo) { try { toast('Não deu para montar a prévia agora.'); } catch (e) {} return; }
+    try { sessionStorage.setItem('sl.previa', JSON.stringify(dados)); } catch (e) { try { toast('Prévia grande demais para este aparelho.'); } catch (e2) {} return; }
+    var pid = (SL.prof && SL.prof.id) || '';
+    var src = 'aluno.html?previa=' + Date.now() + '#t=previa&c=' + encodeURIComponent(pid) + '&previa=1' + (aba ? '&aba=' + aba : '');
+    var abrir = function () {
+      openSheet({ title: 'Como o aluno vê', tall: true, nopad: true,
+        body: '<iframe class="frame sx-espelho" title="O app do aluno, como ele vê" src="' + src + '"></iframe>',
+        foot: voltar ? '<button class="btn btn-line btn-full" type="button" data-act="enviar">Voltar</button>' : '' });
+    };
+    if (voltar && typeof swapSheet === 'function') swapSheet(abrir); else abrir();
+  }
+  window.SL_espelho = espelho;
+  if (typeof window.previaAluno === 'function') {
+    window.previaAluno = function (a, inicio) { espelho(a, { t: 't', d: 'd', p: 'p' }[inicio] || inicio || 't'); };
+  }
+  /* o botão "Ver como o aluno vê" da janela de envio também abre o espelho */
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#enVer'); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    try { espelho(cur(), 't', true); } catch (er) {}
+  }, true);
+
   /* ---------- protocolo (arquivo e "Como o aluno vê") no desenho do protótipo ---------- */
   var gp0 = window.gerarProtocoloHTML;
   if (typeof gp0 === 'function') {

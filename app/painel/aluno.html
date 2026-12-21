@@ -1,6 +1,32 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>/* Seu Logbook · prévia aberta pelo painel ("Como o aluno vê"): mostra este mesmo app com os dados do aluno,
+   sem servidor e sem guardar nada no aparelho (memória à parte, que some ao fechar). */
+(function () {
+  if (!/[#&]previa=1(&|$)/.test(location.hash)) return;
+  var dados = null; try { dados = JSON.parse(sessionStorage.getItem('sl.previa') || 'null'); } catch (e) {}
+  if (!dados) return;
+  var m = {}, put = function (k, v) { m[k] = String(v); };
+  var mem = { getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; }, setItem: put, removeItem: function (k) { delete m[k]; },
+    key: function (i) { return Object.keys(m)[i] || null; }, clear: function () { m = {}; }, get length() { return Object.keys(m).length; } };
+  try { Object.defineProperty(window, 'localStorage', { value: mem, configurable: true }); } catch (e) { return; }
+  var c = (new URLSearchParams(location.hash.slice(1))).get('c') || '';
+  put('mgal.t', JSON.stringify('previa')); if (c) put('mgal.c', JSON.stringify(c));
+  put('mgal.pin', JSON.stringify('previa')); put('mgal.snap', JSON.stringify(dados));
+  window.__PREVIA = dados;
+  var f0 = window.fetch;
+  window.fetch = function (u, o) {
+    var url = String(u && u.url || u || '');
+    if (url.indexOf('/functions/v1/aluno') >= 0) {
+      var r = /acao=aluno/.test(url) ? { ok: true, dados: dados } : /acao=marca/.test(url) ? { ok: true, nome: dados.marca || '' } : { ok: true, previa: true };
+      return Promise.resolve(new Response(JSON.stringify(r), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    }
+    return f0.apply(this, arguments);
+  };
+  try { if (navigator.serviceWorker) navigator.serviceWorker.register = function () { return Promise.reject(new Error('previa')); }; } catch (e) {}
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f3ef">
@@ -576,7 +602,7 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="imersivo.css?v=5">
-<link rel="stylesheet" href="casca-aluno.css?v=3">
+<link rel="stylesheet" href="casca-aluno.css?v=4">
 <script src="glass.js?v=8"></script>
 <script src="cartao.js?v=4"></script>
 <script src="postura/familias.js?v=1"></script>
@@ -2930,7 +2956,7 @@ else if (PIN && SNAP) { montar(); atualizarSnap(); enviarFila(); }
 else if (PIN) { buscar(PIN).then(r => { if (r.ok) { SNAP = r.dados; LS.set('snap', SNAP); aplicarTecs(); montar(); enviarFila(); } else if (r.erro === 'link') telaInativa(); else telaPin(); }).catch(() => telaPin('Sem internet. Conecte e tente de novo.')); }
 else telaPin();
 </script>
-<script src="casca-aluno.js?v=2"></script>
+<script src="casca-aluno.js?v=3"></script>
 <script src="imersivo.js?v=15"></script>
 </body>
 </html>
