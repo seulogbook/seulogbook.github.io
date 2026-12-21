@@ -18,7 +18,6 @@ html.im .head h1,html.im .hj-h1,html.im .tela h1{font-weight:500!important;lette
 html.im .head h1 span,html.im .hj-h1 span{font-weight:300!important;color:var(--ink-2)}
 html.im .hj-h1{font-size:clamp(30px,5.2vw,52px)}
 html.im h2,html.im .sub-t{letter-spacing:-.025em}
-html.im .foco{font-family:var(--im-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--im-luz)}
 html.im .kpi .kv{font-weight:300;letter-spacing:-.04em}
 html.im .kpi .kl,html.im .tab-ct{font-variant-numeric:tabular-nums}
 
@@ -33,7 +32,7 @@ html.im .tab-ct{background:var(--im-luz);color:#06070a}
 
 /* acessibilidade */
 html.im :focus-visible{outline:2px solid var(--im-luz);outline-offset:2px;border-radius:10px}
-html.im .btn,html.im button.tab,html.im .pill-btn,html.im .li,html.im .td-c,html.im .td-m{min-height:44px}
+html.im .btn,html.im button.tab,html.im .pill-btn,html.im .li,html.im .td-m{min-height:44px}
 html.im .btn-sm{min-height:40px}
 html.im input[type=checkbox],html.im input[type=radio]{min-width:22px;min-height:22px}
 html.im .note,html.im .ks,html.im .kl{color:var(--ink-2)}

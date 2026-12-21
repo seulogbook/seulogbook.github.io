@@ -53,23 +53,44 @@
   var reduz = matchMedia('(prefers-reduced-motion: reduce)');
   var parado = function () { return reduz.matches || H.classList.contains('gl-rm') || H.classList.contains('gl-leve'); };
 
+  var PAIS = {
+    montanhas: ['#a9c4ff', ['#0a0e16', '#121a26', '#16202e', '#0a0d13'], '190,205,235'],
+    'por-do-sol': ['#ffb08a', ['#140a0a', '#201010', '#2a1512', '#120909'], '240,190,170'],
+    noite: ['#a3b3ff', ['#06080e', '#0c1019', '#121826', '#07090f'], '170,185,230'],
+    neve: ['#cfe5ff', ['#0d1118', '#161c26', '#1d2430', '#0d1016'], '210,222,240'],
+    praia: ['#7fe6dc', ['#061316', '#0b1d22', '#10282e', '#061114'], '170,225,225'],
+    oceano: ['#74c8ff', ['#061020', '#0a1a30', '#0f2440', '#061020'], '160,200,240'],
+    aurora: ['#82f0b8', ['#04100c', '#0a1a16', '#0f2420', '#05100d'], '160,230,200'],
+    floresta: ['#a9dca0', ['#0a0f0c', '#121a15', '#18221c', '#0a0e0b'], '190,215,190'],
+    deserto: ['#f4c47e', ['#140f08', '#21180d', '#2b1f12', '#120d07'], '240,210,170'],
+    cidade: ['#c8a8ff', ['#0a0812', '#140f20', '#1b1530', '#09070f'], '200,185,240']
+  };
   function tema() {
-    var k = 'indigo';
+    var k = 'indigo', cena = '';
     Object.keys(CORES).forEach(function (c) { if (H.classList.contains('ck-' + c)) k = c; });
-    if (k === 'branco' && H.classList.contains('gl-luz')) k = 'indigo';
-    var C = CORES[k];
-    rgb = [1, 3, 5].map(function (i) { return parseInt(C[0].slice(i, i + 2), 16); }).join(',');
-    base = C[1]; bgc = C[2];
+    Object.keys(PAIS).forEach(function (c) { if (H.classList.contains('cn-' + c)) cena = c; });
+    var luzC, bgC, baseC, foto = !!cena;
+    /* cor automática (branco) numa paisagem: usa a cor da paisagem, como no protótipo */
+    if (foto && k === 'branco') { luzC = PAIS[cena][0]; bgC = PAIS[cena][1]; baseC = PAIS[cena][2]; }
+    else { if (k === 'branco' && !foto) k = 'indigo'; luzC = CORES[k][0]; bgC = CORES[k][2]; baseC = CORES[k][1]; }
+    rgb = [1, 3, 5].map(function (i) { return parseInt(luzC.slice(i, i + 2), 16); }).join(',');
+    base = baseC; bgc = bgC;
     proprioFundo = H.classList.contains('cn-luz');
     claro = H.classList.contains('gl-papel');
-    H.style.setProperty('--im-luz', C[0]);
-    H.style.setProperty('--im-luz-rgb', rgb);
+    var R = H.style;
+    R.setProperty('--im-luz', luzC);
+    R.setProperty('--im-luz-rgb', rgb);
+    if (!claro) {
+      R.setProperty('--sx-glass', 'color-mix(in srgb, ' + bgC[2] + ' ' + (foto ? 72 : 64) + '%, transparent)');
+      R.setProperty('--sx-card', 'color-mix(in srgb, ' + bgC[1] + ' ' + (foto ? 90 : 84) + '%, transparent)');
+      R.setProperty('--sx-sheet', 'color-mix(in srgb, ' + bgC[1] + ' 96%, #000)');
+    } else { ['--sx-glass', '--sx-card', '--sx-sheet'].forEach(function (v) { R.removeProperty(v); }); }
   }
   function montar() {
     var bg = D.getElementById('glbg');
     if (!bg || !H.classList.contains('gl')) { if (cv) { cv.remove(); cv = null; } return false; }
     if (!cv) { cv = D.createElement('canvas'); cv.id = 'imCena'; cv.setAttribute('aria-hidden', 'true'); g = cv.getContext('2d'); }
-    if (cv.parentNode !== bg) { var s = bg.querySelector('.glbg-s'); bg.insertBefore(cv, s || null); }
+    if (cv.parentNode !== bg || cv.nextSibling) bg.appendChild(cv);
     return true;
   }
   function tamanho() {
