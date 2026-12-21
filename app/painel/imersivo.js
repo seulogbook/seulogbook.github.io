@@ -89,7 +89,7 @@
   /* área da cena: o alto da tela, ao lado do título (no celular, um pouco abaixo dele) */
   function area() {
     var larga = innerWidth >= 900, R = Math.min(W * (larga ? 0.12 : 0.24), Hh * (larga ? 0.12 : 0.1));
-    return { cx: W * (larga ? 0.78 : 0.74), cy: Hh * (larga ? 0.15 : 0.13), R: R };
+    return { cx: W * (larga ? 0.79 : 0.74), cy: Hh * (larga ? 0.2 : 0.15), R: R };
   }
 
   function constel(t, al) {
