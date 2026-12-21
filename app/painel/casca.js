@@ -15,7 +15,11 @@
     biblioteca: '<path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 5l3.6-1 3 15.4-3.6 1z"/>',
     mais: '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>'
   };
-  var ABAS = [['hoje', 'Hoje'], ['alunos', 'Alunos'], ['financeiro', 'Financeiro'], ['biblioteca', 'Biblioteca'], ['mais', 'Mais']];
+  IC.admin = '<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/>';
+  var ABAS0 = [['hoje', 'Hoje'], ['alunos', 'Alunos'], ['financeiro', 'Financeiro'], ['biblioteca', 'Biblioteca'], ['mais', 'Mais']], ABAS = ABAS0;
+  /* administradores ganham a aba Admin na barra (abre a Administração) */
+  function abasAdmin(sim) { ABAS = sim ? ABAS0.slice(0, 4).concat([['admin', 'Admin']], ABAS0.slice(4)) : ABAS0; }
+  try { abasAdmin(localStorage.getItem('sl.admin') === '1'); } catch (e) {}
   var BIB = [['modelos', 'Padrões'], ['exercicios', 'Exercícios'], ['alimentos', 'Alimentos']];
   var ultimaBib = 'modelos';
   try { ultimaBib = localStorage.getItem('sl.bib') || 'modelos'; } catch (e) {}
@@ -61,8 +65,11 @@
     var k = b.dataset.sx;
     if (k === 'biblioteca') { var alvo = bibVisivel(ultimaBib) ? ultimaBib : (BIB.filter(function (x) { return bibVisivel(x[0]); })[0] || ['modelos'])[0]; return vaiPara(alvo); }
     if (k === 'mais') return vaiPara('backup');
+    if (k === 'admin') { if (window.SL_admin) return window.SL_admin(); location.href = '../admin/'; return; }
     vaiPara(k);
   });
+
+  if (window.SL && SL.sb) SL.sb.rpc('eh_admin').then(function (r) { if (!r || r.error) return; var sim = !!(r && r.data); try { localStorage.setItem('sl.admin', sim ? '1' : '0'); } catch (e) {} abasAdmin(sim); pintaAbas(); }).catch(function () {});
 
   /* ---------- remontar as telas ---------- */
   var view = D.getElementById('view');

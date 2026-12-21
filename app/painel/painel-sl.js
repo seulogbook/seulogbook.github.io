@@ -12,7 +12,7 @@
   window.SL_conta = async function () { try { if (typeof flush === 'function' && _dirty.size) await flush(); if (typeof sincronizar === 'function') await sincronizar(); } catch (e) {} location.href = '../'; };
   /* atalho para a Administração (só aparece para quem é administrador) */
   let SL_ADMIN = false; try { SL_ADMIN = localStorage.getItem('sl.admin') === '1'; } catch (e) {}
-  SL.sb.rpc('eh_admin').then(({ data }) => { SL_ADMIN = !!data; try { localStorage.setItem('sl.admin', data ? '1' : '0'); } catch (e) {} }).catch(() => {});
+  SL.sb.rpc('eh_admin').then(({ data, error }) => { if (error) return; SL_ADMIN = !!data; try { localStorage.setItem('sl.admin', data ? '1' : '0'); } catch (e) {} }).catch(() => {});
   window.SL_admin = async function () { try { if (typeof flush === 'function' && _dirty.size) await flush(); } catch (e) {} location.href = '../admin/'; };
   const quando = t => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'ainda não';
   blocoSync = function () {
