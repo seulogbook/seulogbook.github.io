@@ -118,7 +118,7 @@
       if (hb) topo = hb.getBoundingClientRect().bottom + 8;
       if (sn) { var r = sn.getBoundingClientRect(); base = Math.max(topo + 120, r.top - 6); }
     } catch (e) {}
-    var alto = Math.min(base - topo, innerHeight * 0.42) * dpr, esc = Math.max(0.9 * dpr, alto / 180), fy = base * dpr - 8 * esc, cx = A.cx;
+    var alto = Math.max(base - topo, innerHeight * 0.4) * dpr, esc = Math.max(0.9 * dpr, alto / 180), fy = topo * dpr + alto + 6 * esc, cx = A.cx;
     halo(cx, fy - 90 * esc, 120 * esc, 0.3 * al);
     var ang = Math.sin(t * 0.3) * 0.75 + 0.3, ca = Math.cos(ang), sa = Math.sin(ang), scanY = ((t * 30) % 176) - 86;
     g.globalCompositeOperation = luz(); g.fillStyle = 'rgb(' + base + ')';
