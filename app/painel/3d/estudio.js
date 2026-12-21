@@ -2,8 +2,14 @@
    Desenha cada quadro (3D + instruções) num canvas 1080×1920. O 3D vem de viewer-pro.js (window.__studio).
    Estrutura do vídeo: abertura → posicionamento passo a passo → execução por fases → erros → pontos-chave. */
 const W = 1080, H = 1920, PY = 1318, OFF = 205, DK = 1.2, FPS = window.__FPS || 30, MB = window.__MB || 1;
-const COR = { ink: '#0b0c0e', lime: '#c8ff3d', limeInk: '#4f6b00', paper: '#f2f3ef', w: '#fff', d1: 'rgba(255,255,255,.72)', d2: 'rgba(255,255,255,.46)', linha: 'rgba(255,255,255,.14)', erro: '#ff6b57' };
-const SG = '"Space Grotesk", sans-serif', IN = 'Inter, sans-serif';
+/* marca=sl: estética Seu Logbook (azul e furta-cor do LB, vidro, Inter Tight). Sem o parâmetro, fica a AnabTech como antes. */
+const SL = /[?&]marca=sl\b/.test(location.search);
+const COR = SL ? { ink: '#05071a', lime: '#8fa6ff', limeInk: '#1d2a8a', paper: '#f2f4f8', w: '#fff', d1: 'rgba(236,240,255,.78)', d2: 'rgba(214,222,255,.5)', linha: 'rgba(190,205,255,.16)', erro: '#ff7a6b', rgb: '143,166,255', fundo: '4,6,16', vidro: 'rgba(10,13,34,.62)' }
+  : { ink: '#0b0c0e', lime: '#c8ff3d', limeInk: '#4f6b00', paper: '#f2f3ef', w: '#fff', d1: 'rgba(255,255,255,.72)', d2: 'rgba(255,255,255,.46)', linha: 'rgba(255,255,255,.14)', erro: '#ff6b57', rgb: '200,255,61', fundo: '11,12,14', vidro: '#0b0c0e' };
+const SG = SL ? '"Inter Tight", sans-serif' : '"Space Grotesk", sans-serif', IN = SL ? '"Inter Tight", sans-serif' : 'Inter, sans-serif';
+const LBIMG = SL ? Object.assign(new Image(), { src: 'lb-128.png' }) : null;
+/* furta-cor do LB (mesmas paradas do site) */
+function furta(g, x0, x1) { const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#dfe5ff'); gr.addColorStop(.4, '#a9b8ff'); gr.addColorStop(.7, '#d7c6ff'); gr.addColorStop(1, '#9ff0ff'); return gr; }
 const UM = { cabeca: 1, olhos: 1, escapulas: 1 };
 const ANC = { cabeca: ['Head', 'HeadTop_End'], olhos: ['Head', 'HeadTop_End'], pescoco: ['Neck'], escapulas: ['LeftShoulder', 'RightShoulder'], apoios: ['HeadTop_End', 'Spine2', 'Hips', 'LeftFoot', 'RightFoot'], peito: ['Spine2'], tronco: ['Spine1'], abdomen: ['Spine'], lombar: ['Spine'], quadril: ['Hips'], gluteos: ['Hips'],
   maos: ['LeftHand', 'RightHand'], punhos: ['LeftHand', 'RightHand'], cotovelos: ['LeftForeArm', 'RightForeArm'], ombros: ['LeftArm', 'RightArm'], joelhos: ['LeftLeg', 'RightLeg'], pes: ['LeftFoot', 'RightFoot'], tornozelos: ['LeftFoot', 'RightFoot'] };
@@ -115,17 +121,20 @@ function criarQuadro(api, K, cv, tema) {
     /* grade técnica discreta */
     if (!noite && !window.__soCamada) { g.save(); g.strokeStyle = claro ? 'rgba(11,12,14,.045)' : 'rgba(255,255,255,.05)'; g.lineWidth = 2; for (let x = 60; x < W; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, PY); g.stroke(); } for (let y = 80; y < PY; y += 120) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.restore(); }
     if (!window.__soCamada) g.drawImage(IMG, 0, 0, W, H);
-    { const v = g.createLinearGradient(0, 0, 0, 300); v.addColorStop(0, claro ? 'rgba(244,246,245,.97)' : 'rgba(11,12,14,.95)'); v.addColorStop(.62, claro ? 'rgba(244,246,245,.8)' : 'rgba(11,12,14,.7)'); v.addColorStop(1, claro ? 'rgba(244,246,245,0)' : 'rgba(11,12,14,0)'); g.fillStyle = v; g.fillRect(0, 0, W, 300); }
+    { const v = g.createLinearGradient(0, 0, 0, 300); v.addColorStop(0, claro ? 'rgba(244,246,245,.97)' : 'rgba(' + COR.fundo + ',.95)'); v.addColorStop(.62, claro ? 'rgba(244,246,245,.8)' : 'rgba(' + COR.fundo + ',.7)'); v.addColorStop(1, claro ? 'rgba(244,246,245,0)' : 'rgba(11,12,14,0)'); g.fillStyle = v; g.fillRect(0, 0, W, 300); }
     const tinta = claro ? COR.ink : '#fff', tinta2 = claro ? 'rgba(11,12,14,.6)' : 'rgba(255,255,255,.62)';
     /* ----- topo: marca + capítulos ----- */
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-    g.fillStyle = COR.lime; rr(g, 56, 64, 68, 68, 18); g.fill(); simbolo(g, 56 + 9, 64 + 9, 50, COR.ink);
-    g.font = `700 40px ${SG}`; g.fillStyle = tinta; g.fillText('anab', 142, 112); const wa = g.measureText('anab').width; g.font = `300 40px ${SG}`; g.fillStyle = tinta; g.fillText('tech', 142 + wa, 112);
+    if (SL) { if (LBIMG.complete && LBIMG.naturalWidth) { g.save(); rr(g, 56, 62, 72, 72, 20); g.clip(); g.drawImage(LBIMG, 56, 62, 72, 72); g.restore(); g.strokeStyle = 'rgba(200,212,255,.28)'; g.lineWidth = 2; rr(g, 56, 62, 72, 72, 20); g.stroke(); }
+      g.font = `700 40px ${SG}`; g.fillStyle = '#fff'; g.fillText('Seu', 148, 112); const ws = g.measureText('Seu').width; g.font = `400 40px ${SG}`; g.fillStyle = 'rgba(214,222,255,.62)'; g.fillText('Logbook', 148 + ws, 112);
+      g.font = `500 22px "JetBrains Mono", monospace`; g.fillStyle = 'rgba(214,222,255,.5)'; g.textAlign = 'right'; g.fillText('EXECUÇÃO', W - 56, 108); g.textAlign = 'left'; }
+    else { g.fillStyle = COR.lime; rr(g, 56, 64, 68, 68, 18); g.fill(); simbolo(g, 56 + 9, 64 + 9, 50, COR.ink);
+    g.font = `700 40px ${SG}`; g.fillStyle = tinta; g.fillText('anab', 142, 112); const wa = g.measureText('anab').width; g.font = `300 40px ${SG}`; g.fillStyle = tinta; g.fillText('tech', 142 + wa, 112); }
     const CAP = ['Posição', 'Execução', 'Atenção'], capDe = s => s.tipo === 'setup' ? 0 : s.tipo === 'exec' ? 1 : s.tipo === 'intro' ? -1 : 2, cap = capDe(seg);
     const aCap = seg.tipo === 'intro' ? clamp((tt - 1.5) / .6) : 1;
     if (aCap > 0) { g.save(); g.globalAlpha = aCap; const x0 = 56, x1 = W - 56, gap = 14, cw = (x1 - x0 - gap * 2) / 3;
       CAP.forEach((c, i) => { const x = x0 + i * (cw + gap), tr = R.S.filter(s => capDe(s) === i); let pr = 0; if (tr.length) { const a = tr[0].t0, b = tr[tr.length - 1].t1; pr = clamp((t - a) / (b - a)); }
-        g.fillStyle = claro ? 'rgba(11,12,14,.12)' : 'rgba(255,255,255,.16)'; rr(g, x, 168, cw, 8, 4); g.fill(); if (pr > 0) { g.fillStyle = claro ? COR.ink : COR.lime; rr(g, x, 168, Math.max(8, cw * pr), 8, 4); g.fill(); }
+        g.fillStyle = claro ? 'rgba(11,12,14,.12)' : 'rgba(255,255,255,.16)'; rr(g, x, 168, cw, 8, 4); g.fill(); if (pr > 0) { g.fillStyle = claro ? COR.ink : SL ? furta(g, x, x + cw) : COR.lime; rr(g, x, 168, Math.max(8, cw * pr), 8, 4); g.fill(); }
         g.font = `${i === cap ? 700 : 500} 28px ${IN}`; g.fillStyle = i === cap ? tinta : tinta2; g.fillText(c, x, 214); });
       g.restore(); }
     /* ----- marcadores 3D do passo de posicionamento ----- */
@@ -139,7 +148,7 @@ function criarQuadro(api, K, cv, tema) {
     if (seg.tipo === 'exec') {
       let TLB = null;
       if (TRILHA && TRILHA.length > 2) { const a = clamp(tt / .8) * clamp((seg.d - tt) / .4), Pp = TRILHA.map(w => api.proj(w)); g.save(); g.globalAlpha = a; g.lineCap = 'round'; g.lineJoin = 'round';
-        g.strokeStyle = 'rgba(11,12,14,.85)'; g.lineWidth = 9; g.beginPath(); Pp.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.strokeStyle = COR.lime; g.lineWidth = 5; if (noite) { g.shadowColor = 'rgba(200,255,61,.9)'; g.shadowBlur = 26; g.stroke(); g.shadowBlur = 10; } g.stroke(); g.shadowColor = 'transparent'; g.shadowBlur = 0;
+        g.strokeStyle = 'rgba(11,12,14,.85)'; g.lineWidth = 9; g.beginPath(); Pp.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.strokeStyle = COR.lime; g.lineWidth = 5; if (noite) { g.shadowColor = 'rgba(' + COR.rgb + ',.9)'; g.shadowBlur = 26; g.stroke(); g.shadowBlur = 10; } g.stroke(); g.shadowColor = 'transparent'; g.shadowBlur = 0;
         const At = ancora(api, K.trilha); if (At) { const [x, y] = api.proj(At.m); g.fillStyle = COR.ink; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); g.fillStyle = COR.lime; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
         if (K.trilhaNome) { const [x0, y0] = Pp[0]; g.font = `700 25px ${IN}`; const tw = g.measureText(K.trilhaNome).width + 34; g.fillStyle = COR.ink; const alto = y0 - 74 < 236, lx = clamp(alto ? x0 + 30 : x0 - tw / 2, 40, W - tw - 110), ly = alto ? Math.max(236, y0 - 23) : y0 - 74; /* não invade o cabeçalho */ TLB = { x: lx + tw / 2, y: ly + 23, bw: tw, bh: 46 }; rr(g, lx, ly, tw, 46, 23); g.fill(); g.fillStyle = COR.lime; g.fillText(K.trilhaNome, lx + 17, ly + 31); }
         g.restore(); }
@@ -174,7 +183,8 @@ function criarQuadro(api, K, cv, tema) {
       g.restore(); }
     /* ----- painel de instruções ----- */
     const sub = seg.tipo === 'intro' ? eout(clamp((tt - .25) / .7)) : 1, py = PY + (1 - sub) * 120;
-    g.save(); g.globalAlpha = sub; g.shadowColor = 'rgba(11,12,14,.3)'; g.shadowBlur = 50; g.shadowOffsetY = -10; g.fillStyle = COR.ink; rr(g, 0, py, W, H - py + 60, [48, 48, 0, 0]); g.fill(); g.shadowColor = 'transparent';
+    g.save(); g.globalAlpha = sub; g.shadowColor = 'rgba(11,12,14,.3)'; g.shadowBlur = 50; g.shadowOffsetY = -10; g.fillStyle = COR.vidro; rr(g, 0, py, W, H - py + 60, [48, 48, 0, 0]); g.fill(); g.shadowColor = 'transparent';
+    if (SL) { /* vidro: brilho no alto e fio furta-cor na borda */ const hl = g.createLinearGradient(0, py, 0, py + 220); hl.addColorStop(0, 'rgba(255,255,255,.10)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hl; rr(g, 0, py, W, 220, [48, 48, 0, 0]); g.fill(); g.strokeStyle = furta(g, 0, W); g.globalAlpha = sub * .55; g.lineWidth = 2; g.beginPath(); g.moveTo(48, py + 1); g.lineTo(W - 48, py + 1); g.stroke(); g.globalAlpha = sub; }
     /* textura: grade no canto do painel */
     g.save(); rr(g, 0, py, W, H - py, [48, 48, 0, 0]); g.clip(); const gm = g.createLinearGradient(W * .45, py, W, H); gm.addColorStop(0, 'rgba(255,255,255,0)'); gm.addColorStop(1, 'rgba(255,255,255,.075)'); g.strokeStyle = gm; g.lineWidth = 2; for (let x = 40; x < W; x += 52) { g.beginPath(); g.moveTo(x, py); g.lineTo(x, H); g.stroke(); } for (let y = py + 20; y < H; y += 52) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.restore();
     const X = 64, LW = W - 2 * X; const ent = clamp(tt / .45), sai = seg.tipo === 'exec' ? 1 : clamp((seg.d - tt) / .25), op = seg.tipo === 'intro' ? 1 : Math.min(eout(ent), sai), dy = (1 - eout(ent)) * 26;
@@ -192,7 +202,7 @@ function criarQuadro(api, K, cv, tema) {
       if (p.pq) { y += 18; g.strokeStyle = COR.linha; g.lineWidth = 2; g.beginPath(); g.moveTo(X, y - 30); g.lineTo(W - X, y - 30); g.stroke(); g.fillStyle = COR.lime; g.font = `700 30px ${IN}`; g.fillText('Por quê', X, y + 14); f.Lp.forEach((l, i) => { g.fillStyle = 'rgba(255,255,255,.62)'; g.font = f.fP; g.fillText(l, X + 150, y + 14 + i * f.lp); }); }
       g.translate(0, -dy); g.globalAlpha = sub;
       /* progresso dos passos */
-      const bw = 44, gp = 10, x0 = W - X - N * bw - (N - 1) * gp; for (let i = 0; i < N; i++) { g.fillStyle = i < seg.i ? 'rgba(200,255,61,.55)' : i === seg.i ? COR.lime : 'rgba(255,255,255,.18)'; rr(g, x0 + i * (bw + gp), H - 66, bw, 8, 4); g.fill(); }
+      const bw = 44, gp = 10, x0 = W - X - N * bw - (N - 1) * gp; for (let i = 0; i < N; i++) { g.fillStyle = i < seg.i ? 'rgba(' + COR.rgb + ',.55)' : i === seg.i ? COR.lime : 'rgba(255,255,255,.18)'; rr(g, x0 + i * (bw + gp), H - 66, bw, 8, 4); g.fill(); }
     } else if (seg.tipo === 'exec') { const FT = faseTexto(api, M), pt = FT.ph, ph = pt, P = n.phases;
       /* abas das fases: a atual com nome, as outras só com o número */
       let x = X; P.forEach((f, i) => { const at = i === ph, tx = at ? `${i + 1} · ${f.n}` : String(i + 1); g.font = `${at ? 700 : 600} 28px ${IN}`; const w = at ? g.measureText(tx).width + 40 : 56; g.fillStyle = at ? COR.lime : 'rgba(255,255,255,.1)'; rr(g, x, py + 46, w, 56, 28); g.fill(); g.fillStyle = at ? COR.ink : COR.d1; g.textAlign = 'center'; g.fillText(tx, x + w / 2, py + 84); g.textAlign = 'left'; x += w + 10; });

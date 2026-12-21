@@ -66,6 +66,19 @@ form{display:grid;gap:12px;margin-top:14px}
 .msg{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;display:none;margin-top:12px}
 .msg.on{display:block}.msg.erro{background:rgba(255,120,140,.12);box-shadow:inset 0 0 0 1px rgba(255,143,156,.5);color:#ffd2d8}.msg.ok{background:rgba(110,220,170,.1);box-shadow:inset 0 0 0 1px rgba(127,227,176,.45);color:#d4f7e5}
 .carregando{color:var(--mut);font-size:14.5px;padding:14px 0}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);margin-top:14px;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;height:38px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:#05060a;font-weight:600}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.big>div{border-radius:20px;padding:14px 14px 12px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge)}
+.big b{display:block;font-size:30px;font-weight:300;letter-spacing:-.04em;line-height:1.1;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.graf{display:block;width:100%;height:auto;margin:14px 0 4px}.graf text{font:11px 'JetBrains Mono',monospace;fill:rgba(242,244,248,.6)}.graf .v{fill:#fff;font-size:10.5px}
+.nk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.nk>div{border-radius:16px;padding:11px 12px 9px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge)}
+.nk b{display:block;font-size:22px;font-weight:600;letter-spacing:-.03em;line-height:1.15}.nk span{font-size:12px;color:var(--mut)}
+.nk .ok{color:var(--ok)}.nk .in{color:var(--erro)}.nk .co{color:var(--am)}.nk .te{color:var(--luz)}
+.h3{margin:20px 0 0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.barras{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.barras li{display:grid;grid-template-columns:150px 1fr 34px;align-items:center;gap:10px;font-size:13.5px}.barras i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#dfe5ff,#a9b8ff 40%,#d7c6ff 70%,#9ff0ff)}.barras s{text-decoration:none;text-align:right;font-weight:600}
+@media (max-width:520px){.nk{grid-template-columns:repeat(2,1fr)}.big b{font-size:24px}.barras li{grid-template-columns:110px 1fr 30px}}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--luz);outline-offset:2px}
 h1:focus,h2:focus{outline:none}
@@ -94,13 +107,47 @@ h1:focus,h2:focus{outline:none}
   <h1 id="tAdm" tabindex="-1">Painel do <b>Seu Logbook.</b></h1>
   <p class="sub">Contas dos profissionais, convites de uso grátis e quem administra. Os dados dos alunos de cada consultoria não aparecem aqui.</p>
   <div class="abas" role="tablist" aria-label="Seções">
-   <button role="tab" id="aCli" aria-selected="true" aria-controls="pCli">Clientes</button>
+   <button role="tab" id="aNum" aria-selected="true" aria-controls="pNum">Números</button>
+   <button role="tab" id="aCli" aria-selected="false" aria-controls="pCli" tabindex="-1">Clientes</button>
    <button role="tab" id="aCon" aria-selected="false" aria-controls="pCon" tabindex="-1">Convites</button>
    <button role="tab" id="aAdm" aria-selected="false" aria-controls="pAdm" tabindex="-1">Admins</button>
   </div>
  </section>
 
- <section class="cartao" id="pCli" role="tabpanel" aria-labelledby="aCli">
+
+ <section class="cartao" id="pNum" role="tabpanel" aria-labelledby="aNum">
+  <div class="row"><h2>Números do período</h2><span class="mono" id="nPer"></span></div>
+  <div class="seg" role="group" aria-label="Período">
+   <button type="button" data-p="mes" aria-pressed="true">Este mês</button><button type="button" data-p="3" aria-pressed="false">3 meses</button><button type="button" data-p="6" aria-pressed="false">6 meses</button><button type="button" data-p="12" aria-pressed="false">12 meses</button><button type="button" data-p="ano" aria-pressed="false">Este ano</button>
+  </div>
+  <div class="carregando" id="nCarregando">Carregando…</div>
+  <div id="nCorpo" hidden>
+   <div class="big"><div><span class="mono">Recebido</span><b id="nRec">–</b><span class="dica" id="nLiq"></span></div><div><span class="mono">Recorrente por mês</span><b id="nMrr">–</b><span class="dica">soma dos planos pagos hoje</span></div></div>
+   <svg class="graf" id="nGraf" viewBox="0 0 600 180" role="img" aria-label="Recebido por mês"></svg>
+   <div class="nk">
+    <div><b id="nNovos">–</b><span>Contas novas</span></div>
+    <div><b id="nConv" class="ok">–</b><span>Primeiro pagamento</span></div>
+    <div><b id="nSai" class="in">–</b><span>Cancelaram</span></div>
+    <div><b id="nNao">–</b><span>Teste acabou sem pagar</span></div>
+    <div><b id="nPag">–</b><span>Pagamentos</span></div>
+    <div><b id="nTicket">–</b><span>Média por pagamento</span></div>
+   </div>
+   <h3 class="h3">Hoje</h3>
+   <div class="nk">
+    <div><b id="hAt" class="ok">–</b><span>Pagando</span></div>
+    <div><b id="hAtr" class="co">–</b><span>Em atraso</span></div>
+    <div><b id="hTe" class="te">–</b><span>Em teste</span></div>
+    <div><b id="hCo" class="co">–</b><span>Cortesia</span></div>
+    <div><b id="hCa" class="in">–</b><span>Saíram (total)</span></div>
+    <div><b id="hChurn">–</b><span>Saída no período</span></div>
+   </div>
+   <h3 class="h3">Planos pagos hoje</h3>
+   <ul class="barras" id="nPlanos"></ul>
+   <p class="dica">Recebido conta cada cobrança paga no Asaas uma vez, pela data do pagamento. Cortesias e testes não entram no recebido.</p>
+  </div>
+  <div class="msg" id="mNum" role="alert"></div>
+ </section>
+ <section class="cartao" id="pCli" role="tabpanel" aria-labelledby="aCli" hidden>
   <h2>Clientes</h2>
   <div class="kpis" role="group" aria-label="Filtrar clientes">
    <button class="kpi" data-f="todos" aria-pressed="true"><b id="kTodos">–</b><span>Todos</span></button>
@@ -250,10 +297,41 @@ $('fAdm').onsubmit = async e => {
   $('admEmail').value = ''; msg('mAdm', `${email} agora é administrador.`, 'ok'); carregarAdmins(); carregarClientes();
 };
 
+
+/* números do período */
+const brl = v => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+let perNum = 'mes';
+function intervalo(p) { const h = hoje(), ate = iso(h); let de;
+  if (p === 'mes') de = new Date(h.getFullYear(), h.getMonth(), 1, 12); else if (p === 'ano') de = new Date(h.getFullYear(), 0, 1, 12); else de = new Date(h.getFullYear(), h.getMonth() - (+p - 1), 1, 12);
+  return [iso(de), ate]; }
+function grafico(M) {
+  const W = 600, H = 180, pb = 24, top = 22, n = M.length, max = Math.max(1, ...M.map(m => +m.recebido)), gap = W / n, bw = Math.min(46, gap * .6);
+  const y = v => top + (H - pb - top) * (1 - v / max);
+  $('nGraf').innerHTML = `<defs><linearGradient id="gF" x1="0" x2="1"><stop offset="0" stop-color="#dfe5ff"/><stop offset=".45" stop-color="#a9b8ff"/><stop offset=".75" stop-color="#d7c6ff"/><stop offset="1" stop-color="#9ff0ff"/></linearGradient></defs>
+    <line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="rgba(255,255,255,.14)"/>` + M.map((m, i) => { const cx = gap * i + gap / 2, v = +m.recebido, [a, mm] = m.mes.split('-');
+      return `<rect x="${cx - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(1, H - pb - y(v))}" rx="7" fill="url(#gF)" opacity="${v ? 1 : .25}"><title>${MES[+mm - 1]}/${a}: ${brl(v)}</title></rect>
+      ${v && n <= 12 ? `<text class="v" x="${cx}" y="${y(v) - 6}" text-anchor="middle">${v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + 'k' : Math.round(v)}</text>` : ''}
+      <text x="${cx}" y="${H - 6}" text-anchor="middle">${MES[+mm - 1]}${mm === '01' ? ' ' + a.slice(2) : ''}</text>`; }).join(''); }
+async function carregarNumeros() {
+  const [de, ate] = intervalo(perNum); $('nPer').textContent = `${dataBR(de)} a ${dataBR(ate)}`; $('nCarregando').hidden = false; limpa('mNum');
+  const { data: r, error } = await sb.rpc('admin_metricas', { p_de: de, p_ate: ate });
+  $('nCarregando').hidden = true; if (error) { msg('mNum', erroTxt(error)); return; }
+  $('nCorpo').hidden = false; const A = r.agora || {};
+  $('nRec').textContent = brl(r.recebido); $('nLiq').textContent = `${brl(r.liquido)} líquido, já sem a taxa do Asaas`; $('nMrr').textContent = brl(A.mensal_recorrente);
+  $('nNovos').textContent = r.novos; $('nConv').textContent = r.convertidos; $('nSai').textContent = r.saidas; $('nNao').textContent = r.nao_converteram;
+  $('nPag').textContent = r.pagamentos; $('nTicket').textContent = r.pagamentos ? brl(r.recebido / r.pagamentos) : '—';
+  $('hAt').textContent = A.ativas; $('hAtr').textContent = A.atrasadas; $('hTe').textContent = A.teste; $('hCo').textContent = A.cortesia; $('hCa').textContent = A.canceladas;
+  const base = (A.ativas || 0) + (A.atrasadas || 0) + (r.saidas || 0); $('hChurn').textContent = base ? Math.round(r.saidas / base * 100) + '%' : '0%';
+  grafico(r.por_mes || []);
+  const P = Object.entries(r.por_plano || {}).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...P.map(x => x[1]));
+  $('nPlanos').innerHTML = P.length ? P.map(([k, n]) => `<li><span>${esc(PLANOS[k] || k)}</span><i style="width:${Math.max(6, n / mx * 100)}%"></i><s>${n}</s></li>`).join('') : '<li class="dica">Nenhum plano pago ainda.</li>'; }
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { perNum = b.dataset.p; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); carregarNumeros(); });
 /* abas */
-const ABAS = [['aCli', 'pCli'], ['aCon', 'pCon'], ['aAdm', 'pAdm']];
+const ABAS = [['aNum', 'pNum'], ['aCli', 'pCli'], ['aCon', 'pCon'], ['aAdm', 'pAdm']];
 const carregado = {};
 function abrir(id) { for (const [a, p] of ABAS) { const sel = a === id; $(a).setAttribute('aria-selected', sel); $(a).tabIndex = sel ? 0 : -1; $(p).hidden = !sel; }
+  if (id === 'aCli' && !carregado.cli) { carregado.cli = 1; carregarClientes(); }
   if (id === 'aCon' && !carregado.con) { carregado.con = 1; carregarConvites(); }
   if (id === 'aAdm' && !carregado.adm) { carregado.adm = 1; carregarAdmins(); } }
 ABAS.forEach(([a], i) => { $(a).onclick = () => abrir(a); $(a).onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = ABAS[(i + d + ABAS.length) % ABAS.length][0]; abrir(n); $(n).focus(); }; });
@@ -263,7 +341,7 @@ ABAS.forEach(([a], i) => { $(a).onclick = () => abrir(a); $(a).onkeydown = e => 
   if (!session) { location.replace('../?volta=admin'); return; }
   const { data: eh, error } = await sb.rpc('eh_admin');
   if (error || !eh) { $('vNega').hidden = false; if (error) $('negaTxt').textContent = 'Não deu para conferir o acesso agora. Atualize a página em instantes.'; return; }
-  $('vAdm').hidden = false; carregarClientes();
+  $('vAdm').hidden = false; carregarNumeros();
 })();
 }
 </script>

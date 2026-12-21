@@ -657,6 +657,21 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 
 /* 2.27: barra lateral do PC legível no Clássico */
 html:not(.gl)[data-layout="pc"] .side-vis b{color:#fff}html:not(.gl)[data-layout="pc"] .side-mark .mark b{color:#f4f4f1}
+.fp .fp-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--rule);margin:12px 0 14px;overflow-x:auto;scrollbar-width:none}.fp .fp-seg::-webkit-scrollbar{display:none}
+.fp .fp-seg button{flex:1 0 auto;border:0;background:transparent;color:var(--ink-2);font:600 12.5px/1 inherit;font-family:inherit;padding:9px 10px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.fp .fp-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.fp .fp-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}.fp .fp-v{font-size:32px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.fp .fp-d{font-size:13px;font-weight:700}.fp .fp-d i{font-style:normal;font-weight:500;color:var(--ink-3);margin-left:2px}
+.fp .fp-g{display:block;width:100%;height:auto;color:var(--acc,var(--ink));margin:6px 0 10px}.fp .fp-ax{stroke:var(--rule);stroke-width:1}.fp .fp-prev{fill:none;stroke:currentColor;stroke-opacity:.45;stroke-dasharray:3 3}
+.fp .fp-t{font-size:10px;fill:var(--ink-3);font-family:inherit}.fp .fp-t.on{fill:var(--ink);font-weight:700}
+.fp .fp-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding-top:12px;border-top:1px solid var(--rule)}.fp .fp-k b{display:block;font-size:16px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fp .fp-k span{display:block;font-size:11.5px;color:var(--ink-2)}
+.fp .fp-n{margin:12px 0 0}
+.et-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px}.et-dias button{height:40px;border-radius:12px;border:1px solid var(--rule);background:var(--card);color:var(--ink-2);font:600 13px/1 inherit;font-family:inherit;cursor:pointer}.et-dias button[aria-pressed=true]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.et-hr{border:1px solid var(--rule);border-radius:var(--r-card);padding:12px 12px 4px;margin:4px 0 12px}.et-av{margin:0 0 10px}.et-av b{display:block;font-size:14px}.et-mod{flex-wrap:wrap}.et-mod .opt{font-size:12.5px}
+.td-bell{vertical-align:-1px;opacity:.75}
+.mv-l{display:grid;gap:8px;margin-top:10px}.mv-i{display:flex;align-items:center;gap:10px}.mv-i img{width:44px;height:58px;object-fit:cover;border-radius:10px;background:var(--rule);flex:none}.mv-t{flex:1;min-width:0}.mv-t b{display:block;font-size:14px}.mv-t span{font-size:12px;color:var(--ink-2)}
+.mv-up{display:block;border:1.5px dashed var(--rule);border-radius:var(--r-card);padding:16px;text-align:center;cursor:pointer;margin-bottom:12px}.mv-up b{display:block;font-size:15px}.mv-up span{display:block;font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.mv-pv{display:block;width:100%;max-height:46vh;border-radius:var(--r-card);background:#000;margin-bottom:12px}
 </style>
 <link rel="stylesheet" href="glass.css?v=12" data-gl>
 <link rel="stylesheet" href="plus.css?v=2">
@@ -754,7 +769,13 @@ function vidPorNome(n, eq) {
   L = L.slice(0, 3);
   return L.length === 1 ? [{ v: L[0].v, t: 'Execução', n: L[0].n }] : L.map(v => { const r = v.n.slice(n.trim().length).trim(); return { v: v.v, t: r ? r[0].toUpperCase() + r.slice(1) : v.n, n: v.n }; });
 }
-const videosDe = e => { if (!e) return []; if (VIDS[e.id]) return VIDS[e.id]; if (e.tipo === 'ex') return Array.isArray(e.vid) ? e.vid : vidPorNome(e.n, e.eq); return []; };
+const vidURL = v => /^https?:\/\//.test(String(v)) ? String(v) : VID_ABS + v;   /* nossos vídeos: nome do arquivo; do treinador: endereço completo (sem .mp4) */
+const videosBase = e => { if (!e) return []; if (VIDS[e.id]) return VIDS[e.id]; if (e.tipo === 'ex') return Array.isArray(e.vid) ? e.vid : vidPorNome(e.n, e.eq); return []; };
+/* vídeos do próprio treinador (CFG.vidProprio[exId]): o marcado como principal vem primeiro; "só os meus" esconde os nossos */
+const meusVids = e => { try { return (e && typeof CFG !== 'undefined' && CFG && CFG.vidProprio && CFG.vidProprio[e.id]) || []; } catch (x) { return []; } };
+const videosDe = e => { const M = meusVids(e), B = videosBase(e); if (!M.length) return B;
+  const prin = M.filter(v => v.prin), out = [...prin, ...(e && CFG.vidSo && CFG.vidSo[e.id] ? [] : B), ...M.filter(v => !v.prin)];
+  return out.slice(0, 6).map(v => v.u ? { v: v.u, t: v.t || 'Execução', n: v.t || 'Execução', meu: 1 } : v); };
 const EXS = DATA.ex.map(e => ({ ...e, w: words([e.n, e.en, e.al || ''].concat(videosDe(e).map(v => v.n + ' ' + v.t)).join(' ')), nn: norm(e.n) }));
 
 /* ---------- armazenamento ---------- */
@@ -921,10 +942,10 @@ function exImgs(e, abs) {
 }
 function iniciais(t) { return words(t).filter(w => !FSTOP.has(w)).slice(0, 2).map(w => w[0].toUpperCase()).join(''); }
 function thumbHTML(e, name) {
-  const vs = videosDe(e); const im = vs.length ? VID_BASE + vs[0].v + '.jpg' : exImgs(e)[0];
+  const vs = videosDe(e); const im = vs.length ? vidURL(vs[0].v) + '.jpg' : exImgs(e)[0];
   return `<span class="thumb${vs.length ? ' tv' : ''}">${esc(iniciais(name || (e && e.n) || ''))}${im ? `<img src="${esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
 }
-function videoTag(v) { return `<video src="${esc(VID_BASE + v.v)}.mp4" poster="${esc(VID_BASE + v.v)}.jpg" controls muted loop playsinline preload="metadata"></video><button class="b3d" type="button" data-act="ver3d" data-v="${esc(v.v)}">Girar em 3D</button>`; }
+function videoTag(v) { return `<video src="${esc(vidURL(v.v))}.mp4" poster="${esc(vidURL(v.v))}.jpg" controls muted loop playsinline preload="metadata"></video><button class="b3d" type="button" data-act="ver3d" data-v="${esc(v.v)}">Girar em 3D</button>`; }
 const V3D_BASE = (location.protocol === 'https:' && /github\.io$/.test(location.hostname)) ? new URL('3d/', location.href).href : 'https://anabtech.github.io/app/3d/';
 {
   ACT.ver3d = el => { document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (x) {} }); const o = document.createElement('div'); o.className = 'ov3d'; o.innerHTML = `<iframe src="${esc(V3D_BASE)}?ex=${encodeURIComponent(el.dataset.v)}${document.documentElement.classList.contains('gl-vidro') ? '&tema=escuro' : ''}" title="Exercício em 3D" allow="fullscreen"></iframe><button class="ov3d-x" type="button" data-act="fechar3d">✕ Fechar 3D</button>`; document.body.appendChild(o); history.pushState({ v3d: 1 }, ''); };
@@ -1855,6 +1876,7 @@ function verExercicio(e, back) {
     ${(e.sm || []).length ? `<div class="r"><span>Auxiliares</span><b>${esc(e.sm.map(m => MUSC[m] || m).join(', '))}</b></div>` : ''}
     <div class="r"><span>Equipamento</span><b>${esc(EQ[e.eq] || e.eq || '–')}</b></div></div>
     ${(e.ins || []).length ? `<ol class="ins">${e.ins.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+    ${blocoMeusVids(e)}
     ${e.tipo === 'ex' ? `<div class="btns"><button class="btn btn-line" type="button" data-act="vincVid" data-id="${esc(e.id)}">${videosDe(e).length ? 'Trocar vídeo 3D' : 'Escolher vídeo 3D'}</button></div><button class="link del" type="button" data-act="delMeuEx" data-id="${esc(e.id)}" style="align-self:flex-start">Excluir dos meus exercícios</button>` : ''}` });
   go();
 }
@@ -1873,6 +1895,89 @@ function novoExercicio(nome, onDone) {
 }
 ACT.delMeuEx = el => { const id = el.dataset.id; swapSheet(() => confirmar({ title: 'Excluir este exercício?', text: 'Ele sai da sua lista. Os treinos que já usam continuam com o nome.', ok: 'Excluir', danger: true, onOk: async () => { BIB = BIB.filter(b => b.id !== id); await dbDel('biblioteca', id); render(); toast('Exercício excluído'); } })); };
 
+
+/* ================= vídeos do próprio treinador =================
+   O treinador grava a execução dele, de um aluno ou uma variação e põe no exercício. Os nossos continuam como base.
+   O vídeo é reduzido no próprio aparelho (720p, sem som) antes de subir, e fica no armazenamento da consultoria (bucket "midia"). */
+const URL_MIDIA = 'https://qhtewuqonbqzbuwbgxgz.supabase.co/storage/v1/object/public/midia/';
+function blocoMeusVids(e) {
+  if (!window.SL || !SL.sb) return '';
+  const M = meusVids(e), so = !!(CFG.vidSo && CFG.vidSo[e.id]), temBase = videosBase(e).length > 0;
+  return `<div class="block mv"><div class="row-sw"><div><h3 style="margin:0">Seus vídeos</h3><span class="note">Sua execução, a de um aluno ou uma variação. Aparecem aqui e no app do aluno${temBase ? ', junto com o vídeo 3D' : ''}.</span></div></div>
+    ${M.length ? `<div class="mv-l">${M.map(v => `<div class="mv-i"><img src="${esc(v.u)}.jpg" alt="" loading="lazy"><span class="mv-t"><b>${esc(v.t)}</b><span>${v.prin ? 'Aparece primeiro' : 'Opção extra'} · ${Math.round(v.d || 0)} s</span></span><button class="btn btn-line btn-sm" type="button" data-act="mvEditar" data-ex="${esc(e.id)}" data-id="${esc(v.id)}">Editar</button></div>`).join('')}</div>` : ''}
+    ${M.length && temBase ? `<div class="row-sw" style="margin-top:10px"><div><b style="font-size:14px">Mostrar só os seus</b><span class="note">Esconde o vídeo 3D deste exercício para os alunos.</span></div><label class="switch"><input type="checkbox" data-act="mvSo" data-ex="${esc(e.id)}" ${so ? 'checked' : ''} aria-label="Mostrar só os seus vídeos"><i></i></label></div>` : ''}
+    <div class="btns" style="margin-top:10px"><button class="btn ${M.length ? 'btn-line' : 'btn-ink'}" type="button" data-act="mvNovo" data-ex="${esc(e.id)}">${M.length ? 'Enviar outro vídeo' : 'Enviar um vídeo'}</button></div></div>`;
+}
+const carregarScript = src => new Promise((ok, falha) => { if (document.querySelector(`script[data-src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.dataset.src = src; s.onload = ok; s.onerror = falha; document.head.appendChild(s); });
+async function capaDoVideo(v, t, W, H) { v.currentTime = Math.min(t, Math.max(0, v.duration - .1)); await new Promise(r => v.onseeked = r); const c = document.createElement('canvas'); c.width = Math.round(W / 2) * 2; c.height = Math.round(H / 2) * 2; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return await new Promise(r => c.toBlob(r, 'image/jpeg', .82)); }
+/* reduz o vídeo para 720p a 30 qps, sem som; corta em 60 s. Sem WebCodecs (iPhone antigo), sobe o arquivo como veio se couber */
+async function prepararVideo(file, prog) {
+  const url = URL.createObjectURL(file), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+  await new Promise((ok, falha) => { v.onloadedmetadata = ok; v.onerror = () => falha(new Error('formato')); });
+  if (!isFinite(v.duration) || !v.videoWidth) throw new Error('formato');
+  const dur = Math.min(60, v.duration), k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)), W = Math.round(v.videoWidth * k / 2) * 2, H = Math.round(v.videoHeight * k / 2) * 2;
+  const capa = await capaDoVideo(v, dur * .35, W, H);
+  let cfg = null;
+  if ('VideoEncoder' in window) for (const codec of ['avc1.640028', 'avc1.4D0028', 'avc1.42E028']) { const c = { codec, width: W, height: H, bitrate: 2500000, framerate: 30, avc: { format: 'avc' } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) {} }
+  if (!cfg) { if (file.size > 48e6) throw new Error('grande'); URL.revokeObjectURL(url); return { mp4: file, capa, dur: v.duration, W: v.videoWidth, H: v.videoHeight }; }
+  await carregarScript('3d/mp4-muxer.js');
+  const mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: 30 }, fastStart: 'in-memory' });
+  let erro = null; const enc = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: e => { erro = e; } }); enc.configure(cfg);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), N = Math.max(1, Math.floor(dur * 30));
+  let n = 0;
+  if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+    /* tocando o vídeo (bem mais rápido que procurar quadro a quadro): um quadro a cada 1/30 s do tempo do vídeo. Se o aparelho não entregar quadros, cai no modo quadro a quadro */
+    v.style.cssText = 'position:fixed;right:10px;bottom:10px;width:54px;height:96px;object-fit:cover;border-radius:8px;z-index:9999;pointer-events:none'; document.body.appendChild(v);
+    v.currentTime = 0; await new Promise(r => { v.onseeked = r; setTimeout(r, 1500); }); let prox = 0;
+    await new Promise(ok => {
+      const fim = () => { v.pause(); ok(); };
+      setTimeout(() => { if (!n) fim(); }, 2500);
+      const cb = (_, md) => { if (erro) return fim(); const t = md.mediaTime;
+        if (t >= prox - 1e-3) { g.drawImage(v, 0, 0, W, H); const f = new VideoFrame(cv, { timestamp: Math.round(t * 1e6), duration: Math.round(1e6 / 30) }); enc.encode(f, { keyFrame: n % 60 === 0 }); f.close(); n++; prox = t + 1 / 30; if (n % 10 === 0) prog(Math.min(1, t / dur)); }
+        if (t >= dur - .02) return fim(); v.requestVideoFrameCallback(cb); };
+      v.requestVideoFrameCallback(cb); v.onended = fim; v.playbackRate = 1; v.play().catch(fim); });
+    v.remove(); if (erro) throw erro;
+  }
+  if (!n) for (let i = 0; i < N; i++) { if (erro) throw erro; v.currentTime = i / 30; await new Promise(r => v.onseeked = r); g.drawImage(v, 0, 0, W, H);
+    const f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / 30), duration: Math.round(1e6 / 30) }); enc.encode(f, { keyFrame: i % 60 === 0 }); f.close();
+    while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 5)); if (i % 10 === 0) prog(i / N); }
+  await enc.flush(); if (erro) throw erro; enc.close(); mux.finalize(); URL.revokeObjectURL(url);
+  return { mp4: new Blob([mux.target.buffer], { type: 'video/mp4' }), capa, dur, W, H };
+}
+ACT.mvNovo = el => mvSheet(el.dataset.ex, null);
+ACT.mvEditar = el => mvSheet(el.dataset.ex, el.dataset.id);
+ACT.mvSo = async el => { CFG.vidSo = CFG.vidSo || {}; if (el.checked) CFG.vidSo[el.dataset.ex] = 1; else delete CFG.vidSo[el.dataset.ex]; await saveCfg(); toast(el.checked ? 'Os alunos veem só os seus vídeos neste exercício' : 'O vídeo 3D volta a aparecer'); mvAvisarRepublicar(); };
+function mvAvisarRepublicar() { if (typeof republicarTodos === 'function') republicarTodos('Vídeos do exercício atualizados').catch(() => {}); }
+function mvSheet(exId, vid) {
+  const e = exById(exId); if (!e) return; CFG.vidProprio = CFG.vidProprio || {}; const L = CFG.vidProprio[exId] = CFG.vidProprio[exId] || [], v = vid ? L.find(x => x.id === vid) : null;
+  swapSheet(() => openSheet({ title: v ? 'Editar vídeo' : 'Enviar vídeo', body: `
+    ${v ? `<video class="mv-pv" src="${esc(v.u)}.mp4" poster="${esc(v.u)}.jpg" controls muted loop playsinline></video>` : `<label class="mv-up" id="mvUp"><input type="file" id="mvF" accept="video/*" hidden><b>Escolher vídeo</b><span>Da galeria ou gravar agora. Até 60 s; o app reduz para 720p e tira o som.</span></label><video class="mv-pv" id="mvPv" muted loop playsinline controls hidden></video>`}
+    <label class="campo">Nome que o aluno vê<input id="mvT" value="${esc(v ? v.t : L.length ? 'Variação' : 'Minha execução')}" maxlength="40" autocomplete="off" placeholder="ex: Minha execução, Pegada neutra"></label>
+    <div class="row-sw" style="margin:4px 0 6px"><div><b style="font-size:14px">Mostrar primeiro</b><span class="note">Vira o vídeo principal de ${esc(e.n)} para os alunos.</span></div><label class="switch"><input type="checkbox" id="mvP" ${!v ? (L.some(x => x.prin) ? '' : 'checked') : v.prin ? 'checked' : ''} aria-label="Mostrar primeiro"><i></i></label></div>
+    <p class="note" id="mvSt" aria-live="polite"></p>`,
+    foot: `${v ? '<button class="btn btn-line" type="button" id="mvDel" style="color:var(--down)">Excluir</button>' : '<button class="btn btn-line" type="button" data-act="closeSheet">Cancelar</button>'}<button class="btn btn-ink" type="button" id="mvOk"${v ? '' : ' disabled'}>${v ? 'Salvar' : 'Enviar'}</button>`,
+    onMount: () => {
+      let arq = null; const f = $('mvF');
+      if (f) f.onchange = () => { arq = f.files[0] || null; if (!arq) return; const pv = $('mvPv'); pv.src = URL.createObjectURL(arq); pv.hidden = false; pv.play().catch(() => {}); $('mvUp').querySelector('b').textContent = 'Trocar vídeo'; $('mvOk').disabled = false; $('mvSt').textContent = ''; };
+      $('mvOk').onclick = async () => {
+        const t = $('mvT').value.trim() || 'Execução', prin = $('mvP').checked, bt = $('mvOk');
+        if (prin) L.forEach(x => { x.prin = false; });
+        if (v) { Object.assign(v, { t: t.slice(0, 40), prin }); await saveCfg(); closeSheet(); render(); toast('Vídeo salvo'); mvAvisarRepublicar(); return; }
+        if (!arq) return; bt.disabled = true;
+        try {
+          $('mvSt').textContent = 'Preparando o vídeo…'; const P = await prepararVideo(arq, p => { $('mvSt').textContent = `Preparando o vídeo… ${Math.round(p * 100)}%`; });
+          const id = uid(), base = `${SL.prof.id}/videos/${id}`; $('mvSt').textContent = 'Enviando…';
+          const up = async (nome, blob, tipo) => { const { error } = await SL.sb.storage.from('midia').upload(nome, blob, { contentType: tipo, cacheControl: '31536000', upsert: true }); if (error) throw error; };
+          await up(base + '.mp4', P.mp4, 'video/mp4'); await up(base + '.jpg', P.capa, 'image/jpeg');
+          L.push({ id, u: URL_MIDIA + base, t: t.slice(0, 40), prin, d: Math.round(P.dur), em: Date.now() }); await saveCfg();
+          closeSheet(); render(); toast('Vídeo enviado. Já aparece para os alunos.'); mvAvisarRepublicar();
+        } catch (er) { bt.disabled = false; const m = String((er && er.message) || er); $('mvSt').textContent = m === 'formato' ? 'Este arquivo não abriu. Tente gravar de novo ou escolher outro vídeo.' : m === 'grande' ? 'O vídeo passou de 48 MB. Corte um trecho menor e tente de novo.' : /exceeded|size/i.test(m) ? 'O armazenamento recusou o tamanho do arquivo.' : 'Não deu para enviar agora. Confira a internet e tente de novo.'; }
+      };
+      const d = $('mvDel'); if (d) d.onclick = async () => { const i = L.indexOf(v); if (i >= 0) L.splice(i, 1); if (!L.length) delete CFG.vidProprio[exId];
+        try { const base = v.u.replace(URL_MIDIA, ''); await SL.sb.storage.from('midia').remove([base + '.mp4', base + '.jpg']); } catch (x) {}
+        await saveCfg(); closeSheet(); render(); toast('Vídeo excluído'); mvAvisarRepublicar(); };
+    } }));
+}
 /* ================= aba Exercícios ================= */
 function renderExercicios(v) {
   setBarAct(`<button class="pill-btn" type="button" data-act="novoExLib">Novo exercício</button>`);
@@ -1897,7 +2002,7 @@ ACT.vincVid = el => {
   const lista = () => { const t = _nv(q); return listaVideos().filter(v => !t || v.nn.includes(t)).slice(0, 80); };
   const corpo = () => `<p class="note">Marque até 3 vídeos para <b>${esc(e.n)}</b>. Eles aparecem para você e no app do aluno, com o 3D para girar.</p>
     <input class="busca" type="search" id="vvQ" placeholder="Buscar vídeo" value="${esc(q)}" autocomplete="off">
-    <div class="lst" id="vvL" style="margin-top:10px">${lista().map(v => `<button class="li${sel.has(v.v) ? ' on' : ''}" type="button" data-v="${esc(v.v)}"><img class="th" src="${esc(VID_BASE + v.v)}.jpg" alt="" loading="lazy" style="width:44px;height:58px;object-fit:cover;border-radius:8px"><span class="li-m"><span class="li-t">${esc(v.n)}</span><span class="li-s">${sel.has(v.v) ? '✓ selecionado' : 'toque para usar'}</span></span></button>`).join('')}</div>`;
+    <div class="lst" id="vvL" style="margin-top:10px">${lista().map(v => `<button class="li${sel.has(v.v) ? ' on' : ''}" type="button" data-v="${esc(v.v)}"><img class="th" src="${esc(vidURL(v.v))}.jpg" alt="" loading="lazy" style="width:44px;height:58px;object-fit:cover;border-radius:8px"><span class="li-m"><span class="li-t">${esc(v.n)}</span><span class="li-s">${sel.has(v.v) ? '✓ selecionado' : 'toque para usar'}</span></span></button>`).join('')}</div>`;
   swapSheet(() => openSheet({ title: 'Vídeo 3D do exercício', tall: true, body: corpo(),
     foot: `<button class="btn btn-line" type="button" id="vvAuto">Automático</button><button class="btn btn-ink" type="button" id="vvOk">Salvar</button>`,
     onMount: () => {
@@ -3379,7 +3484,7 @@ function gerarProtocoloHTML(a, inc = { treino: true, dieta: true, protocolo: tru
       const BM = biMapa(d.ex);
       d.ex.forEach((x, i) => {
         const b = BM[i]; const e = exById(x.exId); const vs = videosDe(e); const ims = vs.length ? [] : exImgs(e, true).map(u => IMG_OK.get(u) || u);
-        const vh = vs.length ? `<div class="vlist${vs.length === 1 ? ' um' : ''}">${vs.map(v => { const cp = VID_ABS + v.v + '.jpg'; return `<a class="vlink" href="${vcod(v.v) ? VID_ABS + 'ver.html#c=' + vcod(v.v) : VID_ABS + v.v + '.mp4'}" data-mp4="${VID_ABS + v.v}.mp4"><img src="${esc(IMG_OK.get(cp) || cp)}" alt="${esc(v.t)}"><span class="play"></span><span class="vt">${esc(v.t)}</span></a>`; }).join('')}</div><p class="vnota">Toque no vídeo para assistir. Precisa de internet.</p>` : '';
+        const vh = vs.length ? `<div class="vlist${vs.length === 1 ? ' um' : ''}">${vs.map(v => { const cp = vidURL(v.v) + '.jpg'; return `<a class="vlink" href="${vcod(v.v) ? VID_ABS + 'ver.html#c=' + vcod(v.v) : vidURL(v.v) + '.mp4'}" data-mp4="${vidURL(v.v)}.mp4"><img src="${esc(IMG_OK.get(cp) || cp)}" alt="${esc(v.t)}"><span class="play"></span><span class="vt">${esc(v.t)}</span></a>`; }).join('')}</div><p class="vnota">Toque no vídeo para assistir. Precisa de internet.</p>` : '';
         h += `<article class="ex${b ? ' bi bi' + b.pos : ''}">${b ? `<div class="bi-h"><b>Bi-set ${b.l}${b.pos}</b>${b.pos === 1 ? `sem descanso, vá direto para ${esc((d.ex[i + 1] || {}).n || 'o próximo')}` : 'descanse só depois deste'}</div>` : ''}<div class="ex-top"><span class="ex-n">${b ? b.l + b.pos : i + 1}</span><div class="ex-main"><div class="ex-name">${esc(x.n)}</div><div class="ex-fmt"><span>${esc(fmtLabel(x))}</span>${b ? ` <span class="bi-tag">Bi-set ${b.l}</span>` : ''}</div></div></div>
           ${x.alt ? ouHTML(x.alt) : ''}${x.obs ? `<p class="ex-nota">${esc(x.obs)}</p>` : ''}<div class="ex-tb">${tabelaPresc(comBi(x, b), a.treino.usarRIR)}</div>${comoFazer(x, { rir: a.treino.usarRIR, eq: e && e.eq, bi: b && b.pos === 1 ? { pos: 1, l: b.l, par: (d.ex[i + 1] || {}).n, desc: (d.ex[i + 1] || {}).desc, series: (d.ex[i + 1] || {}).series } : null })}
           ${vh || ims.length || (e && (e.ins || []).length) ? `<details class="exec"><summary>Ver execução</summary><div class="exec-b">${vh}${ims.length ? `<div class="media">${ims.map(s => `<img src="${esc(s)}" alt="Execução de ${esc(x.n)}"${s.startsWith('data:') ? '' : ' loading="lazy"'}>`).join('')}</div>` : ''}${e && (e.ins || []).length ? `<ol class="ins">${e.ins.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}</div></details>` : '<div style="height:14px"></div>'}</article>`;
@@ -3485,7 +3590,7 @@ function guiaCardioHTML(a) {
 /* exercício reserva ("ou") no protocolo do aluno */
 function ouHTML(alt) {
   const e = exById(alt.exId), vs = videosDe(e);
-  const vh = vs.length ? `<div class="vlist${vs.length === 1 ? ' um' : ''}">${vs.map(v => { const cp = VID_ABS + v.v + '.jpg'; return `<a class="vlink" href="${vcod(v.v) ? VID_ABS + 'ver.html#c=' + vcod(v.v) : VID_ABS + v.v + '.mp4'}" data-mp4="${VID_ABS + v.v}.mp4"><img src="${esc(IMG_OK.get(cp) || cp)}" alt="${esc(v.t)}"><span class="play"></span><span class="vt">${esc(v.t)}</span></a>`; }).join('')}</div>` : '';
+  const vh = vs.length ? `<div class="vlist${vs.length === 1 ? ' um' : ''}">${vs.map(v => { const cp = vidURL(v.v) + '.jpg'; return `<a class="vlink" href="${vcod(v.v) ? VID_ABS + 'ver.html#c=' + vcod(v.v) : vidURL(v.v) + '.mp4'}" data-mp4="${vidURL(v.v)}.mp4"><img src="${esc(IMG_OK.get(cp) || cp)}" alt="${esc(v.t)}"><span class="play"></span><span class="vt">${esc(v.t)}</span></a>`; }).join('')}</div>` : '';
   const ins = e && (e.ins || []).length ? `<ol class="ins">${e.ins.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
   return `<div class="ou"><div class="ou-h"><span class="ou-tag">ou</span><div><b>${esc(alt.n)}</b><span>Sem o aparelho ou em outra academia? Faça este no lugar, com as mesmas séries e repetições.</span></div></div>${vh || ins ? `<details class="exec ou-ex"><summary>Ver execução da alternativa</summary><div class="exec-b">${vh}${ins}</div></details>` : ''}</div>`;
 }
@@ -3521,7 +3626,7 @@ function embutirImagem(url) {
 }
 function imagensDoTreino(a) {
   const L = new Set();
-  DIAS.forEach(([k]) => (a.treino.dias[k].ex || []).forEach(x => { [x.exId, x.alt && x.alt.exId].filter(Boolean).forEach((id, j) => { const e = exById(id), vs = videosDe(e); (vs.length ? vs.map(v => VID_ABS + v.v + '.jpg') : j ? [] : exImgs(e, true)).forEach(u => L.add(u)); }); }));
+  DIAS.forEach(([k]) => (a.treino.dias[k].ex || []).forEach(x => { [x.exId, x.alt && x.alt.exId].filter(Boolean).forEach((id, j) => { const e = exById(id), vs = videosDe(e); (vs.length ? vs.map(v => vidURL(v.v) + '.jpg') : j ? [] : exImgs(e, true)).forEach(u => L.add(u)); }); }));
   return [...L];
 }
 async function prepararImagens(a, aoAvancar) {
@@ -6901,6 +7006,59 @@ function finBadge() { const el = $('tabFinCt'); if (!el) return; const n = finCo
 const _render2 = render;
 render = function () { _render2(); finBadge(); const sn = document.querySelector('.subnav'), on = sn && sn.querySelector('.linkbtn.on'); if (on) sn.scrollLeft = on.offsetLeft - (sn.clientWidth - on.offsetWidth) / 2; };
 
+
+/* ---------- faturamento por período: quanto entrou, como evoluiu, quem chegou e quem saiu ---------- */
+const FP_OPC = [['3', '3 meses'], ['6', '6 meses'], ['12', '12 meses'], ['ano', 'Este ano'], ['tudo', 'Tudo']];
+function finMesesDe(op) {
+  const h = dObj(todayISO()), fim = new Date(h.getFullYear(), h.getMonth(), 1); let n;
+  if (op === 'ano') n = h.getMonth() + 1;
+  else if (op === 'tudo') { let min = isoD(fim).slice(0, 7); ALUNOS.forEach(a => { if (a.exemplo || !a.fin) return; (a.fin.pags || []).forEach(p => { const m = String(p.data || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(m) && m < min) min = m; }); }); n = (h.getFullYear() - +min.slice(0, 4)) * 12 + h.getMonth() - (+min.slice(5) - 1) + 1; }
+  else n = +op || 6;
+  n = Math.max(1, Math.min(n, 60)); const L = [];
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(fim.getFullYear(), fim.getMonth() - i, 1); L.push(isoD(d).slice(0, 7)); }
+  return L;
+}
+/* quando o aluno saiu: a data em que o plano foi desligado; para quem foi desligado antes de o app guardar a data, o fim do último período pago */
+const finSaida = f => f.ativo === false ? (dOk(f.saiuEm) ? f.saiuEm : dOk(f.venc) ? f.venc : (f.pags || []).map(p => p.data).filter(dOk).sort().pop() || '') : '';
+function finPeriodo(meses) {
+  const set = new Set(meses), por = Object.fromEntries(meses.map(m => [m, { m, rec: 0, n: 0, novos: 0, saidas: 0 }])), a0 = meses[0], a1 = meses[meses.length - 1];
+  const L = ALUNOS.filter(a => !a.exemplo && a.fin);
+  L.forEach(a => { const f = a.fin;
+    (f.pags || []).forEach(p => { const m = String(p.data || '').slice(0, 7); if (set.has(m)) { por[m].rec += num(p.valor) || 0; por[m].n++; } });
+    if (!casalTit(a)) { const ini = dOk(f.inicio) ? f.inicio : dOk(a.dados.inicio) ? a.dados.inicio : ''; if (ini && set.has(ini.slice(0, 7))) por[ini.slice(0, 7)].novos++;
+      const sd = [...(f.saidas || []), finSaida(f)].filter(dOk); sd.forEach(d => { if (set.has(d.slice(0, 7))) por[d.slice(0, 7)].saidas++; }); } });
+  const M = meses.map(m => por[m]), rec = M.reduce((s, x) => s + x.rec, 0), n = M.reduce((s, x) => s + x.n, 0);
+  /* período anterior do mesmo tamanho, para comparar */
+  const k = meses.length, d0 = dObj(a0 + '-01'); let ant = 0;
+  ALUNOS.forEach(a => { if (a.exemplo || !a.fin) return; (a.fin.pags || []).forEach(p => { if (!dOk(p.data)) return; const d = dObj(p.data), dm = (d0.getFullYear() - d.getFullYear()) * 12 + d0.getMonth() - d.getMonth(); if (dm >= 1 && dm <= k) ant += num(p.valor) || 0; }); });
+  const melhor = M.reduce((b, x) => x.rec > b.rec ? x : b, M[0]);
+  return { M, rec, n, ant, media: rec / k, ticket: n ? rec / n : 0, novos: M.reduce((s, x) => s + x.novos, 0), saidas: M.reduce((s, x) => s + x.saidas, 0), melhor, a0, a1 };
+}
+const mesCurto = m => `${MESES_N[+m.slice(5) - 1].slice(0, 3)}${m.slice(5) === '01' ? ' ' + m.slice(2, 4) : ''}`;
+function finGrafico(M) {
+  const W = 340, H = 150, pb = 22, top = 16, max = Math.max(1, ...M.map(x => x.rec)), bw = Math.min(28, (W - 8) / M.length * .62), gap = (W - 8) / M.length, atual = todayISO().slice(0, 7);
+  const prev = finResumo(atual).previsto, mx = Math.max(max, M.some(x => x.m === atual) ? prev : 0);
+  const y = v => top + (H - pb - top) * (1 - v / mx);
+  const rot = M.length <= 7 ? 1 : M.length <= 13 ? 2 : Math.ceil(M.length / 6);
+  return `<svg class="fp-g" viewBox="0 0 ${W} ${H}" role="img" aria-label="Recebido por mês"><defs><linearGradient id="fpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset="1" stop-color="currentColor" stop-opacity=".35"/></linearGradient></defs>
+    <line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" class="fp-ax"/>
+    ${M.map((x, i) => { const cx = 4 + gap * i + gap / 2, at = x.m === atual; return `${at && prev > x.rec ? `<rect x="${cx - bw / 2}" y="${y(prev)}" width="${bw}" height="${H - pb - y(prev)}" rx="5" class="fp-prev"><title>Previsto ${brl(prev)}</title></rect>` : ''}<rect x="${cx - bw / 2}" y="${y(x.rec)}" width="${bw}" height="${Math.max(0, H - pb - y(x.rec))}" rx="5" fill="url(#fpG)" class="${at ? 'fp-at' : ''}"><title>${cap1(MESES_N[+x.m.slice(5) - 1])} ${x.m.slice(0, 4)}: ${brl(x.rec)}</title></rect>${i % rot === 0 || at ? `<text x="${cx}" y="${H - 6}" text-anchor="middle" class="fp-t${at ? ' on' : ''}">${mesCurto(x.m)}</text>` : ''}`; }).join('')}
+  </svg>`;
+}
+function finPeriodoHTML() {
+  const op = UI.finPer || '6', P = finPeriodo(finMesesDe(op)), var_ = P.ant > 0 ? (P.rec - P.ant) / P.ant * 100 : null;
+  const ativos = ALUNOS.filter(a => !a.exemplo && finOn(a) && !casalTit(a)).length;
+  const saldo = P.novos - P.saidas, retem = ativos + P.saidas > 0 ? Math.round(ativos / (ativos + P.saidas) * 100) : 100;
+  const nome = m => `${cap1(MESES_N[+m.slice(5) - 1])}${m.slice(0, 4) !== todayISO().slice(0, 4) ? ' de ' + m.slice(0, 4) : ''}`;
+  return `<div class="block fp"><div class="row-sw fp-h"><div><h3 style="margin:0">Faturamento por período</h3><span class="note">${P.a0 === P.a1 ? nome(P.a0) : `${nome(P.a0)} a ${nome(P.a1).toLowerCase()}`}</span></div></div>
+    <div class="fp-seg" role="tablist">${FP_OPC.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === op}" class="${k === op ? 'on' : ''}" data-act="finPer" data-k="${k}">${t}</button>`).join('')}</div>
+    <div class="fp-big"><span class="fp-v">${brl(P.rec)}</span>${var_ === null ? '' : `<span class="fp-d ${var_ >= 0 ? 'up' : 'down'}">${var_ >= 0 ? '▲' : '▼'} ${Math.abs(var_).toFixed(0)}% <i>vs. ${plur(P.M.length, 'mês anterior', 'meses anteriores')}</i></span>`}</div>
+    ${finGrafico(P.M)}
+    <div class="fp-k"><div><b>${brl(P.media)}</b><span>Média por mês</span></div><div><b>${P.ticket ? brl(P.ticket) : '—'}</b><span>Ticket médio</span></div><div><b>${P.n}</b><span>${P.n === 1 ? 'Pagamento' : 'Pagamentos'}</span></div>
+      <div><b class="up">+${P.novos}</b><span>Alunos novos</span></div><div><b class="${P.saidas ? 'down' : ''}">${P.saidas ? '−' + P.saidas : '0'}</b><span>Saíram</span></div><div><b class="${saldo > 0 ? 'up' : saldo < 0 ? 'down' : ''}">${saldo > 0 ? '+' : ''}${saldo}</b><span>Saldo de alunos</span></div></div>
+    <p class="note fp-n">${P.melhor && P.melhor.rec > 0 ? `Melhor mês: <b>${nome(P.melhor.m)}</b>, com ${brl(P.melhor.rec)}. ` : ''}Hoje são ${plur(ativos, 'plano ativo', 'planos ativos')}; ${retem}% dos alunos do período continuam com você.</p></div>`;
+}
+ACT.finPer = el => { UI.finPer = el.dataset.k; saveUI(); const y = scrollY; render(); scrollTo(0, y); };
 /* ---------- aba Financeiro ---------- */
 function finLi(a, sub, botoes) {
   return `<div class="li fli"><button class="li-m" type="button" data-act="abrirPlano" data-id="${esc(a.id)}"><span class="li-t">${nomeFin(a)}</span><span class="li-s">${a.fin && a.fin.casal && casalPar(a) ? 'Plano casal · ' : ''}${sub}</span></button>${botoes ? `<span class="fli-b">${botoes}</span>` : ''}</div>`;
@@ -6989,6 +7147,7 @@ function renderFin(v) {
     <div class="hoje"><div class="hl"><span>Previsto em ${MESES_N[dh.getMonth()]}</span><span>${cap1(SEM_N[dh.getDay()])}, ${dh.getDate()} de ${MESES_N[dh.getMonth()]}</span></div><div class="hv">${brl(R.previsto)}</div>
       <div class="hm"><b>${brl(R.recebido)}</b> recebido · <b>${brl(R.aReceber)}</b> a receber de ${plur(R.vence.length, 'aluno')}</div></div>
     <div class="kpis"><div class="kpi"><span class="kv">${ativos.length}</span><span class="kl">Ativos</span></div><div class="kpi"><span class="kv${vencidos.length ? ' down' : ''}">${vencidos.length}</span><span class="kl">Vencidos</span></div><div class="kpi"><span class="kv">${aVencer.length}</span><span class="kl">A vencer em 5 dias</span></div></div>
+    ${finPeriodoHTML()}
     ${cobrar.length ? `<h2 class="sub-t">Cobrar agora · ${plur(cobrar.length, 'aluno')}</h2><div class="lst">${cobrar.map(a => finLi(a, `<span class="down">${prazoTxt(a.fin)}</span> · ${dataBR(a.fin.venc)} · ${num(a.fin.valor) > 0 ? brl(a.fin.valor) : 'sem valor'}`, btMsg(a, a.fin.venc === hoje ? 'renovacao' : 'vencido', 'Cobrar') + btPagou(a))).join('')}</div>` : ''}
     <h2 class="sub-t">Próximos vencimentos · 14 dias</h2>
     ${prox.length ? `<div class="lst">${prox.map(a => finLi(a, `${cap1(dataSem(a.fin.venc))} · ${prazoTxt(a.fin).replace('Vence ', '')} · ${num(a.fin.valor) > 0 ? brl(a.fin.valor) : 'sem valor'}`, btMsg(a, 'renovacao', 'Avisar') + btPagou(a))).join('')}</div>` : `<div class="empty">Nenhum vencimento nos próximos 14 dias.</div>`}
@@ -7061,7 +7220,7 @@ function panePlano(p, a) {
 }
 AFTER.fin = () => { const a = cur(), t = $('finTop'); if (a && a.fin && t) t.innerHTML = finTopHTML(a); finBadge(); };
 AFTER.finPer = () => { const f = cur().fin; if (!dOk(f.venc) && dOk(f.inicio)) { f.venc = maisMeses(f.inicio, PER_MESES[f.per] || 1); touch(); return renderPane(); } AFTER.fin(); };
-AFTER.finAtivo = () => { AFTER.fin(); toast(cur().fin.ativo ? 'Aluno ativo' : 'Aluno marcado como inativo'); };
+AFTER.finAtivo = () => { const f = cur().fin; if (f) { if (f.ativo === false) f.saiuEm = f.saiuEm || todayISO(); else { if (f.saiuEm) (f.saidas = f.saidas || []).push(f.saiuEm); delete f.saiuEm; } } AFTER.fin(); toast(cur().fin.ativo ? 'Aluno ativo' : 'Aluno marcado como inativo'); };
 /* ---------- plano casal ---------- */
 ACT.casalJuntar = el => {
   const id0 = el && el.dataset.id, L = ALUNOS.filter(a => !a.exemplo && !a.proprio).sort((x, y) => String(x.dados.nome).localeCompare(String(y.dados.nome)));
@@ -7502,7 +7661,7 @@ ACT.execAbrir = el => {
         const marcaCmp = () => sh.querySelectorAll('[data-cmp]').forEach(b => { b.classList.toggle('on', b.dataset.cmp === aberto); if (b.dataset.cmp === 'ant') b.textContent = aberto === 'ant' ? 'Fechar a comparação' : 'Ver os dois lado a lado'; });
         cmpAbrir = async tipo => { const on = aberto !== tipo; aberto = on ? tipo : ''; $('exRefW').hidden = !on; $('exRB').hidden = !on; $('exDuo').classList.toggle('duo', on); marcaCmp(); if (!on) { R.pause(); return; }
           const nm = tipo === 'ant' ? dataCurta(ant.data) : 'Referência'; $('exRL').textContent = nm; $('exRN').textContent = nm; $('exVw').scrollIntoView({ block: 'center', behavior: 'smooth' });
-          if (R.dataset.t !== tipo) { R.pause(); let u = VID_ABS + ref + '.mp4'; if (tipo === 'ant') { try { u = await videoURL(ant.path); } catch (e) { toast('Não deu para abrir o vídeo anterior'); if (aberto === 'ant') cmpAbrir('ant'); return; } } R.dataset.t = tipo; R.src = u;
+          if (R.dataset.t !== tipo) { R.pause(); let u = vidURL(ref) + '.mp4'; if (tipo === 'ant') { try { u = await videoURL(ant.path); } catch (e) { toast('Não deu para abrir o vídeo anterior'); if (aberto === 'ant') cmpAbrir('ant'); return; } } R.dataset.t = tipo; R.src = u;
             R.addEventListener('loadedmetadata', () => { rd = isFinite(R.duration) ? R.duration : 20; const r0 = (((a.execs || {})[(ant || {}).id] || {}).res || {}).reps; R.currentTime = tipo === 'ant' ? (r0 && r0[0] ? r0[0].t0 : 0) : rd * .45; }, { once: true }); } };
         $('shB').addEventListener('click', ev => { const b = ev.target.closest('[data-cmp],[data-abre]'); if (!b) return; if (b.dataset.cmp) cmpAbrir(b.dataset.cmp); else { const id = b.dataset.abre; swapSheet(() => ACT.execAbrir({ dataset: { id } })); } });
         const rt = () => { if (R.paused) R.play(); else R.pause(); }; $('exRP').onclick = rt; R.onclick = rt; R.onplay = R.onpause = () => { $('exRP').textContent = R.paused ? '▶' : '❚❚'; };
@@ -7731,6 +7890,7 @@ function fbCarregar() {
   return _fbC;
 }
 async function assinado(extra) { const ts = Date.now(); return Object.assign({ ts, sig: await sha256hex(SYNC.token + ':' + ts) }, treinadorId() ? { c: treinadorId() } : {}, extra); }
+const pushTreinadorOn = () => { try { const P = lsJSON('mgcons.push', null); return !!(P && P.on) && Notification.permission === 'granted'; } catch (e) { return false; } };
 const pushCoachOk = () => !!(FB_CFG && FB_VAPID && 'serviceWorker' in navigator && 'Notification' in window && 'PushManager' in window && !IN_CLAUDE);
 function blocoPush() {
   if (!pushCoachOk() || !syncAtivo()) return '';
@@ -7854,7 +8014,16 @@ ACT.avisosTeste = async el => {
    Junta as tarefas que o Matheus escreve (CFG.tarefas) com as pendências que o app descobre sozinho
    (anamnese nova, registro de aluno, cobrança, protocolo para montar ou atualizar…).
    Tudo fica em config.json e sincroniza entre os aparelhos. */
-const REPS_T = [['uma', 'Uma vez'], ['dia', 'Todo dia'], ['uteis', 'Segunda a sexta'], ['sem', 'Toda semana']];
+const REPS_T = [['uma', 'Uma vez'], ['dia', 'Todo dia'], ['uteis', 'Segunda a sexta'], ['dias', 'Dias da semana'], ['mes', 'Todo mês']];
+const DIA_CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+/* tarefas antigas "toda semana" viram "dias da semana" com o dia da data */
+const repDe = t => t.rep === 'sem' ? 'dias' : t.rep, diasDe = t => t.rep === 'sem' ? [dObj(t.data || todayISO()).getDay()] : (Array.isArray(t.dias) ? t.dias.map(Number) : []);
+const ultDiaMes = iso => { const d = dObj(iso); return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); };
+function repTxt(t) { const r = repDe(t), D = diasDe(t).sort();
+  const base = r === 'dias' ? (D.length === 7 ? 'Todo dia' : D.join() === '1,2,3,4,5' ? 'Segunda a sexta' : D.map(d => DIA_CURTO[d]).join(', ')) : r === 'mes' ? `Todo dia ${t.mesDia || 1}` : r === 'uma' ? '' : (REPS_T.find(x => x[0] === r) || [])[1] || '';
+  return [base, t.hora ? `às ${t.hora.replace(':00', 'h').replace(':', 'h')}` : ''].filter(Boolean).join(' '); }
+/* modelos prontos de lembrete (o treinador muda o que quiser) */
+const MOD_T = [['Enviar os relatórios da semana', 'dias', [0], '17:00'], ['Conferir os feedbacks', 'dias', [5], '09:00'], ['Cobrar quem está com o plano vencido', 'mes', 5, '10:00'], ['Atualizar os protocolos', 'dias', [1], '08:00'], ['Responder as mensagens dos alunos', 'dias', [1, 2, 3, 4, 5], '18:00'], ['Gravar conteúdo para o Instagram', 'dias', [2, 4], '14:00']];
 const pnA = a => primeiroNome(a.dados.nome) || 'aluno';
 const nowISO = () => new Date().toISOString();
 function hojeCfg() { CFG.tarefas = Array.isArray(CFG.tarefas) ? CFG.tarefas : []; CFG.tfeitas = CFG.tfeitas || {}; CFG.dispensas = CFG.dispensas || {}; }
@@ -7927,7 +8096,8 @@ function tarefasHoje() {
     if (t.rep === 'uma') return t.data <= hoje && (!f || f === hoje);
     if (t.data && t.data > hoje) return false;
     if (t.rep === 'uteis') return dow >= 1 && dow <= 5;
-    if (t.rep === 'sem') return dObj(t.data || hoje).getDay() === dow;
+    if (t.rep === 'sem' || t.rep === 'dias') return diasDe(t).includes(dow);
+    if (t.rep === 'mes') return dObj(hoje).getDate() === Math.min(+t.mesDia || 1, ultDiaMes(hoje));
     return true;
   }).map(t => ({ ...t, feita: CFG.tfeitas[t.id] === hoje, atrasada: t.rep === 'uma' && t.data < hoje }));
 }
@@ -7975,8 +8145,8 @@ function renderHoje(v) {
   const cor = { an: 'var(--up)', cob: 'var(--down)', reg: 'var(--data)', mt: 'var(--accent)', ren: 'var(--accent)', aniv: 'var(--accent)', up: 'var(--ink-2)', acc: 'var(--ink-2)', fb: 'var(--data)' };
   const rowP = p => `<div class="td" data-k="${esc(p.k)}" style="border-left-color:${cor[p.tipo] || 'var(--accent)'}"><button class="td-c" type="button" data-act="hjFeitoP" data-k="${esc(p.k)}" aria-label="Marcar como feito: ${esc(p.t)}"></button><button class="td-m" type="button" data-act="hjIr" data-k="${esc(p.k)}"><span class="td-t"><i style="background:${cor[p.tipo] || 'var(--ink-3)'}"></i>${esc(p.t)}</span>${p.s ? `<span class="td-s">${esc(p.s)}</span>` : ''}</button>${p.bt ? `<button class="btn btn-line btn-sm" type="button" data-act="hjIr" data-k="${esc(p.k)}">${p.bt}</button>` : '<span class="td-go" aria-hidden="true">›</span>'}</div>`;
   const rowT = t => { const a = t.alunoId && ALUNOS.find(x => x.id === t.alunoId);
-    return `<div class="td${t.feita ? ' ok' : ''}"><button class="td-c" type="button" data-act="hjFeitoT" data-id="${esc(t.id)}" aria-pressed="${t.feita}" aria-label="${t.feita ? 'Desmarcar' : 'Marcar como feita'}: ${esc(t.t)}"></button><button class="td-m" type="button" data-act="hjEditar" data-id="${esc(t.id)}"><span class="td-t">${esc(t.t)}</span><span class="td-s">${[t.atrasada && !t.feita ? `<b class="down">Atrasada desde ${dataBR(t.data)}</b>` : '', t.rep !== 'uma' ? (REPS_T.find(r => r[0] === t.rep) || [])[1] : '', a ? esc(a.dados.nome) : ''].filter(Boolean).join(' · ')}</span></button>${a ? `<button class="btn btn-line btn-sm" type="button" data-act="hjAluno" data-id="${esc(a.id)}">Abrir</button>` : ''}</div>`; };
-  const abertasT = T.filter(t => !t.feita).sort((x, y) => (y.atrasada - x.atrasada) || String(x.data).localeCompare(String(y.data))), feitasT = T.filter(t => t.feita);
+    return `<div class="td${t.feita ? ' ok' : ''}"><button class="td-c" type="button" data-act="hjFeitoT" data-id="${esc(t.id)}" aria-pressed="${t.feita}" aria-label="${t.feita ? 'Desmarcar' : 'Marcar como feita'}: ${esc(t.t)}"></button><button class="td-m" type="button" data-act="hjEditar" data-id="${esc(t.id)}"><span class="td-t">${esc(t.t)}</span><span class="td-s">${[t.atrasada && !t.feita ? `<b class="down">Atrasada desde ${dataBR(t.data)}</b>` : '', repTxt(t), t.hora && t.avisar !== false ? '<svg class="td-bell" viewBox="0 0 24 24" width="12" height="12" aria-label="avisa no celular" role="img"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' : '', a ? esc(a.dados.nome) : ''].filter(Boolean).join(' · ')}</span></button>${a ? `<button class="btn btn-line btn-sm" type="button" data-act="hjAluno" data-id="${esc(a.id)}">Abrir</button>` : ''}</div>`; };
+  const abertasT = T.filter(t => !t.feita).sort((x, y) => (y.atrasada - x.atrasada) || String(x.hora || '99').localeCompare(String(y.hora || '99')) || String(x.data).localeCompare(String(y.data))), feitasT = T.filter(t => t.feita);
   let PN = null; try { PN = hjPainel(P); } catch (e) { PN = null; }
   v.innerHTML = `<section class="head"><p class="foco" style="margin-bottom:6px">${cap1(SEM_N[d.getDay()])}, ${d.getDate()} de ${MESES_N[d.getMonth()]}</p><h1 class="hj-h1"${PN ? ' style="font-size:clamp(28px,7.4vw,46px);line-height:1.04"' : ''}>${PN ? PN.h1 : 'Hoje'}</h1></section>
     ${PN ? PN.kpis : ''}<div class="hj-g"><div class="hj-c1">
@@ -8018,21 +8188,50 @@ ACT.hjAluno = el => { const a = ALUNOS.find(x => x.id === el.dataset.id); if (a)
 function editarTarefa(t) {
   const nova = !t; t = t || { id: uid(), t: '', rep: 'uma', data: todayISO(), criada: Date.now() };
   const L = ALUNOS.filter(a => !a.exemplo && finStatus(a) !== 'inativo').sort((x, y) => String(x.dados.nome).localeCompare(String(y.dados.nome)));
-  openSheet({ title: nova ? 'Nova tarefa' : 'Editar tarefa', body: `
-    <label class="campo">Tarefa<input id="etT" value="${esc(t.t)}" autocomplete="off" placeholder="ex: Atualizar o treino da Nicole"></label>
-    <div class="campo">Repetir<div class="opts" id="etR" style="margin-top:6px">${REPS_T.map(([k, n]) => `<button class="opt${t.rep === k ? ' on' : ''}" type="button" data-v="${k}">${n}</button>`).join('')}</div></div>
+  let rep = repDe(t), dias = diasDe(t), mesDia = +t.mesDia || dObj(todayISO()).getDate();
+  if (rep === 'dias' && !dias.length) dias = [dObj(todayISO()).getDay()];
+  openSheet({ title: nova ? 'Nova tarefa ou lembrete' : 'Editar tarefa', body: `
+    ${nova ? `<div class="campo">Modelos prontos<div class="opts et-mod" id="etM" style="margin-top:6px">${MOD_T.map(([n, r, d, h], i) => `<button class="opt" type="button" data-i="${i}">${esc(n)} · ${r === 'mes' ? 'dia ' + d : d.length === 5 ? 'seg a sex' : d.map(x => DIA_CURTO[x].toLowerCase()).join(', ')} ${h.replace(':00', 'h').replace(/^0/, '')}</button>`).join('')}</div></div>` : ''}
+    <label class="campo">Tarefa<input id="etT" value="${esc(t.t)}" autocomplete="off" placeholder="ex: Enviar os relatórios da semana"></label>
+    <div class="campo">Repetir<div class="opts" id="etR" style="margin-top:6px">${REPS_T.map(([k, n]) => `<button class="opt${rep === k ? ' on' : ''}" type="button" data-v="${k}">${n}</button>`).join('')}</div></div>
+    <div class="campo" id="etDiasW">Em quais dias<div class="et-dias" id="etDias" role="group" aria-label="Dias da semana">${DIA_CURTO.map((n, i) => `<button type="button" data-d="${i}" aria-pressed="${dias.includes(i)}">${n}</button>`).join('')}</div></div>
+    <label class="campo" id="etMesW">Dia do mês<select id="etMes">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${i + 1 === mesDia ? ' selected' : ''}>Dia ${i + 1}${i + 1 > 28 ? ' (ou o último dia do mês)' : ''}</option>`).join('')}</select></label>
     <label class="campo" id="etDw">${t.rep === 'uma' ? 'Dia' : 'A partir de'}<input type="date" id="etD" value="${esc(t.data || todayISO())}"></label>
+    <div class="et-hr"><label class="campo">Horário (opcional)<input type="time" id="etHr" value="${esc(t.hora || '')}" step="300"></label>
+      <div class="row-sw et-av"><div><b>Avisar no celular</b><span class="note">Notificação nesse horário, se ainda não estiver feita.</span></div><label class="switch"><input type="checkbox" id="etAv" ${t.avisar !== false ? 'checked' : ''} aria-label="Avisar no celular"><i></i></label></div></div>
     <label class="campo">Aluno (opcional)<select id="etA"><option value="">Nenhum</option>${L.map(a => `<option value="${esc(a.id)}"${a.id === t.alunoId ? ' selected' : ''}>${esc(a.dados.nome)}</option>`).join('')}</select></label>
     <p class="note" id="etH"></p>`,
-    foot: `${nova ? '<button class="btn btn-line" type="button" data-act="closeSheet">Cancelar</button>' : '<button class="btn btn-line" type="button" id="etDel" style="color:var(--down)">Excluir</button>'}<button class="btn btn-ink" type="button" id="etOk">Salvar</button>`,
+    foot: `${nova ? '<button class="btn btn-line" type="button" data-act="closeSheet">Cancelar</button>' : '<button class="btn btn-line" type="button" id="etDel" style="color:var(--down)">Excluir</button>'}${!nova && t.hora ? '<button class="btn btn-line" type="button" id="etCal">Pôr na agenda</button>' : ''}<button class="btn btn-ink" type="button" id="etOk">Salvar</button>`,
     onMount: () => {
-      let rep = t.rep;
-      const hint = () => { const d = $('etD').value; $('etDw').firstChild.textContent = rep === 'uma' ? 'Dia' : 'A partir de'; $('etH').textContent = rep === 'sem' && dOk(d) ? `Aparece toda ${SEM_N[dObj(d).getDay()]}${[0, 6].includes(dObj(d).getDay()) ? '' : '-feira'}.` : rep === 'uteis' ? 'Aparece de segunda a sexta.' : rep === 'dia' ? 'Aparece todos os dias. Marcar vale só para o dia.' : 'Se não marcar no dia, continua aparecendo como atrasada.'; };
+      const hint = () => { const d = $('etD').value, hr = $('etHr').value; $('etDiasW').hidden = rep !== 'dias'; $('etMesW').hidden = rep !== 'mes'; $('etDw').firstChild.textContent = rep === 'uma' ? 'Dia' : 'A partir de';
+        $('etAv').closest('.et-av').hidden = !hr;
+        const q = rep === 'dias' ? (dias.length ? `Aparece ${dias.length === 7 ? 'todos os dias' : 'em ' + dias.slice().sort().map(x => SEM_N[x]).join(', ').replace(/, ([^,]*)$/, ' e $1')}.` : 'Escolha pelo menos um dia.') : rep === 'mes' ? `Aparece todo dia ${$('etMes').value} do mês.` : rep === 'uteis' ? 'Aparece de segunda a sexta.' : rep === 'dia' ? 'Aparece todos os dias. Marcar vale só para o dia.' : 'Se não fizer no dia, continua aparecendo como atrasada.';
+        $('etH').textContent = q + (hr ? ($('etAv').checked ? ` Às ${hr}, avisa no celular onde as notificações do Seu Logbook estão ligadas.` : ` Fica marcada para as ${hr}.`) : ''); };
       $('etR').onclick = e => { const b = e.target.closest('.opt'); if (!b) return; rep = b.dataset.v; $('etR').querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === b)); hint(); };
-      $('etD').onchange = hint; hint();
-      $('etOk').onclick = async () => { const tx = $('etT').value.trim(); if (!tx) return $('etT').focus(); Object.assign(t, { t: tx.slice(0, 200), rep, data: dOk($('etD').value) ? $('etD').value : todayISO(), alunoId: $('etA').value || undefined }); if (!t.alunoId) delete t.alunoId; if (nova) CFG.tarefas.push(t); await saveCfg(); closeSheet(); render(); toast(nova ? 'Tarefa criada' : 'Tarefa salva'); };
+      $('etDias').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = +b.dataset.d; dias = dias.includes(d) ? dias.filter(x => x !== d) : [...dias, d]; b.setAttribute('aria-pressed', dias.includes(d)); hint(); };
+      const M = $('etM'); if (M) M.onclick = e => { const b = e.target.closest('.opt'); if (!b) return; const [n, r, d, h] = MOD_T[+b.dataset.i];
+        $('etT').value = n; rep = r; if (r === 'mes') $('etMes').value = d; else { dias = d.slice(); $('etDias').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', dias.includes(+x.dataset.d))); }
+        $('etR').querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x.dataset.v === rep)); $('etHr').value = h; $('etAv').checked = true; M.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === b)); hint(); };
+      ['etD', 'etMes', 'etHr', 'etAv'].forEach(id => { $(id).onchange = hint; $(id).oninput = hint; }); hint();
+      $('etOk').onclick = async () => { const tx = $('etT').value.trim(); if (!tx) return $('etT').focus(); if (rep === 'dias' && !dias.length) return toast('Escolha pelo menos um dia');
+        const hr = /^\d\d:\d\d$/.test($('etHr').value) ? $('etHr').value : '';
+        Object.assign(t, { t: tx.slice(0, 200), rep, data: dOk($('etD').value) ? $('etD').value : todayISO(), alunoId: $('etA').value || undefined, hora: hr || undefined, avisar: hr ? $('etAv').checked : undefined, dias: rep === 'dias' ? dias.slice().sort() : undefined, mesDia: rep === 'mes' ? +$('etMes').value : undefined });
+        ['alunoId', 'hora', 'avisar', 'dias', 'mesDia'].forEach(k => { if (t[k] === undefined) delete t[k]; });
+        try { CFG.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || CFG.tz; } catch (e) {}
+        if (nova) CFG.tarefas.push(t); await saveCfg(); closeSheet(); render(); hojeBadge();
+        toast(hr && t.avisar !== false ? (pushTreinadorOn() ? `Salvo. Aviso às ${hr}` : 'Salvo. Ligue as notificações para receber o aviso') : nova ? 'Tarefa criada' : 'Tarefa salva'); };
       const del = $('etDel'); if (del) del.onclick = async () => { CFG.tarefas = CFG.tarefas.filter(x => x.id !== t.id); delete CFG.tfeitas[t.id]; await saveCfg(); closeSheet(); render(); toast('Tarefa excluída'); };
+      const cal = $('etCal'); if (cal) cal.onclick = () => tarefaAgenda(t);
     } });
+}
+/* a tarefa com horário também vai para a agenda do celular, repetindo do mesmo jeito */
+async function tarefaAgenda(t) {
+  if (!t.hora) return; const BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], r = repDe(t), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const rr = r === 'dia' ? 'RRULE:FREQ=DAILY' : r === 'uteis' ? 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR' : r === 'dias' ? `RRULE:FREQ=WEEKLY;BYDAY=${diasDe(t).map(d => BY[d]).join(',')}` : r === 'mes' ? `RRULE:FREQ=MONTHLY;BYMONTHDAY=${Math.min(28, +t.mesDia || 1)}` : '';
+  let d0 = t.data || todayISO(); if (r === 'dias') { for (let i = 0; i < 7 && !diasDe(t).includes(dObj(d0).getDay()); i++) d0 = maisDias(d0, 1); } if (r === 'mes') { const d = dObj(todayISO()); d0 = isoD(new Date(d.getFullYear(), d.getMonth() + (d.getDate() > (+t.mesDia || 1) ? 1 : 0), Math.min(28, +t.mesDia || 1))); }
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Seu Logbook//Consultoria//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:tarefa-${t.id}@seulogbook`, `DTSTAMP:${stamp}`, `DTSTART:${d0.replace(/-/g, '')}T${t.hora.replace(':', '')}00`, 'DURATION:PT30M', rr,
+    `SUMMARY:${icsEsc(t.t)}`, `DESCRIPTION:${icsEsc('Tarefa do Seu Logbook. Marque como feita na tela Hoje.')}`, 'URL:https://seulogbook.github.io/app/painel/', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(t.t)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).map(icsFold).join('\r\n') + '\r\n';
+  if (await compartilharArquivo('lembrete-' + (norm(t.t).replace(/[^a-z0-9]+/g, '-').slice(0, 30) || 'tarefa') + '.ics', ics, 'text/calendar', t.t)) toast('Abra o arquivo para pôr na agenda');
 }
 ACT.hjNova = () => { hojeCfg(); editarTarefa(null); };
 ACT.hjEditar = el => { hojeCfg(); const t = CFG.tarefas.find(x => x.id === el.dataset.id); if (t) editarTarefa(t); };

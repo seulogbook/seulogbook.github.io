@@ -4264,15 +4264,15 @@ void main() {
 @font-face{font-family:Archivo;font-weight:600;src:url(fonts/archivo-latin-600-normal.woff2)}
 @font-face{font-family:Archivo;font-weight:700;src:url(fonts/archivo-latin-700-normal.woff2)}
 @font-face{font-family:Archivo;font-weight:800;src:url(fonts/archivo-latin-800-normal.woff2)}
-:root{--paper:#f2f3ef;--ink:#0b0c0e;--ink2:#5d626a;--ink3:#90959c;--rule:#dfe2da;--accent:#0b0c0e;--data:#1668a8;--up:#157a4a;--down:#b8381f}
+:root{--paper:#f2f3ef;--ink:#0b0c0e;--ink2:#5d626a;--ink3:#90959c;--rule:#dfe2da;--accent:#8fbf00;--data:#1668a8;--up:#157a4a;--down:#b8381f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:Archivo,system-ui,sans-serif;color:var(--ink);background:var(--paper)}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 #stage{position:relative;flex:1 1 auto;min-height:0;background:radial-gradient(ellipse 80% 55% at 50% 42%,#fff 0%,#f3f5f7 45%,#e6e9ec 100%);touch-action:none;overflow:hidden}
 #stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
-#panel{flex:0 0 auto;background:#fff;border-top:1px solid var(--rule);padding:14px 16px calc(14px + env(safe-area-inset-bottom));max-height:52vh;overflow-y:auto}
-@media (orientation:landscape) and (min-width:700px){#app{flex-direction:row}#panel{width:400px;max-height:none;border-top:0;border-left:1px solid var(--rule)}}
-#brand{position:absolute;left:12px;top:12px;font-weight:700;font-size:16px;letter-spacing:-.03em;background:rgba(238,240,242,.92);padding:7px 11px;border-radius:10px;z-index:5}#brand b{color:inherit;font-weight:300}
+#panel{flex:0 0 auto;background:#fff;border-top:3px solid var(--accent);padding:14px 16px calc(14px + env(safe-area-inset-bottom));max-height:52vh;overflow-y:auto}
+@media (orientation:landscape) and (min-width:700px){#app{flex-direction:row}#panel{width:400px;max-height:none;border-top:0;border-left:3px solid var(--accent)}}
+#brand{position:absolute;left:12px;top:12px;font-weight:800;font-size:15px;letter-spacing:2px;background:rgba(238,240,242,.92);padding:7px 11px;border-radius:10px;z-index:5}#brand b{color:var(--accent)}
 #phaseBig{position:absolute;right:12px;top:10px;text-align:right;z-index:5;max-width:60%}
 #phaseBig .k{font-weight:600;font-size:11px;letter-spacing:2px;color:var(--ink3)}
 #phaseBig .v{font-weight:800;font-size:21px;line-height:1.1}
@@ -4300,7 +4300,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Archivo,system-ui,san
 #speed{flex:0 0 auto;border:2px solid var(--rule);background:#fff;font:800 14px Archivo;color:var(--ink);border-radius:12px;padding:9px 10px;min-width:56px}
 #steps{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
 .st{flex:1 0 auto;border:2px solid var(--rule);background:#fff;border-radius:12px;padding:8px 10px;font:700 13px Archivo;color:var(--ink2);text-align:left;white-space:nowrap}
-.st.on{border-color:var(--accent);background:#0b0c0e;color:#fff}
+.st.on{border-color:var(--accent);background:#eefad0;color:var(--ink)}
 #txt{font-weight:500;font-size:16.5px;line-height:1.45;color:var(--ink2);margin-top:10px;min-height:96px}#txt b{color:var(--ink);font-weight:700}
 #tiles{display:flex;gap:8px;margin-top:10px}
 .tile{flex:1;background:var(--paper);border-radius:12px;padding:9px 10px}
@@ -4308,7 +4308,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Archivo,system-ui,san
 .tile .l{font-weight:600;font-size:12px;color:var(--ink2);margin-top:4px}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--paper);font-weight:700;font-size:16px;color:var(--ink2);z-index:50}
 `;async function Hx(n){let e=document.createElement("style");e.textContent=KL,document.head.appendChild(e),document.body.innerHTML=`<div id="app">
-   <div id="stage"><div id="brand">anab<b>tech</b></div>
+   <div id="stage"><div id="brand">MG <b>COACH</b></div>
     <div id="phaseBig"><div class="k">${n.phaseLabel||"FASE"}</div><div class="v" id="phaseName"></div></div>
     <div id="badge"><span class="ic"></span><span class="tx"></span></div>
     <svg id="lead" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3"></svg>
@@ -5758,6 +5758,20 @@ window.__HX = { f: .15, u: .12, x: .17, fl: [-1, .35], dz: .035 };
 { const ex = CE['push-press']; if (ex && !ex._pp) { ex._pp = 1; const p0 = ex.pose;
   ex.pose = function (n, e) { const r = p0.call(this, n, e), o = Math.max(0, e.s); if (o > 0 && o < .7) { const rig = n.rigs[0], l = rig.lastSpec, k = Math.sin(Math.PI * o / .7);
       rig.pose(Object.assign({}, l, { neck: (l.neck || 0) - v(14) * k, head: (l.head || 0) - v(8) * k })); } return r; }; } }
+
+/* ---------- elevação lateral (bilateral e unilateral): o cotovelo dobra para a FRENTE, não para fora ----------
+   O eixo de flexão do cotovelo era fixo (eixo z), então o antebraço abria para o lado e o cotovelo parecia "aberto".
+   Agora o eixo é perpendicular ao braço e à direção da frente: embaixo o antebraço vai um pouco à frente da coxa,
+   no topo o antebraço fica na horizontal, à frente do cotovelo (punho na altura do cotovelo). Braço mais junto do corpo embaixo. */
+window.__ELA0 = window.__ELA0 ?? 5; window.__ELC = window.__ELC ?? 17;
+{ const A1 = 'h.clone().cross(p(0,1,0)).normalize().multiplyScalar(d).negate().lengthSq()>.01?p(0,0,d):p(0,0,d)';
+  const e1 = CE['elevacao-lateral']; if (e1 && !e1._el2) { e1._el2 = 1; const s = e1.pose.toString();
+    if (s.includes(A1)) e1.pose = eval('(' + s.replace(/^pose\(/, 'function(').replace(A1, 'h.clone().cross(p(0,0,1)).normalize()').replace('o=v(z(9,86,i))', 'o=v(z(window.__ELA0,86,i))').replace('pt(r,c,h,v(14)', 'pt(r,c,h,v(window.__ELC)') + ')');
+    else console.warn('elevação lateral: padrão não achado'); }
+  const A2 = 'p(0,0,-1).cross(h).length()>.1?h.clone().cross(p(0,1,0)).normalize():p(0,0,1)';
+  const e2 = CE['elevacao-lateral-unilateral']; if (e2 && !e2._el2) { e2._el2 = 1; const s = e2.pose.toString();
+    if (s.includes(A2)) e2.pose = eval('(' + s.replace(/^pose\(/, 'function(').replace(A2, 'h.clone().cross(p(0,0,1)).normalize()').replace('s=v(z(8,88,i))', 's=v(z(window.__ELA0,88,i))').replace('pt(d,"Left",h,v(14)', 'pt(d,"Left",h,v(window.__ELC)') + ')');
+    else console.warn('elevação lateral unilateral: padrão não achado'); } }
 
 /* ====================================================================================
    look "noite" (?look=noite): estúdio escuro, corpo em gesso polido, roupa da marca e piso com reflexo.

@@ -694,3 +694,17 @@ window.__HX = { f: .15, u: .12, x: .17, fl: [-1, .35], dz: .035 };
 { const ex = CE['push-press']; if (ex && !ex._pp) { ex._pp = 1; const p0 = ex.pose;
   ex.pose = function (n, e) { const r = p0.call(this, n, e), o = Math.max(0, e.s); if (o > 0 && o < .7) { const rig = n.rigs[0], l = rig.lastSpec, k = Math.sin(Math.PI * o / .7);
       rig.pose(Object.assign({}, l, { neck: (l.neck || 0) - v(14) * k, head: (l.head || 0) - v(8) * k })); } return r; }; } }
+
+/* ---------- elevação lateral (bilateral e unilateral): o cotovelo dobra para a FRENTE, não para fora ----------
+   O eixo de flexão do cotovelo era fixo (eixo z), então o antebraço abria para o lado e o cotovelo parecia "aberto".
+   Agora o eixo é perpendicular ao braço e à direção da frente: embaixo o antebraço vai um pouco à frente da coxa,
+   no topo o antebraço fica na horizontal, à frente do cotovelo (punho na altura do cotovelo). Braço mais junto do corpo embaixo. */
+window.__ELA0 = window.__ELA0 ?? 5; window.__ELC = window.__ELC ?? 17;
+{ const A1 = 'h.clone().cross(p(0,1,0)).normalize().multiplyScalar(d).negate().lengthSq()>.01?p(0,0,d):p(0,0,d)';
+  const e1 = CE['elevacao-lateral']; if (e1 && !e1._el2) { e1._el2 = 1; const s = e1.pose.toString();
+    if (s.includes(A1)) e1.pose = eval('(' + s.replace(/^pose\(/, 'function(').replace(A1, 'h.clone().cross(p(0,0,1)).normalize()').replace('o=v(z(9,86,i))', 'o=v(z(window.__ELA0,86,i))').replace('pt(r,c,h,v(14)', 'pt(r,c,h,v(window.__ELC)') + ')');
+    else console.warn('elevação lateral: padrão não achado'); }
+  const A2 = 'p(0,0,-1).cross(h).length()>.1?h.clone().cross(p(0,1,0)).normalize():p(0,0,1)';
+  const e2 = CE['elevacao-lateral-unilateral']; if (e2 && !e2._el2) { e2._el2 = 1; const s = e2.pose.toString();
+    if (s.includes(A2)) e2.pose = eval('(' + s.replace(/^pose\(/, 'function(').replace(A2, 'h.clone().cross(p(0,0,1)).normalize()').replace('s=v(z(8,88,i))', 's=v(z(window.__ELA0,88,i))').replace('pt(d,"Left",h,v(14)', 'pt(d,"Left",h,v(window.__ELC)') + ')');
+    else console.warn('elevação lateral unilateral: padrão não achado'); } }
