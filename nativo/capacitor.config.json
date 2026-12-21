@@ -1,0 +1,13 @@
+{
+  "appId": "br.com.seulogbook.app",
+  "appName": "Seu Logbook",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "backgroundColor": "#06070a" },
+  "ios": { "backgroundColor": "#06070a", "contentInset": "never" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 700, "launchAutoHide": true, "backgroundColor": "#06070a", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#06070a", "overlaysWebView": false },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] },
+    "LocalNotifications": { "smallIcon": "ic_stat_icon", "iconColor": "#06070a" }
+  }
+}

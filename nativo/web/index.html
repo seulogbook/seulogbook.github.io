@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06070a">
+<title>Seu Logbook</title>
+<script>
+/* o servidor interno do app entrega esta página para qualquer endereço sem extensão: aqui ele vira o index.html da pasta */
+(function () { var p = location.pathname; if (p !== '/' && p !== '/index.html') location.replace(p.replace(/\/?$/, '/') + 'index.html' + location.search + location.hash); })();
+</script>
+<script src="/nativo.js"></script>
+<style>
+@font-face{font-family:'Inter Tight';src:url(/fonts/inter-tight-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#06070a;color:#f2f4f8;font-family:'Inter Tight',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:max(28px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% 18%,rgba(143,166,255,.16),transparent 60%),#06070a}
+.topo{display:flex;align-items:center;gap:12px}.topo img{width:44px;height:44px;border-radius:12px}.topo b{font-weight:600;font-size:17px}.topo span{color:rgba(242,244,248,.6);font-size:17px}
+.meio{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
+.m{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#a9b6ff;margin:0 0 10px}
+h1{font-size:clamp(34px,10vw,46px);line-height:1.03;font-weight:300;letter-spacing:-.045em;margin:0}h1 b{font-weight:600}
+p.s{color:rgba(242,244,248,.72);font-size:15.5px;line-height:1.5;margin:14px 0 0;max-width:30em}
+.bt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;border:0;border-radius:29px;padding:0 8px 0 22px;font:600 16px 'Inter Tight',system-ui,sans-serif;cursor:pointer;margin-top:12px;text-align:left}
+.bt i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px}
+.bt.a{background:#f2f4f8;color:#06070a}.bt.a i{background:#06070a;color:#f2f4f8}
+.bt.b{background:transparent;color:#f2f4f8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.26)}.bt.b i{background:rgba(255,255,255,.1)}
+.bt:focus-visible,input:focus-visible{outline:2px solid #a9b6ff;outline-offset:3px}
+#aluno{display:none;margin-top:18px;padding:18px;border-radius:22px;background:rgba(14,17,26,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#aluno.on{display:block}#aluno label{display:block;font-weight:500;font-size:15px}#aluno small{display:block;color:rgba(242,244,248,.7);font-size:13px;margin:4px 0 10px;line-height:1.45}
+#aluno input{width:100%;min-height:50px;border-radius:16px;border:0;padding:0 14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#f2f4f8;font:15px 'Inter Tight',system-ui,sans-serif}
+#erro{color:#ffb4a8;font-size:13.5px;margin:8px 0 0;min-height:1em}
+.pe{font-size:12px;color:rgba(242,244,248,.5);text-align:center}
+</style>
+</head>
+<body>
+<header class="topo"><img src="icone.png" alt=""><div><b>Seu</b> <span>Logbook</span></div></header>
+<main class="meio">
+  <p class="m">Bem-vindo</p>
+  <h1>Treino, dieta e evolução.<br><b>Num lugar só.</b></h1>
+  <p class="s">Profissional entra com e-mail e senha. Aluno entra com o link que recebeu do treinador ou da nutricionista.</p>
+  <div style="margin-top:22px">
+    <button class="bt a" type="button" id="prof">Sou profissional<i aria-hidden="true">→</i></button>
+    <button class="bt b" type="button" id="alu" aria-expanded="false" aria-controls="aluno">Sou aluno<i aria-hidden="true">→</i></button>
+  </div>
+  <form id="aluno" novalidate>
+    <label for="lnk">Cole o link do seu acompanhamento</label>
+    <small>É o link que chegou pelo WhatsApp. Se você tocar no link com o app instalado, ele já abre aqui sozinho.</small>
+    <input id="lnk" type="url" inputmode="url" autocomplete="off" placeholder="https://seulogbook.github.io/app/painel/aluno.html#t=…">
+    <p id="erro" role="alert"></p>
+    <button class="bt a" type="submit">Entrar<i aria-hidden="true">→</i></button>
+  </form>
+</main>
+<p class="pe">Seu Logbook</p>
+<script>
+(function () {
+  if (location.pathname !== '/' && location.pathname !== '/index.html') return;
+  var LS = window.localStorage, g = function (k) { try { return JSON.parse(LS.getItem(k)); } catch (e) { return null; } };
+  var tok = Object.keys(LS).some(function (k) { return /^sb-.*-auth-token$/.test(k); });
+  var ini = LS.getItem('sl.inicio');
+  /* quem já entrou volta direto para o seu lado do app */
+  if (tok && ini !== 'aluno') { location.replace('/app/painel/index.html'); return; }
+  if (g('mgal.t') && ini !== 'prof') { location.replace('/app/painel/aluno.html'); return; }
+  document.getElementById('prof').onclick = function () { LS.setItem('sl.inicio', 'prof'); location.href = '/app/index.html'; };
+  var bx = document.getElementById('aluno'), ba = document.getElementById('alu');
+  ba.onclick = function () { var on = bx.classList.toggle('on'); ba.setAttribute('aria-expanded', String(on)); if (on) document.getElementById('lnk').focus(); };
+  bx.onsubmit = function (e) {
+    e.preventDefault(); var v = document.getElementById('lnk').value.trim(), er = document.getElementById('erro');
+    var h = v.indexOf('#') >= 0 ? v.slice(v.indexOf('#') + 1) : '', q = new URLSearchParams(h);
+    if (!q.get('t')) { er.textContent = 'Esse não parece o link do app. Copie a mensagem inteira que você recebeu e cole aqui.'; return; }
+    LS.setItem('sl.inicio', 'aluno'); location.href = '/app/painel/aluno.html#' + h;
+  };
+})();
+</script>
+</body>
+</html>

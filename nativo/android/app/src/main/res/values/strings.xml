@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Seu Logbook</string>
+    <string name="title_activity_main">Seu Logbook</string>
+    <string name="package_name">br.com.seulogbook.app</string>
+    <string name="custom_url_scheme">br.com.seulogbook.app</string>
+</resources>
