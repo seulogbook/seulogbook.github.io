@@ -93,7 +93,7 @@
   }
 
   function constel(t, al) {
-    var A = area(), cx = A.cx, cy = A.cy, R = A.R;
+    var A = area(), cx = A.cx, cy = A.cy, R = A.R * 1.25;
     halo(cx, cy, R * 1.9, 0.2 * al);
     g.globalCompositeOperation = luz();
     if (proprioFundo) { g.fillStyle = 'rgb(' + base + ')'; estrelas.forEach(function (s) { g.globalAlpha = (0.05 + s[2] * 0.25 * (0.6 + 0.4 * Math.sin(t + s[2] * 50))) * al; g.fillRect(s[0] * W, s[1] * Hh, dpr, dpr); }); }
@@ -102,7 +102,7 @@
     g.strokeStyle = 'rgb(' + rgb + ')'; g.lineWidth = dpr * 0.6;
     for (var i = 0; i < Q.length; i++) for (var j = i + 1; j < Q.length; j++) {
       var d = Math.hypot(Q[i].x - Q[j].x, Q[i].y - Q[j].y);
-      if (d < R * 0.55) { g.globalAlpha = 0.22 * (1 - d / (R * 0.55)) * (0.5 + (Q[i].z + Q[j].z + 2) / 8) * al; g.beginPath(); g.moveTo(Q[i].x, Q[i].y); g.lineTo(Q[j].x, Q[j].y); g.stroke(); }
+      if (d < R * 0.62) { g.globalAlpha = 0.4 * (1 - d / (R * 0.62)) * (0.5 + (Q[i].z + Q[j].z + 2) / 8) * al; g.beginPath(); g.moveTo(Q[i].x, Q[i].y); g.lineTo(Q[j].x, Q[j].y); g.stroke(); }
     }
     Q.forEach(function (q) {
       var c = q.al ? '245,183,94' : (claro ? '40,46,64' : '225,232,250'), dd = (q.z + 1) / 2;
@@ -208,7 +208,8 @@
     var n = cenaDa();
     var ct = D.getElementById('tabHojeCt'); alertas = Math.min(nos.length, ct ? (parseInt(ct.textContent, 10) || 0) : 0);
     if (n !== atual) { ant = atual; mix = parado() ? 1 : 0; atual = n; }
-    H.classList.add('im'); if (!/aluno\.html/.test(location.pathname)) H.classList.add('im-painel');
+    if (!H.classList.contains('im')) H.classList.add('im');
+    if (!/aluno\.html/.test(location.pathname) && !H.classList.contains('im-painel')) H.classList.add('im-painel');
     if (parado()) quadro(); else ligar();
   }
   window.IM = { atualizar: atualizar };
@@ -217,8 +218,8 @@
     atualizar();
     var view = D.getElementById('view') || D.getElementById('app') || D.body;
     vigia.observe(view, { childList: true });
-    new MutationObserver(atualizar).observe(H, { attributes: true, attributeFilter: ['class'] });
-    var bg = D.getElementById('glbg'); if (bg) new MutationObserver(atualizar).observe(bg, { childList: true });
+    var cls = H.className; new MutationObserver(function () { if (H.className === cls) return; cls = H.className; clearTimeout(vigia.t); vigia.t = setTimeout(atualizar, 60); }).observe(H, { attributes: true, attributeFilter: ['class'] });
+    var bg = D.getElementById('glbg'); if (bg) new MutationObserver(function (m) { if (m.every(function (r) { return [].every.call(r.addedNodes, function (n) { return n.id === 'imCena'; }) && [].every.call(r.removedNodes, function (n) { return n.id === 'imCena'; }); })) return; clearTimeout(vigia.t); vigia.t = setTimeout(atualizar, 60); }).observe(bg, { childList: true });
     addEventListener('resize', function () { if (parado()) quadro(); });
     addEventListener('scroll', function () { if (parado()) return; ligar(); }, { passive: true });
     D.addEventListener('visibilitychange', function () { if (!D.hidden) { if (parado()) quadro(); else ligar(); } });
