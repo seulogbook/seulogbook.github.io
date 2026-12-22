@@ -22,7 +22,7 @@
     pintar();
   }
   var nf = function (v, c) { return (+v).toLocaleString('pt-BR', { maximumFractionDigits: c || 0 }); };
-  var peso = function (g, l) { return g >= 1000 ? nf(Math.ceil(g / 100) / 10, 1) + (l ? ' L' : ' kg') : nf(g < 50 ? Math.ceil(g / 5) * 5 : Math.ceil(g / 50) * 50) + (l ? ' ml' : ' g'); };
+  var peso = function (g, l) { return g > 950 ? nf(Math.ceil(g / 100) / 10, 1) + (l ? ' L' : ' kg') : nf(g < 50 ? Math.ceil(g / 5) * 5 : Math.ceil(g / 50) * 50) + (l ? ' ml' : ' g'); };
   var qtd = function (i, f) { var u = +i.dataset.u * f, g = +i.dataset.g * f, l = i.dataset.l === '1'; if (u) { u = Math.ceil(u - .05); return u + (u === 1 ? ' unidade' : ' unidades') + (g ? ' (' + peso(g, l) + ')' : ''); } return peso(g, l); };
   var reais = function (v) { var p = v >= 300 ? 10 : v >= 40 ? 5 : 1; return 'R$ ' + Math.max(1, Math.round(v / p) * p).toLocaleString('pt-BR'); };
   function compras() {

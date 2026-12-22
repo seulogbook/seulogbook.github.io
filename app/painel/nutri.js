@@ -163,7 +163,7 @@
   function nomeC(n) { var x = norm(n); if (/^(ovo|omelete)/.test(x) && !/codorna/.test(x)) return 'Ovos'; if (/^clara/.test(x)) return 'Ovos, para usar as claras';
     var t = n.replace(/\([^)]*\)/g, ' ').replace(/,?\s*\b(cozid[oa]s?|grelhad[oa]s?|assad[oa]s?|refogad[oa]s?|mexid[oa]s?|desfiad[oa]s?|cru[as]?|crus|sem gordura|sem pele)\b(\/\S+)?/gi, ' ').replace(/\s*,\s*/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); }
   function qtdC(g, un) { if (un) return plur(Math.ceil(un - .05), 'unidade') + (g ? ' (' + pesoC(g) + ')' : ''); return pesoC(g); }
-  function pesoC(g) { return g >= 1000 ? nf(Math.ceil(g / 100) / 10, 1) + ' kg' : nf(g < 50 ? Math.ceil(g / 5) * 5 : Math.ceil(g / 50) * 50) + ' g'; }
+  function pesoC(g) { return g > 950 ? nf(Math.ceil(g / 100) / 10, 1) + ' kg' : nf(g < 50 ? Math.ceil(g / 5) * 5 : Math.ceil(g / 50) * 50) + ' g'; }
   var PR = window.SL_PRECOS || { data: '', uf: { BR: 1 }, regras: [] };
   var regra = {}; function precoDe(n) { var k = normal(n); if (regra[k] === undefined) regra[k] = PR.regras.find(function (r) { return r[2].test(k); }) || null; return regra[k]; }
   /* quantidade de compra: casca, osso e talo contam; café vira pó; chá e água ficam fora */
@@ -183,14 +183,14 @@
   /* ----- preços pesquisados na cidade (função "precos" no servidor): vale 15 dias e é a mesma para todos da cidade ----- */
   var CID = {}, MUN = {}, espera = null;
   var cidDe = function (a) { var x = (a.dieta || {}).cid || ((a.dieta || {}).uf ? null : (CFG.precos || {}).cid); return x && x.id && x.uf === ufDe(a) ? x : null; };
-  function cidLer(id) { if (CID[id] === undefined) { try { CID[id] = JSON.parse(localStorage.getItem('sl.pc.' + id) || 'null'); } catch (e) { CID[id] = null; } } return CID[id]; }
+  function cidLer(id) { if (CID[id] === undefined) { try { CID[id] = JSON.parse(localStorage.getItem('sl.pc2.' + id) || 'null'); } catch (e) { CID[id] = null; } } return CID[id]; }
   var dadosC = function (a) { var c = cidDe(a), g = c && cidLer(c.id); return g && g.dados && g.dados.precos ? g.dados : null; };
   /* pede ao servidor: ele devolve o que tem e, se passou de 15 dias, pesquisa de novo em segundo plano */
   function cidPedir(c, volta) {
     var g = cidLer(c.id) || {}; if (!volta && (g.indo || (g.em && Date.now() - g.em < (g.estado === 'pronto' ? 6 * 3600e3 : 60e3)))) return;
     g.indo = 1; CID[c.id] = g; var antes = g.estado;
     fetch(PORTAL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: 'precosCidade', ibge: c.id }) }).then(function (r) { return r.json(); }).then(function (j) {
-      var n = { em: Date.now(), estado: j.ok ? j.estado : 'falhou', erro: j.erro || '', dados: j.dados || g.dados || null }; CID[c.id] = n; try { localStorage.setItem('sl.pc.' + c.id, JSON.stringify(n)); } catch (e) {}
+      var n = { em: Date.now(), estado: j.ok ? j.estado : 'falhou', erro: j.erro || '', dados: j.dados || g.dados || null }; CID[c.id] = n; try { localStorage.setItem('sl.pc2.' + c.id, JSON.stringify(n)); } catch (e) {}
       if (n.estado === 'buscando' && (volta || 0) < 24) { clearTimeout(espera); espera = setTimeout(function () { cidPedir(c, (volta || 0) + 1); }, 10000); }
       if (n.estado !== antes || !volta) { cidTela(c); if (antes === 'buscando' && n.estado === 'pronto') toast('Preços de ' + c.n + ' atualizados'); }
     }).catch(function () { CID[c.id] = { em: Date.now(), estado: 'rede', dados: g.dados || null }; cidTela(c); });
