@@ -56,6 +56,9 @@ footer a{color:var(--mut)}
 <li>Descrições e fotos de refeições enviadas para estimativa de calorias.</li>
 <li>Identificador do aparelho para envio de notificações e horários de lembrete escolhidos.</li>
 <li>A data em que o Aluno aceitou o termo de consentimento no app.</li>
+<li>Hábitos do dia marcados, encontros marcados na agenda e o andamento do desafio definido pelo Profissional.</li>
+<li>Quando o Profissional pede: as respostas do questionário de prontidão para atividade física (7 perguntas de saúde), o nome informado e a data do aceite do termo de responsabilidade.</li>
+<li>Código de barras de produtos que o Aluno escaneia e o pedido de inclusão na dieta. A câmera é usada só para ler o código no próprio aparelho: a imagem não é gravada nem enviada.</li>
 </ul>
 <p><b>Do Profissional:</b> nome, e-mail, telefone, dados da marca (nome e logo), dados de acesso e informações da assinatura. O CPF ou CNPJ informado para a cobrança vai direto para o intermediador de pagamentos. Não guardamos número de cartão.</p>
 <p>Muitos desses dados são <b>dados pessoais sensíveis</b> (dados referentes à saúde) e recebem cuidado reforçado.</p>
@@ -66,6 +69,7 @@ footer a{color:var(--mut)}
 <ul>
 <li><b>O Profissional do Aluno</b> e a equipe que ele convidar, que têm acesso aos dados dos próprios Alunos e nunca aos de outros Profissionais.</li>
 <li><b>Fornecedores que operam o serviço</b>, apenas no necessário: banco de dados e arquivos (Supabase), hospedagem das páginas (GitHub), notificações (Google Firebase), estimativa de refeições e resumos por inteligência artificial (Anthropic) e cobrança da assinatura dos Profissionais (Asaas).</li>
+<li><b>Open Food Facts</b>, base aberta de alimentos: ao escanear um produto, o aparelho envia a ela só o número do código de barras para buscar a tabela nutricional. Nenhum dado de identificação ou de saúde vai junto.</li>
 <li><b>Autoridades</b>, quando exigido por lei ou ordem judicial.</li>
 </ul>
 <p>Alguns fornecedores podem tratar dados fora do Brasil. Nesses casos, adotamos as garantias previstas na LGPD (art. 33), como cláusulas contratuais de proteção de dados.</p>
