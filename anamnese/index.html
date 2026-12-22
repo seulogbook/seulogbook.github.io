@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#F2F3EF">
+<meta name="theme-color" content="#070910">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../app/apple-touch-icon.png">
 <title>Anamnese</title>
@@ -642,6 +642,31 @@ input[type="number"] { -moz-appearance: textfield; }
 
 html.mk-esp .header-brand, html.mk-esp .welcome .logo-big, html.mk-esp .welcome > h1, html.mk-esp .welcome .tagline, html.mk-esp #mkAviso, html.mk-esp #mkEquipe{visibility:hidden}
 .feat-icon:empty,.emoji:empty{display:none}
+
+/* ===== 22/12/2026 · visual escuro do Seu Logbook (mesma linha do app). Para voltar ao claro, basta apagar este bloco. ===== */
+:root {
+  color-scheme: dark;
+  --bg: #070910; --bg-2: #10131D; --bg-3: #171B28; --card: #10131D;
+  --border: #252B3D; --border-2: #3A4260;
+  --text: #F2F4F8; --text-2: #B4BACB; --text-3: #8A91A6;
+  --gold: #A9B8FF; --gold-2: #F2F4F8; --gold-deep: #0B0C0E; --gold-light: #1A2142;
+  --gold-glow: rgba(140, 160, 255, 0.30);
+  --success: #5FD39A; --error: #FF8E7D;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+body::before { background: radial-gradient(circle at 15% -5%, rgba(90, 110, 220, 0.22) 0%, transparent 46%), radial-gradient(circle at 95% 105%, rgba(90, 110, 220, 0.14) 0%, transparent 48%); }
+.header { background: rgba(7, 9, 16, 0.82); }
+.nav-buttons { background: rgba(7, 9, 16, 0.92); }
+.btn-primary { background: #F2F4F8; color: #0B0C0E; }
+.btn-secondary { background: transparent; color: var(--text); }
+input:focus, textarea:focus, select:focus { background: #141829; box-shadow: 0 0 0 3px rgba(140, 160, 255, 0.20); }
+input::placeholder, textarea::placeholder { color: #6F768C; }
+select option { background: #10131D; color: #F2F4F8; }
+.section-label { border-color: rgba(140, 160, 255, 0.30); }
+.chip.selected, .scale-item.selected { box-shadow: 0 3px 12px rgba(140, 160, 255, 0.22); }
+.option-card.selected { box-shadow: 0 0 0 2px rgba(140, 160, 255, 0.28); }
+.toast { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+@keyframes pulseGlow { 0%, 100% { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), 0 10px 30px rgba(110, 130, 255, 0.22); } 50% { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), 0 14px 44px rgba(110, 130, 255, 0.36); } }
 </style>
 <link rel="stylesheet" href="../app/glass.css?v=12" data-gl>
 <script src="../app/glass.js?v=8"></script>
@@ -1142,8 +1167,8 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
       <div class="field-group">
         <label>Você tem alguma lesão atual ou em recuperação? <span class="req">*</span></label>
         <div class="chips" data-single="q_lesaoAtual">
-          <div class="chip" data-value="Não">✅ Não</div>
-          <div class="chip" data-value="Sim">⚠️ Sim</div>
+          <div class="chip" data-value="Não">Não</div>
+          <div class="chip" data-value="Sim">Sim</div>
         </div>
         <div class="hint">Considere qualquer dor ou limitação que atrapalhe algum movimento hoje, mesmo que pequena.</div>
       </div>
@@ -1165,7 +1190,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
           <div class="chip" data-value="Tireoide">Tireoide</div>
           <div class="chip" data-value="Colesterol alto">Colesterol alto</div>
           <div class="chip" data-value="Ansiedade / Depressão">Ansiedade / Depressão</div>
-          <div class="chip" data-value="Nenhuma">✅ Nenhuma</div>
+          <div class="chip" data-value="Nenhuma">Nenhuma</div>
         </div>
       </div>
       
@@ -1285,7 +1310,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
           <div class="chip" data-value="Low-carb">Low-carb</div>
           <div class="chip" data-value="Cetogênica">Cetogênica</div>
           <div class="chip" data-value="Jejum intermitente">⏰ Jejum interm.</div>
-          <div class="chip" data-value="Nenhuma">✅ Nenhuma</div>
+          <div class="chip" data-value="Nenhuma">Nenhuma</div>
         </div>
       </div>
       
@@ -1315,7 +1340,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
           <div class="chip" data-value="Ômega 3">Ômega 3</div>
           <div class="chip" data-value="Vitamina D">Vit D</div>
           <div class="chip" data-value="Colágeno">✨ Colágeno</div>
-          <div class="chip" data-value="Nenhum">✅ Nenhum</div>
+          <div class="chip" data-value="Nenhum">Nenhum</div>
         </div>
       </div>
       
@@ -1867,20 +1892,20 @@ function validarStep(step) {
   
   /* postura: escolher agora ou depois; agora, com as quatro fotos */
   if (step === 12 && CRD_VIS) {
-    if (!respostas.q_cardio) { toast('⚠️ Escolha se vai fazer o teste agora ou depois'); return false; }
-    if (respostas.q_cardio === 'Agora' && !respostas.q_cardioVO2) { toast('⚠️ Preencha o resultado e toque em Calcular. Se preferir, escolha "Fazer o teste depois".'); return false; }
+    if (!respostas.q_cardio) { toast('Escolha se vai fazer o teste agora ou depois'); return false; }
+    if (respostas.q_cardio === 'Agora' && !respostas.q_cardioVO2) { toast('Preencha o resultado e toque em Calcular. Se preferir, escolha "Fazer o teste depois".'); return false; }
   }
   if (step === 12 && !CRD_VIS && !anOff0(12)) {
-    if (!respostas.q_postura) { toast('⚠️ Escolha se vai mandar as fotos agora ou depois'); return false; }
+    if (!respostas.q_postura) { toast('Escolha se vai mandar as fotos agora ou depois'); return false; }
     if (respostas.q_postura === 'Agora') { const f = PST_ORD.filter(([k]) => !PST[k]).length;
-      if (f) { toast(`⚠️ ${f === 1 ? 'Falta 1 foto' : 'Faltam ' + f + ' fotos'}. Se preferir, escolha "Mandar depois pelo app".`); return false; } }
+      if (f) { toast(`${f === 1 ? 'Falta 1 foto' : 'Faltam ' + f + ' fotos'}. Se preferir, escolha "Mandar depois pelo app".`); return false; } }
   }
   if (validacoesChip[step]) {
     for (const k of validacoesChip[step].keys) {
       const valor = respostas[k];
       if (!valor || (Array.isArray(valor) && valor.length === 0)) {
         valido = false;
-        toast('⚠️ ' + validacoesChip[step].msg);
+        toast('' + validacoesChip[step].msg);
         break;
       }
     }
@@ -1890,7 +1915,7 @@ function validarStep(step) {
     primeiroErro.focus();
     primeiroErro.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } else if (!valido) {
-    if (!validacoesChip[step]) toast('⚠️ Preencha os campos obrigatórios');
+    if (!validacoesChip[step]) toast('Preencha os campos obrigatórios');
   }
   
   return valido;
@@ -2640,7 +2665,7 @@ function mostrarModalInstrucoes(opts) {
     conteudo = `
       <div style="background:var(--bg-2);border:1px solid var(--gold);border-radius:16px;padding:24px;max-width:440px;width:100%;max-height:92vh;overflow-y:auto;">
         <div style="text-align:center;margin-bottom:16px;">
-          <div style="font-size:3rem;">✅</div>
+          <div style="font-size:3rem;">✓</div>
           <h3 style="color:var(--gold);margin:8px 0;font-size:1.2rem;">PDF baixado!</h3>
           <p style="color:var(--text-2);font-size:0.9rem;line-height:1.5;">Falta o último passo pra enviar pra equipe — atenção:</p>
         </div>
@@ -2664,7 +2689,7 @@ function mostrarModalInstrucoes(opts) {
         </div>
         
         <div style="background:rgba(110,150,0,.1);border:1px solid var(--gold);border-radius:10px;padding:12px;margin-bottom:14px;">
-          <div style="color:var(--gold);font-weight:700;font-size:0.85rem;margin-bottom:4px;">⚠️ Muito importante</div>
+          <div style="color:var(--gold);font-weight:700;font-size:0.85rem;margin-bottom:4px;">Muito importante</div>
           <div style="color:var(--text-2);font-size:0.82rem;line-height:1.5;">Se você fechar o WhatsApp <strong>antes</strong> do ✓✓ aparecer, a mensagem <strong>não foi enviada</strong>. Volte e confirme!</div>
         </div>
         
@@ -2727,7 +2752,7 @@ function mostrarModalConfirmacao(opts) {
       </div>
       
       <div style="background:var(--bg-3);border-radius:10px;padding:16px;margin-bottom:14px;border:1px solid var(--border);">
-        <div style="font-weight:700;color:var(--gold);font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">✅ Confirme dentro do WhatsApp:</div>
+        <div style="font-weight:700;color:var(--gold);font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Confirme dentro do WhatsApp:</div>
         <div style="color:var(--text);font-size:0.92rem;line-height:1.6;">
           <div style="margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;">
             <span style="background:var(--gold);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0;margin-top:1px;">1</span>
@@ -2745,7 +2770,7 @@ function mostrarModalConfirmacao(opts) {
       </div>
       
       <div style="background:rgba(110,150,0,.1);border:1px solid var(--gold);border-radius:10px;padding:13px;margin-bottom:16px;">
-        <div style="color:var(--gold);font-weight:700;font-size:0.88rem;margin-bottom:4px;">⚠️ Atenção</div>
+        <div style="color:var(--gold);font-weight:700;font-size:0.88rem;margin-bottom:4px;">Atenção</div>
         <div style="color:var(--text-2);font-size:0.84rem;line-height:1.5;">Se você fechou o WhatsApp <strong>sem ver os ✓✓</strong>, a mensagem <strong>NÃO foi enviada</strong>. Volte na conversa e toque em enviar!</div>
       </div>
       
@@ -2773,8 +2798,8 @@ function fecharModalConfirmacao() {
 async function copiarLinkAnamnese() {
   const link = window.location.href;
   const ok = await copiarTexto(link);
-  if (ok) toast('✅ Link copiado! Cole no navegador externo');
-  else toast('⚠️ Não consegui copiar. Copie da barra de endereço.', 4000);
+  if (ok) toast('Link copiado! Cole no navegador externo');
+  else toast('Não consegui copiar. Copie da barra de endereço.', 4000);
 }
 
 function baixarPDFNovamente() {
@@ -2782,10 +2807,10 @@ function baixarPDFNovamente() {
     const pdf = gerarPDFAnamnese();
     if (pdf) {
       pdf.save(nomeArquivoPDF());
-      toast('✅ PDF baixado novamente');
+      toast('PDF baixado novamente');
     }
   } catch(e) { 
-    toast('⚠️ Erro: ' + e.message, 4000); 
+    toast('Erro: ' + e.message, 4000); 
   }
 }
 
@@ -2960,7 +2985,7 @@ function crdMostrar() {
 function crdCalcular() {
   const k = respostas.q_cardioTeste, el = $('crdValor'); if (!k || !el) return;
   const v = el.value.trim(), r = CARDIO.calcular(k, { m: v, fc: v }, crdPessoa());
-  if (r.erro) { delete respostas.q_cardioVO2; delete respostas.q_cardioClass; $('crdRes').innerHTML = ''; toast('⚠️ ' + (/sexo|peso/.test(r.erro) ? r.erro.replace(/\.$/, '') + ': volte à primeira etapa e preencha.' : r.erro)); return; }
+  if (r.erro) { delete respostas.q_cardioVO2; delete respostas.q_cardioClass; $('crdRes').innerHTML = ''; toast('' + (/sexo|peso/.test(r.erro) ? r.erro.replace(/\.$/, '') + ': volte à primeira etapa e preencha.' : r.erro)); return; }
   const p = crdPessoa(), c = CARDIO.classificar(r.vo2, p.sexo, p.idade);
   respostas.q_cardioValor = String(Math.round(parseFloat(v.replace(',', '.')))); respostas.q_cardioVO2 = String(r.vo2); if (c) respostas.q_cardioClass = c.n + ' (' + c.faixa + ')'; else delete respostas.q_cardioClass;
   $('crdRes').innerHTML = crdResultadoHTML(); salvarRascunho(); $('crdRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2987,7 +3012,7 @@ function pstMostrar() {
     const inp = lab.querySelector('input'), k = lab.dataset.k;
     inp.addEventListener('change', () => {
       const f = inp.files && inp.files[0]; if (!f) return;
-      if (!/^image\//.test(f.type)) { toast('⚠️ Escolha uma foto'); return; }
+      if (!/^image\//.test(f.type)) { toast('Escolha uma foto'); return; }
       PST[k] = f; PST_ENVIADA = null;
       const u = URL.createObjectURL(f); lab.classList.add('tem'); lab.querySelector('.pst-i').innerHTML = `<img src="${u}" alt="">`;
     });
@@ -3218,7 +3243,7 @@ async function handleEnviarEmail() {
 
 function mostrarTelaEnviado() {
   const nome = (respostas.q_nome || '').split(' ')[0] || '';
-  $('successTitle').textContent = nome ? `Recebido, ${nome}! ✅` : 'Recebido! ✅';
+  $('successTitle').textContent = nome ? `Recebido, ${nome}! ` : 'Recebido! ';
   $('successText').textContent = 'Sua anamnese chegou direto pra equipe ' + (C_AN ? (MK.nome || '') : 'multiprofissional AnabTech') + ', que vai montar o seu plano. ' + MK.quem + ' te chama no WhatsApp em até 24h pra começar.';
 
   const card = $('summaryCard');
@@ -3250,7 +3275,7 @@ function mostrarErroEnvio() {
   }
   box.style.display = 'block';
   box.innerHTML = `
-    <div style="color:var(--error);font-weight:700;font-size:0.85rem;margin-bottom:4px;">⚠️ Não foi possível enviar agora</div>
+    <div style="color:var(--error);font-weight:700;font-size:0.85rem;margin-bottom:4px;">Não foi possível enviar agora</div>
     <div style="color:var(--text-2);font-size:0.82rem;line-height:1.5;">Verifique sua internet e toque em "Enviar Anamnese" de novo. Se persistir, use a opção de WhatsApp abaixo.</div>
   `;
 }
@@ -3328,7 +3353,7 @@ async function enviarWhatsApp() {
     }
   } catch (e) {
     console.error('Erro ao gerar PDF:', e);
-    toast('⚠️ Erro ao gerar PDF — vou abrir o WhatsApp só com texto', 4000);
+    toast('Erro ao gerar PDF — vou abrir o WhatsApp só com texto', 4000);
   }
   
   limparRascunho();
@@ -3343,9 +3368,9 @@ async function enviarWhatsApp() {
     setTimeout(() => {
       window.open(linkWA, '_blank');
       if (pdfBaixado) {
-        toast('✅ PDF baixado! Abrindo WhatsApp Web... Anexe o PDF lá manualmente.', 5000);
+        toast('PDF baixado! Abrindo WhatsApp Web... Anexe o PDF lá manualmente.', 5000);
       } else {
-        toast('✅ Abrindo WhatsApp...');
+        toast('Abrindo WhatsApp...');
       }
     }, 600);
   }
@@ -3357,11 +3382,11 @@ function baixarSomentePDF() {
     const pdf = gerarPDFAnamnese();
     if (pdf) {
       pdf.save(nomeArquivoPDF());
-      toast('✅ PDF baixado!');
+      toast('PDF baixado!');
     }
   } catch (e) {
     console.error(e);
-    toast('⚠️ Erro ao gerar PDF: ' + e.message, 4000);
+    toast('Erro ao gerar PDF: ' + e.message, 4000);
   }
 }
 
@@ -3446,7 +3471,7 @@ function init() {
     }
   }, 800);
   
-  console.log('✅ Anamnese carregada');
+  console.log('Anamnese carregada');
 }
 
 // Banner sutil no topo se estiver no Instagram

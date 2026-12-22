@@ -231,7 +231,7 @@
       (claro ? ['#f6f6f3', '#efefeb', '#e7e8e4', '#f4f4f1'] : bgc).forEach(function (c, i) { bg.addColorStop([0, 0.55, 0.8, 1][i], c); });
       g.fillStyle = bg; g.fillRect(0, 0, W, Hh);
     } else g.clearRect(0, 0, W, Hh);
-    var rol = Math.max(0, window.scrollY || 0), vis = Math.max(0.25, 1 - rol / 700);
+    var rol = Math.max(0, window.scrollY || 0), vis = Math.max(0.1, 1 - rol / 600);
     mix = Math.min(1, mix + 0.06);
     var fa = DRAW[atual], fb = ant && DRAW[ant];
     if (fb && fb !== fa && mix < 1) fb(t, (1 - mix) * vis);
