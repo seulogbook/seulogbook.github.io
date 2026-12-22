@@ -63,6 +63,8 @@ h1:focus,h1:focus-visible{outline:none}
 .mini.perigo{color:var(--erro);box-shadow:inset 0 0 0 1px rgba(255,143,156,.45)}
 .dados li.eq{align-items:center}.dados li.eq span{color:var(--ink);overflow-wrap:anywhere}
 .convite{margin:16px 0 0}
+/* iPhone: a loja não aceita botão nem link de compra dentro do app */
+html.nativo-ios #contaAss>:not(.mono):not(#assIos){display:none!important}html.nativo-ios #assIos{display:block!important}html.nativo-ios #contaEscolha .dica{display:none}
 </style>
 </head>
 <body>
@@ -147,6 +149,7 @@ h1:focus,h1:focus-visible{outline:none}
    <button class="cta" type="button" id="assBt" style="margin-top:10px">Assinar e pagar</button>
    <a class="cta" id="assPagar" hidden target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Pagar a mensalidade</a>
    <button class="link" type="button" id="assCancelar" hidden>Cancelar assinatura</button>
+   <p class="sub" id="assIos" hidden style="margin-top:6px">A assinatura é gerenciada no site do Seu Logbook.</p>
   </div>
   <div id="contaEquipe" hidden style="margin-top:20px">
    <div class="mono">Sua equipe</div>
@@ -364,6 +367,7 @@ $('salvarPlano').onclick = async () => {
   const { data: { session } } = await sb.auth.getSession(); if (session) await mostraConta(session.user);
   msg('mConta', 'Formato salvo. O painel já abre assim.', 'ok');
 };
+if (document.documentElement.classList.contains('nativo-ios')) { try { [...document.querySelectorAll('#contaPlanoSel option')].forEach(o => { o.textContent = o.textContent.replace(/ · R\$ .*$/, ''); }); } catch (e) {} }
 /* ---------- assinatura (Asaas) ---------- */
 const URL_COB = URL_SB + '/functions/v1/cobranca';
 async function cob(metodo, corpo) {
