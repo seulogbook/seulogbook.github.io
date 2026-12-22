@@ -33,12 +33,14 @@
      da fibra do músculo. Gerado por estudio/mapa-corpo/build.py e guardado em mapa-corpo.bin ---------- */
   var G = ['chest', 'shoulders', 'triceps', 'biceps', 'forearms', 'traps', 'lats', 'middle back', 'lower back', 'abdominals', 'glutes', 'quadriceps', 'hamstrings', 'calves', 'adductors', 'abductors'];
   var CENTRAL = { chest: 1, abdominals: 1, traps: 1, 'middle back': 1, 'lower back': 1, glutes: 1, lats: 1 };
-  var CORPO = null, CORPO_P = null;
+  var CORPO = null, CORPOS = {};
+  /* corpo feminino quando a ficha do aluno diz sexo feminino (SNAP.fc.sexo = 'F'); senão, masculino */
+  var sexoDe = function () { var x = SNAP.fc && SNAP.fc.sexo; return /^f/i.test(String(x || '')) ? 'f' : 'm'; };
   function carregarCorpo() {
-    if (CORPO_P) return CORPO_P;
-    CORPO_P = fetch('mapa-corpo.bin').then(function (r) { if (!r.ok) throw new Error('corpo ' + r.status); return r.arrayBuffer(); }).then(function (b) {
+    var sx = sexoDe(); if (CORPOS[sx]) return CORPOS[sx];
+    CORPOS[sx] = fetch(sx === 'f' ? 'mapa-corpo-f.bin' : 'mapa-corpo.bin').then(function (r) { if (!r.ok) throw new Error('corpo ' + r.status); return r.arrayBuffer(); }).then(function (b) {
       var dv = new DataView(b), nk = dv.getUint16(0, true), o = 2, cont = [], n = 0, i; for (i = 0; i < nk; i++) { cont.push(dv.getUint16(o, true)); o += 2; n += cont[i]; }
-      var C = { n: n, p: new Float32Array(n * 3), nr: new Float32Array(n * 3), f: new Float32Array(n * 3), t: new Float32Array(n), fx: [], meta: {} }, ini = 0;
+      var C = { alt: sx === 'f' ? 1.66 : 1.8, chao: sx === 'f' ? -0.83 : -0.9, n: n, p: new Float32Array(n * 3), nr: new Float32Array(n * 3), f: new Float32Array(n * 3), t: new Float32Array(n), fx: [], meta: {} }, ini = 0;
       for (i = 0; i < n; i++, o += 13) { C.p[i * 3] = dv.getInt16(o, true) / 32000; C.p[i * 3 + 1] = dv.getInt16(o + 2, true) / 32000; C.p[i * 3 + 2] = dv.getInt16(o + 4, true) / 32000;
         C.nr[i * 3] = dv.getInt8(o + 6) / 127; C.nr[i * 3 + 1] = dv.getInt8(o + 7) / 127; C.nr[i * 3 + 2] = dv.getInt8(o + 8) / 127; C.f[i * 3] = dv.getInt8(o + 9) / 127; C.f[i * 3 + 1] = dv.getInt8(o + 10) / 127; C.f[i * 3 + 2] = dv.getInt8(o + 11) / 127; C.t[i] = dv.getUint8(o + 12) / 255; }
       for (i = 0; i < nk; i++) { C.fx.push([ini, ini + cont[i]]); ini += cont[i]; }
@@ -46,7 +48,7 @@
         var c = s.map(function (v) { return v / (b - a); }), r = 0; for (k = a; k < b; k++) { var d = Math.hypot(C.p[k * 3] - c[0], C.p[k * 3 + 1] - c[1], C.p[k * 3 + 2] - c[2]); if (d > r) r = d; } return { c: c, nm: q, r: r, n: b - a }; };
       G.forEach(function (m, gi) { var a = C.fx[(gi + 1) * 2], b = C.fx[(gi + 1) * 2 + 1], L0 = med(a[0], a[1]), L1 = med(b[0], b[1]), T = med(a[0], b[1]); C.meta[m] = { lados: [L0, L1], tudo: T }; });
       CORPO = C; return C; });
-    return CORPO_P;
+    return CORPOS[sx];
   }
   function corTema() {
     var c = document.createElement('canvas').getContext('2d'); c.fillStyle = '#8fb4ff'; try { c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8fb4ff'; } catch (e) {}
@@ -79,7 +81,7 @@
     window.addEventListener('resize', function () { if (ST) { medir(); pintar(); } });
     pg.addEventListener('change', function (e) { if (e.target && e.target.name === 'dia') carregar(); });
     carregar();
-    carregarCorpo().then(function () { if (ST) { ST.el.querySelector('.mpx-cap').textContent = ''; carregar(); } }).catch(function () { if (ST) { ST.el.querySelector('.mpx-p').hidden = true; ST.el.querySelector('.mpx-l').hidden = true; } });
+    carregarCorpo().then(function () { if (ST) { medir(); ST.el.querySelector('.mpx-cap').textContent = ''; carregar(); } }).catch(function () { if (ST) { ST.el.querySelector('.mpx-p').hidden = true; ST.el.querySelector('.mpx-l').hidden = true; } });
   }
   function medir() { var cv = ST.cv, w = cv.clientWidth || 340, h = cv.clientHeight || 430, d = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } ST.W = w; ST.H = h; ST.dpr = d; ST.F = 0.9 * h * D0 / 1.8; }
   /* ponto do mundo -> tela, com a câmera atual. Devolve [x, y, escala, de frente?] */
@@ -158,24 +160,24 @@
     g.setTransform(ST.dpr, 0, 0, ST.dpr, 0, 0); g.clearRect(0, 0, W, H); if (!C) return;
     var cam = ST.cam, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cx0 = cam.c[0], cy0 = cam.c[1], cz0 = cam.c[2], D = cam.D, F = ST.F, W2 = W / 2, H2 = H / 2, borr = ST.borr || 1, passo = ST.passo;
     /* plataforma do holograma, no chão */
-    var chao = proj(0, -0.9, 0); if (chao && chao[1] < H + 60) { g.save(); g.strokeStyle = Cr.mix(0.2, 0.5); g.lineWidth = 1; [[0.52, 2, 7, 1], [0.36, 1, 9, -0.7]].forEach(function (o) { g.beginPath(); g.setLineDash([o[1], o[2]]); g.lineDashOffset = mov ? t * 7 * o[3] : 0; g.ellipse(chao[0], chao[1], o[0] * chao[2], o[0] * chao[2] * 0.22, 0, 0, 6.2832); g.stroke(); }); g.restore(); g.setLineDash([]); }
+    var chao = proj(0, C.chao, 0); if (chao && chao[1] < H + 60) { g.save(); var lz = g.createRadialGradient(chao[0], chao[1], 0, chao[0], chao[1], 0.5 * chao[2]); lz.addColorStop(0, Cr.mix(0.25, 0.34)); lz.addColorStop(1, Cr.mix(0.2, 0)); g.fillStyle = lz; g.beginPath(); g.ellipse(chao[0], chao[1], 0.5 * chao[2], 0.11 * chao[2], 0, 0, 6.2832); g.fill(); g.strokeStyle = Cr.mix(0.2, 0.5); g.lineWidth = 1; [[0.52, 2, 7, 1], [0.36, 1, 9, -0.7]].forEach(function (o) { g.beginPath(); g.setLineDash([o[1], o[2]]); g.lineDashOffset = mov ? t * 7 * o[3] : 0; g.ellipse(chao[0], chao[1], o[0] * chao[2], o[0] * chao[2] * 0.22, 0, 0, 6.2832); g.stroke(); }); g.restore(); g.setLineDash([]); }
     var foco = ST.sel, pv = ST.prev, B = {}, P = C.p, NR = C.nr, FB = C.f, TT = C.t, add = function (id) { return B[id] || (B[id] = new Path2D()); };
     var fibra = 0.0135 * borr, onda3 = mov ? t * 3.2 : 0;
     for (var k = 0; k < C.fx.length; k++) {
       var gi = (k >> 1) - 1, m = gi >= 0 ? G[gi] : '', n = !m ? -1 : pv ? (pv.pm.indexOf(m) >= 0 ? 3 : pv.sm.indexOf(m) >= 0 ? 2 : 0) : nivel(S, m), ehFoco = foco && m === foco && (CENTRAL[m] || (k & 1) === ST.lado), a = C.fx[k][0], b = C.fx[k][1];
       for (var i = a; i < b; i += passo) { var j = i * 3, X = P[j] - cx0, Y = P[j + 1] - cy0, Z = P[j + 2] - cz0, xr = X * cy - Z * sy, zc = D - (X * sy + Z * cy); if (zc < 0.12) continue;
         var kk = F / zc, sx = W2 + xr * kk, sy2 = H2 - Y * kk; if (sx < -8 || sx > W + 8 || sy2 < -8 || sy2 > H + 8) continue;
-        var fr = NR[j] * sy + NR[j + 2] * cy > 0 ? 'f' : 't';
-        if (n < 0) { var pp = add('p' + fr); pp.moveTo(sx, sy2); pp.lineTo(sx + 1.1, sy2); continue; }
-        var fx = (FB[j] * cy - FB[j + 2] * sy) * fibra * kk, fy = FB[j + 1] * fibra * kk, id = ehFoco ? 'w' + ((TT[i] * 3 + onda3) % 3 | 0) + fr : (foco ? 'x' : '') + n + fr, pa = add(id);
+        var face = NR[j] * sy + NR[j + 2] * cy, fr = face > 0 ? 'f' : 't', borda = face > -0.08 && face < 0.2;
+        if (n < 0) { var pp = add(borda ? 'rb' : 'p' + fr); pp.moveTo(sx, sy2); pp.lineTo(sx + 1.1, sy2); continue; }
+        var fx = (FB[j] * cy - FB[j + 2] * sy) * fibra * kk, fy = FB[j + 1] * fibra * kk, id = ehFoco ? 'w' + ((TT[i] * 3 + onda3) % 3 | 0) + fr : borda && n < 2 ? (foco ? 'xrb' : 'rb') : (foco ? 'x' : '') + n + fr, pa = add(id);
         pa.moveTo(sx - fx, sy2 + fy); pa.lineTo(sx + fx, sy2 - fy); } }
-    var lw = Math.max(0.75, Math.min(1.5, 0.0017 * F / D)), pulso = mov ? 0.86 + 0.14 * Math.sin(t * 2.6) : 1;
+    var lw = Math.max(0.55, Math.min(1.4, 0.0016 * F / D)), pulso = mov ? 0.86 + 0.14 * Math.sin(t * 2.6) : 1;
     var tinta = function (id, cor, larg) { if (!B[id]) return; g.strokeStyle = cor; g.lineWidth = larg; g.stroke(B[id]); };
     g.lineCap = 'butt';
-    tinta('pt', 'rgba(150,170,210,0.16)', lw * 1.1); tinta('pf', 'rgba(170,188,224,0.5)', lw * 1.1);
+    tinta('rb', Cr.mix(0.55, 0.7), lw); tinta('xrb', Cr.mix(0.5, 0.3), lw); tinta('pt', 'rgba(150,170,210,0.08)', lw * 1.1); tinta('pf', 'rgba(170,188,224,0.4)', lw * 1.1);
     ['', 'x'].forEach(function (px) { var e = px ? 0.3 : 1;
-      tinta(px + '0t', 'rgba(140,160,205,' + 0.1 * e + ')', lw); tinta(px + '1t', Cr.esc(0.6, 0.2 * e), lw); tinta(px + '2t', Cr.mix(0.1, 0.24 * e), lw); tinta(px + '3t', Cr.mix(0.55, 0.28 * e), lw);
-      tinta(px + '0f', 'rgba(150,172,215,' + 0.42 * e + ')', lw); tinta(px + '1f', Cr.esc(0.72, 0.8 * e), lw * 1.1); tinta(px + '2f', Cr.mix(0.12, 0.92 * e), lw * 1.2);
+      tinta(px + '0t', 'rgba(140,160,205,' + 0.05 * e + ')', lw); tinta(px + '1t', Cr.esc(0.6, 0.2 * e), lw); tinta(px + '2t', Cr.mix(0.1, 0.24 * e), lw); tinta(px + '3t', Cr.mix(0.55, 0.28 * e), lw);
+      tinta(px + '0f', 'rgba(150,172,215,' + 0.3 * e + ')', lw); tinta(px + '1f', Cr.esc(0.72, 0.8 * e), lw * 1.1); tinta(px + '2f', Cr.mix(0.12, 0.92 * e), lw * 1.2);
       if (B[px + '3f']) { if (!px) tinta('3f', Cr.mix(0.3, 0.13 * pulso), lw * 4.2); tinta(px + '3f', Cr.mix(0.66, (px ? 0.34 : 1) * pulso), lw * 1.3); } });
     [0, 1, 2].forEach(function (w) { var a = mov ? [1, 0.72, 0.5][w] : 0.9; tinta('w' + w + 't', Cr.mix(0.5, 0.3 * a), lw); if (B['w' + w + 'f']) { tinta('w' + w + 'f', Cr.mix(0.3, 0.14 * a), lw * 4); tinta('w' + w + 'f', Cr.mix(0.74, a), lw * 1.35); } });
     /* linha de varredura do holograma */
@@ -205,7 +207,7 @@
   css.textContent = '.mpx{margin:14px 15px 0;border-radius:var(--r-card,22px);border:1px solid rgba(143,180,255,.22);color:#f2f5fb;padding:16px 14px 14px;overflow:hidden;--mp:var(--accent,#8fb4ff)}.mpx[hidden]{display:none}body.em-foco .mpx{display:none}' +
     '.mpx-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.mpx-h small,.mpx-dt small,.mpx-b small{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.08em;color:#a9c4ff}.mpx-h h2{margin:4px 0 0;font-size:21px;line-height:1.15;font-weight:600;letter-spacing:-.02em;color:#f2f5fb}' +
     '.mpx-l{display:flex;flex:none;padding:3px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}.mpx-l button{min-height:44px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:#f2f5fb;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}' +
-    '.mpx-p{position:relative;height:430px;margin:6px -6px 0}.mpx-p canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}.mpx-ch button{position:absolute;display:flex;flex-direction:column;gap:1px;align-items:flex-start;min-width:96px;min-height:44px;padding:7px 10px;border-radius:14px;background:rgba(10,14,24,.86);border:1px solid rgba(169,196,255,.45);color:#f2f5fb;font-family:inherit;text-align:left;cursor:pointer}.mpx-ch button.n3{border-color:#cfe6ff}.mpx-ch span,.mpx-ch small{font-size:11.5px;color:#b4bfd4}.mpx-ch b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:16px}' +
+    '.mpx-p{position:relative;height:430px;margin:6px -6px 0}.mpx-p canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 3px rgba(140,185,255,.42)) drop-shadow(0 0 16px rgba(90,140,255,.3));touch-action:manipulation;cursor:pointer}.mpx-ch button{position:absolute;display:flex;flex-direction:column;gap:1px;align-items:flex-start;min-width:96px;min-height:44px;padding:7px 10px;border-radius:14px;background:rgba(10,14,24,.86);border:1px solid rgba(169,196,255,.45);color:#f2f5fb;font-family:inherit;text-align:left;cursor:pointer}.mpx-ch button.n3{border-color:#cfe6ff}.mpx-ch span,.mpx-ch small{font-size:11.5px;color:#b4bfd4}.mpx-ch b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:16px}' +
     '.mpx-cap{position:absolute;left:8px;right:8px;bottom:6px;margin:0;text-align:center;font-size:14px;font-weight:600;color:#f2f5fb;text-shadow:0 1px 8px #000}.mpx-cap:empty{display:none}.mpx-v{position:absolute;left:8px;top:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,24,.86);color:#f2f5fb;font-weight:600;font-size:13.5px;font-family:inherit;cursor:pointer}.mpx-v[hidden]{display:none}' +
     '.mpx-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mpx-k div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}.mpx-k small{display:block;font-size:11.5px;color:#b4bfd4}.mpx-k b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:18px}' +
     '.mpx-m{display:grid;gap:2px;margin-top:10px}.mpx-m button{display:grid;grid-template-columns:minmax(0,104px) minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px;padding:0 2px;border:0;background:none;color:#f2f5fb;font-family:inherit;text-align:left;cursor:pointer}.mpx-m span{font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpx-m b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;font-weight:400;white-space:nowrap}' +
