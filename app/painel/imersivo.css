@@ -38,3 +38,7 @@ html.im input[type=checkbox],html.im input[type=radio]{min-width:22px;min-height
 html.im .note,html.im .ks,html.im .kl{color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){html.im *,html.im *::before,html.im *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 html.im.gl-rm *,html.im.gl-rm *::before,html.im.gl-rm *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+
+/* telas de entrada do aluno (código de acesso, consentimento): não têm espaço aberto para a cena,
+   então ela fica só como um fundo bem apagado, para nunca disputar com o texto */
+html:has(#app>.tela) #imCena{opacity:.13!important}
