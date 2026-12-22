@@ -71,6 +71,7 @@ h1{font-size:17px;margin:0 0 8px}li{margin:2px 0;list-style:none}ul{padding:0;ma
   var falhas = R.filter(function (x) { return x.ok === false; }).length;
   poe(falhas ? falhas + ' falha(s)' : 'tudo certo', !falhas);
   console.log('SLTESTE ' + JSON.stringify(R));
+  try { await P.Filesystem.writeFile({ path: 'sl-teste.json', data: JSON.stringify(R), directory: 'DOCUMENTS', encoding: 'utf8' }); } catch (e) { console.log('SLTESTE sem arquivo ' + (e && e.message)); }
 })();
 </script>
 </body>
