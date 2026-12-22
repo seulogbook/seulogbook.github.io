@@ -216,7 +216,7 @@
     var rgb = (cs.getPropertyValue('--im-luz-rgb') || '143,166,255').trim() || '143,166,255';
     /* o arquivo é sempre escuro; se o painel estiver no claro, a cor volta a ser clara para ter contraste */
     if (H.classList.contains('gl-papel') || !H.classList.contains('gl')) { luz = '#8fa6ff'; rgb = '143,166,255'; }
-    var F = 'https://seulogbook.github.io/fonts/';
+    var F = 'https://seulogbook.com.br/fonts/';
     return "@font-face{font-family:'Inter Tight';font-weight:100 900;font-display:swap;src:url(" + F + "inter-tight-latin-wght-normal.woff2) format('woff2')}" +
       "@font-face{font-family:'JetBrains Mono';font-weight:100 800;font-display:swap;src:url(" + F + "jetbrains-mono-latin-wght-normal.woff2) format('woff2')}" +
       ":root{--paper:#05060a;--card:rgba(20,24,34,.82);--bar-glass:rgba(12,14,20,.72);--rule:rgba(255,255,255,.12);--rule-soft:rgba(255,255,255,.08);--ink:#f2f4f8;--ink-2:rgba(242,244,248,.74);--ink-3:rgba(242,244,248,.6);--on-ink:#06070a;--on-ink-day:rgba(6,7,10,.6);--on-ink-label:rgba(242,244,248,.7);--on-ink-2:rgba(242,244,248,.74);" +

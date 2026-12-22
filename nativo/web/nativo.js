@@ -2,7 +2,7 @@
    - sem service worker (o app já tem os arquivos dentro dele)
    - endereço terminado em "/" abre o index.html da pasta (o servidor interno do app não faz isso sozinho)
    - links de outros sites abrem fora do app; voltar do Android fecha janelas antes de sair
-   - links do aluno (seulogbook.github.io/app/painel/aluno.html#t=...) abrem direto no app */
+   - links do aluno (seulogbook.com.br/app/painel/aluno.html#t=...) abrem direto no app */
 (function () {
   'use strict';
   var C = window.Capacitor, P = (C && C.Plugins) || {}, H = document.documentElement;

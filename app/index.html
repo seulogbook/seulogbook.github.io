@@ -93,7 +93,7 @@ h1:focus,h1:focus-visible{outline:none}
    <div><label for="cPlano">Plano que pretende usar</label><select id="cPlano"><option value="">Ainda não sei</option><option value="completa-25">Consultoria completa · até 25 alunos · R$ 40/mês</option><option value="completa-50">Consultoria completa · até 50 alunos · R$ 70/mês</option><option value="completa-ilimitado">Consultoria completa · ilimitado · R$ 100/mês</option><option value="treino-7">Só treino · até 7 alunos · R$ 15/mês</option><option value="treino-20">Só treino · até 20 alunos · R$ 30/mês</option><option value="treino-ilimitado">Só treino · ilimitado · R$ 55/mês</option><option value="nutricao-7">Só nutrição · até 7 alunos · R$ 15/mês</option><option value="nutricao-20">Só nutrição · até 20 alunos · R$ 30/mês</option><option value="nutricao-ilimitado">Só nutrição · ilimitado · R$ 55/mês</option></select><div class="dica">Nos 14 dias de teste não há limite de alunos. O painel já mostra o formato escolhido, e dá para trocar até o fim do teste. Em “Ainda não sei”, tudo fica liberado.</div></div>
    <div><label for="cEmail">E-mail</label><input type="email" id="cEmail" autocomplete="email" inputmode="email" required></div>
    <div><label for="cSenha">Senha</label><div class="campo"><input type="password" id="cSenha" autocomplete="new-password" required aria-describedby="cDica"><button type="button" class="olho" data-olho="cSenha" aria-label="Mostrar senha">Mostrar</button></div><div class="dica" id="cDica">Pelo menos 8 caracteres, com letras e números.</div></div>
-   <label class="aceite"><input type="checkbox" id="cAceite" required><span>Li e aceito os <a href="https://seulogbook.github.io/termos/" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="https://seulogbook.github.io/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+   <label class="aceite"><input type="checkbox" id="cAceite" required><span>Li e aceito os <a href="https://seulogbook.com.br/termos/" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="https://seulogbook.com.br/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
    <div class="msg" id="mCriar" role="alert"></div>
    <button class="cta" type="submit">Criar conta · 14 dias grátis</button>
   </form>
@@ -181,7 +181,7 @@ h1:focus,h1:focus-visible{outline:none}
   </div>
  </section>
 
- <p class="rodape">Ambiente de teste do Seu Logbook · <a href="https://seulogbook.github.io/privacidade/" target="_blank" rel="noopener">Privacidade</a> · <a href="https://seulogbook.github.io/termos/" target="_blank" rel="noopener">Termos</a></p>
+ <p class="rodape">Ambiente de teste do Seu Logbook · <a href="https://seulogbook.com.br/privacidade/" target="_blank" rel="noopener">Privacidade</a> · <a href="https://seulogbook.com.br/termos/" target="_blank" rel="noopener">Termos</a></p>
 </main>
 
 <script src="supabase.js"></script>
@@ -346,7 +346,7 @@ $('equipeConvidar').onclick = async () => {
   const b = $('equipeConvidar'); b.disabled = true;
   const { data, error } = await sb.rpc('equipe_convite_criar'); b.disabled = false;
   if (error) { msg('mConta', /limite/.test(error.message) ? 'Muitos convites hoje. Tente amanhã.' : 'Não deu para criar o convite agora.'); return; }
-  const link = `https://seulogbook.github.io/app/?equipe=${data}`; $('equipeLinkTxt').textContent = link; $('equipeLink').hidden = false;
+  const link = `https://seulogbook.com.br/app/?equipe=${data}`; $('equipeLinkTxt').textContent = link; $('equipeLink').hidden = false;
   $('equipeCopiar').onclick = async () => { try { await navigator.clipboard.writeText(link); msg('mConta', 'Link copiado. Mande para a pessoa que vai ajudar.', 'ok'); } catch (e) { msg('mConta', 'Não deu para copiar. Segure o link para copiar.'); } };
   $('equipeEnviar').hidden = !navigator.share; $('equipeEnviar').onclick = () => navigator.share({ title: 'Seu Logbook', text: 'Convite para a equipe da minha consultoria no Seu Logbook:', url: link }).catch(() => {});
 };

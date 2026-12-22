@@ -781,7 +781,7 @@ async function enviarConsent() {
   try { const r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: 'consent', t: T, c: CT || undefined, p: PIN, v: c.v, em: c.em }) })).json(); if (r && r.ok) { c.env = 1; LS.set('consent', c); } } catch (e) {}
 }
 function telaConsent() {
-  const quem = esc(marcaAl() || 'seu profissional'), URLP = 'https://seulogbook.github.io/privacidade/';
+  const quem = esc(marcaAl() || 'seu profissional'), URLP = 'https://seulogbook.com.br/privacidade/';
   $('app').innerHTML = `<div class="tela cns"><span class="mk">${mkHTML()}</span><h1>Antes de começar</h1>
     <p>Para montar e acompanhar o seu treino e a sua dieta, este app guarda dados seus. Quem cuida deles é ${quem}.</p>
     <ul class="cns-l"><li><b>Saúde e rotina:</b> o que você respondeu na anamnese, medidas, peso e exames.</li><li><b>Seus registros:</b> treinos, cargas, refeições, água e o feedback da semana.</li><li><b>Fotos e vídeos</b> que você mandar: postura, progresso, execução e refeições.</li></ul>

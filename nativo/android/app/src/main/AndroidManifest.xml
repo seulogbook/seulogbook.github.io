@@ -25,8 +25,8 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="seulogbook.github.io" android:pathPrefix="/app/painel/aluno.html" />
-                <data android:scheme="https" android:host="seulogbook.github.io" android:pathPrefix="/anamnese" />
+                <data android:scheme="https" android:host="seulogbook.com.br" android:pathPrefix="/app/painel/aluno.html" />
+                <data android:scheme="https" android:host="seulogbook.com.br" android:pathPrefix="/anamnese" />
             </intent-filter>
         </activity>
 

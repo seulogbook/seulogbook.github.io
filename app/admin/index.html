@@ -249,7 +249,7 @@ document.querySelectorAll('.kpi').forEach(b => b.onclick = () => { filtro = b.da
 $('busca').oninput = pintarClientes;
 
 /* convites */
-const linkConvite = c => `https://seulogbook.github.io/app/?convite=${c}`;
+const linkConvite = c => `https://seulogbook.com.br/app/?convite=${c}`;
 async function copiar(txt, onde) { try { await navigator.clipboard.writeText(txt); msg(onde, 'Link copiado.', 'ok'); } catch (e) { msg(onde, 'Não deu para copiar. Segure o link para copiar.'); } }
 async function carregarConvites() {
   const { data, error } = await sb.rpc('admin_convites');
