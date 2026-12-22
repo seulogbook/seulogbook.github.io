@@ -252,7 +252,7 @@
   /* qual cena para cada área do app */
   var cenaDa = window.IM_CENA || function () {
     var u = {}; try { u = (typeof UI !== 'undefined' && UI) || window.UI || {}; } catch (e) {}
-    if (u.tab === 'alunos' && u.alunoId) { var s = u.sec || ''; return s === 'dieta' ? 'nucleo' : (s === 'registros' || s === 'aval') ? 'trilha' : 'atleta'; }
+    if (u.tab === 'alunos' && u.alunoId) { var s = u.sec || ''; return s === 'dieta' ? 'nucleo' : (s === 'registros' || s === 'aval' || s === 'exames') ? 'trilha' : 'atleta'; }
     return { hoje: 'const', alunos: 'const', financeiro: 'trilha', exercicios: 'atleta', alimentos: 'nucleo', modelos: 'atleta', padroes: 'atleta', backup: 'calmo' }[u.tab] || 'calmo';
   };
   function atualizar() {

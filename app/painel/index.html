@@ -3538,6 +3538,7 @@ function gerarProtocoloHTML(a, inc = { treino: true, dieta: true, protocolo: tru
       });
       h += `</div>`;
     });
+    if (window.SL_NUTRI) { h += SL_NUTRI.paraAluno(a); css.push(SL_NUTRI.cssAluno); }
     parts.push(h + `</section>`);
   }
   /* protocolo */
@@ -5388,6 +5389,7 @@ function juntarRegistro(a, reg, quando) {
     if (reg.nota) dd.nota = cortar(reg.nota, 1000);
     if (+reg.agua > 0) dd.agua = Math.min(10000, Math.round(+reg.agua));
     if (+reg.peso >= 25 && +reg.peso <= 350) dd.peso = Math.round(+reg.peso * 10) / 10;
+    if (reg.supOn) { dd.supOn = 1; dd.sup = (Array.isArray(reg.sup) ? reg.sup : []).slice(0, 20).map(y => cortar(y, 40)); }
     if (+reg.passos > 0) dd.passos = Math.min(100000, Math.round(+reg.passos));
     const ant = R.dieta[data]; if (ant && ant.em && quando && String(ant.em) > String(quando)) return;   /* registro mais antigo chegando depois não apaga o mais novo */
     R.dieta[data] = dd;
@@ -8829,9 +8831,10 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !IN_CLAUDE){ 
 
 </script>
 <script src="painel-sl.js?v=5"></script>
-<script src="plano-sl.js?v=3"></script>
-<script src="micro.js?v=1"></script>
+<script src="micro.js?v=2"></script>
+<script src="nutri.js?v=1"></script>
+<script src="plano-sl.js?v=4"></script>
 <script src="casca.js?v=9"></script>
-<script src="imersivo.js?v=15"></script>
+<script src="imersivo.js?v=16"></script>
 </body>
 </html>

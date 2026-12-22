@@ -2194,7 +2194,7 @@ function enviarDieta(t, hoje) {
   const D = SNAP.dieta || {}; hoje = hoje || dataReg(); t = t || tipoDoDia(hoje); const e = LS.get('dieta.' + hoje, { feitas: {} });
   const nomes = (D.refs || {})[t] || []; const f = (e.feitas[t] || []).slice().sort((a, b) => a - b);
   const det = detDia(t, e), fora = foraDia(e);
-  enfileirar({ tipo: 'dieta', id: 'dieta-' + hoje, _v: Date.now(), data: hoje, plano: t, fora, feitas: f.map(j => nomes[j] || ('Refeição ' + (j + 1))), total: nomes.length, det, refs: nomes, alvo: (D.alvo || {})[t] || null, nota: String(e.nota || '').trim().slice(0, 1000), agua: Math.max(0, Math.min(10000, Math.round(+e.agua || 0))), peso: +e.peso > 0 ? +e.peso : 0, passos: +e.passos > 0 ? Math.round(+e.passos) : 0 });
+  enfileirar({ tipo: 'dieta', id: 'dieta-' + hoje, _v: Date.now(), data: hoje, plano: t, fora, feitas: f.map(j => nomes[j] || ('Refeição ' + (j + 1))), total: nomes.length, det, refs: nomes, alvo: (D.alvo || {})[t] || null, nota: String(e.nota || '').trim().slice(0, 1000), agua: Math.max(0, Math.min(10000, Math.round(+e.agua || 0))), peso: +e.peso > 0 ? +e.peso : 0, passos: +e.passos > 0 ? Math.round(+e.passos) : 0, supOn: /data-sn="supl"/.test(SNAP.html || '') ? 1 : 0, sup: (e.sup || []).slice(0, 20) });
 }
 
 
@@ -2956,7 +2956,8 @@ else if (PIN && SNAP) { montar(); atualizarSnap(); enviarFila(); }
 else if (PIN) { buscar(PIN).then(r => { if (r.ok) { SNAP = r.dados; LS.set('snap', SNAP); aplicarTecs(); montar(); enviarFila(); } else if (r.erro === 'link') telaInativa(); else telaPin(); }).catch(() => telaPin('Sem internet. Conecte e tente de novo.')); }
 else telaPin();
 </script>
+<script src="nutri-aluno.js?v=1"></script>
 <script src="casca-aluno.js?v=8"></script>
-<script src="imersivo.js?v=15"></script>
+<script src="imersivo.js?v=16"></script>
 </body>
 </html>

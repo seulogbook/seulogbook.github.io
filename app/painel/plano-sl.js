@@ -8,7 +8,7 @@
   if (!window.SL || typeof SECS === 'undefined') return;
   var NOMES = { completa: 'Consultoria completa', treino: 'Só treino', nutricao: 'Só nutrição' };
   var ESCONDE = {
-    treino: { secs: ['dieta'], abas: ['alimentos'] },
+    treino: { secs: ['dieta', 'exames'], abas: ['alimentos'] },
     nutricao: { secs: ['treino', 'period'], abas: ['exercicios'] },
     completa: { secs: [], abas: [] }
   };

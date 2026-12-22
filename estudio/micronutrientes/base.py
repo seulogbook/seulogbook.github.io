@@ -10,7 +10,7 @@ def ibge():
     for r in d.values.tolist():
         if not re.match(r'^\d+$',str(r[0]).strip()): continue
         ref=str(r[4]).strip(); f=lambda x: None if str(x).strip() in('-','nan','') else float(str(x).strip().replace(',','.'))
-        o=dict(cod=str(r[0]).strip(),n=str(r[1]).strip(),pr=re.sub(r'\s+',' ',str(r[3]).strip()),ref=ref,d=str(r[5]).strip(),k=f(r[6]),pt=f(r[7]) or 0,g=f(r[8]) or 0,c=f(r[9]) or 0,fb=f(r[10]),m={})
+        o=dict(cod=str(r[0]).strip(),n=str(r[1]).strip(),pr=re.sub(r'\s+',' ',str(r[3]).strip()),ref=ref,d=str(r[5]).strip(),sat=f(r[35]),trans=f(r[40]),acu=f(r[41]),aad=f(r[42]),k=f(r[6]),pt=f(r[7]) or 0,g=f(r[8]) or 0,c=f(r[9]) or 0,fb=f(r[10]),m={})
         for k,c in col.items():
             v=f(r[c])
             if v is None and ref=='1': v=0.0   # NDSR é completo: traço = zero
@@ -28,7 +28,7 @@ def taco():
         tr={k for k,c in M.items() if x[c]=='Tr'}
         pt=num(x['protein_g']) or 0
         if m['b3'] is not None: m['b3']+=pt/6
-        out.append(dict(id=x['id'],n=x['description'].strip(),cat=x['category'],k=num(x['energy_kcal']),pt=pt,g=num(x['lipid_g']) or 0,c=num(x['carbohydrate_g']) or 0,fb=num(x['fiber_g']),m=m,tr=tr))
+        out.append(dict(id=x['id'],n=x['description'].strip(),cat=x['category'],k=num(x['energy_kcal']),pt=pt,g=num(x['lipid_g']) or 0,c=num(x['carbohydrate_g']) or 0,fb=num(x['fiber_g']),sat=num(x['saturated_g']),m=m,tr=tr))
     return out
 def app():
     rows=json.load(open('/tmp/foods.json'))

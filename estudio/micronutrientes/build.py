@@ -1,4 +1,7 @@
 from base import *
+Q=['fb','sat','al']
+DOCE=re.compile(r'^(acucar|mel\b|melado|rapadura|geleia|doce|chocolate|biscoito (doce|recheado|maisena|maria|oreo|passa)|bolacha (doce|de polvilho)|wafer|bolo|brownie|brigadeiro|beijinho|sorvete|picole|pudim|refrigerante|coca cola|guarana|fanta|suco|refresco|catchup|molho barb|nutella|isotonico|bebida isoto|energetico|granola|barra|cookies|kitkat|snickers|bis |bombom|pacoca|pe de moleque|cocada|quindim|marmelada|maria mole|goiaba doce|banana doce|mamao doce|mamao verde|ameixa (em )?calda|pessego enl|figo enl|caldo de cana|cana caldo|leite condensado|achocolatado|nescau|toddy|nesquik|ovomaltine|leite de vaca achoc|cereal|corn flakes|nesfit|all bran|neston|mucilon|sustagen|capuccino|cappuccino|gelatina|glicose|dextrose|laranja .*suco|tangerina .*suco|uva suco|limao .*suco|caju suco|maracuja suco|curau|canjica|mingau|flan|mousse|torta doce|sobremesa|bala|chiclete|goma de mascar)')
+PARC=re.compile(r'^(iogurte (?!(natural|grego (natural|desnatado)))|bebida lactea|petit|vitalin|leite fermentado|queijo petit)')
 import sr, regras, math, sys
 A=app(); T=taco(); I=ibge()
 RR=[]
@@ -108,16 +111,50 @@ for a in A:
     if nn=='vatapa': m['vd']=None
     if re.match(r'^(queijo|iogurte|requeijao|leite|coalhada|kefir|bebida lactea|petit|vitalin|cream cheese|mucarela|cottage|ricota)',nn) and (m['vd'] or 0)>.5: m['vd']=.3   # laticínio daqui em geral não leva vitamina D
     if a['s']=='I' and not src and a['k']<=1: m={x:0.0 for x in NUT}; src='Z'
+    # qualidade: fibra, gordura saturada, trans e açúcar livre (OMS: adicionado + mel, xarope e suco)
+    ql={x:None for x in Q+['tr']}
+    if a['s']=='I' and src:
+        if o['ref'] in '1':
+            ql=dict(fb=o['fb'] or 0.0,sat=o['sat'] or 0.0,tr=o['trans'] or 0.0,al=(o['aad'] or 0.0))
+            if re.match(r'^(suco|refresco|mel\b|melado|caldo de cana|garapa|agua de coco)',nn) and not nn.startswith('agua'): ql['al']=max(ql['al'],o['acu'] or 0.0)
+        else: ql=dict(fb=o['fb'],sat=o['sat'],tr=o['trans'],al=o['aad'] if o['aad'] is not None else (None if DOCE.search(nn) else 0.0))
+    elif a['s']!='I':
+        kk=k if s and not ib else None; r=1
+        if kk:
+            d=sr.N[kk]; r=(a['pt']+a['c']+a['g']+.3)/(d.get('pt',0)+d.get('c',0)+d.get('g',0)+.3); r=1 if .9<=r<=1.1 else r
+            ql['fb']=None if 'fb' not in d else d['fb']*r; ql['sat']=None if 'sat' not in d else min(d['sat']*r,a['g']); ql['tr']=None if 'tr' not in d else d['tr']*r
+            au=d.get('acu')
+            ql['al']=(None if au is None else min(au*r,a['c'])) if DOCE.search(nn) else 0.0
+            if ql['tr'] is None and a['g']<=3: ql['tr']=0.0
+        elif ib:
+            q0=ib[0]; r=ib[1]; ql=dict(fb=(q0['fb'] or 0)*r,sat=(q0['sat'] or 0)*r,tr=(q0['trans'] or 0)*r,al=(q0['aad'] or 0)*r)
+        elif not s and not DOCE.search(nn) and a['s']=='T' and a['g']<=25: ql['al']=0.0
+        if t:
+            if t['fb'] is not None: ql['fb']=t['fb']
+            if t['sat'] is not None: ql['sat']=t['sat']
+        if a['fb']: ql['fb']=a['fb']
+        if re.match(r'^(acucar|glicose|dextrose|refrigerante|coca cola|guarana|mel\b|melado|rapadura)',nn): ql['al']=a['c']
+        if re.match(r'^(carne|peito|frango|file|patinho|alcatra|ovo|peixe|atum|sardinha|salmao|tilapia|porco|queijo|leite( integral| desn| semi| uht)|oleo|azeite|manteiga|creatina|maltod)',nn): ql['al']=0.0 if ql['al'] is None else ql['al']; ql['fb']=ql['fb'] if ql['fb'] is not None else 0.0
+        if a['g']<=.5:
+            for x in('sat','tr'): ql[x]=0.0 if ql[x] is None else ql[x]
+        if PARC.search(nn): ql['al']=None
+        if a['k']<=1: ql={x:0.0 for x in Q+['tr']}
+    if a['s']=='I' and PARC.search(nn) and o['ref']!='1': ql['al']=None
+    if re.match(r'^(dextrose|palatinose)',nn): ql=dict(fb=0.0,sat=0.0,al=a['c'] if nn.startswith('dex') else 0.0)
+    ql={x:ql.get(x) for x in Q}
+    if ql['sat'] is not None: ql['sat']=min(ql['sat'],a['g'])
+    if ql['al'] is not None: ql['al']=min(ql['al'],a['c'])
+    m=dict(m,**ql)
     n=sum(v is not None for v in m.values()); st[(a['s'],src, 'cheio' if n>=17 else 'parcial' if n else 'nada')]+=1
     out[a['i']]=(m,src,fb)
 def exporta(p):
     F={}; 
     for a in A:
         m,src,fb=out[a['i']]; key=a['n']+'|'+a['s']
-        if key in F or not src or all(v is None for v in m.values()): continue
+        if key in F or all(m[x] is None for x in NUT+['fb','sat']): continue
         r=lambda v: '' if v is None else ('%.3g'%v if v<1000 else '%d'%round(v)).replace('0.','.',1) if 0<v<1 else '0' if v==0 else ('%.3g'%v if v<1000 else '%d'%round(v))
-        F[key]=','.join(r(m[n]) for n in NUT)+';'+src[:2]
-    json.dump(dict(v=1,n=NUT,f=F),open(p,'w'),ensure_ascii=False,separators=(',',':'))
+        F[key]=','.join(r(m[n]) for n in NUT+Q)+';'+src[:2]
+    json.dump(dict(v=2,n=NUT+Q,f=F),open(p,'w'),ensure_ascii=False,separators=(',',':'))
     return len(F)
 if __name__=='__main__':
     for x in sorted(st.items(),key=str): print(x)
