@@ -51,20 +51,25 @@ function seriesValidas(x) {
 function rirTxt(r) { return !r ? '' : r === 'Falha' ? 'Até a falha' : `RIR ${r}`; }
 /* método da biblioteca (metodos.js): % da carga máxima de cada série, quando o método define */
 const pcDe = (x, i) => (x.pcs && G.MET ? G.MET.pctSerie(x, i) : null);
+const PAUSA_BO = '30–40 s', PAUSA_DROP = '10 s', PAUSA_MINI = '15–20 s';
+function pausaTec(x) { return x.fmt === 'backoff' ? String(x.bop || PAUSA_BO) : x.fmt === 'drop' ? PAUSA_DROP : x.fmt === 'restpause' ? String(x.rpp || PAUSA_MINI) : ''; }
 function linhasPresc(x, rir = true) {
-  const L = [];
+  const L = [], pt = pausaTec(x);
   (x.aq || []).forEach((s, i) => L.push({ t: (x.aq.length > 1 ? `Aquec. ${i + 1}` : 'Aquec.'), r: s.r, c: s.c !== '' && s.c != null ? s.c + '%' : '', d: s.d, aq: true }));
   (x.fd || []).forEach((s, i) => L.push({ t: (x.fd.length > 1 ? `Feeder ${i + 1}` : 'Feeder'), r: s.r, c: s.c !== '' && s.c != null ? s.c + '%' : '', d: s.d, aq: true }));
   const n = Math.max(1, Math.round(num(x.series) || 1));
   if (x.fmt === 'cluster') { const c = x.cl || {}; for (let i = 0; i < n; i++) L.push({ t: n > 1 ? `Cluster ${i + 1}` : 'Cluster', r: `${c.b || 6} × ${c.r || 4}`, c: x.cg ? `${x.cg} da carga habitual` : pcDe(x, 0) ? `~${pcDe(x, 0)}% da máx.` : (rir && rirTxt(x.rir)) || 'mesma carga', d: `${c.p || '10–20 s'} entre blocos${i < n - 1 ? ` · ${x.desc || '2 min'} depois` : ''}` }); }
-  else for (let i = 0; i < n; i++) { const v = svDe(x, i), pc = pcDe(x, i); L.push({ t: String(i + 1), r: v.r, c: [rir ? rirTxt(v.rir) : '', pc ? `~${pc}% da máx.` : ''].filter(Boolean).join(' · '), d: v.d }); }
-  if (x.fmt === 'backoff') L.push({ t: 'Backoff', r: svDe(x, n - 1).r, c: '−5 a 10%', d: '30–40 s antes' });
+  else for (let i = 0; i < n; i++) { const v = svDe(x, i), pc = pcDe(x, i); const o = { t: String(i + 1), r: v.r, c: [rir ? rirTxt(v.rir) : '', pc ? `~${pc}% da máx.` : ''].filter(Boolean).join(' · '), d: v.d };
+    /* depois da última válida vem a técnica: o descanso mostrado é o dela; dn guarda o descanso normal (vale até o próximo exercício) */
+    if (pt && i === n - 1) { o.dn = v.d; o.d = pt; }
+    L.push(o); }
+  if (x.fmt === 'backoff') L.push({ t: 'Backoff', r: svDe(x, n - 1).r, c: '−5 a 10%', d: `${pt} antes` });
   if (x.fmt === 'drop') { const k = nDrops(x), p = Math.round(num(x.drp) || 20); for (let i = 1; i <= k; i++) L.push({ t: k > 1 ? `Drop ${i}` : 'Drop', r: 'até a falha', c: x.pcd && x.pcd[i - 1] ? `~${x.pcd[i - 1]}% da máx.` : x.drp ? `−${p}% da anterior` : '−20 a 30%', d: '10 s antes' }); }
   if (x.fmt === 'restpause') { const k = nMinis(x); for (let i = 1; i <= k; i++) L.push({ t: `Mini ${i}`, r: String(x.rpm || '3–5'), c: 'mesma carga', d: `${x.rpp || '15–20 s'} antes` }); }
   return L;
 }
 function tabelaPresc(x, rir = true) {
-  return `<table class="dt"><thead><tr><th>Série</th><th>Reps</th><th>Carga</th><th>Descanso</th></tr></thead><tbody>${linhasPresc(x, rir).map(l => `<tr${l.aq ? ' class="aq"' : ''}><th>${esc(l.t)}</th><td>${esc(l.r)}</td><td>${esc(l.c)}</td><td>${esc(l.d)}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="dt"><thead><tr><th>Série</th><th>Reps</th><th>Carga</th><th>Descanso</th></tr></thead><tbody>${linhasPresc(x, rir).map(l => `<tr${l.aq ? ' class="aq"' : ''}><th>${esc(l.t)}</th><td>${esc(l.r)}</td><td>${esc(l.c)}</td><td${l.dn ? ` data-d="${esc(l.dn)}"` : ''}>${esc(l.d)}</td></tr>`).join('')}</tbody></table>`;
 }
 /* ---------- tempo da sessão ----------
    Cada série: ~8 s para posicionar + ~3 s por repetição (2 s descendo, 1 s subindo), de 15 s a 2 min.
@@ -91,7 +96,7 @@ function tempoEx(x, pos) {
     s += n * (b * r * 3 + 8 + (b - 1) * parseRest(c.p || '15 s')) + (pos === 1 ? n * T_BI : (n - 1) * parseRest(x.desc || '2 min'));
   } else {
     for (let i = 0; i < n; i++) { const v = svDe(x, i); s += tSerie(v.r); if (pos === 1) s += T_BI; else if (i < n - 1) s += parseRest(v.d); }
-    if (x.fmt === 'backoff') s += T_BACKOFF + tSerie(svDe(x, n - 1).r);
+    if (x.fmt === 'backoff') s += (x.bop ? parseRest(x.bop) : T_BACKOFF) + tSerie(svDe(x, n - 1).r);
     else if (x.fmt === 'drop') s += nDrops(x) * (T_DROP + tSerie('8'));
     else if (x.fmt === 'restpause') s += nMinis(x) * (parseRest(x.rpp || '15–20 s') + tSerie(x.rpm || '4'));
   }
@@ -101,7 +106,7 @@ function tempoEx(x, pos) {
 /* tempo de uma série registrada pelo aluno: [esforço, pausa depois] em segundos */
 function linhaTempo(p, z, i, bi) {
   const rot = String(z.rot || ''), trab = tSerie(z.reps);
-  if (/^Backoff/.test(rot)) return [trab, T_BACKOFF];
+  if (/^Backoff/.test(rot)) return [trab, p.bop ? parseRest(p.bop) : T_BACKOFF];
   if (/^Drop/.test(rot)) return [trab, T_DROP];
   if (/^Mini/.test(rot)) return [trab, p.rpp ? parseRest(p.rpp) : T_MINI];
   const cb = rot.match(/(?:·B|Bloco\s*)(\d+)$/);
@@ -122,7 +127,7 @@ function calcOpcoes(R, xRef) {
   const ar = v => Math.max(passo, Math.round(v / passo) * passo), kgTx = v => fmt(v, v % 1 ? 1 : 0) + ' kg';
   const um = kg ? kg * (1 + (reps + rir) / 30) : 0;
   const base = Object.assign(clone(xRef), { aq: clone(xRef.aq || []), fd: clone(xRef.fd || []), rir: ['0–1', '1–2', '2–3', '3–4'][Math.min(3, rir)] });
-  delete base.sv; delete base.eqS; delete base.cg; delete base.drk; delete base.drp; delete base.rpk; delete base.rpm; delete base.rpp;
+  delete base.sv; delete base.eqS; delete base.cg; delete base.drk; delete base.drp; delete base.rpk; delete base.rpm; delete base.rpp; delete base.bop;
   const normal = Object.assign(clone(base), { fmt: 'normal', series: n, reps: String(reps), desc: R.desc });
   const T0 = tempoEx(normal, 0), O = [];
   /* rest-pause */
@@ -213,7 +218,7 @@ function comoFazer(x, o = {}) {
   } else if (fm === 'backoff') {
     tit = 'Como fazer: backoff';
     P.push(`${n > 1 ? `Faça as ${n} séries` : 'Faça a série'} de ${reps} com a carga do dia, ${res}${n > 1 ? `, com ${desc} de descanso entre elas` : ''}.`);
-    P.push('Depois da última, descanse só 30 a 40 segundos.');
+    P.push(`Depois da última, descanse só ${String(x.bop || PAUSA_BO).replace('–', ' a ').replace(/ s$/, ' segundos')}.`);
     P.push(`Tire 5 a 10% da carga e faça mais uma série de ${svDe(x, n - 1).r || R} repetições. Essa é o backoff.`);
     S = `A carga sobe pelas séries principais. ${regraSobe(R, sub)} O backoff acompanha, sempre 5 a 10% abaixo.`;
     kg = '<p class="como-kg" data-t="bo" hidden></p>';
@@ -231,9 +236,9 @@ function comoFazer(x, o = {}) {
   return `<details class="como tec" open data-tec="${esc(bi && fm === 'normal' ? 'biset' : fm)}"><summary>${esc(tit)}</summary><div class="como-b"><ol>${P.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="como-s"><b>Quando subir a carga</b>${esc(S)}</p>${kg}</div></details>`;
 }
 /* o que a técnica muda na prescrição: a calculadora troca só estes campos */
-const CAMPOS_TEC = ['fmt', 'series', 'reps', 'rir', 'desc', 'cl', 'sv', 'drk', 'drp', 'rpk', 'rpm', 'rpp', 'cg', 'eqS', 'met', 'pcs', 'pcd'];
+const CAMPOS_TEC = ['fmt', 'series', 'reps', 'rir', 'desc', 'cl', 'sv', 'drk', 'drp', 'rpk', 'rpm', 'rpp', 'bop', 'cg', 'eqS', 'met', 'pcs', 'pcd'];
 function soTec(x) { const o = {}; CAMPOS_TEC.forEach(k => { o[k] = x[k] === undefined ? null : clone(x[k]); }); return o; }
 
-G.TEC = { num, parseRest, T_BI, T_BACKOFF, T_DROP, T_MINI, nDrops, nMinis, svDe, svFaixa, seriesValidas, rirTxt, fmtLabel, rotulosSeries, linhasPresc, tabelaPresc,
+G.TEC = { num, parseRest, T_BI, T_BACKOFF, T_DROP, T_MINI, nDrops, nMinis, svDe, svFaixa, seriesValidas, rirTxt, fmtLabel, rotulosSeries, linhasPresc, tabelaPresc, pausaTec,
   repsMedia, tSerie, tempoEx, linhaTempo, calcOpcoes, comoFazer, subirTxt, soTec, CAMPOS_TEC };
 })(typeof window !== 'undefined' ? window : globalThis);

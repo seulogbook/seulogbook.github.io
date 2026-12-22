@@ -615,7 +615,7 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <script src="metodos.js?v=1"></script>
 <script src="period.js?v=1"></script>
 <script src="cardio.js?v=1"></script>
-<script src="tec.js?v=2"></script>
+<script src="tec.js?v=3"></script>
 <script src="aluno-plus.js?v=2"></script>
 <script>
 'use strict';
@@ -2242,7 +2242,7 @@ function segDesc(txt) {
 /* descanso prescrito na tabela do exercício; "30–40 s antes" (backoff) vale para a pausa que vem antes daquela série */
 function descansoDaLinha(row) {
   const div = row.closest('.lg'), art = div.closest('article'), M = {}; let num = '';
-  art.querySelectorAll('.ex-tb tbody tr').forEach(tr => { const th = tr.querySelector('th'), td = tr.querySelectorAll('td'); if (!th || !td.length) return; const kk = th.textContent.trim(), v = td[td.length - 1].textContent.trim(); M[kk] = v; if (/^\d+$/.test(kk) && !num) num = v; });
+  art.querySelectorAll('.ex-tb tbody tr').forEach(tr => { const th = tr.querySelector('th'), td = tr.querySelectorAll('td'); if (!th || !td.length) return; const kk = th.textContent.trim(), ult = td[td.length - 1], v = (ult.dataset.d || ult.textContent).trim(); M[kk] = v; if (/^\d+$/.test(kk) && !num) num = v; });
   /* cluster: "pausa entre blocos · descanso depois"; no fim de um cluster vale o descanso, entre blocos a pausa */
   const de = r => { const kk = r.dataset.rot || ''; if (M[kk] != null) return M[kk];
     if (/^(Bloco|C\d)/.test(kk)) { const c = kk.match(/^C(\d+)/), t = (c && M['Cluster ' + c[1]]) || M.Cluster || '', [pa, dep] = t.split(' · '); const rs = [...div.querySelectorAll('.lg-r')], nx = rs[rs.indexOf(r) + 1]; return nx && /·B1$/.test(nx.dataset.rot || '') && dep ? dep : pa || ''; }

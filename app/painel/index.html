@@ -709,7 +709,7 @@ html:not(.gl)[data-layout="pc"] .side-vis b{color:#fff}html:not(.gl)[data-layout
 
 <script src="metodos.js?v=1"></script>
 <script src="period.js?v=1"></script>
-<script src="tec.js?v=2"></script>
+<script src="tec.js?v=3"></script>
 <script src="plus.js?v=1"></script>
 <script>
 /* ================= MG COACH Consultoria — núcleo ================= */
@@ -1776,8 +1776,9 @@ function prescSheet(idx, e, draft) {
   const stp = (id, v) => `<div class="qty" style="margin-top:4px;max-width:180px"><button class="step" type="button" data-tq="${id}" data-d="-1">−</button><input id="${id}" inputmode="numeric" value="${esc(v)}" style="font-size:18px"><button class="step" type="button" data-tq="${id}" data-d="1">+</button></div>`;
   const tecBloco = () => {
     const eq = ['cluster', 'drop', 'restpause'].includes(x.fmt) ? `<div><span class="lbl">Conta no volume como</span>${chips('pEq', ['', '1', '2', '3', '4', '5', '6'], x.eqS ? String(x.eqS) : '', v => v ? plur(+v, 'série', 'séries') : 'Automático')}</div>` : '';
-    if (x.fmt === 'drop') return `<div class="form"><div class="campo">Quedas${stp('pDk', nDrops(x))}</div></div><div><span class="lbl">Cada queda tira</span>${chips('pDp', ['15', '20', '25', '30'], String(Math.round(num(x.drp) || 20)), v => v + '%')}</div>${eq}`;
+    if (x.fmt === 'drop') return `<div class="form"><div class="campo">Quedas${stp('pDk', nDrops(x))}</div></div><div><span class="lbl">Cada queda tira</span>${chips('pDp', ['15', '20', '25', '30'], String(Math.round(num(x.drp) || 20)), v => v + '%')}<p class="note" style="margin-top:6px">Entre a série e cada queda o aluno vê 10 s: só o tempo de tirar o peso.</p></div>${eq}`;
     if (x.fmt === 'restpause') return `<div class="form"><div class="campo">Mini-séries${stp('pMk', nMinis(x))}</div><label class="campo">Reps em cada mini<input id="pMr" value="${esc(x.rpm || '')}" placeholder="3–5"></label></div><div><span class="lbl">Pausa antes de cada mini</span>${chips('pMp', ['10–15 s', '15–20 s', '20–30 s', '30–40 s'], x.rpp || '15–20 s', v => v)}</div>${eq}`;
+    if (x.fmt === 'backoff') return `<div><span class="lbl">Descanso antes do backoff</span>${chips('pBp', ['20–30 s', '30–40 s', '40–60 s'], x.bop || '30–40 s', v => v)}<p class="note" style="margin-top:6px">É este que o aluno vê depois da última série válida, no lugar do descanso normal. O padrão da técnica é 30–40 s.</p></div>`;
     if (x.fmt === 'cluster') return `<div><span class="lbl">Carga</span>${chips('pCg', ['', '+5%', '−5%', '−7%', '−10%', '−15%'], x.cg || '', v => v || 'Mesma do treino normal')}</div>${eq}`;
     return '';
   };
@@ -1799,7 +1800,7 @@ function prescSheet(idx, e, draft) {
     ${tecBloco()}
     ${x.fmt === 'cluster' ? `<div><span class="lbl">Pausa entre blocos</span>${chips('pCp', ['10 s', '10–20 s', '15–20 s', '20–30 s'], x.cl.p, v => v)}</div><div><span class="lbl">Descanso entre clusters</span>${chips('pD', DESCS, x.desc, v => v)}<p class="note" style="margin-top:6px">Cada cluster conta como 2 séries válidas. O descanso só entra quando há 2 ou mais clusters.</p></div>` : x.sv ? '' : `<div class="opts" id="pRq" style="margin-top:-6px">${REPS_Q.map(r => `<button class="opt sm" type="button" data-v="${r}">${r}</button>`).join('')}</div>`}
     ${a.treino.usarRIR && !(x.sv && x.fmt !== 'cluster') ? `<div><span class="lbl">Repetições na reserva (RIR)</span>${chips('pI', RIRS, x.rir)}</div>` : ''}
-    ${x.fmt === 'cluster' || x.sv ? '' : `<div><span class="lbl">Descanso entre séries válidas</span>${chips('pD', DESCS, x.desc, v => v)}</div>`}
+    ${x.fmt === 'cluster' || x.sv ? '' : `<div><span class="lbl">Descanso entre séries válidas</span>${chips('pD', DESCS, x.desc, v => v)}${['backoff', 'drop', 'restpause'].includes(x.fmt) ? `<p class="note" style="margin-top:6px">Vale só entre as séries válidas e até o próximo exercício. Depois da última válida, o aluno vê o descanso da técnica (${x.fmt === 'backoff' ? 'backoff' : x.fmt === 'drop' ? 'drop-set' : 'rest-pause'}), não este.</p>` : ''}</div>`}
     <div class="block" style="margin:0;padding:14px">
       <div class="row-sw"><h3>Aquecimento</h3><span class="opts">${['nenhum', 'curto', 'completo'].map(k => `<button class="opt sm" type="button" data-aq="${k}">${{ nenhum: 'Nenhum', curto: '1 série', completo: '3 séries' }[k]}</button>`).join('')}</span></div>
       <div class="series-ed" style="margin-top:8px">${x.aq.length ? rowsEd('aq') : '<p class="note">Sem aquecimento neste exercício.</p>'}<button class="link" type="button" data-addrow="aq" style="align-self:flex-start">Adicionar série de aquecimento</button></div>
@@ -1837,6 +1838,7 @@ function prescSheet(idx, e, draft) {
           if (g === 'pF') { MET.limpar(x); x.fmt = chip.dataset.v; if (x.fmt === 'cluster' && (num(x.series) || 1) > 2) x.series = 1; if (x.fmt === 'cluster' && x.sv) { x.reps = svFaixa(x); delete x.sv; } return redraw(); }
           if (g === 'pEq') { if (chip.dataset.v) x.eqS = +chip.dataset.v; else delete x.eqS; chip.parentElement.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === chip)); return prev(); }
           if (g === 'pDp') { x.drp = +chip.dataset.v; chip.parentElement.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === chip)); return prev(); }
+          if (g === 'pBp') { x.bop = chip.dataset.v; chip.parentElement.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === chip)); return prev(); }
           if (g === 'pMp') { x.rpp = chip.dataset.v; chip.parentElement.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === chip)); return prev(); }
           if (g === 'pCg') { if (chip.dataset.v) x.cg = chip.dataset.v; else delete x.cg; chip.parentElement.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === chip)); return prev(); }
           if (g === 'pV') { sync(); if (chip.dataset.v === '1') { if (!x.sv) x.sv = Array.from({ length: Math.max(1, Math.round(num(x.series) || 1)) }, () => ({ r: x.reps, rir: x.rir, d: x.desc })); } else if (x.sv) { x.reps = svFaixa(x); x.desc = (x.sv[0] && x.sv[0].d) || x.desc; delete x.sv; } return redraw(); }
