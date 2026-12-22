@@ -24,6 +24,7 @@
   var nf = function (v, c) { return (+v).toLocaleString('pt-BR', { maximumFractionDigits: c || 0 }); };
   var peso = function (g, l) { return g >= 1000 ? nf(Math.ceil(g / 100) / 10, 1) + (l ? ' L' : ' kg') : nf(g < 50 ? Math.ceil(g / 5) * 5 : Math.ceil(g / 50) * 50) + (l ? ' ml' : ' g'); };
   var qtd = function (i, f) { var u = +i.dataset.u * f, g = +i.dataset.g * f, l = i.dataset.l === '1'; if (u) { u = Math.ceil(u - .05); return u + (u === 1 ? ' unidade' : ' unidades') + (g ? ' (' + peso(g, l) + ')' : ''); } return peso(g, l); };
+  var reais = function (v) { var p = v >= 300 ? 10 : v >= 40 ? 5 : 1; return 'R$ ' + Math.max(1, Math.round(v / p) * p).toLocaleString('pt-BR'); };
   function compras() {
     var b = bloco('compras'); if (!b || b.dataset.ok) return; b.dataset.ok = '1';
     var st = LS.get('compras', null) || { n: 7, ok: [] }; if ([7, 15, 30].indexOf(st.n) < 0) st.n = 7; st.ok = st.ok || [];
@@ -35,12 +36,15 @@
     var pinta = function () {
       top.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(+x.dataset.n === st.n)); });
       b.querySelector('summary small').textContent = 'para ' + st.n + ' dias';
-      cb.querySelectorAll('input[data-c]').forEach(function (i) { i.checked = st.ok.indexOf(i.dataset.c) >= 0; i.parentElement.querySelector('b').textContent = qtd(i, st.n / 7); }); };
+      var gs = cb.querySelector('.sn-gs'), falta = 0, risc = false;
+      cb.querySelectorAll('input[data-c]').forEach(function (i) { i.checked = st.ok.indexOf(i.dataset.c) >= 0; i.parentElement.querySelector('b').textContent = qtd(i, st.n / 7); if (i.checked) risc = true; else falta += (+i.dataset.r || 0) * st.n / 7; });
+      if (gs) { var t = +gs.dataset.t * st.n / 7, em = gs.querySelector('em'); b.querySelector('summary small').textContent += ' · cerca de ' + reais(t); if (!em) { em = document.createElement('em'); em.setAttribute('role', 'status'); gs.appendChild(em); } em.textContent = risc ? (falta > .5 ? 'Falta comprar cerca de ' + reais(falta) + ' para ' + st.n + ' dias.' : 'Tudo comprado para ' + st.n + ' dias.') : ''; em.hidden = !risc; } };
     top.onclick = function (e) { var x = e.target.closest('[data-n]'); if (!x) return; st.n = +x.dataset.n; salva(); pinta(); };
-    cb.addEventListener('change', function (e) { var i = e.target; if (!i.matches('input[data-c]')) return; st.ok = st.ok.filter(function (k) { return k !== i.dataset.c; }); if (i.checked) st.ok.push(i.dataset.c); salva(); });
+    cb.addEventListener('change', function (e) { var i = e.target; if (!i.matches('input[data-c]')) return; st.ok = st.ok.filter(function (k) { return k !== i.dataset.c; }); if (i.checked) st.ok.push(i.dataset.c); salva(); pinta(); });
     pe.onclick = function (e) {
       var x = e.target.closest('[data-a]'); if (!x) return; if (x.dataset.a === 'limpa') { st.ok = []; salva(); return pinta(); }
       var t = 'Lista de compras, ' + st.n + ' dias\n', f = false; cb.childNodes.forEach(function (n) { if (n.nodeName === 'H3') t += '\n' + n.textContent + '\n'; else if (n.classList && n.classList.contains('sn-c') && !n.querySelector('input').checked) { t += '• ' + n.querySelector('span').textContent + ': ' + n.querySelector('b').textContent + '\n'; f = true; } });
+      var g2 = cb.querySelector('.sn-gs'); if (g2) t += '\nGasto médio estimado da lista completa: ' + reais(+g2.dataset.t * st.n / 7) + '\n';
       if (!f) return aviso('Tudo da lista já está riscado');
       var copia = function () { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { aviso('Lista copiada'); }).catch(function () { aviso('Não deu para copiar neste aparelho'); }); };
       if (navigator.share) navigator.share({ title: 'Lista de compras', text: t }).catch(function (er) { if (er && er.name !== 'AbortError') copia(); }); else copia(); };

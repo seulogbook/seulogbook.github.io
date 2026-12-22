@@ -2956,7 +2956,7 @@ else if (PIN && SNAP) { montar(); atualizarSnap(); enviarFila(); }
 else if (PIN) { buscar(PIN).then(r => { if (r.ok) { SNAP = r.dados; LS.set('snap', SNAP); aplicarTecs(); montar(); enviarFila(); } else if (r.erro === 'link') telaInativa(); else telaPin(); }).catch(() => telaPin('Sem internet. Conecte e tente de novo.')); }
 else telaPin();
 </script>
-<script src="nutri-aluno.js?v=1"></script>
+<script src="nutri-aluno.js?v=2"></script>
 <script src="casca-aluno.js?v=8"></script>
 <script src="imersivo.js?v=16"></script>
 </body>

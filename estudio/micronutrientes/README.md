@@ -8,3 +8,7 @@ Gera `app/painel/micros.json` (vitaminas e minerais por 100 g) a partir de:
 
 `regras.py` liga cada alimento do app ao equivalente na USDA. `build.py` monta e exporta (`exporta(caminho)`).
 A TBCA (USP) não é usada: antes, é preciso confirmar com a USP as condições para um app pago.
+
+## Colunas de qualidade (micros.json v2)
+
+Além dos 20 micronutrientes: `fb` (fibra, g), `sat` (gordura saturada, g) e `al` (açúcar livre, g), por 100 g. Vêm de TACO, IBGE POF 2008–2009 e USDA SR 28.
