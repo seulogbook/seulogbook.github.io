@@ -9,7 +9,8 @@
   if (typeof montar !== 'function' || typeof SNAP === 'undefined') return;
   var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  var parado = function () { return RM.matches || /\b(rm|leve|sem-mov)\b/.test(document.documentElement.className); };
+  /* "Reduzir movimento" (do app ou do aparelho): nada se mexe e a câmera pula direto. Modo leve (aparelho fraco): só o voo da câmera é animado */
+  var H0 = document.documentElement, parado = function () { return RM.matches || H0.classList.contains('gl-rm'); }, leve = function () { return H0.classList.contains('gl-leve'); };
   var SO_F = { chest: 1, biceps: 1, abdominals: 1, quadriceps: 1, adductors: 1 }, SO_C = { 'middle back': 1, lats: 1, triceps: 1, 'lower back': 1, glutes: 1, hamstrings: 1 };
   var NOME = { chest: 'Peitoral', shoulders: 'Ombros', triceps: 'Tríceps', biceps: 'Bíceps', forearms: 'Antebraço', traps: 'Trapézio', lats: 'Dorsal', 'middle back': 'Meio das costas', 'lower back': 'Lombar', abdominals: 'Abdômen', glutes: 'Glúteos', quadriceps: 'Quadríceps', hamstrings: 'Posteriores de coxa', calves: 'Panturrilhas', adductors: 'Adutores', abductors: 'Abdutores' };
   var FUNC = { chest: 'Empurra e fecha os braços à frente do corpo. É o motor dos supinos, crucifixos e flexões.', shoulders: 'Levanta o braço para a frente, para o lado e para trás. Motor dos desenvolvimentos e elevações; ajuda em supinos e remadas.', triceps: 'Estende o cotovelo. Fecha o movimento de supinos e desenvolvimentos e trabalha sozinho nas extensões.', biceps: 'Dobra o cotovelo e gira a palma da mão para cima. Motor das roscas; ajuda em remadas e puxadas.', forearms: 'Fecha a mão e firma o punho. Trabalha em tudo o que você segura: puxadas, remadas e levantamentos.', traps: 'Eleva e junta as escápulas. Motor do encolhimento; firma os ombros em remadas, terra e elevações.', lats: 'Puxa o braço para baixo e para trás. Motor das puxadas, barras e remadas.', 'middle back': 'Junta as escápulas. Trabalha forte nas remadas e no fim das puxadas.', 'lower back': 'Mantém a coluna firme e estende o tronco. Motor do terra e do bom-dia; segura agachamentos e remadas curvadas.', abdominals: 'Flexiona e trava o tronco. Motor dos abdominais; firma quase todo exercício em pé ou com carga.', glutes: 'Estende e gira o quadril. Motor da elevação pélvica, do terra e da saída do fundo do agachamento.', quadriceps: 'Estende o joelho. Motor de agachamentos, leg press, avanços e cadeira extensora.', hamstrings: 'Dobra o joelho e ajuda a estender o quadril. Motor da mesa flexora, do stiff e do terra romeno.', calves: 'Estende o tornozelo, a ponta do pé. Motor das elevações de panturrilha; ajuda em saltos e corridas.', adductors: 'Fecha as pernas e ajuda o quadril. Trabalha na cadeira adutora e no fundo de agachamentos e avanços.', abductors: 'Abre a perna e firma o quadril. Motor da cadeira abdutora; mantém o joelho alinhado em agachamentos e avanços.' };
@@ -29,8 +30,8 @@
   var nivel = function (S, m) { var v = S.carga[m] || 0; return !v ? 0 : v / S.max >= 0.85 ? 3 : v / S.max >= 0.5 ? 2 : 1; };
   var faixa = function (v) { return v >= 8 ? ['Alta', 3] : v >= 5 ? ['Média', 2] : ['Leve', 1]; };
   var diaSel = function () { var r = document.querySelector('#app input[name=dia]:checked'); return r ? r.id.replace(/^d-/, '') : ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][new Date().getDay()]; };
-  /* ---------- corpo em 3D: 22 mil pontos sobre a superfície do modelo do app (models/Atleta2.glb), cada um com a direção
-     da fibra do músculo. Gerado por estudio/mapa-corpo/build.py e guardado em mapa-corpo.bin ---------- */
+  /* ---------- corpo em 3D: cerca de 17 mil traços sobre a superfície do modelo do app (models/Atleta2.glb): fibras de cada músculo, em linhas
+     paralelas e contínuas; curvas de nível na pele; e o contorno entre os músculos. Gerado por estudio/mapa-corpo/build.py e guardado em mapa-corpo.bin ---------- */
   var G = ['chest', 'shoulders', 'triceps', 'biceps', 'forearms', 'traps', 'lats', 'middle back', 'lower back', 'abdominals', 'glutes', 'quadriceps', 'hamstrings', 'calves', 'adductors', 'abductors'];
   var CENTRAL = { chest: 1, abdominals: 1, traps: 1, 'middle back': 1, 'lower back': 1, glutes: 1, lats: 1 };
   var CORPO = null, CORPOS = {};
@@ -39,12 +40,13 @@
   function carregarCorpo() {
     var sx = sexoDe(); if (CORPOS[sx]) return CORPOS[sx];
     CORPOS[sx] = fetch(sx === 'f' ? 'mapa-corpo-f.bin' : 'mapa-corpo.bin').then(function (r) { if (!r.ok) throw new Error('corpo ' + r.status); return r.arrayBuffer(); }).then(function (b) {
-      var dv = new DataView(b), nk = dv.getUint16(0, true), o = 2, cont = [], n = 0, i; for (i = 0; i < nk; i++) { cont.push(dv.getUint16(o, true)); o += 2; n += cont[i]; }
-      var C = { alt: sx === 'f' ? 1.66 : 1.8, chao: sx === 'f' ? -0.83 : -0.9, n: n, p: new Float32Array(n * 3), nr: new Float32Array(n * 3), f: new Float32Array(n * 3), t: new Float32Array(n), fx: [], meta: {} }, ini = 0;
+      var dv = new DataView(b), nk = dv.getUint16(0, true), o = 2, cont = [], n = 0, i; for (i = 0; i < nk; i++) { cont.push(dv.getUint32(o, true)); o += 4; n += cont[i]; }
+      /* cada registro é um pedaço de linha sobre o corpo: meio (p), direção (d), meia-largura (h), normal (nx, nz) e posição ao longo da fibra (t) */
+      var C = { alt: sx === 'f' ? 1.66 : 1.8, chao: sx === 'f' ? -0.83 : -0.9, n: n, p: new Float32Array(n * 3), d: new Float32Array(n * 3), nx: new Float32Array(n), nz: new Float32Array(n), h: new Float32Array(n), t: new Float32Array(n), fx: [], meta: {} }, ini = 0;
       for (i = 0; i < n; i++, o += 13) { C.p[i * 3] = dv.getInt16(o, true) / 32000; C.p[i * 3 + 1] = dv.getInt16(o + 2, true) / 32000; C.p[i * 3 + 2] = dv.getInt16(o + 4, true) / 32000;
-        C.nr[i * 3] = dv.getInt8(o + 6) / 127; C.nr[i * 3 + 1] = dv.getInt8(o + 7) / 127; C.nr[i * 3 + 2] = dv.getInt8(o + 8) / 127; C.f[i * 3] = dv.getInt8(o + 9) / 127; C.f[i * 3 + 1] = dv.getInt8(o + 10) / 127; C.f[i * 3 + 2] = dv.getInt8(o + 11) / 127; C.t[i] = dv.getUint8(o + 12) / 255; }
+        C.d[i * 3] = dv.getInt8(o + 6) / 127; C.d[i * 3 + 1] = dv.getInt8(o + 7) / 127; C.d[i * 3 + 2] = dv.getInt8(o + 8) / 127; C.nx[i] = dv.getInt8(o + 9) / 127; C.nz[i] = dv.getInt8(o + 10) / 127; C.h[i] = dv.getUint8(o + 11) / 5000; C.t[i] = dv.getUint8(o + 12) / 255; }
       for (i = 0; i < nk; i++) { C.fx.push([ini, ini + cont[i]]); ini += cont[i]; }
-      var med = function (a, b) { var s = [0, 0, 0], q = [0, 0, 0], k, j; if (b <= a) return null; for (k = a; k < b; k++) for (j = 0; j < 3; j++) { s[j] += C.p[k * 3 + j]; q[j] += C.nr[k * 3 + j]; }
+      var med = function (a, b) { var s = [0, 0, 0], q = [0, 0, 0], k, j; if (b <= a) return null; for (k = a; k < b; k++) { for (j = 0; j < 3; j++) s[j] += C.p[k * 3 + j]; q[0] += C.nx[k]; q[2] += C.nz[k]; }
         var c = s.map(function (v) { return v / (b - a); }), r = 0; for (k = a; k < b; k++) { var d = Math.hypot(C.p[k * 3] - c[0], C.p[k * 3 + 1] - c[1], C.p[k * 3 + 2] - c[2]); if (d > r) r = d; } return { c: c, nm: q, r: r, n: b - a }; };
       G.forEach(function (m, gi) { var a = C.fx[(gi + 1) * 2], b = C.fx[(gi + 1) * 2 + 1], L0 = med(a[0], a[1]), L1 = med(b[0], b[1]), T = med(a[0], b[1]); C.meta[m] = { lados: [L0, L1], tudo: T }; });
       CORPO = C; return C; });
@@ -53,6 +55,8 @@
   function corTema() {
     var c = document.createElement('canvas').getContext('2d'); c.fillStyle = '#8fb4ff'; try { c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8fb4ff'; } catch (e) {}
     c.fillRect(0, 0, 1, 1); var d = c.getImageData(0, 0, 1, 1).data, r = d[0], g = d[1], b = d[2], lum = function () { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }, n = 0;
+    /* tema sem cor (cinza do vidro claro): usa o azul do Seu Logbook, para o holograma não ficar apagado */
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 0.2 * mx && mx < 200) { r = 143; g = 180; b = 255; }
     while (lum() < 0.5 && n++ < 12) { r += (255 - r) * 0.18; g += (255 - g) * 0.18; b += (255 - b) * 0.18; }
     return { mix: function (t, a) { return 'rgba(' + Math.round(r + (255 - r) * t) + ',' + Math.round(g + (255 - g) * t) + ',' + Math.round(b + (255 - b) * t) + ',' + a + ')'; }, esc: function (k, a) { return 'rgba(' + Math.round(r * k) + ',' + Math.round(g * k) + ',' + Math.round(b * k) + ',' + a + ')'; } };
   }
@@ -67,7 +71,10 @@
       '<div class="mpx-r"></div><div class="mpx-d" hidden></div>';
     ref.parentElement.insertBefore(c, ref);
     var cv = c.querySelector('canvas');
-    ST = { el: c, cv: cv, g: cv.getContext('2d'), sel: '', lado: 0, cam: CAM0(), base: 0, voo: null, t0: performance.now(), raf: 0, vis: true, S: null, prev: null, onda: null, cor: corTema(), passo: 1, lento: 0, arr: null };
+    /* aparelho fraco (modo leve, pouca memória ou poucos núcleos) já começa desenhando metade das linhas */
+    var fraco = leve() || (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+    ST = { el: c, cv: cv, g: cv.getContext('2d'), sel: '', lado: 0, cam: CAM0(), base: 0, voo: null, t0: performance.now(), raf: 0, vis: true, S: null, prev: null, onda: null, cor: corTema(), eco: fraco ? 1 : 0, lento: 0, arr: null, qd: 0 };
+    if (ST.eco) cv.style.filter = 'none';
     c.querySelector('.mpx-l').onclick = function (e) { var b = e.target.closest('[data-l]'); if (b) girarPara(b.dataset.l === 'c' ? Math.PI : 0); };
     c.querySelector('.mpx-v').onclick = function () { escolher(''); };
     cv.addEventListener('pointerdown', function (e) { ST.arr = { x: e.clientX, y: e.clientY, yaw: ST.cam.yaw, mov: false }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
@@ -122,7 +129,7 @@
   }
   function tocar(px, py) {
     ST.onda = { x: px, y: py, t: performance.now() }; if (!CORPO) return; var C = CORPO, melhor = 1e9, key = -1, cy = Math.cos(ST.cam.yaw), sy = Math.sin(ST.cam.yaw);
-    for (var k = 2; k < C.fx.length; k++) for (var i = C.fx[k][0]; i < C.fx[k][1]; i += 2) { if (C.nr[i * 3] * sy + C.nr[i * 3 + 2] * cy < 0.05) continue; var q = proj(C.p[i * 3], C.p[i * 3 + 1], C.p[i * 3 + 2]); if (!q) continue; var d = (q[0] - px) * (q[0] - px) + (q[1] - py) * (q[1] - py); if (d < melhor) { melhor = d; key = k; } }
+    for (var k = 2; k < (G.length + 1) * 2; k++) for (var i = C.fx[k][0]; i < C.fx[k][1]; i += 2) { if (C.nx[i] * sy + C.nz[i] * cy < 0.05) continue; var q = proj(C.p[i * 3], C.p[i * 3 + 1], C.p[i * 3 + 2]); if (!q) continue; var d = (q[0] - px) * (q[0] - px) + (q[1] - py) * (q[1] - py); if (d < melhor) { melhor = d; key = k; } }
     var m = key >= 0 && melhor < 26 * 26 ? G[(key >> 1) - 1] : '';
     if (!m) { if (ST.sel) escolher(''); else rodar(); return; }
     if (!ST.S.carga[m]) { var cap = ST.el.querySelector('.mpx-cap'); cap.textContent = nomeDe(m) + ' não trabalha neste treino.'; clearTimeout(ST.capT); ST.capT = setTimeout(function () { if (ST && !ST.prev) cap.textContent = ''; }, 2200); rodar(); return; }
@@ -156,32 +163,34 @@
   }
   /* ---------- desenho ---------- */
   function pintar(agora) {
-    if (!ST || !ST.S || ST.el.hidden) return; var g = ST.g, W = ST.W, H = ST.H, S = ST.S, t = ((agora || performance.now()) - ST.t0) / 1000, mov = !parado(), Cr = ST.cor, C = CORPO;
+    if (!ST || !ST.S || ST.el.hidden) return; var g = ST.g, W = ST.W, H = ST.H, S = ST.S, t = ((agora || performance.now()) - ST.t0) / 1000, mov = !parado() && !leve(), Cr = ST.cor, C = CORPO;
     g.setTransform(ST.dpr, 0, 0, ST.dpr, 0, 0); g.clearRect(0, 0, W, H); if (!C) return;
-    var cam = ST.cam, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cx0 = cam.c[0], cy0 = cam.c[1], cz0 = cam.c[2], D = cam.D, F = ST.F, W2 = W / 2, H2 = H / 2, borr = ST.borr || 1, passo = ST.passo;
+    var cam = ST.cam, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cx0 = cam.c[0], cy0 = cam.c[1], cz0 = cam.c[2], D = cam.D, F = ST.F, W2 = W / 2, H2 = H / 2, borr = ST.borr || 1, eco = ST.eco;
     /* plataforma do holograma, no chão */
     var chao = proj(0, C.chao, 0); if (chao && chao[1] < H + 60) { g.save(); var lz = g.createRadialGradient(chao[0], chao[1], 0, chao[0], chao[1], 0.5 * chao[2]); lz.addColorStop(0, Cr.mix(0.25, 0.34)); lz.addColorStop(1, Cr.mix(0.2, 0)); g.fillStyle = lz; g.beginPath(); g.ellipse(chao[0], chao[1], 0.5 * chao[2], 0.11 * chao[2], 0, 0, 6.2832); g.fill(); g.strokeStyle = Cr.mix(0.2, 0.5); g.lineWidth = 1; [[0.52, 2, 7, 1], [0.36, 1, 9, -0.7]].forEach(function (o) { g.beginPath(); g.setLineDash([o[1], o[2]]); g.lineDashOffset = mov ? t * 7 * o[3] : 0; g.ellipse(chao[0], chao[1], o[0] * chao[2], o[0] * chao[2] * 0.22, 0, 0, 6.2832); g.stroke(); }); g.restore(); g.setLineDash([]); }
-    var foco = ST.sel, pv = ST.prev, B = {}, P = C.p, NR = C.nr, FB = C.f, TT = C.t, add = function (id) { return B[id] || (B[id] = new Path2D()); };
-    var fibra = 0.0135 * borr, onda3 = mov ? t * 3.2 : 0;
+    var foco = ST.sel, pv = ST.prev, B = {}, P = C.p, NX = C.nx, NZ = C.nz, FB = C.d, HH = C.h, TT = C.t, KB = (G.length + 1) * 2, add = function (id) { return B[id] || (B[id] = new Path2D()); };
+    var onda3 = mov ? t * 3.2 : 0, economia = eco >= 1;
+    /* economia, em degraus: 1 = sem o lado de trás e sem o brilho em volta; 2 = metade das linhas da pele; 3 = metade de tudo */
     for (var k = 0; k < C.fx.length; k++) {
-      var gi = (k >> 1) - 1, m = gi >= 0 ? G[gi] : '', n = !m ? -1 : pv ? (pv.pm.indexOf(m) >= 0 ? 3 : pv.sm.indexOf(m) >= 0 ? 2 : 0) : nivel(S, m), ehFoco = foco && m === foco && (CENTRAL[m] || (k & 1) === ST.lado), a = C.fx[k][0], b = C.fx[k][1];
+      var gi = (k >> 1) - 1, m = gi >= 0 && k < KB ? G[gi] : '', contorno = k >= KB, n = !m ? -1 : pv ? (pv.pm.indexOf(m) >= 0 ? 3 : pv.sm.indexOf(m) >= 0 ? 2 : 0) : nivel(S, m), ehFoco = foco && m === foco && (CENTRAL[m] || (k & 1) === ST.lado), a = C.fx[k][0], b = C.fx[k][1];
+      var passo = eco >= 3 || (eco === 2 && k < 2) ? 2 : 1;
       for (var i = a; i < b; i += passo) { var j = i * 3, X = P[j] - cx0, Y = P[j + 1] - cy0, Z = P[j + 2] - cz0, xr = X * cy - Z * sy, zc = D - (X * sy + Z * cy); if (zc < 0.12) continue;
         var kk = F / zc, sx = W2 + xr * kk, sy2 = H2 - Y * kk; if (sx < -8 || sx > W + 8 || sy2 < -8 || sy2 > H + 8) continue;
-        var face = NR[j] * sy + NR[j + 2] * cy, fr = face > 0 ? 'f' : 't', borda = face > -0.08 && face < 0.2;
-        if (n < 0) { var pp = add(borda ? 'rb' : 'p' + fr); pp.moveTo(sx, sy2); pp.lineTo(sx + 1.1, sy2); continue; }
-        var fx = (FB[j] * cy - FB[j + 2] * sy) * fibra * kk, fy = FB[j + 1] * fibra * kk, id = ehFoco ? 'w' + ((TT[i] * 3 + onda3) % 3 | 0) + fr : borda && n < 2 ? (foco ? 'xrb' : 'rb') : (foco ? 'x' : '') + n + fr, pa = add(id);
+        var face = NX[i] * sy + NZ[i] * cy; if (economia && face < -0.05) continue; var fr = face > 0 ? 'f' : 't', borda = face > -0.08 && face < 0.2, hl = HH[i] * borr * kk, fx = (FB[j] * cy - FB[j + 2] * sy) * hl, fy = FB[j + 1] * hl;
+        if (n < 0) { var pp = add(contorno ? (foco ? 'xb' : 'b') + fr : borda ? 'rb' : 'p' + fr); pp.moveTo(sx - fx, sy2 + fy); pp.lineTo(sx + fx, sy2 - fy); continue; }
+        var id = ehFoco ? 'w' + ((TT[i] * 3 + onda3) % 3 | 0) + fr : borda && n < 2 ? (foco ? 'xrb' : 'rb') : (foco ? 'x' : '') + n + fr, pa = add(id);
         pa.moveTo(sx - fx, sy2 + fy); pa.lineTo(sx + fx, sy2 - fy); } }
-    var lw = Math.max(0.55, Math.min(1.4, 0.0016 * F / D)), pulso = mov ? 0.86 + 0.14 * Math.sin(t * 2.6) : 1;
+    var lw = Math.max(0.6, Math.min(1.25, 0.0012 * F / D)), pulso = mov ? 0.86 + 0.14 * Math.sin(t * 2.6) : 1;
     var tinta = function (id, cor, larg) { if (!B[id]) return; g.strokeStyle = cor; g.lineWidth = larg; g.stroke(B[id]); };
     g.lineCap = 'butt';
-    tinta('rb', Cr.mix(0.55, 0.7), lw); tinta('xrb', Cr.mix(0.5, 0.3), lw); tinta('pt', 'rgba(150,170,210,0.08)', lw * 1.1); tinta('pf', 'rgba(170,188,224,0.4)', lw * 1.1);
+    tinta('rb', Cr.mix(0.55, 0.7), lw); tinta('xrb', Cr.mix(0.5, 0.3), lw); tinta('pt', Cr.esc(0.7, 0.07), lw); tinta('pf', Cr.esc(0.85, 0.42), lw); tinta('bt', Cr.mix(0.5, 0.1), lw); tinta('xbt', Cr.mix(0.5, 0.05), lw); tinta('bf', Cr.mix(0.6, 0.9), lw * 1.25); tinta('xbf', Cr.mix(0.6, 0.35), lw);
     ['', 'x'].forEach(function (px) { var e = px ? 0.3 : 1;
-      tinta(px + '0t', 'rgba(140,160,205,' + 0.05 * e + ')', lw); tinta(px + '1t', Cr.esc(0.6, 0.2 * e), lw); tinta(px + '2t', Cr.mix(0.1, 0.24 * e), lw); tinta(px + '3t', Cr.mix(0.55, 0.28 * e), lw);
-      tinta(px + '0f', 'rgba(150,172,215,' + 0.3 * e + ')', lw); tinta(px + '1f', Cr.esc(0.72, 0.8 * e), lw * 1.1); tinta(px + '2f', Cr.mix(0.12, 0.92 * e), lw * 1.2);
+      tinta(px + '0t', Cr.esc(0.7, 0.06 * e), lw); tinta(px + '1t', Cr.esc(0.6, 0.2 * e), lw); tinta(px + '2t', Cr.mix(0.1, 0.24 * e), lw); tinta(px + '3t', Cr.mix(0.55, 0.28 * e), lw);
+      tinta(px + '0f', Cr.esc(0.82, 0.5 * e), lw); tinta(px + '1f', Cr.esc(0.72, 0.8 * e), lw * 1.1); tinta(px + '2f', Cr.mix(0.12, 0.92 * e), lw * 1.2);
       if (B[px + '3f']) { if (!px) tinta('3f', Cr.mix(0.3, 0.13 * pulso), lw * 4.2); tinta(px + '3f', Cr.mix(0.66, (px ? 0.34 : 1) * pulso), lw * 1.3); } });
     [0, 1, 2].forEach(function (w) { var a = mov ? [1, 0.72, 0.5][w] : 0.9; tinta('w' + w + 't', Cr.mix(0.5, 0.3 * a), lw); if (B['w' + w + 'f']) { tinta('w' + w + 'f', Cr.mix(0.3, 0.14 * a), lw * 4); tinta('w' + w + 'f', Cr.mix(0.74, a), lw * 1.35); } });
     /* linha de varredura do holograma */
-    if (mov && D > 2.4) { var vy = (t * 0.22 % 1) * H, gr = g.createLinearGradient(0, vy - 26, 0, vy + 2); gr.addColorStop(0, Cr.mix(0.4, 0)); gr.addColorStop(1, Cr.mix(0.5, 0.2)); g.fillStyle = gr; g.fillRect(W * 0.12, vy - 26, W * 0.76, 28); }
+    if (mov && D > 2.4) { var vy = (t * 0.22 % 1) * H, gr = g.createLinearGradient(0, vy - 26, 0, vy + 2); gr.addColorStop(0, Cr.mix(0.4, 0)); gr.addColorStop(1, Cr.mix(0.5, 0.07)); g.fillStyle = gr; g.fillRect(W * 0.2, vy - 26, W * 0.6, 27); g.fillStyle = Cr.mix(0.6, 0.22); g.fillRect(W * 0.2, vy, W * 0.6, 1); }
     /* etiquetas: fio até o músculo */
     if (!foco && !pv && ST.lin && D > 3.6) { g.lineWidth = 1; ST.lin.forEach(function (l) { var M = C.meta[l.m]; if (!M) return; var cand = (CENTRAL[l.m] ? [M.tudo] : M.lados).filter(Boolean).map(function (a) { return proj(a.c[0], a.c[1], a.c[2], a.nm[0] / a.n, a.nm[2] / a.n); }).filter(function (q) { return q && q[3] > 0.12; }); if (!cand.length) return;
       var q = cand.sort(function (a, b) { return l.dir ? b[0] - a[0] : a[0] - b[0]; })[0], tx = l.dir ? W - 104 : 104; g.strokeStyle = Cr.mix(0.35, 0.7); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(tx, l.ty); g.stroke(); g.fillStyle = Cr.mix(0.75, 1); g.beginPath(); g.arc(q[0], q[1], 2.6, 0, 6.2832); g.fill(); }); }
@@ -196,9 +205,11 @@
         c.yaw = v.de.yaw + (v.para.yaw - v.de.yaw) * e + v.giro * s * (v.para.D < v.de.D ? 1 : 0.5); for (var j = 0; j < 3; j++) c.c[j] = v.de.c[j] + (v.para.c[j] - v.de.c[j]) * e;
         c.D = v.de.D + (v.para.D - v.de.D) * (u * u * (3 - 2 * u)) + s * 0.18 * Math.abs(v.para.D - v.de.D) * (v.para.D < v.de.D ? -1 : 1) * -0.6; ST.borr = 1 + 3.2 * s;
         if (u >= 1) { ST.cam = { yaw: v.para.yaw, c: v.para.c.slice(), D: v.para.D }; ST.voo = null; ST.borr = 1; ST.t0s = agora; lados(); } }
-      else if (!ST.arr && !parado()) { var q = (agora - (ST.t0s || agora)) / 1000, amp = ST.sel ? 0.1 : 0.2; ST.cam.yaw = ST.base + Math.sin(q * 0.5) * amp; }
-      var t1 = performance.now(); pintar(agora); var gasto = performance.now() - t1; if (gasto > 15) { if (++ST.lento > 12 && ST.passo < 3) { ST.passo++; ST.lento = 0; } } else if (ST.lento > 0) ST.lento--;
-      if (parado() && !ST.voo) return; ST.raf = requestAnimationFrame(passo); };
+      else if (!ST.arr && !parado() && !leve()) { var q = (agora - (ST.t0s || agora)) / 1000, amp = ST.sel ? 0.1 : 0.2; ST.cam.yaw = ST.base + Math.sin(q * 0.5) * amp; }
+      /* parado no lugar (só o balanço leve), desenha 1 quadro a cada 2: metade do custo e da bateria */
+      ST.qd++; if (!v && !ST.arr && !ST.onda && (ST.qd & 1)) { ST.raf = requestAnimationFrame(passo); return; }
+      var t1 = performance.now(); pintar(agora); var gasto = performance.now() - t1; if (gasto > 11) { if (++ST.lento > 8 && ST.eco < 3) { ST.eco++; ST.lento = 0; ST.cv.style.filter = 'none'; } } else if (ST.lento > 0) ST.lento--;
+      if ((parado() || leve()) && !ST.voo) return; ST.raf = requestAnimationFrame(passo); };
     ST.raf = requestAnimationFrame(passo);
   }
   var seguro = function () { try { criar(); } catch (e) { console.warn('mapa', e); } };
@@ -218,5 +229,5 @@
     '.mpx-b{margin-top:14px}.mpx-b p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#e6ebf5}.mpx-b ol{list-style:none;margin:6px 0 0;padding:0}.mpx-b li{display:grid;grid-template-columns:minmax(0,1fr) 64px 30px;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.1)}.mpx-b li b{display:block;font-size:14.5px;font-weight:600}.mpx-b li span{display:block;font-size:12px;color:#b4bfd4}.mpx-b li em{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;font-style:normal;text-align:right}';
   document.head.appendChild(css);
   seguro();
-  window.SL_MAPA = { sessao: sessao, estado: function () { return ST; }, corpo: function () { return CORPO; }, proj: proj };
+  window.SL_MAPA = { pintar: function () { pintar(); }, sessao: sessao, estado: function () { return ST; }, corpo: function () { return CORPO; }, proj: proj };
 })();
