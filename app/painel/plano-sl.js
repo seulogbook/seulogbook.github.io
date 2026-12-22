@@ -34,7 +34,7 @@
     if (f) return;
     f = document.createElement('div'); f.className = 'aviso sl-sit'; f.setAttribute('role', 'status');
     /* no iPhone a loja não aceita botão nem link de compra: fica só o aviso */
-    f.innerHTML = '<b>' + esc(SIT.t) + '</b> ' + esc(SIT.s) + (document.documentElement.classList.contains('nativo-ios') ? ' A assinatura é gerenciada no site do Seu Logbook.' : '<div class="btns"><a class="btn btn-ink btn-sm" href="../?conta=plano">' + (SIT.bloq ? 'Assinar' : 'Pagar agora') + '</a></div>');
+    f.innerHTML = '<b>' + esc(SIT.t) + '</b> ' + esc(SIT.s) + (document.documentElement.classList.contains('nativo-ios') ? ' A assinatura não pode ser contratada nem alterada por este app.' : '<div class="btns"><a class="btn btn-ink btn-sm" href="../?conta=plano">' + (SIT.bloq ? 'Assinar' : 'Pagar agora') + '</a></div>');
     v.insertBefore(f, v.firstChild);
   }
 
@@ -78,14 +78,14 @@
   ACT.novoAluno = function () {
     var E = efetivo(), SIT = situacao();
     if (SIT && SIT.bloq) {
-      openSheet({ title: SIT.t, body: '<p>' + esc(SIT.s) + (document.documentElement.classList.contains('nativo-ios') ? ' A assinatura é gerenciada no site do Seu Logbook.' : '') + '</p>', foot: document.documentElement.classList.contains('nativo-ios') ? '<button class="btn btn-ink" type="button" data-act="closeSheet">Entendi</button>' : '<button class="btn btn-line" type="button" data-act="closeSheet">Agora não</button><a class="btn btn-ink" href="../?conta=plano">Assinar</a>' });
+      openSheet({ title: SIT.t, body: '<p>' + esc(SIT.s) + (document.documentElement.classList.contains('nativo-ios') ? ' A assinatura não pode ser contratada nem alterada por este app.' : '') + '</p>', foot: document.documentElement.classList.contains('nativo-ios') ? '<button class="btn btn-ink" type="button" data-act="closeSheet">Entendi</button>' : '<button class="btn btn-line" type="button" data-act="closeSheet">Agora não</button><a class="btn btn-ink" href="../?conta=plano">Assinar</a>' });
       return;
     }
     if (E.limite && emUso() >= E.limite) {
       openSheet({
         title: 'Limite do plano',
         body: '<p>Seu plano <b>' + NOMES[E.tipo] + '</b> cobre até <b>' + E.limite + ' alunos ativos</b>, e você já tem ' + emUso() + '.</p>' +
-          '<p class="note" style="margin-top:8px">Para cadastrar mais, ' + (document.documentElement.classList.contains('nativo-ios') ? 'ajuste o plano no site do Seu Logbook, ou marque' : 'passe para a faixa seguinte do plano, ou marque') + ' como inativo um aluno que encerrou o acompanhamento (no Plano do aluno).</p>',
+          '<p class="note" style="margin-top:8px">Para cadastrar mais, ' + (document.documentElement.classList.contains('nativo-ios') ? 'marque' : 'passe para a faixa seguinte do plano, ou marque') + ' como inativo um aluno que encerrou o acompanhamento (no Plano do aluno).</p>',
         foot: document.documentElement.classList.contains('nativo-ios') ? '<button class="btn btn-ink" type="button" data-act="closeSheet">Entendi</button>' : '<button class="btn btn-line" type="button" data-act="closeSheet">Agora não</button><a class="btn btn-ink" href="../?conta=plano">Ver planos</a>'
       });
       return;
