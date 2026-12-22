@@ -90,7 +90,7 @@
         if (v.vl2 > 0) o.push([ritmo(60 / v.vl2), 'ritmo no limiar 2']); if (v.vmax > 0) o.push([ritmo(60 / v.vmax), 'ritmo na velocidade máxima']); if (!o.length && v.fcm > 0) o.push([f(v.fcm, 0) + ' bpm', 'frequência cardíaca máxima']); if (!v._p && v.l2 > 0) v._p = v.l2; return o; } }
   ];
   var CAT = { f: 'Força', p: 'Potência', e: 'Endurance' }, POR = {}; T.forEach(function (t) { POR[t.id] = t; });
-  window.SL_testes = { T: T, reta: reta, tempoMin: tempoMin };
+  window.SL_testes = { T: T, reta: reta, tempoMin: tempoMin, liberado: liberado, nome: function (x) { var t = POR[x.tipo]; if (!t) return ''; return t.n.replace(/ \(.*\)$/, '') + (t.chave && x.v && x.v[t.chave] ? ' · ' + (t.chave === 'kg' ? fmt(x.v.kg) + ' kg' : x.v[t.chave]) : ''); } };
 
 
   /* vai para o app do aluno (aba Evolução): o último resultado de cada teste e o anterior igual, para a variação */

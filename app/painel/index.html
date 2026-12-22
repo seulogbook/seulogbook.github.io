@@ -6096,10 +6096,12 @@ function relHTML(a, N) {
   /* corpo e bem-estar */
   const Jp = N >= 56 ? J : relJan(56, 0), pesoP = X.pesos.filter(p => p[0] >= Jp.ini && p[0] <= Jp.fim).map(p => [p[0], p[1]]);
   const avJ = (a.avaliacoes || []).filter(v => dOk(v.data) && v.data >= J.ini && v.data <= J.fim);
-  const corpo = pesoT || A.F.length || avJ.length ? `<section class="rl-s"><h2>Corpo e bem-estar</h2>
+  const tsJ = (() => { try { return window.SL_testes && SL_testes.liberado() ? (a.testes || []).filter(x => dOk(x.data) && x.data >= J.ini && x.data <= J.fim).sort((x, y) => x.data.localeCompare(y.data)) : []; } catch (e) { return []; } })();
+  const corpo = pesoT || A.F.length || avJ.length || tsJ.length ? `<section class="rl-s"><h2>Corpo e bem-estar</h2>
     <div class="rl-kg sm">${kpi('Peso', pesoT ? fmt(pesoT.fim[1], 1) + '<i> kg</i>' : '–', pesoT && pesoT.d != null ? `<small>${pesoT.d > 0 ? '+' : pesoT.d < 0 ? '−' : ''}${fmt(Math.abs(pesoT.d), 1)} kg desde ${dataBR(pesoT.ini[0])}</small>` : '')}${kpi('Sono', A.sono != null ? fmt(A.sono, 1) + '<i> /5</i>' : '–', relVar(A.sono, B.sono, { ...vN, bom: 1, min: 0.05 }), A.sono != null ? (A.sono >= 3.5 ? 'ok' : A.sono >= 2.6 ? 'md' : 'bx') : '')}${kpi('Energia', A.energia != null ? fmt(A.energia, 1) + '<i> /5</i>' : '–', relVar(A.energia, B.energia, { ...vN, bom: 1, min: 0.05 }), A.energia != null ? (A.energia >= 3.5 ? 'ok' : A.energia >= 2.6 ? 'md' : 'bx') : '')}${kpi('Fome', A.fome != null ? fmt(A.fome, 1) + '<i> /5</i>' : '–', relVar(A.fome, B.fome, { ...vN, min: 0.05 }))}</div>
     ${pesoP.length >= 2 ? `<h3>Peso${Jp !== J ? ', últimas 8 semanas' : ''}</h3>${relLinha(pesoP, Jp, { lab: 'Peso', faixa: Jp !== J ? J : null })}${Jp !== J ? '<p class="rl-n"><span class="rl-fx"></span> período do relatório</p>' : ''}` : ''}
-    ${avJ.length ? `<h3>Avaliação física</h3><div class="rl-tb"><table><thead><tr><th>Data</th><th>Peso</th><th>% gordura</th><th>Massa magra</th><th>Cintura</th></tr></thead><tbody>${avJ.map(v => `<tr><td>${dataBR(v.data)}</td><td>${v.peso ? fmt(num(v.peso), 1) + ' kg' : '—'}</td><td>${v.bf ? fmt(num(v.bf), 1) + '%' : '—'}</td><td>${v.mm ? fmt(num(v.mm), 1) + ' kg' : '—'}</td><td>${v.circ && v.circ.cintura ? fmt(num(v.circ.cintura), 1) + ' cm' : '—'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${avJ.length ? `<h3>Avaliação física</h3><div class="rl-tb"><table><thead><tr><th>Data</th><th>Peso</th><th>% gordura</th><th>Massa magra</th><th>Cintura</th><th>Soma de dobras</th></tr></thead><tbody>${avJ.map(v => `<tr><td>${dataBR(v.data)}</td><td>${v.peso ? fmt(num(v.peso), 1) + ' kg' : '—'}</td><td>${v.bf ? fmt(num(v.bf), 1) + '%' : '—'}</td><td>${v.mm ? fmt(num(v.mm), 1) + ' kg' : '—'}</td><td>${v.circ && v.circ.cintura ? fmt(num(v.circ.cintura), 1) + ' cm' : '—'}</td><td>${v.ind && isFinite(v.ind.soma) ? fmt(v.ind.soma, 1) + ' mm' : '—'}</td></tr>`).join('')}</tbody></table></div>${[...new Set(avJ.map(v => v.protNome).filter(Boolean))].length ? `<p class="rl-n">Percentual de gordura por: ${esc([...new Set(avJ.map(v => v.protNome).filter(Boolean))].join('; '))}.</p>` : ''}` : ''}
+    ${tsJ.length ? `<h3>Testes de desempenho</h3><div class="rl-tb"><table><thead><tr><th>Data</th><th>Teste</th><th>Resultado</th></tr></thead><tbody>${tsJ.map(x => `<tr><td>${dataBR(x.data)}</td><td>${esc(SL_testes.nome(x))}</td><td>${esc(x.res && x.res[0] ? x.res[0][0] + ' · ' + String(x.res[0][1]).split(' · ')[0] : '—')}</td></tr>`).join('')}</tbody></table></div>` : ''}
     ${A.dores.length ? `<h3>Dores e desconfortos</h3><ul class="rl-nt">${A.dores.map(f => `<li><b>${dataCurta(f.data)}</b> ${esc(f.dores)}</li>`).join('')}</ul>` : ''}
     ${A.coment.length ? `<h3>Comentários nos feedbacks</h3><ul class="rl-nt">${A.coment.slice(-4).map(f => `<li><b>${dataCurta(f.data)}</b> ${esc(f.comentario)}</li>`).join('')}</ul>` : ''}
     ${A.fotos.length || A.testes.length ? `<p class="rl-n2" style="margin-top:10px">${A.fotos.length ? `<b>Fotos de progresso:</b> ${A.fotos.map(dataCurta).join(', ')}. ` : ''}${A.testes.length ? `<b>Testes:</b> ${A.testes.map(t => `${relTesteNome[t.tipo] || 'Teste'} em ${dataCurta(t.data)} (${testeResumo(t)})`).join('; ')}.` : ''}</p>` : ''}</section>` : '';
@@ -8909,7 +8911,7 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !IN_CLAUDE){ 
 <script src="plano-sl.js?v=5"></script>
 <script src="meu-plano.js?v=1"></script>
 <script src="antropo.js?v=3"></script>
-<script src="testes.js?v=2"></script>
+<script src="testes.js?v=3"></script>
 <script src="casca.js?v=10"></script>
 <script src="imersivo.js?v=17"></script>
 </body>
