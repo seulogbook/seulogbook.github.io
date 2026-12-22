@@ -1,7 +1,8 @@
-/* Seu Logbook · mapa muscular da sessão no app do aluno ("atleta de partículas")
-   Mostra, no treino do dia escolhido, quais músculos trabalham e quanto: o corpo é feito de pontos de luz, mais densos e
-   claros onde há mais séries. Tocar num músculo aproxima a câmera e abre o detalhe: quanto ele é exigido, como trabalha
-   e em quais exercícios. "Prévia do treino" passa a sessão exercício por exercício.
+/* Seu Logbook · mapa muscular da sessão no app do aluno ("holograma do atleta")
+   Um corpo em 3D feito de fibras de luz, translúcido: o modelo é o mesmo dos exercícios em 3D do app, com a direção das
+   fibras de cada músculo. No treino do dia escolhido, as fibras ficam mais claras e vivas onde há mais séries.
+   Arrastar gira o corpo. Tocar num músculo faz a câmera virar e mergulhar até ele e abre o detalhe: quanto ele é exigido,
+   como trabalha e em quais exercícios. "Prévia do treino" passa a sessão exercício por exercício.
    Dados: SNAP.treino[dia].ex (pm = músculos principais, sm = auxiliares, que contam meia série) e SNAP.musc (nomes). */
 (function () {
   'use strict';
@@ -9,13 +10,6 @@
   var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var parado = function () { return RM.matches || /\b(rm|leve|sem-mov)\b/.test(document.documentElement.className); };
-  /* ---------- corpo: regiões (mesmas do mapa da semana), frente e costas ---------- */
-  var ombro = 'M66 70q-18 2-21 22q0 11 5 17q12-8 17-24q2-9-1-15z', braco = 'M48 112q-7 18-4 38q7 5 14-1q5-20-2-38q-4-3-8 1z', ante = 'M43 156q-8 22-5 48q6 5 12 0q7-22 8-50q-8 5-15 2z';
-  var BASE = [['', 'M84 34a16 20 0 1 0 32 0a16 20 0 1 0 -32 0z', 1], ['', 'M92 52h16v12h-16z', 1], ['', 'M40 208q-6 10-2 22q6 4 10-2q3-10 1-20z', 2], ['', 'M70 354q-4 10-2 18h20q0-10-3-18z', 2], ['', 'M74 264q-3 8-1 16q8 4 16 0q2-8-1-16q-7 4-14 0z', 2]];
-  var LADOS = {
-    f: BASE.concat([['traps', 'M90 58q-8 6-22 10l20 3z', 2], ['shoulders', ombro, 2], ['chest', 'M69 75h29v33q-15 9-28 0q-6-14-1-33z', 2], ['biceps', braco, 2], ['forearms', ante, 2], ['abdominals', 'M85 114q15 6 30 0l-2 62q-13 8-26 0z', 1], ['abdominals', 'M70 112q6 6 12 4l2 58q-9-3-12-14q-4-24-2-48z', 2], ['abductors', 'M68 176q-5 14-1 30l6-26z', 2], ['quadriceps', 'M71 182q-5 40 1 78q10 8 20 0q5-34-2-70q-9-6-19-8z', 2], ['adductors', 'M93 192l6 0v56q-5-10-6-56z', 2], ['calves', 'M73 284q-5 32 2 64q5 4 10 0q5-36 2-64q-7-5-14 0z', 2]]),
-    c: BASE.concat([['traps', 'M100 54l-16 15l-20 4l24 9l12-6l12 6l24-9l-20-4z', 1], ['shoulders', ombro, 2], ['middle back', 'M88 85l12-6l12 6l-8 42l-4 6l-4-6z', 1], ['lats', 'M68 90l18-2l10 44l2 26q-18-9-26-30q-5-20-4-38z', 2], ['triceps', braco, 2], ['forearms', ante, 2], ['lower back', 'M90 150h20l2 28h-24z', 1], ['glutes', 'M70 180q-5 26 6 36q14 5 23-6v-28q-15-6-29-2z', 2], ['abductors', 'M68 176q-5 14-1 30l4-24z', 2], ['hamstrings', 'M70 222q-3 24 4 44q9 6 18 0q5-22 4-46q-14 6-26 2z', 2], ['calves', 'M72 280q-7 26 2 68q6 4 12 0q9-44 2-68q-8-6-16 0z', 2]])
-  };
   var SO_F = { chest: 1, biceps: 1, abdominals: 1, quadriceps: 1, adductors: 1 }, SO_C = { 'middle back': 1, lats: 1, triceps: 1, 'lower back': 1, glutes: 1, hamstrings: 1 };
   var NOME = { chest: 'Peitoral', shoulders: 'Ombros', triceps: 'Tríceps', biceps: 'Bíceps', forearms: 'Antebraço', traps: 'Trapézio', lats: 'Dorsal', 'middle back': 'Meio das costas', 'lower back': 'Lombar', abdominals: 'Abdômen', glutes: 'Glúteos', quadriceps: 'Quadríceps', hamstrings: 'Posteriores de coxa', calves: 'Panturrilhas', adductors: 'Adutores', abductors: 'Abdutores' };
   var FUNC = { chest: 'Empurra e fecha os braços à frente do corpo. É o motor dos supinos, crucifixos e flexões.', shoulders: 'Levanta o braço para a frente, para o lado e para trás. Motor dos desenvolvimentos e elevações; ajuda em supinos e remadas.', triceps: 'Estende o cotovelo. Fecha o movimento de supinos e desenvolvimentos e trabalha sozinho nas extensões.', biceps: 'Dobra o cotovelo e gira a palma da mão para cima. Motor das roscas; ajuda em remadas e puxadas.', forearms: 'Fecha a mão e firma o punho. Trabalha em tudo o que você segura: puxadas, remadas e levantamentos.', traps: 'Eleva e junta as escápulas. Motor do encolhimento; firma os ombros em remadas, terra e elevações.', lats: 'Puxa o braço para baixo e para trás. Motor das puxadas, barras e remadas.', 'middle back': 'Junta as escápulas. Trabalha forte nas remadas e no fim das puxadas.', 'lower back': 'Mantém a coluna firme e estende o tronco. Motor do terra e do bom-dia; segura agachamentos e remadas curvadas.', abdominals: 'Flexiona e trava o tronco. Motor dos abdominais; firma quase todo exercício em pé ou com carga.', glutes: 'Estende e gira o quadril. Motor da elevação pélvica, do terra e da saída do fundo do agachamento.', quadriceps: 'Estende o joelho. Motor de agachamentos, leg press, avanços e cadeira extensora.', hamstrings: 'Dobra o joelho e ajuda a estender o quadril. Motor da mesa flexora, do stiff e do terra romeno.', calves: 'Estende o tornozelo, a ponta do pé. Motor das elevações de panturrilha; ajuda em saltos e corridas.', adductors: 'Fecha as pernas e ajuda o quadril. Trabalha na cadeira adutora e no fundo de agachamentos e avanços.', abductors: 'Abre a perna e firma o quadril. Motor da cadeira abdutora; mantém o joelho alinhado em agachamentos e avanços.' };
@@ -35,33 +29,34 @@
   var nivel = function (S, m) { var v = S.carga[m] || 0; return !v ? 0 : v / S.max >= 0.85 ? 3 : v / S.max >= 0.5 ? 2 : 1; };
   var faixa = function (v) { return v >= 8 ? ['Alta', 3] : v >= 5 ? ['Média', 2] : ['Leve', 1]; };
   var diaSel = function () { var r = document.querySelector('#app input[name=dia]:checked'); return r ? r.id.replace(/^d-/, '') : ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][new Date().getDay()]; };
-  /* ---------- partículas ---------- */
-  var GEO = null;
-  function geo() {
-    if (GEO) return GEO; GEO = {};
-    var cx = document.createElement('canvas').getContext('2d'), sem = 7;
-    var rnd = function () { sem = (sem * 16807) % 2147483647; return sem / 2147483647; };
-    ['f', 'c'].forEach(function (l) { var P = [], R = [], CT = {};
-      LADOS[l].forEach(function (r) { var p = new Path2D(r[1]); R.push({ m: r[0], p: p, n: r[2] }); });
-      for (var y = 10; y < 376; y += 2.3) for (var x = 30; x < 100.5; x += 2.3) { var jx = x + (rnd() - 0.5) * 1.3, jy = y + (rnd() - 0.5) * 1.3;
-        for (var i = R.length - 1; i >= 0; i--) { var r = R[i]; if (!cx.isPointInPath(r.p, jx, jy)) continue;
-          P.push({ x: jx, y: jy, m: r.m, f: rnd() * 6.283 });
-          if (r.n === 2) P.push({ x: 200 - jx, y: jy, m: r.m, f: rnd() * 6.283 }); else if (jx < 99) P.push({ x: 200 - jx, y: jy, m: r.m, f: rnd() * 6.283 });
-          break; } }
-      P.forEach(function (q) { if (!q.m) return; var c = CT[q.m] || (CT[q.m] = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, sx: 0, sy: 0, n: 0, dx: 0, dn: 0 }); c.x0 = Math.min(c.x0, q.x); c.x1 = Math.max(c.x1, q.x); c.y0 = Math.min(c.y0, q.y); c.y1 = Math.max(c.y1, q.y); c.sy += q.y; c.n++; if (q.x > 100) { c.dx += q.x; c.dn++; } });
-      GEO[l] = { P: P, R: R, CT: CT, cx: cx }; });
-    return GEO;
+  /* ---------- corpo em 3D: 22 mil pontos sobre a superfície do modelo do app (models/Atleta2.glb), cada um com a direção
+     da fibra do músculo. Gerado por estudio/mapa-corpo/build.py e guardado em mapa-corpo.bin ---------- */
+  var G = ['chest', 'shoulders', 'triceps', 'biceps', 'forearms', 'traps', 'lats', 'middle back', 'lower back', 'abdominals', 'glutes', 'quadriceps', 'hamstrings', 'calves', 'adductors', 'abductors'];
+  var CENTRAL = { chest: 1, abdominals: 1, traps: 1, 'middle back': 1, 'lower back': 1, glutes: 1, lats: 1 };
+  var CORPO = null, CORPO_P = null;
+  function carregarCorpo() {
+    if (CORPO_P) return CORPO_P;
+    CORPO_P = fetch('mapa-corpo.bin').then(function (r) { if (!r.ok) throw new Error('corpo ' + r.status); return r.arrayBuffer(); }).then(function (b) {
+      var dv = new DataView(b), nk = dv.getUint16(0, true), o = 2, cont = [], n = 0, i; for (i = 0; i < nk; i++) { cont.push(dv.getUint16(o, true)); o += 2; n += cont[i]; }
+      var C = { n: n, p: new Float32Array(n * 3), nr: new Float32Array(n * 3), f: new Float32Array(n * 3), t: new Float32Array(n), fx: [], meta: {} }, ini = 0;
+      for (i = 0; i < n; i++, o += 13) { C.p[i * 3] = dv.getInt16(o, true) / 32000; C.p[i * 3 + 1] = dv.getInt16(o + 2, true) / 32000; C.p[i * 3 + 2] = dv.getInt16(o + 4, true) / 32000;
+        C.nr[i * 3] = dv.getInt8(o + 6) / 127; C.nr[i * 3 + 1] = dv.getInt8(o + 7) / 127; C.nr[i * 3 + 2] = dv.getInt8(o + 8) / 127; C.f[i * 3] = dv.getInt8(o + 9) / 127; C.f[i * 3 + 1] = dv.getInt8(o + 10) / 127; C.f[i * 3 + 2] = dv.getInt8(o + 11) / 127; C.t[i] = dv.getUint8(o + 12) / 255; }
+      for (i = 0; i < nk; i++) { C.fx.push([ini, ini + cont[i]]); ini += cont[i]; }
+      var med = function (a, b) { var s = [0, 0, 0], q = [0, 0, 0], k, j; if (b <= a) return null; for (k = a; k < b; k++) for (j = 0; j < 3; j++) { s[j] += C.p[k * 3 + j]; q[j] += C.nr[k * 3 + j]; }
+        var c = s.map(function (v) { return v / (b - a); }), r = 0; for (k = a; k < b; k++) { var d = Math.hypot(C.p[k * 3] - c[0], C.p[k * 3 + 1] - c[1], C.p[k * 3 + 2] - c[2]); if (d > r) r = d; } return { c: c, nm: q, r: r, n: b - a }; };
+      G.forEach(function (m, gi) { var a = C.fx[(gi + 1) * 2], b = C.fx[(gi + 1) * 2 + 1], L0 = med(a[0], a[1]), L1 = med(b[0], b[1]), T = med(a[0], b[1]); C.meta[m] = { lados: [L0, L1], tudo: T }; });
+      CORPO = C; return C; });
+    return CORPO_P;
   }
-  function regiaoEm(l, x, y) { var G = geo()[l]; for (var i = G.R.length - 1; i >= 0; i--) { var r = G.R[i]; if (!r.m) continue; if (G.cx.isPointInPath(r.p, x, y) || G.cx.isPointInPath(r.p, 200 - x, y)) return r.m; } return ''; }
   function corTema() {
     var c = document.createElement('canvas').getContext('2d'); c.fillStyle = '#8fb4ff'; try { c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8fb4ff'; } catch (e) {}
     c.fillRect(0, 0, 1, 1); var d = c.getImageData(0, 0, 1, 1).data, r = d[0], g = d[1], b = d[2], lum = function () { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }, n = 0;
     while (lum() < 0.5 && n++ < 12) { r += (255 - r) * 0.18; g += (255 - g) * 0.18; b += (255 - b) * 0.18; }
-    var mix = function (t, a) { return 'rgba(' + Math.round(r + (255 - r) * t) + ',' + Math.round(g + (255 - g) * t) + ',' + Math.round(b + (255 - b) * t) + ',' + a + ')'; };
-    return { base: [r, g, b], mix: mix, esc: function (k, a) { return 'rgba(' + Math.round(r * k) + ',' + Math.round(g * k) + ',' + Math.round(b * k) + ',' + a + ')'; } };
+    return { mix: function (t, a) { return 'rgba(' + Math.round(r + (255 - r) * t) + ',' + Math.round(g + (255 - g) * t) + ',' + Math.round(b + (255 - b) * t) + ',' + a + ')'; }, esc: function (k, a) { return 'rgba(' + Math.round(r * k) + ',' + Math.round(g * k) + ',' + Math.round(b * k) + ',' + a + ')'; } };
   }
   /* ---------- o cartão ---------- */
-  var ST = null;
+  var ST = null, D0 = 4.4;
+  var CAM0 = function () { return { yaw: 0, c: [0, 0, 0], D: D0 }; };
   function criar() {
     var pg = document.querySelector('#app .pg-t'), ref = pg && pg.querySelector('.sesss'); if (!pg || !ref || pg.querySelector('.mpx')) return;
     var c = document.createElement('section'); c.className = 'mpx'; c.style.background = 'radial-gradient(90% 46% at 50% 34%, #16264d 0%, #080a10 72%)'; c.setAttribute('aria-label', 'Mapa muscular do treino');
@@ -70,53 +65,72 @@
       '<div class="mpx-r"></div><div class="mpx-d" hidden></div>';
     ref.parentElement.insertBefore(c, ref);
     var cv = c.querySelector('canvas');
-    ST = { el: c, cv: cv, g: cv.getContext('2d'), lado: 'f', sel: '', cam: { x: 100, y: 193, z: 1 }, alvo: { x: 100, y: 193, z: 1 }, vira: 1, viraPara: '', t0: performance.now(), raf: 0, vis: true, S: null, prev: null, onda: null, cor: corTema() };
-    c.querySelector('.mpx-l').onclick = function (e) { var b = e.target.closest('[data-l]'); if (b) virar(b.dataset.l); };
+    ST = { el: c, cv: cv, g: cv.getContext('2d'), sel: '', lado: 0, cam: CAM0(), base: 0, voo: null, t0: performance.now(), raf: 0, vis: true, S: null, prev: null, onda: null, cor: corTema(), passo: 1, lento: 0, arr: null };
+    c.querySelector('.mpx-l').onclick = function (e) { var b = e.target.closest('[data-l]'); if (b) girarPara(b.dataset.l === 'c' ? Math.PI : 0); };
     c.querySelector('.mpx-v').onclick = function () { escolher(''); };
-    cv.addEventListener('click', function (e) { var r = cv.getBoundingClientRect(), w = mundo(e.clientX - r.left, e.clientY - r.top), m = regiaoEm(ST.lado, w.x, w.y); ST.onda = { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() };
-      if (m && ST.S && ST.S.carga[m]) escolher(m === ST.sel ? '' : m); else if (ST.sel) escolher(''); else pintar(); });
+    cv.addEventListener('pointerdown', function (e) { ST.arr = { x: e.clientX, y: e.clientY, yaw: ST.cam.yaw, mov: false }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+    cv.addEventListener('pointermove', function (e) { var a = ST.arr; if (!a) return; var dx = e.clientX - a.x; if (!a.mov && Math.abs(dx) < 8) return; if (!a.mov && Math.abs(e.clientY - a.y) > Math.abs(dx)) { ST.arr = null; return; } a.mov = true; ST.voo = null; ST.cam.yaw = a.yaw + dx * 0.012; ST.base = ST.cam.yaw; ST.t0s = performance.now(); lados(); if (parado()) pintar(); else rodar(); });
+    var solta = function (e) { var a = ST.arr; ST.arr = null; if (!a || a.mov) return; var r = cv.getBoundingClientRect(); tocar(e.clientX - r.left, e.clientY - r.top); };
+    cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', function () { ST.arr = null; });
     c.querySelector('.mpx-r').onclick = function (e) { var b = e.target.closest('[data-m]'); if (b) escolher(b.dataset.m); else if (e.target.closest('.mpx-pv')) previa(); };
     c.querySelector('.mpx-ch').onclick = function (e) { var b = e.target.closest('[data-m]'); if (b) escolher(b.dataset.m); };
     if (window.IntersectionObserver) new IntersectionObserver(function (L) { ST.vis = L[0].isIntersecting; if (ST.vis) rodar(); }).observe(c);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) rodar(); });
-    window.addEventListener('resize', function () { medir(); pintar(); });
+    window.addEventListener('resize', function () { if (ST) { medir(); pintar(); } });
     pg.addEventListener('change', function (e) { if (e.target && e.target.name === 'dia') carregar(); });
     carregar();
+    carregarCorpo().then(function () { if (ST) { ST.el.querySelector('.mpx-cap').textContent = ''; carregar(); } }).catch(function () { if (ST) { ST.el.querySelector('.mpx-p').hidden = true; ST.el.querySelector('.mpx-l').hidden = true; } });
   }
-  function medir() { var cv = ST.cv, w = cv.clientWidth || 340, h = cv.clientHeight || 430, d = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } ST.W = w; ST.H = h; ST.dpr = d; ST.s0 = h * 0.95 / 370; }
-  var tela = function (x, y) { var s = ST.s0 * ST.cam.z; return { x: ST.W / 2 + (x - ST.cam.x) * s * ST.vira, y: ST.H / 2 + (y - ST.cam.y) * s }; };
-  var mundo = function (px, py) { var s = ST.s0 * ST.cam.z; return { x: ST.cam.x + (px - ST.W / 2) / (s * (ST.vira || 1)), y: ST.cam.y + (py - ST.H / 2) / s }; };
+  function medir() { var cv = ST.cv, w = cv.clientWidth || 340, h = cv.clientHeight || 430, d = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } ST.W = w; ST.H = h; ST.dpr = d; ST.F = 0.9 * h * D0 / 1.8; }
+  /* ponto do mundo -> tela, com a câmera atual. Devolve [x, y, escala, de frente?] */
+  function proj(x, y, z, nx, nz) { var c = ST.cam, cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), X = x - c.c[0], Y = y - c.c[1], Z = z - c.c[2], xr = X * cy - Z * sy, zr = X * sy + Z * cy, zc = c.D - zr; if (zc < 0.12) return null; var k = ST.F / zc; return [ST.W / 2 + xr * k, ST.H / 2 - Y * k, k, (nx || 0) * sy + (nz || 0) * cy]; }
+  function alvoDe(m, lado) {
+    var M = CORPO && CORPO.meta[m]; if (!M || !M.tudo) return null; var a = CENTRAL[m] ? M.tudo : (M.lados[lado] || M.lados[0] || M.tudo), yaw = Math.atan2(a.nm[0], a.nm[2]);
+    if (CENTRAL[m]) yaw = Math.abs(yaw) > Math.PI / 2 ? Math.PI : 0;
+    return { yaw: yaw, c: a.c.slice(), D: Math.max(1.0, Math.min(2.6, 2 * a.r * ST.F / (Math.min(ST.W, ST.H) * 0.74))) };
+  }
+  function voar(para, dur) {
+    var de = { yaw: ST.cam.yaw, c: ST.cam.c.slice(), D: ST.cam.D }, dy = para.yaw - de.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); para = { yaw: de.yaw + dy, c: para.c, D: para.D };
+    ST.base = para.yaw; ST.t0s = performance.now();
+    if (parado()) { ST.cam = { yaw: para.yaw, c: para.c.slice(), D: para.D }; ST.voo = null; lados(); pintar(); return; }
+    ST.voo = { t: performance.now(), dur: dur || 780, de: de, para: para, giro: (Math.abs(dy) < 0.5 ? 0.42 : 0.16) * (dy < 0 ? -1 : 1) }; rodar();
+  }
+  function girarPara(y) { ST.sel = ''; ST.prev = null; clearTimeout(ST.pvT); detalhe(); resumo(); voar({ yaw: y, c: [0, 0, 0], D: D0 }, 700); }
+  function lados() { var f = Math.cos(ST.voo ? ST.voo.para.yaw : ST.cam.yaw) >= 0; ST.el.querySelectorAll('.mpx-l button').forEach(function (b) { botaoLado(b, (b.dataset.l === 'f') === f); }); }
   function carregar() {
-    var S = sessao(diaSel()); ST.S = S; ST.sel = ''; ST.prev = null; clearTimeout(ST.pvT); ST.alvo = { x: 100, y: 193, z: 1 };
+    var S = sessao(diaSel()); ST.S = S; ST.sel = ''; ST.prev = null; clearTimeout(ST.pvT); ST.voo = null;
     ST.el.hidden = !S.musc.length; if (!S.musc.length) return;
-    var f = 0, c = 0; S.musc.forEach(function (m) { if (SO_F[m]) f += S.carga[m]; if (SO_C[m]) c += S.carga[m]; }); ST.lado = c > f ? 'c' : 'f'; ST.vira = 1; ST.viraPara = '';
+    var f = 0, c = 0; S.musc.forEach(function (m) { if (SO_F[m]) f += S.carga[m]; if (SO_C[m]) c += S.carga[m]; }); ST.base = c > f ? Math.PI : 0; ST.cam = CAM0(); ST.cam.yaw = ST.base; ST.t0s = performance.now();
     var top = S.musc.slice(0, 3).map(nomeDe); ST.el.querySelector('h2').textContent = top.length > 1 ? top.slice(0, -1).join(', ') + ' e ' + top[top.length - 1] : top[0];
+    if (!CORPO) ST.el.querySelector('.mpx-cap').textContent = 'Carregando o corpo…';
     medir(); resumo(); detalhe(); pintar(); rodar();
   }
   function resumo() {
-    var S = ST.S, el = ST.el;
-    el.querySelectorAll('.mpx-l button').forEach(function (b) { botaoLado(b, b.dataset.l === (ST.viraPara || ST.lado)); });
+    var S = ST.S, el = ST.el; lados();
     el.querySelector('.mpx-r').innerHTML = '<div class="mpx-k"><div><small>Séries</small><b>' + S.series + '</b></div><div><small>Exercícios</small><b>' + S.ex.length + '</b></div><div><small>Músculos</small><b>' + S.musc.length + '</b></div></div>' +
       '<div class="mpx-m">' + S.musc.map(function (m) { var v = S.carga[m]; return '<button type="button" data-m="' + E(m) + '"><span>' + E(nomeDe(m)) + '</span><i><u style="background:' + COR[nivel(S, m)] + ';width:' + Math.max(6, Math.round(v / S.max * 100)) + '%"></u></i><b>' + E(seriesTxt(v)) + '</b></button>'; }).join('') + '</div>' +
-      '<p class="mpx-n">Quanto mais densa e clara a luz, mais séries o músculo recebe hoje. Toque num músculo para ver de perto.</p>' + (S.ex.length > 1 ? '<button type="button" class="mpx-pv">▸ Prévia do treino, exercício por exercício</button>' : '');
+      '<p class="mpx-n">Quanto mais clara e viva a fibra, mais séries o músculo recebe hoje. Arraste para girar o corpo e toque num músculo para ir até ele.</p>' + (S.ex.length > 1 ? '<button type="button" class="mpx-pv">▸ Prévia do treino, exercício por exercício</button>' : '');
     chips();
   }
   function chips() {
-    var S = ST.S, G = geo()[ST.lado], box = ST.el.querySelector('.mpx-ch'); if (ST.sel || ST.prev) { box.innerHTML = ''; return; }
-    var L = S.musc.filter(function (m) { return G.CT[m]; }).slice(0, 3), h = '', ult = [-999, -999]; ST.lin = [];
-    L.forEach(function (m, i) { var c = G.CT[m], cy = c.sy / c.n, dir = i % 2 === 0, ax = dir ? Math.max(c.x1 - 4, 104) : Math.min(c.x0 + 4, 96), p = tela(ax, cy), top = Math.max(6, Math.min(ST.H - 70, p.y - 30)); if (top < ult[+dir] + 78) top = ult[+dir] + 78; ult[+dir] = top;
-      ST.lin.push({ x: ax, y: cy, tx: dir ? ST.W - 108 : 108, ty: top + 28 });
-      h += '<button type="button" data-m="' + E(m) + '" class="n' + nivel(S, m) + '" style="top:' + Math.round(top) + 'px;' + (dir ? 'right:6px' : 'left:6px') + '"><span>' + E(nomeDe(m)) + '</span><b>' + Math.round(S.carga[m] / S.total * 100) + '%</b><small>' + E(seriesTxt(S.carga[m])) + '</small></button>'; });
-    box.innerHTML = h;
+    var S = ST.S, box = ST.el.querySelector('.mpx-ch'); if (ST.sel || ST.prev) { box.innerHTML = ''; ST.lin = []; return; }
+    var L = S.musc.filter(function (m) { return G.indexOf(m) >= 0; }).slice(0, 3), POS = [['right', 64], ['left', 96], ['right', 196]]; ST.lin = [];
+    box.innerHTML = L.map(function (m, i) { ST.lin.push({ m: m, dir: POS[i][0] === 'right', ty: POS[i][1] + 30 });
+      return '<button type="button" data-m="' + E(m) + '" style="top:' + POS[i][1] + 'px;' + POS[i][0] + ':6px;border-color:' + COR[Math.max(1, nivel(S, m))] + '"><span>' + E(nomeDe(m)) + '</span><b>' + Math.round(S.carga[m] / S.total * 100) + '%</b><small>' + E(seriesTxt(S.carga[m])) + '</small></button>'; }).join('');
   }
-  function virar(l) { if (l === ST.lado || ST.viraPara) return; if (parado()) { ST.lado = l; resumo(); pintar(); return; } ST.viraPara = l; ST.viraT = performance.now(); resumo(); ST.el.querySelector('.mpx-ch').innerHTML = ''; rodar(); }
-  function escolher(m) {
-    ST.prev = null; clearTimeout(ST.pvT); ST.sel = m; var G = geo();
-    if (m && !G[ST.lado].CT[m]) { var o = ST.lado === 'f' ? 'c' : 'f'; if (G[o].CT[m]) { ST.lado = o; ST.vira = 1; ST.viraPara = ''; } }
-    var c = m && G[ST.lado].CT[m];
-    if (c) { var w = c.x1 - c.x0, h = c.y1 - c.y0, z = Math.max(1.5, Math.min(2.7, Math.min(ST.W * 0.8 / (w * ST.s0), ST.H * 0.62 / (h * ST.s0)))); ST.alvo = { x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2, z: z }; } else ST.alvo = { x: 100, y: 193, z: 1 };
-    if (parado()) ST.cam = { x: ST.alvo.x, y: ST.alvo.y, z: ST.alvo.z };
-    resumo(); detalhe(); pintar(); rodar();
+  function tocar(px, py) {
+    ST.onda = { x: px, y: py, t: performance.now() }; if (!CORPO) return; var C = CORPO, melhor = 1e9, key = -1, cy = Math.cos(ST.cam.yaw), sy = Math.sin(ST.cam.yaw);
+    for (var k = 2; k < C.fx.length; k++) for (var i = C.fx[k][0]; i < C.fx[k][1]; i += 2) { if (C.nr[i * 3] * sy + C.nr[i * 3 + 2] * cy < 0.05) continue; var q = proj(C.p[i * 3], C.p[i * 3 + 1], C.p[i * 3 + 2]); if (!q) continue; var d = (q[0] - px) * (q[0] - px) + (q[1] - py) * (q[1] - py); if (d < melhor) { melhor = d; key = k; } }
+    var m = key >= 0 && melhor < 26 * 26 ? G[(key >> 1) - 1] : '';
+    if (!m) { if (ST.sel) escolher(''); else rodar(); return; }
+    if (!ST.S.carga[m]) { var cap = ST.el.querySelector('.mpx-cap'); cap.textContent = nomeDe(m) + ' não trabalha neste treino.'; clearTimeout(ST.capT); ST.capT = setTimeout(function () { if (ST && !ST.prev) cap.textContent = ''; }, 2200); rodar(); return; }
+    escolher(m === ST.sel ? '' : m, key & 1);
+  }
+  function escolher(m, lado) {
+    ST.prev = null; clearTimeout(ST.pvT); ST.sel = m;
+    if (lado == null && m && CORPO) { var M = CORPO.meta[m], cy = Math.cos(ST.cam.yaw), sy = Math.sin(ST.cam.yaw); lado = 0; if (M && M.lados[0] && M.lados[1]) { var a = M.lados[0].nm, b = M.lados[1].nm; lado = (b[0] * sy + b[2] * cy) / M.lados[1].n > (a[0] * sy + a[2] * cy) / M.lados[0].n ? 1 : 0; } }
+    ST.lado = lado || 0; var al = m && CORPO ? alvoDe(m, ST.lado) : null;
+    resumo(); detalhe(); voar(al || { yaw: Math.cos(ST.cam.yaw) >= 0 ? 0 : Math.PI, c: [0, 0, 0], D: D0 }, al ? 820 : 620);
     if (m) { var d = ST.el.querySelector('.mpx-d'); if (d.getBoundingClientRect().top > window.innerHeight - 120) ST.el.querySelector('.mpx-p').scrollIntoView({ block: 'start', behavior: parado() ? 'auto' : 'smooth' }); }
   }
   function detalhe() {
@@ -131,44 +145,62 @@
       '<p class="mpx-n">' + (np ? 'É o motor principal em ' + np + (np === 1 ? ' exercício' : ' exercícios') + (X.length > np ? ' e ajuda em ' + (X.length - np) + '.' : '.') : 'Hoje ele só ajuda: não é o motor principal de nenhum exercício.') + ' Série de exercício principal conta 1; de auxiliar, meia.</p>';
   }
   function previa() {
-    var S = ST.S, i = 0; ST.sel = ''; ST.alvo = { x: 100, y: 193, z: 1 }; detalhe();
-    var passo = function () { if (i >= S.ex.length) { ST.prev = null; ST.el.querySelector('.mpx-cap').textContent = ''; ST.el.querySelector('.mpx-v').hidden = true; chips(); pintar(); return; }
-      var e = S.ex[i]; ST.prev = e; var G = geo(), al = e.pm[0], o = ST.lado === 'f' ? 'c' : 'f'; if (al && !G[ST.lado].CT[al] && G[o].CT[al]) ST.lado = o;
-      ST.el.querySelector('.mpx-cap').textContent = (i + 1) + ' de ' + S.ex.length + ' · ' + e.n + ' · ' + e.s + ' × ' + (e.reps || '?'); ST.el.querySelector('.mpx-v').hidden = false; ST.el.querySelector('.mpx-ch').innerHTML = ''; resumoLado(); pintar(); rodar(); i++; ST.pvT = setTimeout(passo, 1900); };
+    var S = ST.S, i = 0; ST.sel = ''; detalhe();
+    var passo = function () { if (!ST) return; if (i >= S.ex.length) { ST.prev = null; ST.el.querySelector('.mpx-cap').textContent = ''; ST.el.querySelector('.mpx-v').hidden = true; chips(); voar({ yaw: ST.base, c: [0, 0, 0], D: D0 }, 700); return; }
+      var e = S.ex[i]; ST.prev = e; ST.lin = []; var al = e.pm[0] && CORPO ? alvoDe(e.pm[0], 0) : null;
+      ST.el.querySelector('.mpx-cap').textContent = (i + 1) + ' de ' + S.ex.length + ' · ' + e.n + ' · ' + e.s + ' × ' + (e.reps || '?'); ST.el.querySelector('.mpx-v').hidden = false; ST.el.querySelector('.mpx-ch').innerHTML = '';
+      voar({ yaw: al ? (Math.abs(al.yaw) > Math.PI / 2 ? Math.PI : 0) + (al.yaw > 0.3 && al.yaw < 2.8 ? 0.5 : al.yaw < -0.3 && al.yaw > -2.8 ? -0.5 : 0) : ST.base, c: al ? [0, al.c[1] * 0.55, 0] : [0, 0, 0], D: al ? 3.1 : D0 }, 650); i++; ST.pvT = setTimeout(passo, 2100); };
     clearTimeout(ST.pvT); passo(); ST.el.querySelector('.mpx-p').scrollIntoView({ block: 'nearest', behavior: parado() ? 'auto' : 'smooth' });
   }
-  function resumoLado() { ST.el.querySelectorAll('.mpx-l button').forEach(function (b) { botaoLado(b, b.dataset.l === ST.lado); }); }
   /* ---------- desenho ---------- */
   function pintar(agora) {
-    if (!ST || !ST.S || ST.el.hidden) return; var g = ST.g, W = ST.W, H = ST.H, S = ST.S, t = ((agora || performance.now()) - ST.t0) / 1000, mov = !parado(), C = ST.cor, G = geo()[ST.lado];
-    g.setTransform(ST.dpr, 0, 0, ST.dpr, 0, 0); g.clearRect(0, 0, W, H);
-    var s = ST.s0 * ST.cam.z, cen = tela(100, 193);
-    g.save(); g.globalAlpha = Math.max(0, 1 - (ST.cam.z - 1) * 0.9); g.strokeStyle = C.mix(0.2, 0.42); g.lineWidth = 1;
-    [[0.47, 0.13, 2, 7, 1], [0.4, 0.46, 1, 9, -0.6]].forEach(function (o) { g.beginPath(); g.setLineDash([o[2], o[3]]); g.lineDashOffset = mov ? t * 6 * o[4] : 0; g.ellipse(cen.x, cen.y, W * o[0], H * o[1], 0, 0, 6.2832); g.stroke(); }); g.restore(); g.setLineDash([]);
-    var nv = {}, foco = ST.sel, pv = ST.prev;
-    G.P.forEach(function (p) { var n = nv[p.m]; if (n === undefined) n = nv[p.m] = !p.m ? 0 : pv ? (pv.pm.indexOf(p.m) >= 0 ? 3 : pv.sm.indexOf(p.m) >= 0 ? 2 : 0) : nivel(S, p.m);
-      var q = tela(p.x, p.y); if (q.x < -6 || q.x > W + 6 || q.y < -6 || q.y > H + 6) return;
-      var esm = foco ? (p.m === foco ? 1 : 0.22) : 1, a = [0.42, 0.7, 0.9, 1][n] * esm, r = (0.62 + n * 0.2) * Math.sqrt(s) * 0.92;
-      if (mov && n) { q.x += Math.sin(t * 1.3 + p.f) * 0.35 * n; q.y += Math.cos(t * 1.1 + p.f) * 0.35 * n; if (n === 3) a *= 0.8 + 0.2 * Math.sin(t * 2.4 + p.f); }
-      if (foco && p.m === foco && mov) { var w = 0.5 + 0.5 * Math.sin(p.y * 0.42 - t * 4.2); a = 0.55 + 0.45 * w; r *= 0.9 + 0.35 * w; }
-      g.fillStyle = n === 3 ? C.mix(0.62, a) : n === 2 ? C.mix(0.12, a) : n === 1 ? C.esc(0.62, a) : 'rgba(163,180,216,' + a + ')';
-      if (n === 3 && esm === 1) { g.globalAlpha = 0.16; g.beginPath(); g.arc(q.x, q.y, r * 3.1, 0, 6.2832); g.fill(); g.globalAlpha = 1; }
-      g.beginPath(); g.arc(q.x, q.y, r, 0, 6.2832); g.fill(); });
-    if (!foco && !pv && ST.lin && !ST.viraPara && ST.cam.z < 1.05) { g.strokeStyle = C.mix(0.3, 0.6); g.lineWidth = 1; ST.lin.forEach(function (l) { var a = tela(l.x, l.y); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(l.tx, l.ty); g.stroke(); g.beginPath(); g.arc(a.x, a.y, 2.4, 0, 6.2832); g.fillStyle = C.mix(0.7, 1); g.fill(); }); }
-    if (foco) { var c = G.CT[foco]; if (c) { var p0 = tela(Math.min(c.x0, 200 - c.x1) - 3, c.y0 - 3), p1 = tela(Math.max(c.x1, 200 - c.x0) + 3, c.y1 + 3), x0 = Math.min(p0.x, p1.x), x1 = Math.max(p0.x, p1.x), k = 12; g.strokeStyle = C.mix(0.5, 0.85); g.lineWidth = 1.4;
-      [[x0, p0.y, 1, 1], [x1, p0.y, -1, 1], [x0, p1.y, 1, -1], [x1, p1.y, -1, -1]].forEach(function (q) { g.beginPath(); g.moveTo(q[0] + k * q[2], q[1]); g.lineTo(q[0], q[1]); g.lineTo(q[0], q[1] + k * q[3]); g.stroke(); }); } }
-    if (ST.onda && mov) { var dt = (performance.now() - ST.onda.t) / 650; if (dt < 1) { g.strokeStyle = C.mix(0.6, 1 - dt); g.lineWidth = 1.5; g.beginPath(); g.arc(ST.onda.x, ST.onda.y, 8 + dt * 70, 0, 6.2832); g.stroke(); } else ST.onda = null; }
+    if (!ST || !ST.S || ST.el.hidden) return; var g = ST.g, W = ST.W, H = ST.H, S = ST.S, t = ((agora || performance.now()) - ST.t0) / 1000, mov = !parado(), Cr = ST.cor, C = CORPO;
+    g.setTransform(ST.dpr, 0, 0, ST.dpr, 0, 0); g.clearRect(0, 0, W, H); if (!C) return;
+    var cam = ST.cam, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cx0 = cam.c[0], cy0 = cam.c[1], cz0 = cam.c[2], D = cam.D, F = ST.F, W2 = W / 2, H2 = H / 2, borr = ST.borr || 1, passo = ST.passo;
+    /* plataforma do holograma, no chão */
+    var chao = proj(0, -0.9, 0); if (chao && chao[1] < H + 60) { g.save(); g.strokeStyle = Cr.mix(0.2, 0.5); g.lineWidth = 1; [[0.52, 2, 7, 1], [0.36, 1, 9, -0.7]].forEach(function (o) { g.beginPath(); g.setLineDash([o[1], o[2]]); g.lineDashOffset = mov ? t * 7 * o[3] : 0; g.ellipse(chao[0], chao[1], o[0] * chao[2], o[0] * chao[2] * 0.22, 0, 0, 6.2832); g.stroke(); }); g.restore(); g.setLineDash([]); }
+    var foco = ST.sel, pv = ST.prev, B = {}, P = C.p, NR = C.nr, FB = C.f, TT = C.t, add = function (id) { return B[id] || (B[id] = new Path2D()); };
+    var fibra = 0.0135 * borr, onda3 = mov ? t * 3.2 : 0;
+    for (var k = 0; k < C.fx.length; k++) {
+      var gi = (k >> 1) - 1, m = gi >= 0 ? G[gi] : '', n = !m ? -1 : pv ? (pv.pm.indexOf(m) >= 0 ? 3 : pv.sm.indexOf(m) >= 0 ? 2 : 0) : nivel(S, m), ehFoco = foco && m === foco && (CENTRAL[m] || (k & 1) === ST.lado), a = C.fx[k][0], b = C.fx[k][1];
+      for (var i = a; i < b; i += passo) { var j = i * 3, X = P[j] - cx0, Y = P[j + 1] - cy0, Z = P[j + 2] - cz0, xr = X * cy - Z * sy, zc = D - (X * sy + Z * cy); if (zc < 0.12) continue;
+        var kk = F / zc, sx = W2 + xr * kk, sy2 = H2 - Y * kk; if (sx < -8 || sx > W + 8 || sy2 < -8 || sy2 > H + 8) continue;
+        var fr = NR[j] * sy + NR[j + 2] * cy > 0 ? 'f' : 't';
+        if (n < 0) { var pp = add('p' + fr); pp.moveTo(sx, sy2); pp.lineTo(sx + 1.1, sy2); continue; }
+        var fx = (FB[j] * cy - FB[j + 2] * sy) * fibra * kk, fy = FB[j + 1] * fibra * kk, id = ehFoco ? 'w' + ((TT[i] * 3 + onda3) % 3 | 0) + fr : (foco ? 'x' : '') + n + fr, pa = add(id);
+        pa.moveTo(sx - fx, sy2 + fy); pa.lineTo(sx + fx, sy2 - fy); } }
+    var lw = Math.max(0.75, Math.min(1.5, 0.0017 * F / D)), pulso = mov ? 0.86 + 0.14 * Math.sin(t * 2.6) : 1;
+    var tinta = function (id, cor, larg) { if (!B[id]) return; g.strokeStyle = cor; g.lineWidth = larg; g.stroke(B[id]); };
+    g.lineCap = 'butt';
+    tinta('pt', 'rgba(150,170,210,0.16)', lw * 1.1); tinta('pf', 'rgba(170,188,224,0.5)', lw * 1.1);
+    ['', 'x'].forEach(function (px) { var e = px ? 0.3 : 1;
+      tinta(px + '0t', 'rgba(140,160,205,' + 0.1 * e + ')', lw); tinta(px + '1t', Cr.esc(0.6, 0.2 * e), lw); tinta(px + '2t', Cr.mix(0.1, 0.24 * e), lw); tinta(px + '3t', Cr.mix(0.55, 0.28 * e), lw);
+      tinta(px + '0f', 'rgba(150,172,215,' + 0.42 * e + ')', lw); tinta(px + '1f', Cr.esc(0.72, 0.8 * e), lw * 1.1); tinta(px + '2f', Cr.mix(0.12, 0.92 * e), lw * 1.2);
+      if (B[px + '3f']) { if (!px) tinta('3f', Cr.mix(0.3, 0.13 * pulso), lw * 4.2); tinta(px + '3f', Cr.mix(0.66, (px ? 0.34 : 1) * pulso), lw * 1.3); } });
+    [0, 1, 2].forEach(function (w) { var a = mov ? [1, 0.72, 0.5][w] : 0.9; tinta('w' + w + 't', Cr.mix(0.5, 0.3 * a), lw); if (B['w' + w + 'f']) { tinta('w' + w + 'f', Cr.mix(0.3, 0.14 * a), lw * 4); tinta('w' + w + 'f', Cr.mix(0.74, a), lw * 1.35); } });
+    /* linha de varredura do holograma */
+    if (mov && D > 2.4) { var vy = (t * 0.22 % 1) * H, gr = g.createLinearGradient(0, vy - 26, 0, vy + 2); gr.addColorStop(0, Cr.mix(0.4, 0)); gr.addColorStop(1, Cr.mix(0.5, 0.2)); g.fillStyle = gr; g.fillRect(W * 0.12, vy - 26, W * 0.76, 28); }
+    /* etiquetas: fio até o músculo */
+    if (!foco && !pv && ST.lin && D > 3.6) { g.lineWidth = 1; ST.lin.forEach(function (l) { var M = C.meta[l.m]; if (!M) return; var cand = (CENTRAL[l.m] ? [M.tudo] : M.lados).filter(Boolean).map(function (a) { return proj(a.c[0], a.c[1], a.c[2], a.nm[0] / a.n, a.nm[2] / a.n); }).filter(function (q) { return q && q[3] > 0.12; }); if (!cand.length) return;
+      var q = cand.sort(function (a, b) { return l.dir ? b[0] - a[0] : a[0] - b[0]; })[0], tx = l.dir ? W - 104 : 104; g.strokeStyle = Cr.mix(0.35, 0.7); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(tx, l.ty); g.stroke(); g.fillStyle = Cr.mix(0.75, 1); g.beginPath(); g.arc(q[0], q[1], 2.6, 0, 6.2832); g.fill(); }); }
+    if (ST.onda && mov) { var dt = (performance.now() - ST.onda.t) / 650; if (dt < 1) { g.strokeStyle = Cr.mix(0.6, 1 - dt); g.lineWidth = 1.5; g.beginPath(); g.arc(ST.onda.x, ST.onda.y, 8 + dt * 70, 0, 6.2832); g.stroke(); } else ST.onda = null; }
   }
   function rodar() {
     if (!ST || ST.raf) return;
-    var passo = function (agora) { ST.raf = 0; if (!ST.vis || document.hidden || ST.el.hidden || !ST.el.isConnected) return;
-      var c = ST.cam, a = ST.alvo, k = 0.11, perto = Math.abs(c.x - a.x) + Math.abs(c.y - a.y) + Math.abs(c.z - a.z) * 30 < 0.15; if (perto) { c.x = a.x; c.y = a.y; c.z = a.z; } else { c.x += (a.x - c.x) * k; c.y += (a.y - c.y) * k; c.z += (a.z - c.z) * k; }
-      if (ST.viraPara) { var d = (agora - ST.viraT) / 520; if (d >= 1) { ST.vira = 1; ST.lado = ST.viraPara; ST.viraPara = ''; chips(); } else { if (d >= 0.5 && ST.lado !== ST.viraPara) ST.lado = ST.viraPara; ST.vira = Math.max(0.04, Math.abs(Math.cos(d * Math.PI))); } }
-      pintar(agora); if (parado() && perto && !ST.viraPara) return; if (perto && !ST.viraPara && !ST.sel && !ST.prev && !ST.onda && ST.quieto) return; ST.raf = requestAnimationFrame(passo); };
+    var passo = function (agora) { ST.raf = 0; if (!ST || !ST.vis || document.hidden || ST.el.hidden || !ST.el.isConnected) return;
+      var v = ST.voo, c = ST.cam; ST.borr = 1;
+      if (v) { var u = Math.min(1, (agora - v.t) / v.dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, s = Math.sin(Math.PI * u);
+        /* a câmera faz um arco em volta do corpo e mergulha até o músculo; as fibras esticam com a velocidade */
+        c.yaw = v.de.yaw + (v.para.yaw - v.de.yaw) * e + v.giro * s * (v.para.D < v.de.D ? 1 : 0.5); for (var j = 0; j < 3; j++) c.c[j] = v.de.c[j] + (v.para.c[j] - v.de.c[j]) * e;
+        c.D = v.de.D + (v.para.D - v.de.D) * (u * u * (3 - 2 * u)) + s * 0.18 * Math.abs(v.para.D - v.de.D) * (v.para.D < v.de.D ? -1 : 1) * -0.6; ST.borr = 1 + 3.2 * s;
+        if (u >= 1) { ST.cam = { yaw: v.para.yaw, c: v.para.c.slice(), D: v.para.D }; ST.voo = null; ST.borr = 1; ST.t0s = agora; lados(); } }
+      else if (!ST.arr && !parado()) { var q = (agora - (ST.t0s || agora)) / 1000, amp = ST.sel ? 0.1 : 0.2; ST.cam.yaw = ST.base + Math.sin(q * 0.5) * amp; }
+      var t1 = performance.now(); pintar(agora); var gasto = performance.now() - t1; if (gasto > 15) { if (++ST.lento > 12 && ST.passo < 3) { ST.passo++; ST.lento = 0; } } else if (ST.lento > 0) ST.lento--;
+      if (parado() && !ST.voo) return; ST.raf = requestAnimationFrame(passo); };
     ST.raf = requestAnimationFrame(passo);
   }
   var seguro = function () { try { criar(); } catch (e) { console.warn('mapa', e); } };
-  var m0 = montar; montar = function () { var r = m0.apply(this, arguments); ST = null; seguro(); return r; };
+  var m0 = montar; montar = function () { var r = m0.apply(this, arguments); if (ST) { cancelAnimationFrame(ST.raf); clearTimeout(ST.pvT); } ST = null; seguro(); return r; };
   var css = document.createElement('style');
   css.textContent = '.mpx{margin:14px 15px 0;border-radius:var(--r-card,22px);border:1px solid rgba(143,180,255,.22);color:#f2f5fb;padding:16px 14px 14px;overflow:hidden;--mp:var(--accent,#8fb4ff)}.mpx[hidden]{display:none}body.em-foco .mpx{display:none}' +
     '.mpx-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.mpx-h small,.mpx-dt small,.mpx-b small{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.08em;color:#a9c4ff}.mpx-h h2{margin:4px 0 0;font-size:21px;line-height:1.15;font-weight:600;letter-spacing:-.02em;color:#f2f5fb}' +
@@ -184,5 +216,5 @@
     '.mpx-b{margin-top:14px}.mpx-b p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#e6ebf5}.mpx-b ol{list-style:none;margin:6px 0 0;padding:0}.mpx-b li{display:grid;grid-template-columns:minmax(0,1fr) 64px 30px;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.1)}.mpx-b li b{display:block;font-size:14.5px;font-weight:600}.mpx-b li span{display:block;font-size:12px;color:#b4bfd4}.mpx-b li em{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;font-style:normal;text-align:right}';
   document.head.appendChild(css);
   seguro();
-  window.SL_MAPA = { sessao: sessao, estado: function () { return ST; } };
+  window.SL_MAPA = { sessao: sessao, estado: function () { return ST; }, corpo: function () { return CORPO; }, proj: proj };
 })();
