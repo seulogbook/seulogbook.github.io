@@ -1,6 +1,8 @@
 #!/bin/bash
 # Seu Logbook · prepara a máquina alugada (RunPod, Ubuntu) para o lote dos vídeos. Uso: bash preparar.sh
-# Depois: coloque o corpo.npz em /workspace e rode  python3 /workspace/site/app/painel/3d/fonte/blender/pod/pipeline.py
+# Depois: envie o corpo_esc.npz (ou as partes .p1 e .p2) para /workspace pelo JupyterLab e rode
+#   python3 /workspace/site/app/painel/3d/fonte/blender/pod/pipeline.py
+# /workspace precisa ser o volume do pod: é o que sobra se a máquina parar. Ao fim: bash empacotar.sh para baixar.
 set -e
 R=${RAIZ:-/workspace}; mkdir -p $R && cd $R
 echo "== pacotes do sistema"
@@ -24,5 +26,6 @@ cd $R/site && git pull -q
 cd $R/site/app/painel/3d/fonte/blender && npm i -s playwright@1.63.0 >/dev/null && npx -y playwright@1.63.0 install --with-deps chromium >/dev/null
 echo "== placa"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
-[ -f $R/corpo.npz ] && echo "corpo.npz OK" || echo "FALTA o corpo.npz em $R (envie pelo JupyterLab)"
+{ [ -f $R/corpo_esc.npz ] || [ -f $R/corpo_esc.npz.p1 ]; } && echo "boneco esculpido OK" || echo "FALTA o corpo_esc.npz (ou as partes .p1 e .p2) em $R: envie pelo JupyterLab"
+df -h $R | tail -1
 echo "== pronto"

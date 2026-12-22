@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 # Seu Logbook · lote dos vídeos de execução na máquina alugada (SL=1, padrão: estética Seu Logbook; SL=0 volta à AnabTech).
 # Uso: python3 pipeline.py [slug ...]   (sem slugs: todos de slugs.txt). Retoma sozinho: o que já está em saida/feitos é pulado.
-# Para cada exercício: exporta a cena do app (60 qps) -> separa os quadros únicos a 30 qps -> renderiza só o boneco (faixa de cima)
-# -> interpola para 60 qps e põe a camada de textos -> versão mestre 1080p, versão do app 720p, capa e boneco limpo.
+# Para cada exercício: exporta a cena do app (60 qps) -> separa os quadros únicos -> renderiza só o boneco (faixa de cima)
+# -> põe o fundo e a camada de textos -> versão mestre 1080p, versão do app 720p, capa e boneco limpo.
+# QPS=60 (padrão): todos os quadros são renderizados de verdade. QPS=30: metade dos quadros e o resto por interpolação (metade do custo).
+# Boneco: usa o esculpido (/workspace/corpo_esc.npz, ou as partes .p1 e .p2). Ele NÃO fica no repositório público (licença):
+# envie pelo JupyterLab. Sem ele o lote para; ESCULPIDO=0 usa o boneco antigo (corpo.npz) de propósito.
 import os, sys, json, subprocess, shutil, threading, queue, time
 import numpy as np
 R = os.environ.get('RAIZ', '/workspace'); AQ = os.path.dirname(os.path.abspath(__file__)); F = os.path.dirname(AQ)
 SITE = os.environ.get('SITE', os.path.abspath(os.path.join(F, '../../../../..')))
-BL = os.environ.get('BLENDER', f'{R}/blender/blender'); CORPO = os.environ.get('CORPO', f'{R}/corpo.npz')
+BL = os.environ.get('BLENDER', f'{R}/blender/blender'); ESCULPIDO = os.environ.get('ESCULPIDO', '1') == '1'
+CORPO = os.environ.get('CORPO', f'{R}/corpo_esc.npz' if ESCULPIDO else f'{R}/corpo.npz')
+QPS = int(os.environ.get('QPS', '60')); PASSO = 1 if QPS == 60 else 2
 TRAB, OUT = f'{R}/trab', f'{R}/saida'
 SPP, ESC, DEV = os.environ.get('SPP', '32'), os.environ.get('ESC', '1'), os.environ.get('DEV', 'GPU')
 SL = os.environ.get('SL', '1') == '1'
@@ -32,13 +37,13 @@ def exporta(slug):
     with open(f'{d}/exporta.log', 'a') as lf:
         r = subprocess.run(['node', f'{F}/exporta.js', slug, str(FPS), d] + (['16', str(16 + float(teste))] if teste else []), stdout=lf, stderr=subprocess.STDOUT, cwd=F, env=env)
     if r.returncode: raise RuntimeError(f'exporta saiu com {r.returncode}')
-    # quadros únicos a 30 qps: corpo, câmera, músculos e aparelhos iguais (dentro de 2 mm) reaproveitam o mesmo render
+    # quadros únicos (a 60 ou a 30 qps, conforme QPS): corpo, câmera, músculos e aparelhos iguais (dentro de 2 mm) reaproveitam o mesmo render
     L = open(f'{d}/quadros.jsonl').read().splitlines(); Q = [json.loads(l) for l in L]
     def vec(q):
         ap = np.array([x for m in q['ap'] for x in (m if m else [0] * 16)], float)
         return (np.array(q['ossos'], float).ravel(), np.array(q['cam']['m'], float), np.array(q['act'] or [0], float), np.array(q['mw'], float), ap)
     esc, V, mapa = [], [], []
-    for i in range(0, len(Q), 2):
+    for i in range(0, len(Q), PASSO):
         o, c, a, m, ap = vec(Q[i]); hit = None
         for k, (o2, c2, a2, m2, ap2) in enumerate(V):
             if abs(o - o2).max() < 2e-3 and abs(c - c2).max() < 2e-3 and abs(a - a2).max() < .02 and abs(m - m2).max() < 2e-3 and (len(ap) != len(ap2) or (abs(ap - ap2).max() if len(ap) else 0) < 2e-3):
@@ -62,27 +67,40 @@ def compor(slug):
     mi = 'minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'
     m = f'{OUT}/mestre/{slug}.mp4'
     if SL:  # boneco a 60 qps -> fundo animado do Seu Logbook + camada de textos no vidro (montar_sl.py)
-        run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', f'{d}/seq/%05d.jpg', '-vf', mi, '-c:v', 'libx264', '-crf', '12', '-preset', 'fast', '-pix_fmt', 'yuv420p',
+        run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(QPS), '-i', f'{d}/seq/%05d.jpg'] + ([] if QPS == 60 else ['-vf', mi]) + ['-c:v', 'libx264', '-crf', '12', '-preset', 'fast', '-pix_fmt', 'yuv420p',
              f'{d}/b60.mp4'], f'{d}/compor.log')
         run(['python3', f'{F}/sl/montar_sl.py', f'{d}/b60.mp4', f'{d}/camada', f'{F}/sl/fundo_sl.mp4', m], f'{d}/compor.log')
     else:
-        run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', f'{d}/seq/%05d.jpg', '-framerate', '60', '-i', f'{d}/camada/%05d.png', '-filter_complex',
-             f'[0]{mi},pad={W}:{H}:0:0:black[b];[1]scale={W}:{H}[c];[b][c]overlay=0:0:shortest=1,format=yuv420p', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium',
+        run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(QPS), '-i', f'{d}/seq/%05d.jpg', '-framerate', '60', '-i', f'{d}/camada/%05d.png', '-filter_complex',
+             f'[0]{mi if QPS != 60 else "null"},pad={W}:{H}:0:0:black[b];[1]scale={W}:{H}[c];[b][c]overlay=0:0:shortest=1,format=yuv420p', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium',
              '-r', '60', '-movflags', '+faststart', m + '.tmp.mp4'], f'{d}/compor.log'); os.replace(m + '.tmp.mp4', m)
     a = f'{OUT}/app/{slug}.mp4'
     run(['ffmpeg', '-v', 'error', '-y', '-i', m, '-vf', 'scale=720:1280:flags=lanczos', '-c:v', 'libx264', '-crf', '26', '-preset', 'slow', '-profile:v', 'high',
          '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', a + '.tmp.mp4'], f'{d}/compor.log'); os.replace(a + '.tmp.mp4', a)
     ex = [s for s in cena['S'] if s[0] == 'exec']; tc = ex[0][1] + .35 * (ex[0][2] - ex[0][1]) if ex else cena['dur'] / 2
     run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{tc:.2f}', '-i', a, '-frames:v', '1', '-q:v', '3', f'{OUT}/app/{slug}.jpg'], f'{d}/compor.log')
-    run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', f'{d}/seq/%05d.jpg', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+    run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(QPS), '-i', f'{d}/seq/%05d.jpg', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p',
          f'{OUT}/limpo/{slug}.mp4'], f'{d}/compor.log')
     open(f'{OUT}/feitos/{slug}', 'w').write(time.strftime('%H:%M:%S'))
     shutil.rmtree(d, ignore_errors=True)
 
+def corpo_pronto():
+    # junta as partes do boneco esculpido (enviadas em dois pedaços) e confere que o arquivo abre
+    if not os.path.exists(CORPO) and os.path.exists(CORPO + '.p1') and os.path.exists(CORPO + '.p2'):
+        with open(CORPO + '.tmp', 'wb') as o:
+            for p in ('.p1', '.p2'): shutil.copyfileobj(open(CORPO + p, 'rb'), o)
+        os.replace(CORPO + '.tmp', CORPO)
+    if not os.path.exists(CORPO):
+        sys.exit(f'FALTA o boneco: {CORPO}. Envie o corpo_esc.npz (ou as partes .p1 e .p2) para {R} pelo JupyterLab. Para usar o boneco antigo de propósito: ESCULPIDO=0.')
+    z = np.load(CORPO); n = len(z['V'])
+    if ESCULPIDO and 'CAV' not in z.files: sys.exit(f'{CORPO} não é o boneco esculpido (sem o relevo CAV).')
+    return n
+
 def main():
+    nv = corpo_pronto()
     slugs = sys.argv[1:] or [s.strip() for s in open(f'{AQ}/slugs.txt') if s.strip()]
     slugs = [s for s in slugs if not os.path.exists(f'{OUT}/feitos/{s}')]
-    log('lote', len(slugs), 'exercícios', f'spp={SPP} esc={ESC} dev={DEV}')
+    log('lote', len(slugs), 'exercícios', f'spp={SPP} esc={ESC} dev={DEV} qps={QPS}', os.path.basename(CORPO), f'{nv} vértices')
     srv = subprocess.Popen(['python3', '-m', 'http.server', '8766'], cwd=SITE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     qr, qc = queue.Queue(maxsize=ADIANTE), queue.Queue()
     def t_exporta():
