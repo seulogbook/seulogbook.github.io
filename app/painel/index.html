@@ -2568,7 +2568,7 @@ function refCardCoach(r, i, n, totalK, M) {
     <p class="ref-mac">P <b>${fmt(S.p)} g</b> · C <b>${fmt(S.c)} g</b> · G <b>${fmt(S.g)} g</b>${totalK > 0 ? ` · ${Math.round(S.k / totalK * 100)}% do dia` : ''}</p>
     ${alvo ? `<p class="ref-mac" style="padding-top:3px">Meta ${pc}%: <b>${fk(alvo.k)} kcal</b> · P ${fk(alvo.p)} · C ${fk(alvo.c)} · G ${fk(alvo.g)} · ${delta(S.k, alvo.k, 'kcal')}</p>` : ''}
     ${r.ops.length > 1 ? `<div class="ref-ops"><span class="lbl" style="margin-bottom:5px">Refeições alternativas: o aluno escolhe uma</span><div class="opts">${r.ops.map((o, j) => `<button class="opt sm${j === (r.opAtiva || 0) ? ' on' : ''}" type="button" data-act="opRef" data-r="${i}" data-o="${j}">${esc(o.nome)} · ${fk(somaRef(r, j).k)}</button>`).join('')}</div></div>` : ''}
-    <div class="fixos">${op.itens.map((it, j) => { const m = macItem(it); return `<button class="fx" type="button" data-act="editItem" data-r="${i}" data-j="${j}"><span class="a">${esc(it.n)}</span><span class="b">${esc(qtyTxt(it))}</span><span class="c">${fk(m.k)} kcal</span><span class="d">P ${fmt(m.p)} · C ${fmt(m.c)} · G ${fmt(m.g)}</span>${(it.subs || []).length ? `<span class="subs">ou ${esc(it.subs.map(s => s.n.split(',')[0] + ' ' + qtyTxt(s)).join(' · '))}</span>` : ''}${impTagIt(it)}</button>`; }).join('') || `<p class="vazio" style="padding:4px 0 8px">Sem alimentos${r.ops.length > 1 ? ' nesta opção' : ''}.</p>`}</div>
+    <div class="fixos">${op.itens.map((it, j) => { const m = macItem(it); return `<button class="fx" type="button" data-act="editItem" data-r="${i}" data-j="${j}"><span class="a">${esc(it.n)}</span><span class="b">${esc(qtyTxt(it))}</span><span class="c">${fk(m.k)} kcal</span><span class="d">P ${fmt(m.p)} · C ${fmt(m.c)} · G ${fmt(m.g)}</span>${(it.subs || []).length ? `<span class="subs">ou ${esc(it.subs.map(s => s.n.split(',')[0] + ' ' + qtyTroca(s, op.itens)).join(' · '))}</span>` : ''}${impTagIt(it)}</button>`; }).join('') || `<p class="vazio" style="padding:4px 0 8px">Sem alimentos${r.ops.length > 1 ? ' nesta opção' : ''}.</p>`}</div>
     <div class="ref-acts"><button class="btn btn-ink btn-sm" type="button" data-act="addItem" data-r="${i}">Adicionar alimento</button><button class="btn btn-line btn-sm" type="button" data-act="altRef" data-r="${i}">Refeição alternativa</button><button class="btn btn-line btn-sm" type="button" data-act="editRef" data-r="${i}">Editar</button></div>
   </article>`;
 }
@@ -2672,9 +2672,10 @@ function itemSheet(a, r, j, food) {
   const it = edit ? clone(op.itens[j]) : (msDe(food).length ? itemDeFood(food, 1, 'u') : itemDeFood(food, 100, 'g'));
   if (!it.ms) it.ms = msDe(it);
   if (!it.subs) it.subs = [];
-  let base = 'k';
+  let base = 'eq';
+  const outros = () => op.itens.filter((x, i) => !(edit && i === j));
   /* cada substituição guarda a proporção com o alimento principal: mudou a quantidade dele, elas acompanham */
-  const fixa = s => { s._ref = { gs: gramasItem(s), gm: gramasItem(it), u: s.modo === 'u' && s.u > 0 ? { u: s.u, un: s.un } : null }; };
+  const fixa = s => { s._ref = { gs: gramasItem(s), gm: gramasItem(it), u: s.modo === 'u' && s.u > 0 ? { u: s.u, un: s.un } : null, aj: (s.aj || []).map(a => a.g) }; };
   it.subs.forEach(fixa);
   const acompanha = () => {
     const gm = gramasItem(it); if (!(gm > 0)) return;
@@ -2684,17 +2685,24 @@ function itemSheet(a, r, j, food) {
       if (r.u) { const un = g / r.u.u, q = Math.round(un * 2) / 2; if (q >= 0.5 && Math.abs(un - q) / un < 0.15) { s.modo = 'u'; s.u = r.u.u; s.un = r.u.un; s.q = q; return; } }
       s.modo = 'g'; s.q = g >= 50 ? Math.round(g / 5) * 5 : Math.max(1, Math.round(g));
     });
+    /* o ajuste da refeição acompanha a mesma proporção (o que tira o alimento inteiro continua tirando inteiro) */
+    it.subs.forEach(s => { const r = s._ref; if (!r || !(r.gm > 0) || !Array.isArray(s.aj)) return; s.aj.forEach((a, k) => { if (!a.tudo && r.aj && r.aj[k] > 0) a.g = eqArr(r.aj[k] * gm / r.gm); }); });
   };
-  const subsHTML = () => it.subs.map((s, k) => { const sm = macItem(s); return `<div class="fx" style="cursor:default"><span class="a">${esc(s.n)}</span><span class="b">${esc(qtyTxt(s))} <button class="icon-btn" type="button" data-ds="${k}" aria-label="Remover substituição" style="width:26px;height:26px;margin-left:4px">×</button></span><span class="c">${fk(sm.k)} kcal</span><span class="d">P ${fmt(sm.p)} · C ${fmt(sm.c)} · G ${fmt(sm.g)}</span></div>`; }).join('');
+  const subsHTML = () => { const M = macItem(it), O = outros(), b0 = eqPrincipal(it), rot = { p: 'P', c: 'C', g: 'G' }[b0];
+    const sg = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), d);
+    return it.subs.map((s, k) => { const sm = macTroca(s, O), so = macItem(s), dk = sm.k - M.k, dn = rot ? sm[b0] - M[b0] : 0, longe = M.k > 0 && Math.abs(dk) > Math.max(M.k * (EQ_TOL + 0.005), EQ_MIN), aj = ajTxt(s, O);
+      const nut = rot && Math.abs(dn) >= 1 ? ` · ${sg(dn)} g de ${{ p: 'proteína', c: 'carboidrato', g: 'gordura' }[b0]}` : '';
+      const dif = `<span class="subs" style="${longe ? 'color:var(--down)' : ''}">${aj ? `Com o ajuste (${esc(aj)}), a refeição ${Math.abs(dk) < 3 ? 'fecha nas mesmas calorias' : 'fica com ' + sg(dk) + ' kcal'}${nut}` : `${Math.abs(dk) < 3 ? 'mesmas calorias' : sg(dk) + ' kcal'}${nut}${longe ? ' · foge mais de 10%' : ''}`}</span>`;
+      return `<div class="fx" style="cursor:default"><span class="a">${esc(s.n)}</span><span class="b">${esc(qtyTxt(s))} <button class="icon-btn" type="button" data-ds="${k}" aria-label="Remover substituição" style="width:26px;height:26px;margin-left:4px">×</button></span><span class="c">${fk(so.k)} kcal</span><span class="d">P ${fmt(so.p)} · C ${fmt(so.c)} · G ${fmt(so.g)}</span>${dif}</div>`; }).join(''); };
   const body = () => {
     const m = macItem(it);
     return `<p class="note" style="margin-top:-4px"><span class="tag">${SRC[it.s] || 'Base'}</span> Em 100 g: ${fk(it.k)} kcal · P ${fmt(it.p)} · C ${fmt(it.c)} · G ${fmt(it.g)}</p>
       <div class="opts" id="iU"><button class="opt${it.modo !== 'u' ? ' on' : ''}" type="button" data-u="g">Gramas</button>${it.ms.map((m, k) => `<button class="opt${it.modo === 'u' && it.un === m[0] && +it.u === +m[1] ? ' on' : ''}" type="button" data-u="${k}">${esc(m[0])} · ${fmt(m[1])} g</button>`).join('')}<button class="opt" type="button" data-u="nova">Outra medida</button></div>
       <div class="qty"><button class="step" type="button" data-q="-1">−</button><input id="iQ" type="number" inputmode="decimal" step="any" value="${esc(it.q)}" aria-label="Quantidade"><button class="step" type="button" data-q="1">+</button></div>
       <div class="prev"><div><small>kcal</small><b>${fk(m.k)}</b></div><div><small>proteína</small><b>${fmt(m.p)} g</b></div><div><small>carbo</small><b>${fmt(m.c)} g</b></div><div><small>gordura</small><b>${fmt(m.g)} g</b></div></div>
-      <div class="block" style="margin:0;padding:14px"><h3>Substituições</h3><p class="note" style="margin-bottom:8px">O aluno escolhe entre este alimento e as substituições. A quantidade é calculada para ficar equivalente e acompanha quando você muda a quantidade acima.</p>
+      <div class="block" style="margin:0;padding:14px"><h3>Substituições</h3><p class="note" style="margin-bottom:8px">O aluno escolhe entre este alimento e as substituições. A quantidade é calculada para ficar equivalente e acompanha quando você muda a quantidade acima. No Equilibrado, o app iguala o nutriente principal e segura as calorias em até 10%; se não couber, ajusta outro alimento da refeição.</p>
         <div id="iSubs">${subsHTML()}</div>
-        <span class="lbl" style="margin-top:10px">Equivaler por</span><div class="opts" id="iB">${[['k', 'Calorias'], ['c', 'Carboidrato'], ['p', 'Proteína'], ['g', 'Gordura']].map(([k, t]) => `<button class="opt sm${base === k ? ' on' : ''}" type="button" data-b2="${k}">${t}</button>`).join('')}</div>
+        <span class="lbl" style="margin-top:10px">Equivaler por</span><div class="opts" id="iB">${[['eq', 'Equilibrado'], ['k', 'Calorias'], ['c', 'Carboidrato'], ['p', 'Proteína'], ['g', 'Gordura']].map(([k, t]) => `<button class="opt sm${base === k ? ' on' : ''}" type="button" data-b2="${k}">${t}</button>`).join('')}</div>
         <input class="busca paper" type="search" id="iS" placeholder="Buscar substituição" autocomplete="off" style="margin-top:10px"><div id="iSL"></div></div>`;
   };
   openSheet({ title: esc(it.n), tall: true, body: body(),
@@ -2720,7 +2728,7 @@ function itemSheet(a, r, j, food) {
         }
         const b2 = t.closest('[data-b2]'); if (b2) { base = b2.dataset.b2; return redraw(); }
         const ds = t.closest('[data-ds]'); if (ds) { it.subs.splice(+ds.dataset.ds, 1); return redraw(); }
-        const fr = t.closest('.res'); if (fr) { const f = findFood(fr.dataset.fid); if (f) { const sb = equivalente(it, f, base); fixa(sb); it.subs.push(sb); $('iS').value = ''; redraw(); toast('Substituição adicionada'); } }
+        const fr = t.closest('.res'); if (fr) { const f = findFood(fr.dataset.fid); if (f) { const sb = equivalenteEq(it, f, base, outros()); fixa(sb); it.subs.push(sb); $('iS').value = ''; redraw(); toast(sb.fora ? 'Adicionada, mas foge mais de 10% nas calorias' : sb.aj ? 'Adicionada com ajuste na refeição' : 'Substituição adicionada'); } }
       });
       function medidaSheetInline() {
         const box = document.createElement('div'); box.className = 'block'; box.style.cssText = 'margin:0;padding:14px';
@@ -2739,6 +2747,58 @@ function equivalente(it, f, base) {
   const s = itemDeFood(f, g, 'g'); delete s.subs;
   const mu = msDe(f)[0]; if (mu) { const un = g / mu[1]; const r = Math.round(un * 2) / 2; if (r >= 0.5 && Math.abs(un - r) / un < 0.15) { s.modo = 'u'; s.q = r; s.u = mu[1]; s.un = mu[0]; } }
   return s;
+}
+
+/* ---------- substituição equilibrada (22/12/2026) ----------
+   Igualar um nutriente só deixa as calorias fugirem (frango → salmão: mesma proteína, +110 kcal).
+   Regra: iguala o nutriente principal e aceita até 10% de diferença nas calorias. Passou disso:
+   1) ajusta a quantidade até caber, se o nutriente principal não fugir mais que 10%;
+   2) senão, compensa na própria refeição: tira de uma gordura adicionada (azeite, manteiga, castanhas) e, se faltar,
+      de um carboidrato (até metade dele). A troca guarda esse ajuste em s.aj e o aluno vê "sem azeite", "arroz com 40 g a menos";
+   3) não coube: fica marcada (s.fora) para o profissional ver; a sugestão automática não usa. */
+const EQ_TOL = 0.10, EQ_MIN = 25 /* kcal: em alimento pequeno (fruta, salada), 10% seria 5 kcal; até 25 kcal de diferença não conta */, EQ_LEGU = /^(feij|lentilh|gr[aã]o|ervilh|soja)/i;
+const eqArr = g => g >= 50 ? Math.round(g / 5) * 5 : Math.max(1, Math.round(g));
+/* nutriente principal: fonte de proteína (30% das calorias ou mais) iguala proteína; de carboidrato (50%+), carboidrato; gordura quase pura (60%+), gordura; misto, calorias */
+function eqPrincipal(it) { const k = it.k || 0; if (!(k > 0)) return 'k'; return it.p * 4 / k >= 0.3 ? 'p' : it.c * 4 / k >= 0.5 ? 'c' : it.g * 9 / k >= 0.6 ? 'g' : 'k'; }
+function eqSetG(s, g) { s.modo = 'g'; s.q = g; const mu = (s.ms || [])[0]; if (mu && mu[1] > 0) { const un = g / mu[1], r = Math.round(un * 2) / 2; if (r >= 0.5 && Math.abs(un - r) / un < 0.08) { s.modo = 'u'; s.q = r; s.u = mu[1]; s.un = mu[0]; } } }
+function eqTipo(x) { if (!(x.k > 0)) return ''; if (x.g * 9 / x.k >= 0.7) return 'g'; if (x.c * 4 / x.k >= 0.6 && x.k >= 60 && !FRUTA_RE.test(x.n) && !EQ_LEGU.test(x.n)) return 'c'; return ''; }
+function equivalenteEq(it, f, base, itens) {
+  const b = base === 'eq' ? eqPrincipal(it) : base, s = equivalente(it, f, b); s.eb = b; delete s.aj; delete s.fora;
+  const M = macItem(it), K = M.k, kg = f.k / 100, per = f[b] / 100, alvo = M[b];
+  if (!['p', 'c', 'g', 'fb'].includes(b) || !(K > 0) || !(kg > 0)) return s;
+  const tol = Math.max(K * (EQ_TOL + 0.005), EQ_MIN), dentro = v => Math.abs(v - K) <= tol;
+  let ks = kg * gramasItem(s); if (dentro(ks)) return s;
+  /* 1) ajusta a quantidade */
+  const lim = ks > K ? K + tol : K - tol, g1 = lim / kg, gk = ks > K ? (g1 >= 50 ? Math.floor(g1 / 5) * 5 : Math.floor(g1)) : (g1 >= 50 ? Math.ceil(g1 / 5) * 5 : Math.ceil(g1));
+  const poe = () => { eqSetG(s, gk); if (!dentro(kg * gramasItem(s))) { s.modo = 'g'; s.q = gk; } return s; };
+  /* troca por fibra (chia → aveia): a fibra é detalhe, quem manda são as calorias */
+  if (b === 'fb') return gk >= 3 ? poe() : s;
+  if (gk >= 5 && alvo > 0 && per > 0 && Math.abs(per * gk - alvo) <= alvo * (EQ_TOL + 0.005)) return poe();
+  /* 2) compensa na refeição (só quando sobra caloria) */
+  if (ks > K && Array.isArray(itens)) {
+    let exc = ks - K; const aj = [];
+    const C = itens.filter(x => x && x.n !== it.n && gramasItem(x) > 0).map(x => [x, eqTipo(x)]).filter(c => c[1]).sort((x, y) => (x[1] === 'g' ? 0 : 1) - (y[1] === 'g' ? 0 : 1) || macItem(y[0]).k - macItem(x[0]).k);
+    for (const [x, tp] of C) {
+      if (exc <= Math.max(K * 0.03, 8) || aj.length >= 2) break;
+      const gx = gramasItem(x), kx = x.k / 100, max = tp === 'g' ? gx : gx * 0.5; let tira = Math.min(max, exc / kx);
+      tira = tira >= gx * 0.9 ? gx : gx >= 50 ? Math.round(tira / 5) * 5 : Math.round(tira); if (!(tira > 0)) continue;
+      const o = { n: x.n, g: tira, k: x.k, p: x.p, c: x.c, gd: x.g }; if (tira >= gx) o.tudo = 1; if ((x.subs || []).length) o.pc = Math.max(5, Math.round(tira / gx * 20) * 5);
+      aj.push(o); exc -= tira * kx;
+    }
+    if (aj.length && Math.abs(exc) <= tol) { s.aj = aj; return s; }
+  }
+  s.fora = 1; return s;
+}
+/* ajustes da troca que ainda valem: o alimento compensado continua na refeição com quantidade suficiente */
+function ajAtivos(s, itens) { if (!s || !Array.isArray(s.aj)) return []; if (!Array.isArray(itens)) return s.aj; return s.aj.filter(a => itens.some(x => x && x.n === a.n && gramasItem(x) >= a.g - 0.5)); }
+function macTroca(s, itens) { const m = macItem(s); ajAtivos(s, itens).forEach(a => { const g = a.g / 100; m.k -= a.k * g; m.p -= a.p * g; m.c -= a.c * g; m.g -= a.gd * g; }); return m; }
+function ajTxt(s, itens) { return ajAtivos(s, itens).map(a => { const n = curto(a.n).toLowerCase(); return a.tudo ? `sem ${n}` : a.pc ? `${n} (ou a troca) com ${a.pc}% a menos` : `${n} com ${fk(a.g)} g a menos`; }).join(' e '); }
+function qtyTroca(s, itens) { const t = ajTxt(s, itens); return qtyTxt(s) + (t ? ` · ${t}` : ''); }
+/* refaz as trocas de uma opção com a regra equilibrada; na sugestão automática, a que não coube sai */
+function equilibraOp(o, tirar) {
+  (o.itens || []).forEach(it => { if (!(it.subs || []).length) return;
+    it.subs = it.subs.map(s => { const f = fdN(s.n); if (!f) return s; const n = equivalenteEq(it, f, s.eb || 'eq', o.itens); if (s.fb) n.fb = s.fb; return n; }).filter(s => !(tirar && s.fora)); });
+  return o;
 }
 
 /* ---------- sugestão de dieta a partir da anamnese ----------
@@ -2793,7 +2853,7 @@ const SUG_MAXG = { 'Batata inglesa cozida': 400, 'Batata doce cozida': 350, 'Man
   'Banana da terra': 260, 'Morango': 250, 'Uva itália': 200, 'Abacaxi': 250, 'Mamão papaya': 300, 'Melão': 300, 'Kiwi': 225, 'Maçã com casca': 260, 'Banana prata': 172, 'Mexerica/Tangerina': 270, 'Laranja pera': 260,
   'Ovo de galinha inteiro cozido': 250, 'Ovo inteiro mexido (sem óleo)': 250, 'Frango desfiado cozido': 250, 'Aveia em flocos': 90, 'Feijão preto cozido': 240, 'Lentilha cozida': 240, 'Grão de bico cozido': 200 };
 function sugSubs(it, nomes, base, R) {
-  return nomes.map(fdN).filter(f => f && f.n !== it.n && !sugEvita(f.n, R)).map(f => { const s = equivalente(it, f, base); s.fb = f.fb || FB_N[f.n] || 0; return s; })
+  return nomes.map(fdN).filter(f => f && f.n !== it.n && !sugEvita(f.n, R)).map(f => { const s = equivalente(it, f, base); s.eb = base; s.fb = f.fb || FB_N[f.n] || 0; return s; })
     .filter(s => gramasItem(s) <= (SUG_MAXG[s.n] || 400) && gramasItem(s) >= 5);
 }
 function sugEvita(n, R) { const w = norm(n).split(/[^a-z]+/)[0]; return R.nao.some(x => w.startsWith(x.slice(0, 5)) || x.startsWith(w.slice(0, 5)) && w.length >= 4) || (R.lact && /^(queijo|iogurte|leite|requeij)/.test(norm(n))); }
@@ -2810,7 +2870,7 @@ function sugOp(nome, fixos, prot, carb, K, Pm, R) {
   const ip = fP ? sugIt(fP.n, gp, prot.min) : null, ic = fC ? sugIt(fC.n, gc, carb.min) : null;
   if (ip) ip.subs = sugSubs(ip, prot.subs || [], 'p', R);
   if (ic) ic.subs = sugSubs(ic, carb.subs || [], 'c', R);
-  return { nome, itens: [ip, ic, ...fx].filter(Boolean) };
+  return equilibraOp({ nome, itens: [ip, ic, ...fx].filter(Boolean) }, true);
 }
 const fruta = (n, g, subs, R) => { const it = sugIt(n, g); if (it) it.subs = sugSubs(it, subs, 'c', R); return it; };
 const SUG_REF = {
@@ -3526,7 +3586,7 @@ function gerarProtocoloHTML(a, inc = { treino: true, dieta: true, protocolo: tru
             all.forEach((s, si) => css.push(`#${g}-${si}:checked~.opts label[for=${g}-${si}]{background:var(--ink);border-color:var(--ink);color:var(--on-ink);font-weight:600}#${g}-${si}:checked~.d-${g}-${si}{display:block}`));
             x += `<div class="troca"><div class="troca-l">Escolha uma opção</div>${all.map((s, si) => `<input type="radio" class="rd" name="${g}" id="${g}-${si}"${si === 0 ? ' checked' : ''}>`).join('')}
               <div class="opts">${all.map((s, si) => `<label class="opt" for="${g}-${si}">${esc(curto(s.n))}</label>`).join('')}</div>
-              ${all.map((s, si) => `<p class="opt-det d-${g}-${si}"><b>${esc(s.n)}</b> — ${esc(qtyTxt(s))} <span>· ${fk(macItem(s).k)} kcal</span></p>`).join('')}</div>`;
+              ${all.map((s, si) => `<p class="opt-det d-${g}-${si}"><b>${esc(s.n)}</b> — ${esc(si ? qtyTroca(s, o.itens) : qtyTxt(s))} <span>· ${fk((si ? macTroca(s, o.itens) : macItem(s)).k)} kcal</span></p>`).join('')}</div>`;
           });
           return x;
         };
@@ -5530,7 +5590,7 @@ function montarPortal(a) {
     refs[t] = rs.map(r => r.nome || 'Refeição');
     det[t] = rs.map(r => ({ ops: r.ops.map(o => ({ nome: o.nome || '', base: mac4(somaItens(o.itens.filter(it => !(it.subs || []).length))),
       fx: o.itens.filter(it => !(it.subs || []).length).map(x => ({ n: curto(x.n), q: qtyTxt(x), m: mac4(macItem(x)) })),
-      tr: o.itens.filter(it => (it.subs || []).length).map(it => [it, ...it.subs].map(x => ({ n: curto(x.n), q: qtyTxt(x), m: mac4(macItem(x)) }))) })) }));
+      tr: o.itens.filter(it => (it.subs || []).length).map(it => [it, ...it.subs].map((x, xi) => ({ n: curto(x.n), q: xi ? qtyTroca(x, o.itens) : qtyTxt(x), m: mac4(xi ? macTroca(x, o.itens) : macItem(x)) }))) })) }));
     const M0 = metasDieta(a, t), S = somaPlano(pl);
     alvo[t] = M0.ok && Math.abs(S.k - M0.kcal) / M0.kcal <= 0.06 ? mac4({ k: M0.kcal, p: M0.p, c: M0.c, g: M0.g }) : mac4(S);
   });
