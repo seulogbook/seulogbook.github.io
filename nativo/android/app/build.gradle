@@ -25,8 +25,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    /* chave de publicação da loja: vem do ambiente (segredos do GitHub); sem ela, o pacote sai sem assinatura */
+    signingConfigs {
+        loja {
+            if (System.getenv("SL_KEYSTORE")) {
+                storeFile file(System.getenv("SL_KEYSTORE"))
+                storePassword System.getenv("SL_STORE_PASS")
+                keyAlias System.getenv("SL_KEY_ALIAS")
+                keyPassword System.getenv("SL_KEY_PASS")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("SL_KEYSTORE")) { signingConfig signingConfigs.loja }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

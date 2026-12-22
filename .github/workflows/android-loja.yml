@@ -1,0 +1,52 @@
+# Seu Logbook · monta o pacote da loja (AAB) para o Google Play. Roda só quando pedido (Actions › App Android (loja) › Run workflow).
+# Assinatura: segredos do repositório SL_KEYSTORE_B64 (arquivo da chave em base64), SL_STORE_PASS, SL_KEY_ALIAS e SL_KEY_PASS.
+# Sem os segredos, o pacote sai sem assinatura, só para conferir que a montagem funciona.
+name: App Android (loja)
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Número da versão (inteiro, maior que o último enviado à loja)'
+        required: true
+        default: '1'
+permissions:
+  contents: read
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: nativo/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Montar o app
+        working-directory: nativo
+        run: |
+          npm ci
+          npm run web
+          npx cap sync android
+      - name: Gerar o pacote da loja
+        working-directory: nativo/android
+        env:
+          SL_KEYSTORE_B64: ${{ secrets.SL_KEYSTORE_B64 }}
+          SL_STORE_PASS: ${{ secrets.SL_STORE_PASS }}
+          SL_KEY_ALIAS: ${{ secrets.SL_KEY_ALIAS }}
+          SL_KEY_PASS: ${{ secrets.SL_KEY_PASS }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$SL_KEYSTORE_B64" ]; then echo "$SL_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/loja.jks"; export SL_KEYSTORE="$RUNNER_TEMP/loja.jks"; echo "com assinatura"; else echo "SEM assinatura (segredos não cadastrados)"; fi
+          for i in 1 2 3 4; do ./gradlew bundleRelease -PversionCode=${{ inputs.versao }} --no-daemon && break; [ $i = 4 ] && exit 1; sleep $((i*40)); done
+          cp app/build/outputs/bundle/release/app-release.aab "../../SeuLogbook-${{ inputs.versao }}.aab"
+          rm -f "$RUNNER_TEMP/loja.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SeuLogbook-loja-${{ inputs.versao }}
+          path: SeuLogbook-*.aab
+          retention-days: 14
