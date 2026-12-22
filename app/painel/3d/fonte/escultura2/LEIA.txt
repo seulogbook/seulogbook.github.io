@@ -1,0 +1,3 @@
+Corpo esculpido dos videos (dez/2026). Transfere a forma de uma escultura de alta definicao para o esqueleto do boneco.
+Ordem: le.py, ossos.py, ajusta.py, nri.py, monta.py (gera corpo_esc.npz). ver.py renderiza para conferir.
+A escultura (CGTrader, "Realistic Male Full Body Sculpt", daniartist, licenca Royalty Free sem IA) e o corpo_esc.npz NAO ficam neste repositorio publico: a licenca so permite o modelo dentro do produto final (videos renderizados), nunca em arquivo que outra pessoa consiga baixar.

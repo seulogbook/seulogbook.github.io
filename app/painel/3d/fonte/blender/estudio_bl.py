@@ -49,6 +49,7 @@ C=np.array([[1,0,0,0],[0,0,-1,0],[0,1,0,0],[0,0,0,1]],dtype=np.float64)   # thre
 # ---------- corpo ----------
 d=np.load(CORPO); V=d['V'].astype(np.float64); T=d['T']; R=d['R']; J=d['J'].astype(int); Wt=d['W'].astype(np.float64)
 MI=d['MI'].astype(int); MW=d['MW'].astype(np.float64)
+ESCU='CAV' in d.files; CAV=d['CAV'] if ESCU else None   # corpo esculpido: relevo fino por vértice
 # tênis: casca lisa em volta de cada pé (fecho convexo dos vértices do pé, 1,9 mm para fora), com os pesos dos próprios vértices
 TEN=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tenis.npz')
 if os.path.exists(TEN) and len(V)==371103:
@@ -72,6 +73,8 @@ me.attributes.new('tinta','FLOAT','POINT'); me.attributes.new('quente','FLOAT','
 if SL:
     for nm,val in (('vy',V[:,1]),('vz',V[:,2]),('lado',(ax<.26).astype(np.float32))):
         a=me.attributes.new(nm,'FLOAT','POINT'); a.data.foreach_set('value',np.asarray(val,np.float32))
+if ESCU:
+    a=me.attributes.new('cav','FLOAT','POINT'); a.data.foreach_set('value',CAV.astype(np.float32))
 corpo=bpy.data.objects.new('corpo',me); sc.collection.objects.link(corpo)
 def no(nt,t,**kw):
     n=nt.nodes.new(t)
@@ -116,7 +119,7 @@ if SL:
     cs=op('MULTIPLY',sh,passo(vy,op('SUBTRACT',tpm,E),op('ADD',tpm,E)))
     me_=op('MULTIPLY',passo(vy,-.8959-E,-.8959+E),op('SUBTRACT',1.,passo(vy,-.7595-E,-.7595+E)))
     te=op('SUBTRACT',1.,passo(vy,-.8959-E,-.8959+E)); so=op('SUBTRACT',1.,passo(vy,-.9672-E,-.9672+E))
-    PELE=(.56,.555,.54); SHORT=(.006,.010,.060); COS=(.008,.009,.014); MEIA=(.009,.010,.014); TENIS=(.013,.014,.018); SOLA=(.30,.38,1.0)
+    PELE=(.56,.555,.54) if not ESCU else (.40,.392,.376); SHORT=(.006,.010,.060); COS=(.008,.009,.014); MEIA=(.009,.010,.014); TENIS=(.013,.014,.018); SOLA=(.30,.38,1.0)
     c=misc(PELE,SHORT,sh); c=misc(c,COS,cs); c=misc(c,MEIA,me_); c=misc(c,TENIS,te); c=misc(c,SOLA,op('MULTIPLY',te,so))
     L(c,mix.inputs['A'])
     pano_=op('MAXIMUM',op('MAXIMUM',sh,me_),te)
@@ -124,6 +127,13 @@ if SL:
     mr.inputs['To Min'].default_value=.40; mr.inputs['To Max'].default_value=.62   # pele acetinada, tecido com leve brilho
     mc.inputs['To Min'].default_value=.22                                           # menos verniz: tira o ar de plástico
     bs.inputs['Coat Roughness'].default_value=.22; bs.inputs['Subsurface Weight'].default_value=.10; bs.inputs['Subsurface Radius'].default_value=(.035,.022,.018)
+if SL and ESCU:
+    # sulcos entre os músculos mais escuros e cristas mais claras (também sobre o laranja), como numa escultura polida
+    cv=atr('cav'); som=nt.nodes.new('ShaderNodeMapRange'); som.inputs['From Min'].default_value=-1; som.inputs['From Max'].default_value=1; som.inputs['To Min'].default_value=.50; som.inputs['To Max'].default_value=1.22; L(cv,som.inputs['Value'])
+    ao=nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.samples=6; ao.inputs['Distance'].default_value=.05
+    aom=nt.nodes.new('ShaderNodeMapRange'); aom.inputs['To Min'].default_value=.45; aom.inputs['To Max'].default_value=1; L(ao.outputs['AO'],aom.inputs['Value'])
+    mu=nt.nodes.new('ShaderNodeVectorMath'); mu.operation='SCALE'; L(mix.outputs['Result'],mu.inputs[0]); L(op('MULTIPLY',som.outputs['Result'],aom.outputs['Result']),mu.inputs['Scale']); L(mu.outputs[0],bs.inputs['Base Color'])
+    mr.inputs['To Min'].default_value=.36; mc.inputs['To Min'].default_value=.18
 corpo.data.materials.append(m)
 # ---------- aparelhos ----------
 usados=sorted({k for q in Q for k,a in enumerate(q['ap']) if a and cena['meshes'][k]['mat']['tipo']!='MeshLambertMaterial'})
@@ -218,7 +228,7 @@ for q in Q:
     if os.path.exists(f"{OUT}/{q['i']:05d}{EXT}"): continue   # retoma de onde parou
     t0=time.time(); MW_=M4(q['mw']); S=np.array([M4(b) for b in q['ossos']])@INV; K=(MW_@Bi)[None]@S
     pw=np.zeros((len(Vb),4))
-    for k in range(4): pw+=Wt[:,k:k+1]*np.einsum('nij,nj->ni',K[J[:,k]],Vb)
+    for k in range(J.shape[1]): pw+=Wt[:,k:k+1]*np.einsum('nij,nj->ni',K[J[:,k]],Vb)
     X=(pw@C.T)[:,:3]; me.vertices.foreach_set('co',X.astype(np.float32).ravel()); me.update()
     if q['act']:
         A=np.array(q['act']); a_=A[MI]; tin=(MW*smooth(.27,.42,a_)).sum(1); qu=(MW*smooth(.27,.42,a_)*smooth(.42,.85,a_)).sum(1)/np.maximum(tin,1e-4)
