@@ -108,12 +108,16 @@ def main():
     log('lote', len(slugs), 'exercícios', f'spp={SPP} esc={ESC} dev={DEV} qps={QPS}', os.path.basename(CORPO), f'{nv} vértices')
     srv = subprocess.Popen(['python3', '-m', 'http.server', '8766'], cwd=SITE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     qr, qc = queue.Queue(maxsize=ADIANTE), queue.Queue()
-    def t_exporta():
-        for s in slugs:
+    fila = queue.Queue(); [fila.put(s) for s in slugs]; EXP = int(os.environ.get('EXP', '2'))  # exportações em paralelo (a 30 qps o render passa a esperar por elas)
+    def t_exp1():
+        while True:
+            try: s = fila.get_nowait()
+            except queue.Empty: return
             t = time.time()
             try: exporta(s); log('exportado', s, f'{time.time() - t:.0f}s', open(f'{TRAB}/{s}/exportado').read()); qr.put(s)
             except Exception as e: log('ERRO exportando', s, e); open(f'{OUT}/erros/{s}', 'w').write(str(e))
-        qr.put(None)
+    def t_exporta():
+        ts = [threading.Thread(target=t_exp1) for _ in range(EXP)]; [t.start() for t in ts]; [t.join() for t in ts]; qr.put(None)
     def t_compor():
         while (s := qc.get()) is not None:
             t = time.time()
