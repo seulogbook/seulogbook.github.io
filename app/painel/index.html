@@ -5391,6 +5391,9 @@ function juntarRegistro(a, reg, quando) {
     if (+reg.peso >= 25 && +reg.peso <= 350) dd.peso = Math.round(+reg.peso * 10) / 10;
     if (reg.supOn) { dd.supOn = 1; dd.sup = (Array.isArray(reg.sup) ? reg.sup : []).slice(0, 20).map(y => cortar(y, 40)); }
     if (+reg.passos > 0) dd.passos = Math.min(100000, Math.round(+reg.passos));
+    /* hábitos do dia (habitos.js) e pedidos pelo código de barras (pedidos.js), que conferem o formato de novo ao usar */
+    if (reg.habOn) { dd.habOn = 1; dd.hab = (Array.isArray(reg.hab) ? reg.hab : []).slice(0, 12).map(y => cortar(y, 40)); }
+    if (Array.isArray(reg.ped) && reg.ped.length) dd.ped = reg.ped.slice(0, 10).filter(x => x && typeof x === 'object' && Array.isArray(x.c)).map(x => ({ id: cortar(x.id, 16), cod: cortar(x.cod, 14), n: cortar(x.n, 80), mc: cortar(x.mc, 40), c: x.c.slice(0, 4).map(v => Math.max(0, Math.min(950, Math.round(+v * 10) / 10 || 0))), liq: x.liq ? 1 : 0, g: Math.max(1, Math.min(2000, Math.round(+x.g) || 100)), nota: cortar(x.nota, 300), em: cortar(x.em, 24) }));
     const ant = R.dieta[data]; if (ant && ant.em && quando && String(ant.em) > String(quando)) return;   /* registro mais antigo chegando depois não apaga o mais novo */
     R.dieta[data] = dd;
     const dias = Object.keys(R.dieta).sort().reverse(); dias.slice(90).forEach(k => delete R.dieta[k]);
