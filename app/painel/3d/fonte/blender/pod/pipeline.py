@@ -57,7 +57,7 @@ def exporta(slug):
 
 def render(slug):
     d = f'{TRAB}/{slug}'; args = [f'dir={d}/eco', f'out={d}/q', 'eng=CYCLES', f'dev={DEV}', f'spp={SPP}', 'fmt=JPEG', f'corte={CORTE}', f'corpo={CORPO}', f'esc={ESC}'] + (['sl=1'] if SL else [])
-    cmd = [BL, f'{F}/estudio_bl.py'] + args if BL.endswith('python3') else [BL, '--background', '--factory-startup', '--python', f'{F}/estudio_bl.py', '--'] + args
+    cmd = [BL, f'{F}/estudio_bl.py'] + args if BL.endswith('python3') else [BL, '--background', '--factory-startup', '--threads', os.environ.get('THR', '3'), '--python', f'{F}/estudio_bl.py', '--'] + args  # a máquina mostra 128 núcleos mas só libera uns 18: sem limite, cada Blender abre 128 linhas e elas se atropelam
     if PAR <= 1: return run(cmd, f'{d}/render.log')
     # PAR processos dividem os quadros (parte=k/PAR) na mesma placa: um processo sozinho deixa a placa parada 80% do tempo
     amb = dict(os.environ, OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')  # sem isso cada processo abre uma linha de cálculo por núcleo e eles se atropelam
