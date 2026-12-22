@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   simulador:
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4

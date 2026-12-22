@@ -63,8 +63,8 @@ h1:focus,h1:focus-visible{outline:none}
 .mini.perigo{color:var(--erro);box-shadow:inset 0 0 0 1px rgba(255,143,156,.45)}
 .dados li.eq{align-items:center}.dados li.eq span{color:var(--ink);overflow-wrap:anywhere}
 .convite{margin:16px 0 0}
-/* iPhone: a loja não aceita botão nem link de compra dentro do app */
-html.nativo-ios #contaAss>:not(.mono):not(#assIos){display:none!important}html.nativo-ios #assIos{display:block!important}html.nativo-ios #contaEscolha .dica{display:none}
+/* apps das lojas (iPhone e Android): as lojas não aceitam botão, link nem chamada de compra fora do sistema delas dentro do app */
+html.nativo #contaAss>:not(.mono):not(#assIos){display:none!important}html.nativo #assIos{display:block!important}html.nativo #contaEscolha .dica{display:none}
 </style>
 </head>
 <body>
@@ -367,7 +367,7 @@ $('salvarPlano').onclick = async () => {
   const { data: { session } } = await sb.auth.getSession(); if (session) await mostraConta(session.user);
   msg('mConta', 'Formato salvo. O painel já abre assim.', 'ok');
 };
-if (document.documentElement.classList.contains('nativo-ios')) { try { [...document.querySelectorAll('#contaPlanoSel option')].forEach(o => { o.textContent = o.textContent.replace(/ · R\$ .*$/, ''); }); } catch (e) {} }
+if (document.documentElement.classList.contains('nativo')) { try { [...document.querySelectorAll('#contaPlanoSel option')].forEach(o => { o.textContent = o.textContent.replace(/ · R\$ .*$/, ''); }); } catch (e) {} }
 /* ---------- assinatura (Asaas) ---------- */
 const URL_COB = URL_SB + '/functions/v1/cobranca';
 async function cob(metodo, corpo) {
