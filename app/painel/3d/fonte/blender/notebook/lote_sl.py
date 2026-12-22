@@ -9,6 +9,10 @@ import numpy as np, bpy
 R = os.path.dirname(os.path.abspath(__file__)); SITE = os.path.join(R, 'estudio_sl'); F = os.path.join(SITE, '3d', 'fonte', 'blender'); NM = os.path.join(R, 'site', 'app', '3d', 'fonte', 'blender', 'node_modules')
 TRAB, OUT = os.path.join(R, 'trab_sl'), os.path.join(R, 'videos_sl'); CORPO = os.path.join(R, 'corpo.npz'); BL = bpy.app.binary_path
 SPP, FPS, CORTE, SEM_JANELA = '32', 60, 1360, 0x08000000
+# quadros por segundo do render: 30 (padrão, a montagem interpola para 60) ou 60 de verdade (qps_sl.txt com 60; o dobro do tempo, movimento mais fluido)
+try: QPS = 60 if open(os.path.join(R, 'qps_sl.txt')).read().split()[0] == '60' else 30
+except Exception: QPS = 30
+PASSO = 2 if QPS == 30 else 1
 for p in ('mestre', 'app', 'limpo', 'feitos', 'erros'): os.makedirs(os.path.join(OUT, p), exist_ok=True)
 os.makedirs(TRAB, exist_ok=True)
 LK = threading.Lock()
@@ -40,7 +44,7 @@ def exporta(slug):
         ap = np.array([x for m in q['ap'] for x in (m if m else [0] * 16)], float)
         return (np.array(q['ossos'], float).ravel(), np.array(q['cam']['m'], float), np.array(q['act'] or [0], float), np.array(q['mw'], float), ap)
     esc, V, mapa = [], [], []
-    for i in range(0, len(Q), 2):
+    for i in range(0, len(Q), PASSO):
         o, c, a, m, ap = vec(Q[i]); hit = None
         for k, (o2, c2, a2, m2, ap2) in enumerate(V):
             if abs(o - o2).max() < 2e-3 and abs(c - c2).max() < 2e-3 and abs(a - a2).max() < .02 and abs(m - m2).max() < 2e-3 and (len(ap) != len(ap2) or (abs(ap - ap2).max() if len(ap) else 0) < 2e-3):
@@ -69,7 +73,7 @@ def compor(slug):
     lg = os.path.join(d, 'compor.log'); S = lambda p: p.replace('\\', '/')
     mi = 'minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'
     l = os.path.join(OUT, 'limpo', slug + '.mp4')
-    run([FF, '-v', 'error', '-y', '-framerate', '30', '-i', S(seq) + '/%05d.jpg', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', l + '.tmp.mp4'], lg); os.replace(l + '.tmp.mp4', l)
+    run([FF, '-v', 'error', '-y', '-framerate', str(QPS), '-i', S(seq) + '/%05d.jpg', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', l + '.tmp.mp4'], lg); os.replace(l + '.tmp.mp4', l)
     open(os.path.join(OUT, 'feitos', slug), 'w').write(time.strftime('%d/%m %H:%M:%S'))
     shutil.rmtree(d, ignore_errors=True)
 
@@ -83,9 +87,12 @@ def lote():
         todos = [s.strip() for s in open(os.path.join(R, 'fila_sl.txt'), encoding='utf-8') if s.strip()]
         try: n = int(open(os.path.join(R, 'etapa_sl.txt')).read().split()[0])
         except Exception: n = 6
-        resto = [s for s in todos if not os.path.exists(os.path.join(OUT, 'feitos', s))]; slugs = resto[:n]
+        # refazer_sl.txt: exercícios para renderizar de novo mesmo já prontos (vale para o que ficou pronto antes desse arquivo ser salvo)
+        rf = os.path.join(R, 'refazer_sl.txt'); refazer = set(x.strip() for x in open(rf, encoding='utf-8') if x.strip()) if os.path.exists(rf) else set()
+        feito = lambda s: os.path.exists(os.path.join(OUT, 'feitos', s)) and not (s in refazer and os.path.getmtime(os.path.join(OUT, 'feitos', s)) < os.path.getmtime(rf))
+        resto = [s for s in todos if not feito(s)]; slugs = resto[:n]
         for e in os.listdir(os.path.join(OUT, 'erros')): os.remove(os.path.join(OUT, 'erros', e))
-        log(f'ETAPA: {len(slugs)} exercícios agora, {len(resto) - len(slugs)} ficam para depois · Blender {bpy.app.version_string}')
+        log(f'ETAPA: {len(slugs)} exercícios agora, {len(resto) - len(slugs)} ficam para depois · {QPS} qps · Blender {bpy.app.version_string}')
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8766), functools.partial(type('H', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None}), directory=SITE))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         parar = lambda: os.path.exists(os.path.join(R, 'parar.txt'))

@@ -1,7 +1,7 @@
 # monta app/3d/viewer-pro.js = base + equipamentos v2
 import subprocess, sys
 import os; B=os.path.dirname(os.path.abspath(__file__))+'/'
-s=open(B+'viewer-pro.base.js').read(); eq=open(B+'equip2.js').read()+'\n'+open(B+'colisao2.js').read()+'\n'+open(B+'pele.js').read()+'\n'+open(B+'novos.js').read()+'\n'+open(B+'correcoes.js').read()+'\n'+open(B+'noite.js').read()
+s=open(B+'viewer-pro.base.js').read(); eq=open(B+'equip2.js').read()+'\n'+open(B+'colisao2.js').read()+'\n'+open(B+'pele.js').read()+'\n'+open(B+'novos.js').read()+'\n'+open(B+'correcoes.js').read()+'\n'+open(B+'mocap.js').read()+'\n'+open(B+'noite.js').read()
 def rep(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:70]); s=s.replace(a,b)
