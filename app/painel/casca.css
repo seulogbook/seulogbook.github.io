@@ -214,3 +214,6 @@ html.gl-tx.sx body{zoom:1.18}
 @media (min-width:1500px){html.sx main#view{max-width:1360px}#sxTopo .in{max-width:1360px}}
 /* tablet em pé (700 a 959 px): uma coluna, um pouco mais larga */
 @media (min-width:700px) and (max-width:959px){html.sx main#view{max-width:740px}#sxTopo .in{max-width:740px}#sxAbas{width:min(680px,calc(100% - 40px))}}
+
+/* 22/12: o que rola por baixo do topo fica desfocado, para não embolar com a marca e o botão */
+#sxTopo::before{content:"";position:absolute;inset:0 0 -12px 0;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}

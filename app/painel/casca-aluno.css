@@ -267,3 +267,9 @@ html.sxa #app main.wrap{padding-bottom:calc(max(2px,env(safe-area-inset-bottom,0
 @media (min-width:960px){html.sxa #app main.wrap{padding-bottom:calc(max(2px,env(safe-area-inset-bottom,0px),var(--sl-inf,0px)) + 32px)!important}}
 /* tablet em pé (700 a 959 px): uma coluna, um pouco mais larga */
 @media (min-width:700px) and (max-width:959px){html.sxa #app main.wrap,html.sxa #app .bar .wrap{max-width:740px!important;transform:none!important}html.sxa #app .tabbar{width:min(680px,calc(100% - 40px))!important}}
+
+/* 22/12: números do resumo do treino não quebram no meio ("~45 min"); a linha desce inteira em tela estreita */
+html.sxa .stats{flex-wrap:wrap;row-gap:6px}
+html.sxa .stat{white-space:nowrap}
+/* 22/12: o que rola por baixo do topo fica desfocado, para não embolar com a marca e o sino */
+html.sxa #app header.bar::before{display:block;content:"";position:absolute;left:-16px;right:-16px;top:0;bottom:auto;height:calc(100% + 12px);z-index:-1;pointer-events:none;background:none;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}

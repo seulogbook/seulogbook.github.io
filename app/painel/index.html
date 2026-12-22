@@ -681,7 +681,7 @@ html:not(.gl)[data-layout="pc"] .side-vis b{color:#fff}html:not(.gl)[data-layout
 <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="imersivo.css?v=5">
-<link rel="stylesheet" href="casca.css?v=15">
+<link rel="stylesheet" href="casca.css?v=16">
 <script src="cartao.js?v=4"></script>
 <script>(function(){var e='auto';try{e=localStorage.getItem('mgcons.vis')||'auto'}catch(x){}var w=innerWidth,h=innerHeight,m=e!=='auto'?e:(w>=1100&&h>=560?'pc':w>=700&&h>=500?'tablet':'celular');var d=document.documentElement;d.setAttribute('data-layout',m);if(m!=='celular')d.classList.add('lg')})();</script>
 </head>
@@ -1983,7 +1983,7 @@ function mvSheet(exId, vid) {
 function renderExercicios(v) {
   setBarAct(`<button class="pill-btn" type="button" data-act="novoExLib">Novo exercício</button>`);
   const r = buscarEx(UI.exq, UI.exm);
-  v.innerHTML = `<section class="head"><h1>Exercícios</h1><p class="foco">${EXS.length + BIB.filter(b => b.tipo === 'ex').length} exercícios, ${EXS.filter(e => e.gif || e.img || videosDe(e).length).length} com imagem ou vídeo de execução, ${EXS.filter(e => videosDe(e).length).length} com vídeo.</p></section>
+  v.innerHTML = `<section class="head"><h1>Exercícios</h1><p class="foco">${(() => { const tot = EXS.length + BIB.filter(b => b.tipo === 'ex').length, img = EXS.filter(e => e.gif || e.img || videosDe(e).length).length, vid = EXS.filter(e => videosDe(e).length).length; return tot + ' exercícios, ' + (vid === tot ? 'todos com vídeo de execução.' : img === vid ? vid + ' com vídeo de execução.' : img + ' com imagem ou vídeo de execução, ' + vid + ' com vídeo.'); })()}</p></section>
     <input class="busca" type="search" id="exQ" placeholder="Buscar exercício" value="${esc(UI.exq)}" autocomplete="off">
     <div class="opts scroll" id="exM" style="margin:10px 0"><button class="opt card${UI.exm ? '' : ' on'}" type="button" data-v="">Todos</button><button class="opt card${UI.exm === '_vid' ? ' on' : ''}" type="button" data-v="_vid">Com vídeo</button>${GRUPOS.map(g => `<button class="opt card${UI.exm === g ? ' on' : ''}" type="button" data-v="${g}">${MUSC[g]}</button>`).join('')}</div>
     <div class="lst" id="exL">${r.slice(0, 120).map(e => `<button class="li" type="button" data-act="verEx" data-id="${esc(e.id)}">${thumbHTML(e)}<span class="li-m"><span class="li-t">${esc(e.n)} ${e.tipo === 'ex' ? '<span class="tag dat">meu</span>' : ''}</span><span class="li-s">${esc([(e.pm || []).map(x => MUSC[x] || x).join(', '), EQ[e.eq] || e.eq].filter(Boolean).join(' · '))}</span></span></button>`).join('') || '<div class="empty">Nada encontrado.</div>'}</div>`;
@@ -8137,7 +8137,7 @@ function hjPainel(P) {
   const soTreino = (() => { try { return window.SL_planoEfetivo && SL_planoEfetivo().tipo === 'treino'; } catch (e) { return false; } })();
   const sem0 = maisDias(hoje, -6), trA = B.map(a => ((a.registros || {}).treinos || []).filter(t => t && t.data >= sem0 && t.data <= hoje).length), trSem = trA.reduce((s, n) => s + n, 0), trQuem = trA.filter(n => n > 0).length;
   const h1 = `${quem ? plur(quem, 'aluno registrou', 'alunos registraram') + ' hoje.' : 'Ninguém registrou hoje ainda.'} <span>${P.length ? plur(P.length, 'pendência esperando', 'pendências esperando') + ' você.' : 'Nada pendente.'}</span>`;
-  const kpis = `<div class="hj-k"><div class="kpi"><span class="kv">${B.length}</span><span class="kl">${B.length === 1 ? 'aluno ativo' : 'alunos ativos'}</span><span class="ks">${semReg ? semReg + ' sem registro há 3 dias ou mais' : 'todos registrando'}</span></div>
+  const kpis = `<div class="hj-k"><div class="kpi"><span class="kv">${B.length}</span><span class="kl">${B.length === 1 ? 'aluno ativo' : 'alunos ativos'}</span><span class="ks">${semReg ? semReg + ' sem registro há 3 dias ou mais' : 'ninguém parado há 3 dias'}</span></div>
     ${soTreino ? `<div class="kpi"><span class="kv">${trSem}</span><span class="kl">${trSem === 1 ? 'treino registrado' : 'treinos registrados'} na semana</span><span class="ks">${trQuem ? 'de ' + plur(trQuem, 'aluno') : 'nenhum ainda'}</span></div>` : `<div class="kpi"><span class="kv">${media == null ? '—' : media + '<small>%</small>'}</span><span class="kl">dieta seguida na semana</span><span class="ks">${com.length ? 'média de ' + plur(com.length, 'aluno') : 'sem refeições marcadas'}</span></div>`}
     <div class="kpi"><span class="kv">${fin ? brl(fin.recebido) : '—'}</span><span class="kl">recebido em ${MESES_N[dObj(hoje).getMonth()]}</span><span class="ks">${fin && fin.aReceber ? brl(fin.aReceber) + ' a receber' : 'nada a receber no mês'}</span></div>
     <div class="kpi"><span class="kv">${venc.length}</span><span class="kl">${venc.length === 1 ? 'plano vence' : 'planos vencem'} em 5 dias</span><span class="ks">${venc.length ? esc(venc.map(pnA).slice(0, 3).join(' · ')) + (venc.length > 3 ? '…' : '') : 'nenhum por agora'}</span></div></div>`;
