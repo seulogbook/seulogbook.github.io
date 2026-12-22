@@ -60,7 +60,8 @@ def render(slug):
     cmd = [BL, f'{F}/estudio_bl.py'] + args if BL.endswith('python3') else [BL, '--background', '--factory-startup', '--python', f'{F}/estudio_bl.py', '--'] + args
     if PAR <= 1: return run(cmd, f'{d}/render.log')
     # PAR processos dividem os quadros (parte=k/PAR) na mesma placa: um processo sozinho deixa a placa parada 80% do tempo
-    ps = [subprocess.Popen(cmd + [f'parte={k}/{PAR}'], stdout=open(f'{d}/render{k}.log', 'a'), stderr=subprocess.STDOUT) for k in range(PAR)]
+    amb = dict(os.environ, OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')  # sem isso cada processo abre uma linha de cálculo por núcleo e eles se atropelam
+    ps = [subprocess.Popen(cmd + [f'parte={k}/{PAR}'], stdout=open(f'{d}/render{k}.log', 'a'), stderr=subprocess.STDOUT, env=amb) for k in range(PAR)]
     rc = [p.wait() for p in ps]
     if any(rc): raise RuntimeError(f'render saiu com {rc} (ver {d}/render*.log)')
 

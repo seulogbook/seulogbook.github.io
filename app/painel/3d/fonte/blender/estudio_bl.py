@@ -223,7 +223,7 @@ else:
     try: sc.cycles.denoiser='OPTIX'
     except Exception: pass
 def smooth(e0,e1,x): t=np.clip((x-e0)/(e1-e0),0,1); return t*t*(3-2*t)
-pts=[]
+pts=[]; W32=Wt.astype(np.float32); V32=Vb.astype(np.float32); MW32=MW.astype(np.float32)
 # parte=k/N: este processo faz só os quadros de posição k (mod N) da lista; vários processos dividem a mesma placa (o gargalo é o processador)
 if args.get('parte'):
     _k,_n=map(int,args['parte'].split('/')); Q=[q for j,q in enumerate(Q) if j%_n==_k]
@@ -231,11 +231,14 @@ if args.get('rev')=='1': Q=Q[::-1]
 for q in Q:
     if os.path.exists(f"{OUT}/{q['i']:05d}{EXT}"): continue   # retoma de onde parou
     t0=time.time(); MW_=M4(q['mw']); S=np.array([M4(b) for b in q['ossos']])@INV; K=(MW_@Bi)[None]@S
-    pw=np.zeros((len(Vb),4))
-    for k in range(J.shape[1]): pw+=Wt[:,k:k+1]*np.einsum('nij,nj->ni',K[J[:,k]],Vb)
-    X=(pw@C.T)[:,:3]; me.vertices.foreach_set('co',X.astype(np.float32).ravel()); me.update()
+    # pele: mistura as matrizes dos ossos por vértice (12 números, precisão simples) e aplica de uma vez; era o gargalo do lote (3 a 5 s por quadro)
+    K12=(C@K)[:,:3,:].reshape(len(K),12).astype(np.float32); Mb=W32[:,0:1]*K12[J[:,0]]
+    for k in range(1,J.shape[1]): Mb+=W32[:,k:k+1]*K12[J[:,k]]
+    X=np.empty((len(Vb),3),np.float32)
+    for i_ in range(3): X[:,i_]=Mb[:,4*i_]*V32[:,0]+Mb[:,4*i_+1]*V32[:,1]+Mb[:,4*i_+2]*V32[:,2]+Mb[:,4*i_+3]*V32[:,3]
+    me.vertices.foreach_set('co',X.ravel()); me.update()
     if q['act']:
-        A=np.array(q['act']); a_=A[MI]; tin=(MW*smooth(.27,.42,a_)).sum(1); qu=(MW*smooth(.27,.42,a_)*smooth(.42,.85,a_)).sum(1)/np.maximum(tin,1e-4)
+        A=np.array(q['act'],np.float32); a_=A[MI]; s1_=MW32*smooth(.27,.42,a_); tin=s1_.sum(1); qu=(s1_*smooth(.42,.85,a_)).sum(1)/np.maximum(tin,1e-4)
         me.attributes['tinta'].data.foreach_set('value',np.clip(tin*.95,0,1).astype(np.float32)); me.attributes['quente'].data.foreach_set('value',qu.astype(np.float32))
     for k,o in obs.items():
         a=q['ap'][k]
