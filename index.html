@@ -252,6 +252,8 @@ section{position:relative}
 @media (max-width:640px){.tudo{grid-template-columns:1fr}.tudo summary{cursor:pointer}.tudo summary::after{content:'+';font-size:22px;color:var(--mut)}.tudo details[open] summary::after{content:'−'}}
 
 /* ---------- 3D ---------- */
+.holo-l{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:14px;max-width:560px}.holo-l li{padding-left:18px;border-left:2px solid rgba(143,166,255,.55);color:var(--mut);font-size:16px;line-height:1.55}.holo-l b{color:#f2f4f8;font-weight:600}
+.holo-v{position:relative;justify-self:center;width:min(100%,360px)}.holo-v video{display:block;width:100%;height:auto;border-radius:34px;border:1px solid rgba(143,166,255,.4);box-shadow:0 0 60px rgba(90,130,255,.28);background:#080a10}.holo-v .btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);white-space:nowrap}.holo-v.on .btn{position:static;transform:none;display:block;margin:14px auto 0}
 .d3{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,5vw,70px);align-items:center}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
 .chips button{height:40px;padding:0 15px;border-radius:999px;font-size:14px;color:var(--mut);box-shadow:inset 0 0 0 1px var(--edge2)}
@@ -398,6 +400,18 @@ footer nav a:hover{color:#fff}
  <div class="et-grid">
   <div class="et-vis"><div class="glow"></div><div class="n" id="etN">01</div><div class="fone"><img id="etImg" src="/img/n/c-alunos.jpg" alt="" loading="lazy"></div></div>
   <div class="et-txt" id="etTxt" aria-live="polite"></div>
+ </div>
+</section>
+
+<section id="holo" class="sec" style="padding-top:0">
+ <div class="wrap d3 holo">
+  <div><span class="eb" data-r>Novo · Mapa do treino em holograma</span><h2 data-r style="margin-top:22px">O treino de hoje, <b>no corpo do seu aluno.</b></h2><p class="lead" data-r style="margin-top:22px">Antes de começar, o aluno vê um corpo em 3D feito de fibras de luz. Os músculos do dia acendem, mais claros onde há mais séries. Um toque, e a câmera vira e vai até o músculo.</p>
+   <ul class="holo-l" data-r>
+    <li><b>Quanto cada músculo trabalha.</b> Séries do dia, exigência alta, média ou leve e a parte dele no treino.</li>
+    <li><b>Como e em quais exercícios.</b> A função do músculo e o papel dele em cada exercício: motor principal ou auxiliar.</li>
+    <li><b>Do jeito de cada aluno.</b> Corpo masculino ou feminino, na cor do tema escolhido. Em celular mais simples, o app alivia os efeitos sozinho.</li>
+   </ul></div>
+  <div class="holo-v" data-r><video id="holoV" muted loop playsinline preload="none" poster="img/n/holo.jpg" width="520" height="1000" aria-label="Demonstração do mapa do treino: o corpo gira, o aluno toca no peitoral e a câmera vai até o músculo"><source src="img/n/holo.mp4" type="video/mp4"></video><button class="btn btn-w" type="button" id="holoB" aria-pressed="false">Ver a demonstração</button></div>
  </div>
 </section>
 
@@ -713,6 +727,10 @@ if (!estreito) $$('#tudoG summary').forEach(s => s.addEventListener('click', e =
 let d3 = 'agachamento-livre-barra';
 const abre3d = () => { $('#d3f').innerHTML = '<iframe title="Exercício em 3D" loading="lazy" allow="fullscreen" src="https://anabtech.github.io/app/3d/?ex=' + d3 + '&tema=escuro&marca=0"></iframe>'; };
 $('#d3b').addEventListener('click', abre3d);
+/* mapa do treino: o vídeo só toca quando a pessoa pede; o mesmo botão pausa */
+(() => { const v = document.getElementById('holoV'), b = document.getElementById('holoB'); if (!v || !b) return;
+  b.addEventListener('click', () => { const tocar = v.paused; if (tocar) v.play().catch(() => {}); else v.pause(); b.setAttribute('aria-pressed', String(tocar)); b.textContent = tocar ? 'Pausar' : 'Ver a demonstração'; b.parentElement.classList.toggle('on', true); }); })();
+
 $$('#d3c button').forEach(b => b.addEventListener('click', () => { d3 = b.dataset.ex; $$('#d3c button').forEach(x => x.classList.toggle('on', x === b)); abre3d(); }));
 
 /* planos */
