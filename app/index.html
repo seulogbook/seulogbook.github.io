@@ -49,6 +49,7 @@ input::placeholder{color:rgba(242,244,248,.5)}
 .dados li.eq{grid-template-columns:minmax(0,1fr) auto}.dados li.eq span{white-space:normal}
 @media (min-width:700px){.cartao{max-width:560px;padding:30px 30px 26px}h1{font-size:34px}}
 #assBt{width:100%}#assCancelar{display:block;margin:8px auto 0}
+.rodape a,.aceite a{color:var(--luz);text-underline-offset:3px}
 .rodape{margin-top:22px;font-size:12.5px;color:rgba(242,244,248,.55);text-align:center}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--luz);outline-offset:2px}
@@ -92,7 +93,7 @@ h1:focus,h1:focus-visible{outline:none}
    <div><label for="cPlano">Plano que pretende usar</label><select id="cPlano"><option value="">Ainda não sei</option><option value="completa-25">Consultoria completa · até 25 alunos · R$ 40/mês</option><option value="completa-50">Consultoria completa · até 50 alunos · R$ 70/mês</option><option value="completa-ilimitado">Consultoria completa · ilimitado · R$ 100/mês</option><option value="treino-7">Só treino · até 7 alunos · R$ 15/mês</option><option value="treino-20">Só treino · até 20 alunos · R$ 30/mês</option><option value="treino-ilimitado">Só treino · ilimitado · R$ 55/mês</option><option value="nutricao-7">Só nutrição · até 7 alunos · R$ 15/mês</option><option value="nutricao-20">Só nutrição · até 20 alunos · R$ 30/mês</option><option value="nutricao-ilimitado">Só nutrição · ilimitado · R$ 55/mês</option></select><div class="dica">Nos 14 dias de teste não há limite de alunos. O painel já mostra o formato escolhido, e dá para trocar até o fim do teste. Em “Ainda não sei”, tudo fica liberado.</div></div>
    <div><label for="cEmail">E-mail</label><input type="email" id="cEmail" autocomplete="email" inputmode="email" required></div>
    <div><label for="cSenha">Senha</label><div class="campo"><input type="password" id="cSenha" autocomplete="new-password" required aria-describedby="cDica"><button type="button" class="olho" data-olho="cSenha" aria-label="Mostrar senha">Mostrar</button></div><div class="dica" id="cDica">Pelo menos 8 caracteres, com letras e números.</div></div>
-   <label class="aceite"><input type="checkbox" id="cAceite" required><span>Li e aceito os Termos de Uso e a Política de Privacidade.</span></label>
+   <label class="aceite"><input type="checkbox" id="cAceite" required><span>Li e aceito os <a href="https://seulogbook.github.io/termos/" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="https://seulogbook.github.io/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
    <div class="msg" id="mCriar" role="alert"></div>
    <button class="cta" type="submit">Criar conta · 14 dias grátis</button>
   </form>
@@ -159,9 +160,28 @@ h1:focus,h1:focus-visible{outline:none}
   <a class="cta lin" id="irAdmin" href="admin/" hidden style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px">Administração</a>
   <button class="link" type="button" id="sairEquipe" hidden style="display:block;margin:10px auto 0">Sair desta equipe</button>
   <form id="fSair" style="margin-top:18px"><button class="cta" type="submit" style="background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)">Sair</button></form>
+  <div id="contaExcluir" hidden style="margin-top:22px;padding-top:16px;border-top:1px solid var(--edge2)">
+   <div id="exMarcada" hidden>
+    <div class="mono" style="color:#ffb4a8">Exclusão pedida</div>
+    <p class="sub" id="exMarcadaTxt" style="margin-top:6px"></p>
+    <button class="cta lin" type="button" id="exDesistir" style="width:100%;margin-top:10px">Desistir e manter a conta</button>
+   </div>
+   <div id="exLivre">
+    <button class="link" type="button" id="exAbrir" aria-expanded="false" aria-controls="exForm" style="display:block;margin:0 auto;color:var(--mut)">Excluir minha conta</button>
+    <div id="exForm" hidden>
+     <div class="mono" style="color:#ffb4a8">Excluir minha conta</div>
+     <p class="sub" style="margin-top:6px">Apaga a sua consultoria inteira: alunos, treinos, dietas, registros, fotos, vídeos e o seu login. Os seus alunos perdem o acesso ao app.</p>
+     <p class="sub" style="margin-top:8px">Você tem <b>30 dias</b> para desistir. Nesse prazo a conta continua funcionando e dá para baixar uma cópia no painel, em Mais › Backup. Depois disso, não tem como recuperar. Se houver assinatura, ela é cancelada agora.</p>
+     <label for="exTxt" style="margin-top:12px;display:block">Para confirmar, digite EXCLUIR</label>
+     <input type="text" id="exTxt" autocomplete="off" autocapitalize="characters" spellcheck="false">
+     <button class="cta" type="button" id="exPedir" style="width:100%;margin-top:10px;background:#ff8e7d;color:#1b0703">Pedir a exclusão da conta</button>
+     <button class="link" type="button" id="exFechar" style="display:block;margin:6px auto 0">Voltar</button>
+    </div>
+   </div>
+  </div>
  </section>
 
- <p class="rodape">Ambiente de teste do Seu Logbook</p>
+ <p class="rodape">Ambiente de teste do Seu Logbook · <a href="https://seulogbook.github.io/privacidade/" target="_blank" rel="noopener">Privacidade</a> · <a href="https://seulogbook.github.io/termos/" target="_blank" rel="noopener">Termos</a></p>
 </main>
 
 <script src="supabase.js"></script>
@@ -303,8 +323,9 @@ async function pintarAtual(user, antes) {
     const fase = { teste: cort ? `Cortesia até ${dataBR(ass.vence_em)}` : `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; const pl = ass.planos, nomeTipo = pl ? { completa: 'Consultoria completa', treino: 'Só treino', nutricao: 'Só nutrição' }[pl.tipo] + ' · ' + (pl.limite_alunos ? 'até ' + pl.limite_alunos + ' alunos' : 'ilimitado') : ''; $('contaPlano').textContent = fase + (nomeTipo ? (ass.status === 'teste' && !cort ? ' · depois: ' : ' · ') + nomeTipo : ''); $('contaFase').textContent = !meu ? 'Equipe' : cort ? 'Cortesia' : ass.status === 'teste' ? 'Período de teste' : 'Conta ativa';
     $('contaEscolha').hidden = !meu; $('salvarPlano').hidden = ass.status !== 'teste'; $('contaPlanoSel').value = ass.plano_id || '';
     if (meu) carregarAss(); else $('contaAss').hidden = true;
+    carregarExclusao(meu);
     if (meu && Q.get('conta') === 'plano') setTimeout(() => (ass.status === 'teste' ? $('contaPlanoSel') : $('contaPlano')).scrollIntoView({ block: 'center' }), 50); }
-  else { $('contaPlano').textContent = '—'; $('contaEscolha').hidden = true; $('contaAss').hidden = true; }
+  else { $('contaPlano').textContent = '—'; $('contaEscolha').hidden = true; $('contaAss').hidden = true; carregarExclusao(meu); }
 }
 $('contaSel').onchange = async () => {
   const novo = CONS.find(c => c.prof === $('contaSel').value); if (!novo || !ATUAL || novo.prof === ATUAL.prof) return;
@@ -391,6 +412,35 @@ $('assCancelar').onclick = async () => {
   let j = null; try { j = await cob('POST', { acao: 'cancelar' }); } catch (e) {}
   if (!j || !j.ok) { msg('mConta', 'Não deu para cancelar agora. Tente de novo em instantes.'); return; }
   msg('mConta', 'Assinatura cancelada. O acesso continua até o fim do período pago.', 'ok'); carregarAss();
+};
+/* ---------- excluir a conta (pedido com prazo de 30 dias) ---------- */
+const dataEx = d => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+function pintarExclusao(em) {
+  $('exMarcada').hidden = !em; $('exLivre').hidden = !!em;
+  if (em) $('exMarcadaTxt').textContent = `Sua conta e todos os dados serão apagados em ${dataEx(em)}. Até lá tudo continua funcionando e você pode baixar uma cópia no painel, em Mais › Backup.`;
+  else { $('exForm').hidden = true; $('exAbrir').hidden = false; $('exAbrir').setAttribute('aria-expanded', 'false'); $('exTxt').value = ''; }
+}
+async function carregarExclusao(meu) {
+  $('contaExcluir').hidden = !meu; if (!meu) return;
+  const { data, error } = await comPrazo(sb.rpc('conta_exclusao'));
+  if (error) { $('contaExcluir').hidden = true; return; }
+  pintarExclusao(data || null);
+}
+$('exAbrir').onclick = () => { $('exForm').hidden = false; $('exAbrir').hidden = true; $('exAbrir').setAttribute('aria-expanded', 'true'); $('exTxt').focus(); };
+$('exFechar').onclick = () => { pintarExclusao(null); $('exAbrir').focus(); };
+$('exPedir').onclick = async () => {
+  if ($('exTxt').value.trim().toUpperCase() !== 'EXCLUIR') { msg('mConta', 'Digite EXCLUIR no campo para confirmar.'); $('exTxt').focus(); return; }
+  const b = $('exPedir'); b.disabled = true; limpa('mConta');
+  if (ASS && ASS.ligado && ASS.assinada) { let j = null; try { j = await cob('POST', { acao: 'cancelar' }); } catch (e) {}
+    if (!j || !j.ok) { b.disabled = false; msg('mConta', 'Não deu para cancelar a assinatura agora, então a exclusão não foi pedida. Tente de novo em instantes.'); return; } }
+  const { data, error } = await sb.rpc('conta_excluir_pedir'); b.disabled = false;
+  if (error || !data) { msg('mConta', 'Não deu para pedir a exclusão agora. Tente de novo em instantes.'); return; }
+  pintarExclusao(data); carregarAss(); msg('mConta', `Exclusão pedida. A conta será apagada em ${dataEx(data)}. Se mudar de ideia, é só desistir aqui até essa data.`, 'ok');
+};
+$('exDesistir').onclick = async () => {
+  const b = $('exDesistir'); b.disabled = true; const { error } = await sb.rpc('conta_excluir_cancelar'); b.disabled = false;
+  if (error) { msg('mConta', 'Não deu para desistir agora. Tente de novo em instantes.'); return; }
+  pintarExclusao(null); msg('mConta', 'Pronto: a exclusão foi cancelada e a conta continua normal. Se tinha assinatura, ela foi cancelada no pedido; assine de novo quando quiser.', 'ok');
 };
 let recuperando = /type=recovery/.test(location.hash);
 sb.auth.onAuthStateChange((ev, sessao) => {

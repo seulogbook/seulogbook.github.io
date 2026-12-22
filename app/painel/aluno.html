@@ -55,6 +55,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .pin input{width:58px;height:66px;border:1.5px solid var(--rule);border-radius:14px;background:var(--card);text-align:center;font-size:28px;font-weight:600;outline:none}
 .pin input:focus{border-color:var(--ink)}
 .erro{color:var(--down);font-size:14px;min-height:22px;margin-top:6px}
+.cns{text-align:left}.cns h1{text-align:left}.cns-l{margin:14px 0;padding-left:20px;color:var(--ink-2);font-size:15px}.cns-l li{margin-bottom:8px}.cns-l b{color:var(--ink)}.cns-p{margin-bottom:16px}.cns-c{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;padding:14px;border-radius:14px;border:1px solid var(--rule);cursor:pointer}.cns-c input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:var(--ink)}.cns-c a{color:inherit;text-decoration:underline;text-underline-offset:3px}.cns-m{font-size:13.5px!important;margin-top:12px}
 .bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;font-size:15px;cursor:pointer;width:100%}
 .bt.ln{background:var(--card);color:var(--ink);border-color:var(--rule)}
 .bt:disabled{opacity:.55}
@@ -772,7 +773,29 @@ window.addEventListener('online', () => enviarFila());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { enviarFila(); atualizarSnap(); } });
 
 /* ---------- monta a página a partir do protocolo publicado ---------- */
-function montar() { iconePerfil();
+/* ---------- consentimento (LGPD): antes do primeiro uso, o aluno autoriza o tratamento dos dados de saúde, fotos e vídeos ---------- */
+const CONSENT_V = 1;
+function consentido() { if (window.__PREVIA) return true; const c = LS.get('consent', null); return !!(c && c.v >= CONSENT_V); }
+async function enviarConsent() {
+  const c = LS.get('consent', null); if (!c || c.env || !PIN) return;
+  try { const r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: 'consent', t: T, c: CT || undefined, p: PIN, v: c.v, em: c.em }) })).json(); if (r && r.ok) { c.env = 1; LS.set('consent', c); } } catch (e) {}
+}
+function telaConsent() {
+  const quem = esc(marcaAl() || 'seu profissional'), URLP = 'https://seulogbook.github.io/privacidade/';
+  $('app').innerHTML = `<div class="tela cns"><span class="mk">${mkHTML()}</span><h1>Antes de começar</h1>
+    <p>Para montar e acompanhar o seu treino e a sua dieta, este app guarda dados seus. Quem cuida deles é ${quem}.</p>
+    <ul class="cns-l"><li><b>Saúde e rotina:</b> o que você respondeu na anamnese, medidas, peso e exames.</li><li><b>Seus registros:</b> treinos, cargas, refeições, água e o feedback da semana.</li><li><b>Fotos e vídeos</b> que você mandar: postura, progresso, execução e refeições.</li></ul>
+    <p class="cns-p">Só você e a equipe que te acompanha veem esses dados. Eles não são vendidos nem usados em propaganda. Você pode pedir para ver, corrigir ou apagar tudo quando quiser, falando com quem te acompanha.</p>
+    <label class="cns-c"><input type="checkbox" id="cnsOk"><span>Li e autorizo o uso dos meus dados de saúde, fotos e vídeos para o meu acompanhamento, como explica a <a href="${URLP}" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+    <p class="cns-m">Se você tem menos de 18 anos, peça para um responsável ler e autorizar com você.</p>
+    <p class="erro" id="cnsE" role="alert"></p>
+    <button class="bt" id="cnsBt" type="button">Concordo e continuar</button></div>`;
+  $('cnsBt').onclick = () => {
+    if (!$('cnsOk').checked) { $('cnsE').textContent = 'Marque a caixa acima para continuar.'; $('cnsOk').focus(); return; }
+    LS.set('consent', { v: CONSENT_V, em: new Date().toISOString() }); enviarConsent(); montar();
+  };
+}
+function montar() { if (!consentido()) return telaConsent(); enviarConsent(); iconePerfil();
   if (!SNAP || !SNAP.html) return telaPin();
   aplicarTecs();
   const doc = new DOMParser().parseFromString(SNAP.html, 'text/html');
