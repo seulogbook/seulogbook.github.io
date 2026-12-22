@@ -278,3 +278,6 @@ html.sxa #glrs .gl-rs-t{display:none}
 /* 22/12: proteína, carbo e gordura do plano são só números; saem a caixinha de vidro apertada e o contorno que ficavam atrás */
 html.sxa .plano-unico .kpis>div{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.sxa #glrs .gl-rs-an{display:none}
+
+/* barra de tarefas do tablet e barra de navegação do Android: as folhas e janelas terminam acima dela (--sl-inf vem do app nativo) */
+.ov{padding-bottom:var(--sl-inf,0px);box-sizing:border-box}
