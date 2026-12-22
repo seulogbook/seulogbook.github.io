@@ -8056,6 +8056,7 @@ function pendencias() {
   const hoje = todayISO(), L = [], at = ALUNOS.filter(a => !a.exemplo && !a.proprio);
   const ativo = a => finStatus(a) !== 'inativo';
   at.filter(a => a.anamneseNova).forEach(a => L.push({ k: 'an:' + a.id, tipo: 'an', ord: 0, t: `Ver a anamnese de ${pnA(a)}`, s: anTeste(a) ? 'Provável teste: confira os sinais antes de montar o protocolo.' : 'Chegou pelo formulário. Confira a ficha e monte o protocolo.', ir: () => irAluno(a, 'anamnese'), feito: () => { delete a.anamneseNova; touch(a); } }));
+  if (window.SL_NUTRI && SL_NUTRI.pedidos) at.forEach(a => { if (!a.dieta || a.dieta.off) return; const P = SL_NUTRI.pedidos(a); if (P.length) L.push({ k: 'ped:' + a.id + ':' + P[0].id, tipo: 'reg', ord: 2, t: `Responder o pedido de ${pnA(a)}`, s: P.length > 1 ? `${P.length} produtos escaneados esperando a sua resposta` : `Escaneou ${P[0].n} e quer incluir na dieta`, ir: () => { UI.dietaAba = 'ped'; irAluno(a, 'dieta'); } }); });
   finCobrar().filter(a => !a.pagInformado).forEach(a => { const d = difDias(a.fin.venc, hoje); L.push({ k: `cob:${a.id}:${a.fin.venc}`, dia: true, tipo: 'cob', ord: 1, t: `Cobrar ${pnA(a)}`, s: `${d === 0 ? 'Vence hoje' : `Venceu há ${plur(d, 'dia')}`} · ${num(a.fin.valor) > 0 ? brl(a.fin.valor) : 'sem valor no plano'}`, ir: () => abrirMsgFin(a, d === 0 ? 'renovacao' : 'vencido'), bt: 'Cobrar' }); });
   at.forEach(a => { const n = regNovos(a); if (!n) return;
     const partes = [n.f.length ? plur(n.f.length, 'feedback') : '', n.t.length ? plur(n.t.length, 'treino salvo', 'treinos salvos') : '', n.ft.length ? plur(n.ft.length, 'foto') : ''].filter(Boolean);
@@ -8834,6 +8835,7 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !IN_CLAUDE){ 
 <script src="micro.js?v=2"></script>
 <script src="precos.js?v=2"></script>
 <script src="nutri.js?v=10"></script>
+<script src="pedidos.js?v=1"></script>
 <script src="plano-sl.js?v=4"></script>
 <script src="casca.js?v=9"></script>
 <script src="imersivo.js?v=16"></script>
