@@ -16,3 +16,16 @@ Local (precisa de Node 24, JDK 21 e Android SDK):
 ```
 npm ci && npm run web && npx cap sync android && cd android && ./gradlew assembleDebug
 ```
+
+## iPhone
+
+- `ios/`: projeto do Xcode (Capacitor, pacotes pelo Swift Package Manager). `ios/App/App/SLNativo.swift` é a ponte própria (impressão pelo sistema).
+- `teste/`: página de conferência e dados de exemplo; entram só na montagem de teste, nunca na da loja.
+- Conferência automática: `.github/workflows/ios.yml` compila num Mac do GitHub, abre o app num iPhone e num iPad simulados,
+  roda `teste/_teste.html` e guarda as capturas (Actions › App iPhone (teste) › Artifacts › iphone-capturas).
+- Loja: `.github/workflows/ios-loja.yml` (monta, assina e envia ao TestFlight quando os segredos da conta Apple existirem).
+
+Local (precisa de um Mac com Xcode 26 ou mais novo e Node 24):
+```
+npm ci && npm run web && npx cap sync ios && npx cap open ios
+```

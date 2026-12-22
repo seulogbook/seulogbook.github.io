@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seu Logbook · conferência do app</title>
+<script src="/nativo.js"></script>
+<style>
+html,body{margin:0;background:#06070a;color:#f2f4f8;font:14px/1.35 -apple-system,system-ui,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 10px)}
+h1{font-size:17px;margin:0 0 8px}li{margin:2px 0;list-style:none}ul{padding:0;margin:0}
+.ok{color:#8ff0b0}.no{color:#ff9d8f}.in{color:#a9c8ff}
+#sa{position:fixed;left:0;top:0;width:1px;height:1px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden}
+</style>
+</head>
+<body>
+<div id="sa"></div>
+<h1>Conferência do app</h1>
+<ul id="l"></ul>
+<script>
+/* Página só das montagens de teste (não vai para a loja): confere, dentro do app de verdade, as pontes com o celular.
+   Com ?v=… ela só prepara os dados de exemplo e abre a tela pedida, para as capturas automáticas. */
+(async function () {
+  var q = new URLSearchParams(location.search), v = q.get('v') || '';
+  if (/^aluno-/.test(v)) {
+    var d = await (await fetch('/_previa.json')).json();
+    sessionStorage.setItem('sl.previa', JSON.stringify(d));
+    location.replace('/app/painel/aluno.html#t=previa&previa=1&aba=' + v.slice(6)); return;
+  }
+  if (/^painel-/.test(v)) {
+    var s = { access_token: 'a.b.c', refresh_token: 'r', token_type: 'bearer', expires_in: 360000, expires_at: Math.floor(Date.now() / 1000) + 360000, user: { id: 'u1', email: 'teste@exemplo.com' } };
+    localStorage.setItem('sb-qhtewuqonbqzbuwbgxgz-auth-token', JSON.stringify(s));
+    localStorage.setItem('sl.prof', JSON.stringify({ id: 'p1', nome: 'Teste', marca: 'Sua Marca' }));
+    localStorage.setItem('sl.teste', v.slice(7));
+    location.replace('/app/painel/index.html'); return;
+  }
+  if (v === 'limpar') { localStorage.clear(); sessionStorage.clear(); location.replace('/index.html'); return; }
+  var R = [], C = window.Capacitor, P = (C && C.Plugins) || {};
+  var poe = function (nome, ok, extra) { R.push({ n: nome, ok: ok, x: extra == null ? '' : String(extra) }); var li = document.createElement('li'); li.className = ok === true ? 'ok' : ok === false ? 'no' : 'in'; li.textContent = (ok === true ? '✓ ' : ok === false ? '✗ ' : '· ') + nome + (extra != null && extra !== '' ? ': ' + extra : ''); document.getElementById('l').appendChild(li); };
+  var tenta = async function (nome, f) { try { var r = await f(); poe(nome, r === false ? false : true, r === true || r === false ? '' : r); } catch (e) { poe(nome, false, (e && e.message) || e); } };
+  poe('plataforma', null, C && C.getPlatform ? C.getPlatform() : 'sem Capacitor');
+  poe('aparelho', null, navigator.userAgent.replace(/Mozilla\/5\.0 \(|\) AppleWebKit.*$/g, ''));
+  poe('classes', /nativo/.test(document.documentElement.className), document.documentElement.className);
+  ['App', 'Browser', 'Share', 'Filesystem', 'PushNotifications', 'LocalNotifications', 'StatusBar', 'SplashScreen', 'Haptics', 'SLNativo'].forEach(function (k) { poe('ponte ' + k, !!P[k]); });
+  var cs = getComputedStyle(document.getElementById('sa')); poe('área segura (cima/baixo)', null, cs.paddingTop + ' / ' + cs.paddingBottom);
+  poe('app conta como instalado', navigator.standalone === true && matchMedia('(display-mode: standalone)').matches);
+  poe('endereço do aluno abre no app', window.SL_NATIVO && SL_NATIVO.interno('https://seulogbook.com.br/app/painel/aluno.html#t=abc&c=1') === '/app/painel/aluno.html#t=abc&c=1');
+  poe('site e privacidade abrem fora', window.SL_NATIVO && SL_NATIVO.interno('https://seulogbook.com.br/privacidade/') === null && SL_NATIVO.interno('https://seulogbook.com.br/') === null && SL_NATIVO.interno('https://exemplo.com/app/') === null);
+  poe('compartilhar arquivo (navigator.share)', !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['a'], 'a.txt', { type: 'text/plain' })] })));
+  poe('câmera na página (getUserMedia)', !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+  poe('leitor de código nativo (BarcodeDetector)', null, 'BarcodeDetector' in window ? 'sim' : 'não (usa a biblioteca)');
+  poe('ditado (SpeechRecognition)', null, ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) ? 'sim' : 'não');
+  poe('reduzir vídeo (VideoEncoder)', null, 'VideoEncoder' in window ? 'sim' : 'não');
+  poe('impressão pelo sistema', C && C.getPlatform && C.getPlatform() === 'ios' ? /SLNativo/.test(String(window.print)) : null);
+  await tenta('memória do app (localStorage)', function () { localStorage.setItem('sl.t', '1'); var r = localStorage.getItem('sl.t') === '1'; localStorage.removeItem('sl.t'); return r; });
+  await tenta('servidor: função painel responde (CORS)', async function () { var r = await fetch('https://qhtewuqonbqzbuwbgxgz.supabase.co/functions/v1/painel'); return 'HTTP ' + r.status; });
+  await tenta('servidor: função aluno responde (CORS)', async function () { var r = await fetch('https://qhtewuqonbqzbuwbgxgz.supabase.co/functions/v1/aluno?acao=marca&c=11111111-1111-1111-1111-111111111111'); return 'HTTP ' + r.status; });
+  await tenta('Open Food Facts responde (CORS)', async function () { var r = await fetch('https://world.openfoodfacts.org/api/v2/product/7891000100103.json?fields=code'); return 'HTTP ' + r.status; });
+  await tenta('gravar arquivo temporário', async function () { var r = await P.Filesystem.writeFile({ path: 'sl-arquivos/teste.txt', data: btoa('oi'), directory: 'CACHE', recursive: true }); return /^file:/.test(r.uri); });
+  await tenta('"baixar" vira compartilhar', async function () {
+    var visto = null, s0 = P.Share.share; P.Share.share = function (o) { visto = o; return Promise.resolve({}); };
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['BEGIN:VCALENDAR'], { type: 'text/calendar' })); a.download = 'consulta.ics'; document.body.appendChild(a); a.click(); a.remove();
+    var b = document.createElement('a'); b.href = URL.createObjectURL(new Blob(['%PDF'], { type: 'application/pdf' })); b.download = 'ficha.pdf'; b.dispatchEvent(new MouseEvent('click'));
+    for (var i = 0; i < 40 && !visto; i++) await new Promise(function (r) { setTimeout(r, 100); });
+    P.Share.share = s0; if (!visto) throw new Error('a folha de compartilhar não foi chamada'); return (visto.files || []).length + ' arquivo(s): ' + String(visto.title);
+  });
+  if (C && C.getPlatform && C.getPlatform() === 'ios') await tenta('sem menção a Android nem a outra loja', async function () {
+    var d = document.createElement('div'); d.innerHTML = '<p id="x1">No iPhone, toque em "Adicionar tudo". No Android, abra o arquivo baixado com o app de calendário.</p><p id="x2">instale o app (<a href="https://apps.apple.com/app/x">iPhone</a> · <a href="https://play.google.com/store/apps/details?id=x">Android</a>)</p><ul><li><b>Android:</b> a legenda chega junto.</li><li><b>iPhone:</b> ok</li></ul>'; d.style.display = 'none'; document.body.appendChild(d);
+    await new Promise(function (r) { setTimeout(r, 400); }); var t = d.textContent, r = !/Android|play\.google/.test(d.innerHTML); d.remove(); if (!r) throw new Error(t); return true;
+  });
+  var falhas = R.filter(function (x) { return x.ok === false; }).length;
+  poe(falhas ? falhas + ' falha(s)' : 'tudo certo', !falhas);
+  console.log('SLTESTE ' + JSON.stringify(R));
+})();
+</script>
+</body>
+</html>

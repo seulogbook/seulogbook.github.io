@@ -1,0 +1,86 @@
+# Seu Logbook · monta a versão de iPhone da loja e envia para o App Store Connect (TestFlight).
+# Roda só quando pedido (Actions › App iPhone (loja) › Run workflow).
+# Segredos do repositório (Settings › Secrets and variables › Actions), criados depois que a conta Apple Developer existir:
+#   APPLE_TEAM_ID      identificador da equipe (10 letras e números; Membership details no site da Apple)
+#   ASC_KEY_ID         id da chave do App Store Connect (Usuários e Acesso › Integrações › Chaves de API, papel "App Manager")
+#   ASC_ISSUER_ID      Issuer ID da mesma tela
+#   ASC_KEY_P8_B64     o arquivo .p8 da chave, em base64
+# Sem os segredos, só confere que a versão da loja monta (sem assinar e sem enviar).
+name: App iPhone (loja)
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Versão que aparece na loja (ex.: 1.0.0)'
+        required: true
+        default: '1.0.0'
+      montagem:
+        description: 'Número da montagem (inteiro, maior que o último enviado)'
+        required: true
+        default: '1'
+permissions:
+  contents: read
+jobs:
+  loja:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: nativo/package-lock.json
+      - name: Escolher o Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+      - name: Montar o site dentro do app
+        working-directory: nativo
+        run: |
+          npm ci
+          npm run web
+          npx cap sync ios
+          if ls www | grep -q "_teste"; then echo "arquivo de teste na versão da loja"; exit 1; fi
+      - name: Montar, assinar e enviar
+        working-directory: nativo/ios/App
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_B64: ${{ secrets.ASC_KEY_P8_B64 }}
+        run: |
+          V="${{ inputs.versao }}"; N="${{ inputs.montagem }}"
+          ARQ="$RUNNER_TEMP/SeuLogbook.xcarchive"
+          if [ -z "$APPLE_TEAM_ID" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8_B64" ]; then
+            echo "SEM os segredos da Apple: só confere a montagem, sem assinar nem enviar"
+            xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+              -archivePath "$ARQ" MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION="$N" CODE_SIGNING_ALLOWED=NO archive \
+              > "$RUNNER_TEMP/loja.log" 2>&1 || { grep -n -E "error:|fatal" -B2 -A6 "$RUNNER_TEMP/loja.log" | head -150; tail -60 "$RUNNER_TEMP/loja.log"; exit 1; }
+            tail -3 "$RUNNER_TEMP/loja.log"; du -sh "$ARQ/Products/Applications/App.app"
+            plutil -p "$ARQ/Products/Applications/App.app/Info.plist" | grep -E "ShortVersion|CFBundleVersion|Usage|Encryption"
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/chave"; CH="$RUNNER_TEMP/chave/AuthKey_$ASC_KEY_ID.p8"
+          echo "$ASC_KEY_P8_B64" | base64 -d > "$CH"
+          AUT=(-allowProvisioningUpdates -authenticationKeyPath "$CH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$ARQ" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION="$N" "${AUT[@]}" archive \
+            > "$RUNNER_TEMP/loja.log" 2>&1 || { grep -n -E "error:|fatal" -B2 -A6 "$RUNNER_TEMP/loja.log" | head -150; tail -60 "$RUNNER_TEMP/loja.log"; rm -f "$CH"; exit 1; }
+          cat > "$RUNNER_TEMP/envio.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$ARQ" -exportOptionsPlist "$RUNNER_TEMP/envio.plist" -exportPath "$RUNNER_TEMP/saida" "${AUT[@]}" \
+            > "$RUNNER_TEMP/envio.log" 2>&1 || { grep -n -E "error|Error" -B2 -A6 "$RUNNER_TEMP/envio.log" | head -150; tail -60 "$RUNNER_TEMP/envio.log"; rm -f "$CH"; exit 1; }
+          tail -5 "$RUNNER_TEMP/envio.log"; rm -f "$CH"
+          echo "Enviado: versão $V ($N). Em alguns minutos aparece no App Store Connect › TestFlight."

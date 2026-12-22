@@ -1,0 +1,122 @@
+# Seu Logbook · confere a versão de iPhone a cada mudança no app nativo: compila num Mac do GitHub, abre o app
+# num iPhone e num iPad simulados, roda a página de conferência (nativo/teste) e guarda as capturas de tela.
+# Não precisa de conta da Apple. O envio para a loja fica em ios-loja.yml.
+name: App iPhone (teste)
+on:
+  push:
+    branches: [main]
+    paths: ['nativo/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-teste
+  cancel-in-progress: true
+jobs:
+  simulador:
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: nativo/package-lock.json
+      - name: Escolher o Xcode
+        run: |
+          ls /Applications | grep -i xcode || true
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+      - name: Montar o site dentro do app
+        working-directory: nativo
+        run: |
+          npm ci
+          npm run web
+          # arquivos de conferência: só nesta montagem de teste, nunca na da loja
+          cp teste/_teste.html www/_teste.html
+          cp teste/previa.json www/_previa.json
+          cp teste/_teste-painel.js www/_teste-painel.js
+          sed -i '' 's#<script src="/nativo.js"></script>#<script src="/nativo.js"></script><script src="/_teste-painel.js"></script>#' www/app/painel/index.html
+          grep -c "_teste-painel.js" www/app/painel/index.html
+          npx cap sync ios
+      - name: Compilar para o iPhone simulado
+        working-directory: nativo/ios/App
+        run: |
+          xcodebuild -list -project App.xcodeproj
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build \
+            > "$RUNNER_TEMP/compila.log" 2>&1 || { grep -n -E "error:|error :|fatal" -B2 -A6 "$RUNNER_TEMP/compila.log" | head -150; tail -60 "$RUNNER_TEMP/compila.log"; exit 1; }
+          grep -E "warning: .*(App/App/|SLNativo)" "$RUNNER_TEMP/compila.log" | sort -u | head -20 || true
+          tail -3 "$RUNNER_TEMP/compila.log"
+      - name: Abrir no simulador, conferir e fotografar
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          BID=br.com.seulogbook.app
+          mkdir -p capturas
+          plutil -p "$APP/Info.plist" | grep -E "Usage|Encryption|Region|DisplayName|Orientations" || true
+          ls "$APP" | grep -i -E "privacy|Assets|public" || true
+          xcrun simctl list devices available | grep -E "^--|iPhone|iPad" | head -60
+          acha() { xcrun simctl list devices available -j | python3 -c "
+          import json,sys,re
+          d=json.load(sys.stdin)['devices']
+          L=[(k,x['name'],x['udid']) for k,v in d.items() if 'iOS' in k for x in v if re.search(sys.argv[1],x['name'])]
+          L.sort(key=lambda t:([int(n) for n in re.findall(r'\d+',t[0])],t[1]))
+          print(L[-1][2] if L else '')" "$1"; }
+          roda() {
+            PRE="$1"; ID=$(acha "$2"); if [ -z "$ID" ]; then echo "sem aparelho para $2"; return 0; fi
+            echo "== $PRE: $(xcrun simctl list devices | grep "$ID" | head -1)"
+            xcrun simctl boot "$ID" || true
+            xcrun simctl bootstatus "$ID" -b
+            xcrun simctl status_bar "$ID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+            xcrun simctl install "$ID" "$APP"
+            foto() {
+              xcrun simctl terminate "$ID" $BID 2>/dev/null || true; sleep 1
+              if [ -n "$2" ]; then (xcrun simctl launch --console-pty "$ID" $BID -SLInicio "$2" > "capturas/$PRE-$1.log" 2>&1 &); else (xcrun simctl launch --console-pty "$ID" $BID > "capturas/$PRE-$1.log" 2>&1 &); fi
+              sleep "${3:-10}"; xcrun simctl io "$ID" screenshot "capturas/$PRE-$1.png" || true
+            }
+            foto 01-inicio "" 12
+            foto 02-entrar "/app/index.html" 10
+            foto 03-conferencia "/_teste.html" 22
+            if [ "$3" = "tudo" ]; then
+              foto 04-aluno-treino "/_teste.html?v=aluno-t" 14
+              foto 05-aluno-dieta "/_teste.html?v=aluno-d" 12
+              foto 06-aluno-evolucao "/_teste.html?v=aluno-e" 12
+              foto 07-guia "/app/painel/guia.html" 9
+              foto 08-anamnese "/anamnese/index.html" 9
+              foto 09-painel-hoje "/_teste.html?v=painel-hoje" 16
+              foto 10-painel-treino "/_teste.html?v=painel-treino" 16
+              foto 11-painel-dieta "/_teste.html?v=painel-dieta" 16
+            else
+              foto 04-aluno-treino "/_teste.html?v=aluno-t" 14
+              foto 09-painel-hoje "/_teste.html?v=painel-hoje" 16
+              foto 10-painel-treino "/_teste.html?v=painel-treino" 16
+            fi
+            xcrun simctl terminate "$ID" $BID 2>/dev/null || true
+            xcrun simctl shutdown "$ID" || true
+          }
+          roda iphone '^iPhone [0-9]+ Pro$' tudo
+          roda ipad '^iPad Pro 13' parte
+          echo "================ RESULTADO DA CONFERÊNCIA"
+          grep -h -o "SLTESTE.*" capturas/*.log | head -20 || true
+          echo "================ ERROS DE PÁGINA NO APP"
+          grep -h -i -E "\[error\]|JS Eval error|TypeError|ReferenceError|SyntaxError" capturas/*.log | sort | uniq -c | sort -rn | head -40 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-capturas
+          path: capturas
+      - name: Compilar a versão da loja (sem assinar), para pegar erro que só aparece nela
+        working-directory: nativo/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ddl" CODE_SIGNING_ALLOWED=NO build \
+            > "$RUNNER_TEMP/loja.log" 2>&1 || { grep -n -E "error:|error :|fatal" -B2 -A6 "$RUNNER_TEMP/loja.log" | head -150; tail -60 "$RUNNER_TEMP/loja.log"; exit 1; }
+          tail -3 "$RUNNER_TEMP/loja.log"
+          A="$RUNNER_TEMP/ddl/Build/Products/Release-iphoneos/App.app"
+          du -sh "$A"
+      - name: Falhar se a conferência apontou problema
+        run: |
+          if ! grep -q "SLTESTE \[" capturas/*.log; then echo "a página de conferência não rodou"; exit 1; fi
+          if grep -h -o "SLTESTE \[.*" capturas/*.log | grep -q '"ok":false'; then echo "há item reprovado na conferência"; exit 1; fi
