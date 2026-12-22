@@ -86,12 +86,18 @@ function camPasso(api, K, i) { posar(api, .02); const b0 = camBase(api, 0), p = 
     if (tras || x1 - x0 > (SEG[1] - SEG[0]) * .96 || y1 - y0 > (SEG[3] - SEG[2]) * .96) c.dist *= 1.1;
     c.tx = lerp(c.tx, T.x, .6); c.ty = lerp(c.ty, T.y, .6); c.tz = lerp(c.tz, T.z, .6); c.aj = n + 1; }
   return c; }
+/* folga da execução: se as mãos (e o peso que levam) chegam perto demais das bordas em algum momento do movimento,
+   a câmera da execução inteira recua o necessário, de uma vez só (sem "respirar" durante o vídeo) */
+function folgaExec(api, seg) { if (api._fx != null) return api._fx; let f = 1; const fim = api.tl.dur;
+  try { for (let i = 0; i <= 32; i++) { const M = seg.m0 + (fim - seg.m0) * i / 32; posar(api, M); mirar(api, camBase(api, M));
+      for (const nm of ['LeftHand', 'RightHand']) { const b = api.bone(nm); if (!b) continue; const [x, , z] = api.proj(b); if (z > 1) continue; f = Math.max(f, Math.abs(x - W / 2) / (W / 2 * .72)); } } } catch (e) {}
+  return api._fx = Math.min(f, 1.4); }
 /* câmera de cada trecho (estado final) */
 function camDe(api, K, seg, tt) {
   const b0 = camBase(api, 0);
   if (seg.tipo === 'intro') return { ...b0, az: b0.az - 26 + 26 * eout(tt / seg.d), dist: b0.dist * (1.1 - .1 * eout(tt / seg.d)) };
   if (seg.tipo === 'setup') { const c = (api._cs || (api._cs = []))[seg.i] || (api._cs[seg.i] = camPasso(api, K, seg.i)); return { ...c, az: c.az + 1.2 * (tt / seg.d - .5) }; }
-  if (seg.tipo === 'exec') return camBase(api, seg.m0 + tt);
+  if (seg.tipo === 'exec') { const c = camBase(api, seg.m0 + tt); c.dist *= folgaExec(api, seg); return c; }
   return { ...b0, az: b0.az - 8 + 10 * (tt / seg.d), dist: b0.dist * 1.04 };
 }
 
