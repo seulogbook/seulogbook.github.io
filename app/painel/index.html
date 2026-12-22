@@ -2946,7 +2946,7 @@ function rotuloSheet(pre, onSaved) {
     <label class="campo">Porção (g ou ml)<input id="rtPo" inputmode="decimal" placeholder="30"></label><label class="campo">Valor energético (kcal)<input id="rtK" inputmode="decimal" placeholder="120"></label>
     <label class="campo">Carboidratos (g)<input id="rtC" inputmode="decimal"></label><label class="campo">Proteínas (g)<input id="rtP" inputmode="decimal"></label>
     <label class="campo">Gorduras totais (g)<input id="rtG" inputmode="decimal"></label><label class="campo">Fibra alimentar (g)<input id="rtF" inputmode="decimal"></label>
-    <label class="campo full">Nome da porção (opcional)<input id="rtU" placeholder="ex: pote, unidade, scoop"></label></div><p class="note" id="rtE" hidden style="color:var(--down)"></p>`,
+    <label class="campo full">Nome da porção (opcional)<input id="rtU" placeholder="ex: pote, unidade, scoop"></label></div>${window.SL_MICRO ? SL_MICRO.rotulo() : ''}<p class="note" id="rtE" hidden style="color:var(--down)"></p>`,
     foot: `<button class="btn btn-line" type="button" data-act="closeSheet">Cancelar</button><button class="btn btn-ink" type="button" id="rtOk">Salvar</button>`,
     onMount: () => { $('rtOk').onclick = async () => {
       const n = $('rtN').value.trim(), po = num($('rtPo').value), k = num($('rtK').value), E = $('rtE');
@@ -2954,7 +2954,7 @@ function rotuloSheet(pre, onSaved) {
       if (!(po > 0)) { E.textContent = 'Preencha a porção em gramas ou ml, como está no rótulo.'; E.hidden = false; return; }
       if (!(k >= 0)) { E.textContent = 'Preencha o valor energético da porção.'; E.hidden = false; return; }
       const p100 = id => { const v = num($(id).value); return isFinite(v) ? Math.round(v / po * 1000) / 10 : 0; };
-      const f = indexFood({ id: 'u_' + uid(), tipo: 'food', n, k: Math.round(k / po * 100), p: p100('rtP'), c: p100('rtC'), g: p100('rtG'), fb: p100('rtF'), s: 'U', cat: 'Meus alimentos', u: po, un: $('rtU').value.trim() || 'porção' });
+      const f = indexFood({ id: 'u_' + uid(), tipo: 'food', n, k: Math.round(k / po * 100), p: p100('rtP'), c: p100('rtC'), g: p100('rtG'), fb: p100('rtF'), s: 'U', cat: 'Meus alimentos', u: po, un: $('rtU').value.trim() || 'porção' }); { const mi = window.SL_MICRO && SL_MICRO.ler(po); if (mi) f.mi = mi; }
       await salvarBib(f); toast('Salvo nos seus alimentos'); if (onSaved) swapSheet(() => onSaved(f)); else { closeSheet(); render(); }
     }; } });
 }
@@ -2970,7 +2970,7 @@ function offSheet(q, onSaved) {
         $('ofS').innerHTML = '<span>Buscando…</span>'; $('ofL').innerHTML = '';
         const fields = 'product_name,product_name_pt,brands,nutriments,serving_quantity,serving_size';
         const url = h => `https://${h}.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(v)}&search_simple=1&action=process&json=1&page_size=24&fields=${fields}`;
-        const parse = d => (d && Array.isArray(d.products) ? d.products : []).map(p => { const n = p.nutriments || {}; let k = num(n['energy-kcal_100g']); if (!isFinite(k) && isFinite(num(n.energy_100g))) k = num(n.energy_100g) / 4.184; const nm = (p.product_name_pt || p.product_name || '').trim(); const br = (p.brands || '').split(',')[0].trim(); if (!nm || !isFinite(k)) return null; return { n: br && !norm(nm).includes(norm(br)) ? nm + ' · ' + br : nm, k: Math.round(k), p: num(n.proteins_100g) || 0, c: num(n.carbohydrates_100g) || 0, g: num(n.fat_100g) || 0, fb: num(n.fiber_100g) || 0, u: num(p.serving_quantity) || 0, un: p.serving_size || '' }; }).filter(Boolean);
+        const parse = d => (d && Array.isArray(d.products) ? d.products : []).map(p => { const n = p.nutriments || {}; let k = num(n['energy-kcal_100g']); if (!isFinite(k) && isFinite(num(n.energy_100g))) k = num(n.energy_100g) / 4.184; const nm = (p.product_name_pt || p.product_name || '').trim(); const br = (p.brands || '').split(',')[0].trim(); if (!nm || !isFinite(k)) return null; return { n: br && !norm(nm).includes(norm(br)) ? nm + ' · ' + br : nm, k: Math.round(k), p: num(n.proteins_100g) || 0, c: num(n.carbohydrates_100g) || 0, g: num(n.fat_100g) || 0, fb: num(n.fiber_100g) || 0, u: num(p.serving_quantity) || 0, un: p.serving_size || '', mi: window.SL_MICRO ? SL_MICRO.off(n) : null }; }).filter(Boolean);
         try {
           for (const h of ['br', 'world']) { const r = await fetch(url(h), { signal: ctl.signal }); if (!r.ok) throw new Error(r.status); ops = parse(await r.json()); if (ops.length) break; }
           const seen = new Set(); ops = ops.filter(o => { const k = norm(o.n); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 15);
@@ -2979,7 +2979,7 @@ function offSheet(q, onSaved) {
         } catch (e) { if (e.name !== 'AbortError') $('ofS').textContent = IN_CLAUDE ? 'A busca de produtos funciona no app instalado. Aqui, cadastre pelo rótulo.' : 'Não deu para buscar agora. Confira a internet ou cadastre pelo rótulo.'; }
       };
       $('ofGo').onclick = go; $('ofQ').onkeydown = e => { if (e.key === 'Enter') go(); };
-      $('ofL').onclick = async e => { const b = e.target.closest('.res'); if (!b) return; const o = ops[+b.dataset.i]; const f = indexFood({ id: 'o_' + uid(), tipo: 'food', n: o.n.slice(0, 90), k: o.k, p: Math.round(o.p * 10) / 10, c: Math.round(o.c * 10) / 10, g: Math.round(o.g * 10) / 10, fb: Math.round(o.fb * 10) / 10, s: 'O', cat: 'Open Food Facts', u: o.u > 0 ? o.u : 0, un: o.u > 0 ? 'porção' : '' }); await salvarBib(f); if (onSaved) swapSheet(() => onSaved(f)); else { closeSheet(); render(); } };
+      $('ofL').onclick = async e => { const b = e.target.closest('.res'); if (!b) return; const o = ops[+b.dataset.i]; const f = indexFood({ id: 'o_' + uid(), tipo: 'food', n: o.n.slice(0, 90), k: o.k, p: Math.round(o.p * 10) / 10, c: Math.round(o.c * 10) / 10, g: Math.round(o.g * 10) / 10, fb: Math.round(o.fb * 10) / 10, s: 'O', cat: 'Open Food Facts', u: o.u > 0 ? o.u : 0, un: o.u > 0 ? 'porção' : '' }); if (o.mi) f.mi = o.mi; await salvarBib(f); if (onSaved) swapSheet(() => onSaved(f)); else { closeSheet(); render(); } };
       if (q) go();
     } });
 }
@@ -8830,6 +8830,7 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !IN_CLAUDE){ 
 </script>
 <script src="painel-sl.js?v=5"></script>
 <script src="plano-sl.js?v=3"></script>
+<script src="micro.js?v=1"></script>
 <script src="casca.js?v=9"></script>
 <script src="imersivo.js?v=15"></script>
 </body>
