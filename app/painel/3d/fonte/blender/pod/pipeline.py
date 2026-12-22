@@ -16,6 +16,7 @@ QPS = int(os.environ.get('QPS', '60')); PASSO = 1 if QPS == 60 else 2
 TRAB, OUT = f'{R}/trab', f'{R}/saida'
 SPP, ESC, DEV = os.environ.get('SPP', '32'), os.environ.get('ESC', '1'), os.environ.get('DEV', 'GPU')
 SL = os.environ.get('SL', '1') == '1'
+PAR = int(os.environ.get('PAR', '5'))
 FPS = 60; CORTE = 1360; ADIANTE = int(os.environ.get('ADIANTE', '2'))
 for p in ('mestre', 'app', 'limpo', 'feitos', 'erros'): os.makedirs(f'{OUT}/{p}', exist_ok=True)
 os.makedirs(TRAB, exist_ok=True)
@@ -57,7 +58,11 @@ def exporta(slug):
 def render(slug):
     d = f'{TRAB}/{slug}'; args = [f'dir={d}/eco', f'out={d}/q', 'eng=CYCLES', f'dev={DEV}', f'spp={SPP}', 'fmt=JPEG', f'corte={CORTE}', f'corpo={CORPO}', f'esc={ESC}'] + (['sl=1'] if SL else [])
     cmd = [BL, f'{F}/estudio_bl.py'] + args if BL.endswith('python3') else [BL, '--background', '--factory-startup', '--python', f'{F}/estudio_bl.py', '--'] + args
-    run(cmd, f'{d}/render.log')
+    if PAR <= 1: return run(cmd, f'{d}/render.log')
+    # PAR processos dividem os quadros (parte=k/PAR) na mesma placa: um processo sozinho deixa a placa parada 80% do tempo
+    ps = [subprocess.Popen(cmd + [f'parte={k}/{PAR}'], stdout=open(f'{d}/render{k}.log', 'a'), stderr=subprocess.STDOUT) for k in range(PAR)]
+    rc = [p.wait() for p in ps]
+    if any(rc): raise RuntimeError(f'render saiu com {rc} (ver {d}/render*.log)')
 
 def compor(slug):
     d = f'{TRAB}/{slug}'; cena = json.load(open(f'{d}/cena.json')); mapa = json.load(open(f'{d}/mapa.json'))

@@ -224,6 +224,10 @@ else:
     except Exception: pass
 def smooth(e0,e1,x): t=np.clip((x-e0)/(e1-e0),0,1); return t*t*(3-2*t)
 pts=[]
+# parte=k/N: este processo faz só os quadros de posição k (mod N) da lista; vários processos dividem a mesma placa (o gargalo é o processador)
+if args.get('parte'):
+    _k,_n=map(int,args['parte'].split('/')); Q=[q for j,q in enumerate(Q) if j%_n==_k]
+if args.get('rev')=='1': Q=Q[::-1]
 for q in Q:
     if os.path.exists(f"{OUT}/{q['i']:05d}{EXT}"): continue   # retoma de onde parou
     t0=time.time(); MW_=M4(q['mw']); S=np.array([M4(b) for b in q['ossos']])@INV; K=(MW_@Bi)[None]@S
