@@ -34,8 +34,8 @@
         if ($('hbP')) $('hbP').onclick = function (e) { var b = e.target.closest('[data-i]'); if (!b) return; var z = livres[+b.dataset.i]; $('hbN').value = z[0]; $('hbO').value = z[1]; $('hbP').querySelectorAll('.opt').forEach(function (o) { o.classList.toggle('on', o === b); }); };
         $('hbOk').onclick = function () { var n = $('hbN').value.trim().slice(0, 60); if (!n) return toast('Escreva o hábito'); x.n = n; x.obs = $('hbO').value.trim().slice(0, 100);
           var L = lista(a), i = L.findIndex(function (y) { return y.id === x.id; }); if (i >= 0) L[i] = x; else { if (L.length >= MAX) return toast('O limite é de ' + MAX + ' hábitos'); L.push(x); }
-          a.dieta.hab = L; touch(a); closeSheet(); renderPane(); toast(ed ? 'Hábito atualizado' : 'Hábito adicionado'); };
-        if ($('hbX')) $('hbX').onclick = function () { a.dieta.hab = lista(a).filter(function (y) { return y.id !== x.id; }); touch(a); closeSheet(); renderPane(); toast('Hábito excluído'); };
+          a.dieta.hab = L; touch(a); closeSheet(); renderPane(); try { dopPublicar(a); } catch (e) {} toast(ed ? 'Hábito atualizado' : 'Hábito adicionado'); };
+        if ($('hbX')) $('hbX').onclick = function () { a.dieta.hab = lista(a).filter(function (y) { return y.id !== x.id; }); touch(a); closeSheet(); renderPane(); try { dopPublicar(a); } catch (e) {} toast('Hábito excluído'); };
       } });
   }
   ACT.hbNovo = function () { folha(null); };
