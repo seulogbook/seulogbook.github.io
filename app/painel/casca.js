@@ -99,7 +99,7 @@
     var head = view.querySelector(':scope>section.head');
     if (!head || view.querySelector('.sx-meio')) return;
     var h1 = head.querySelector('h1'), fo = head.querySelector('.foco');
-    var n = 0; try { n = ALUNOS.filter(function (a) { return !a.exemplo && finStatus(a) !== 'inativo'; }).length; } catch (e) {}
+    var n = 0; try { n = ALUNOS.filter(function (a) { return !a.exemplo && !a.meu && finStatus(a) !== 'inativo'; }).length; } catch (e) {}
     if (h1) h1.innerHTML = 'Seus alunos,<br><b>um toque de distância.</b>';
     if (fo) { fo.textContent = n + (n === 1 ? ' aluno ativo' : ' alunos ativos'); fo.classList.add('sx-mono'); head.insertBefore(fo, h1); }
     var meio = D.createElement('div'); meio.className = 'sx-meio curto'; meio.setAttribute('aria-hidden', 'true');

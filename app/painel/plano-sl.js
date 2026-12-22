@@ -49,7 +49,7 @@
   window.SL_situacao = situacao;
   function emUso() {
     try {
-      var L = ALUNOS.filter(function (a) { return !a.exemplo; });
+      var L = ALUNOS.filter(function (a) { return !a.exemplo && !a.meu; });   /* o perfil do próprio profissional (Meu plano) não conta */
       return L.filter(function (a) { try { return finStatus(a) !== 'inativo'; } catch (e) { return true; } }).length;
     } catch (e) { return 0; }
   }

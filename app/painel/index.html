@@ -6822,7 +6822,7 @@ ACT.enviarPortal = () => {
 };
 
 /* ---------- páginas de todos os alunos ---------- */
-const alunosReais = () => ALUNOS.filter(a => !a.exemplo);
+const alunosReais = () => ALUNOS.filter(a => !a.exemplo && !a.meu);
 function blocoPaginas() {
   if (IN_CLAUDE || !syncAtivo()) return '';
   const L = alunosReais(); if (!L.length) return '';
@@ -7190,7 +7190,7 @@ function confirmarPagInformado(a) {
 }
 const btPagou = a => a.pagInformado ? `<button class="btn btn-ink btn-sm" type="button" data-act="finPagou" data-id="${esc(a.id)}" title="O aluno informou o pagamento pelo app">Confirmar ${a.pagInformado.forma === 'cartao' ? 'cartão' : 'Pix'}</button>` : `<button class="btn btn-ink btn-sm" type="button" data-act="finPagou" data-id="${esc(a.id)}">Pagou</button>`;
 function renderFin(v) {
-  const L = ALUNOS.filter(a => !a.exemplo), comPlano = L.filter(a => a.fin);
+  const L = ALUNOS.filter(a => !a.exemplo && !a.meu), comPlano = L.filter(a => a.fin);
   setBarAct(L.length ? `<button class="pill-btn" type="button" data-act="finNovoPag">Registrar pagamento</button>` : '');
   if (!comPlano.length) {
     v.innerHTML = `<section class="head"><h1>Financeiro</h1><p class="foco">Planos, vencimentos e pagamentos dos alunos, no mesmo lugar do treino e da dieta.</p></section>
@@ -7348,7 +7348,7 @@ ACT.finRecalc = () => { const a = cur(), f = a.fin; if (!dOk(f.inicio)) return t
 /* ---------- pagamentos ---------- */
 function abrirPagamento(id) {
   { const x = ALUNOS.find(y => y.id === id); if (x) id = finDe(x).id; }
-  const L = ALUNOS.filter(a => !a.exemplo && !casalTit(a)).sort((x, y) => (finOn(y) - finOn(x)) || String(x.dados.nome).localeCompare(String(y.dados.nome)));
+  const L = ALUNOS.filter(a => !a.exemplo && !a.meu && !casalTit(a)).sort((x, y) => (finOn(y) - finOn(x)) || String(x.dados.nome).localeCompare(String(y.dados.nome)));
   if (!L.length) return toast('Cadastre um aluno primeiro');
   openSheet({ title: 'Registrar pagamento', body: `
     <label class="campo">Aluno<select id="pgA">${L.map(a => `<option value="${esc(a.id)}"${a.id === id ? ' selected' : ''}>${esc(a.dados.nome || 'Sem nome')}${casalPar(a) ? ' e ' + esc(primeiroNome(casalPar(a).dados.nome)) + ' (casal)' : ''}${!a.fin ? ' (sem plano)' : a.fin.ativo === false ? ' (inativo)' : ''}</option>`).join('')}</select></label>
@@ -7470,7 +7470,7 @@ ACT.finAgenda = el => {
 /* ---------- trazer o backup do Organizer ---------- */
 function lerOrganizer(pk) {
   const usados = new Set(), pares = [];
-  const livres = () => ALUNOS.filter(x => !x.exemplo && !usados.has(x));
+  const livres = () => ALUNOS.filter(x => !x.exemplo && !x.meu && !usados.has(x));
   const L = (pk.alunos || []).filter(o => o && String(o.nome || '').trim());
   for (const o of L) {                      /* 1ª passada: mesmo cadastro, mesmo WhatsApp ou nome idêntico */
     const tel = digitos(o.telefone).slice(-8);
@@ -8906,8 +8906,9 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !IN_CLAUDE){ 
 <script src="agenda.js?v=1"></script>
 <script src="desafios.js?v=1"></script>
 <script src="fbcomp.js?v=1"></script>
-<script src="plano-sl.js?v=4"></script>
-<script src="casca.js?v=9"></script>
+<script src="plano-sl.js?v=5"></script>
+<script src="meu-plano.js?v=1"></script>
+<script src="casca.js?v=10"></script>
 <script src="imersivo.js?v=17"></script>
 </body>
 </html>
