@@ -123,10 +123,11 @@
   /* resumo da semana, importar plano e avisos do treinador vão para o servidor do painel, com o login */
   const F_ALUNO = URL_SB + '/functions/v1/aluno', F_PAINEL = URL_SB + '/functions/v1/painel';
   const DO_PAINEL = ['resumo', 'importar', 'pushAluno', 'pushTreinador'];
-  const paraPainel = async (corpo) => {
+  const F_PRECOS = URL_SB + '/functions/v1/precos';   /* preços por cidade: função separada */
+  const paraPainel = async (corpo, destino) => {
     const s = (await sb.auth.getSession()).data.session;
     try { const o = JSON.parse(corpo); o.c = prof.id; corpo = JSON.stringify(o); } catch (e) {}
-    return fetch0(F_PAINEL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', Authorization: 'Bearer ' + ((s && s.access_token) || '') }, body: corpo });
+    return fetch0(destino || F_PAINEL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', Authorization: 'Bearer ' + ((s && s.access_token) || '') }, body: corpo });
   };
   /* plano da assinatura (tipo e limite de alunos), guardado para as telas usarem */
   SL.plano = ler('sl.plano', null);
@@ -138,6 +139,7 @@
     if (url === F_ALUNO && init && String(init.method || '').toUpperCase() === 'POST' && typeof init.body === 'string') {
       let a = ''; try { a = JSON.parse(init.body).acao; } catch (e) {}
       if (DO_PAINEL.includes(a)) return paraPainel(init.body);
+      if (a === 'precosCidade') return paraPainel(init.body, F_PRECOS);
     }
     if (url.startsWith('https://api.github.com/repos/nuvem/')) {
       if (!navigator.onLine) return Promise.reject(new TypeError('Failed to fetch'));

@@ -1,0 +1,10 @@
+# itens que a IA pesquisa, com o preço de referência da tabela (gerar.py)
+import sys, json; sys.path.insert(0, '/home/claude/seulogbook.github.io/estudio/precos'); import gerar as G
+R = {x[0]: x for x in G.R}
+GR = [
+ {'patinho':'patinho bovino','coxaomole':'coxão mole bovino','acem':'acém bovino','alcatra':'alcatra bovina','moida':'carne moída de patinho','moida2':'carne moída de segunda','fpeito':'filé de peito de frango sem osso','sobrecoxa':'coxa com sobrecoxa de frango','finteiro':'frango inteiro','tilapia':'filé de tilápia','lombo':'lombo suíno','linguica':'linguiça toscana','atumlata':'atum em lata (peso drenado)','sardlata':'sardinha em lata (peso drenado)'},
+ {'banana':'banana-prata','bnanica':'banana-nanica','maca':'maçã nacional','mamao':'mamão','laranja':'laranja-pera','melancia':'melancia','manga':'manga','abacaxi':'abacaxi (só se for por kg)','uva':'uva','morango':'morango','tomate':'tomate','cebola':'cebola','cenoura':'cenoura','batata':'batata-inglesa','bdoce':'batata-doce','brocolis':'brócolis (só se for por kg)','abobrinha':'abobrinha','beterraba':'beterraba'},
+ {'ovo':'ovos de galinha','leite':'leite UHT','leitepo':'leite em pó','iogurte':'iogurte natural','grego':'iogurte grego','mucarela':'queijo muçarela','minas':'queijo minas frescal','requeijao':'requeijão cremoso','cottage':'queijo cottage','manteiga':'manteiga','whey':'whey protein concentrado','pastaam':'pasta de amendoim integral','cpara':'castanha-do-pará','caju':'castanha de caju'},
+ {'arroz':'arroz branco tipo 1','arrozint':'arroz integral','feijao':'feijão-carioca','feijaop':'feijão-preto','macarrao':'macarrão','aveia':'aveia em flocos','granola':'granola','azeite':'azeite de oliva extravirgem','oleo':'óleo de soja','cafe':'café em pó','tapioca':'goma de tapioca','cuscuz':'flocão de milho','paoforma':'pão de forma tradicional','paoint':'pão de forma integral','graos':'grão-de-bico ou lentilha','acucar':'açúcar'}]
+out = [[[k, d, round(R[k][3], 2), R[k][4]] for k, d in g.items()] for g in GR]
+json.dump({'itens': out, 'uf': G.UF}, open('/home/claude/precos/itens.json', 'w'), ensure_ascii=False); print(sum(map(len, out)))
