@@ -14,6 +14,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Inter Tight';src:url(/fonts/inter-tight-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Sora';src:url(/fonts/sora-sis.woff2) format('woff2');font-weight:100 800;font-display:swap}
 @font-face{font-family:'JetBrains Mono';src:url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap}
 :root{--bg:#04060b;--bg2:#070a13;--ink:#f2f4f8;--mut:rgba(242,244,248,.68);--mut2:rgba(242,244,248,.5);--luz:#8fa6ff;--vio:#b9a2ff;--cia:#7fdcff;--edge:rgba(255,255,255,.1);--edge2:rgba(255,255,255,.2);--glass:rgba(15,19,32,.62);--fill:rgba(255,255,255,.05);--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.8,.2,1);--furta:linear-gradient(100deg,#ffffff 0%,#dfe5ff 30%,#a9b8ff 55%,#d7c6ff 75%,#9ff0ff 100%)}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
@@ -74,7 +75,15 @@ section{position:relative}
 #abertura h1 b{display:block}
 #abertura .lead{margin-top:26px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
-.h-lado{position:relative;height:100%;min-height:520px}
+.h-lado{position:relative;height:100%;min-height:520px;grid-column:2;grid-row:1;z-index:1}
+.h-tx{grid-column:1;grid-row:1}
+#cenaHeroi{display:none}
+.sis{grid-column:2;grid-row:1;justify-self:start;align-self:center;width:300px;margin-left:-50px;text-align:center;position:relative;z-index:0}
+.sis video{display:block;width:420px;max-width:none;margin-left:-60px;height:auto;aspect-ratio:1;-webkit-mask-image:radial-gradient(closest-side,#000 56%,transparent 98%);mask-image:radial-gradient(closest-side,#000 56%,transparent 98%)}
+.sis-l{font-family:'Sora','Inter Tight',sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:12px;line-height:1.75;min-height:3.5em;margin-top:-14px;display:flex;flex-direction:column;justify-content:center}
+.sis-l span{font-weight:300;color:#e8eefa}.sis-l b{font-weight:600;color:#a9c8ff}
+.sis-b{margin-top:10px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(169,200,255,.35);color:#dfe7f7;font:500 13px 'Inter Tight',system-ui,sans-serif;cursor:pointer}
+.sis-b[hidden]{display:none}
 .cartao-sem{position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(330px,100%);padding:20px 20px 18px;animation:flut 7s ease-in-out infinite}
 @keyframes flut{50%{transform:translateY(calc(-50% - 10px))}}
 .cartao-sem .tag{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border-radius:999px;background:rgba(143,166,255,.12);box-shadow:inset 0 0 0 1px rgba(143,166,255,.35);font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--luz)}
@@ -100,9 +109,20 @@ section{position:relative}
 .modulos a.on small{color:var(--luz)}
 .modulos b{display:block;font-size:17px;font-weight:600;letter-spacing:-.02em;margin-top:8px}
 .modulos span{font-size:13px;color:var(--mut2)}
+@media (min-width:901px) and (max-width:1180px){
+  .sis{grid-column:1;grid-row:1;width:200px;margin:-40px 0 6px 0}
+  .sis video{width:100%;margin-left:0}
+  .h-tx{grid-row:2}
+  .h-lado{grid-row:1/span 2}
+}
 @media (max-width:900px){
   .h-in{grid-template-columns:1fr;padding:116px 0 10px;gap:0}
-  .h-lado{min-height:620px;margin-top:26px}
+  .h-lado{min-height:620px;margin-top:26px;grid-column:1;grid-row:3}
+  .h-tx{grid-row:2}
+  .sis{grid-column:1;grid-row:1;justify-self:center;width:230px;margin:-22px 0 8px}
+  .sis video{width:100%;margin-left:0}
+  .sis-l{font-size:11px;letter-spacing:.17em;margin-top:-10px}
+  .sis-b{margin-top:4px;min-height:40px}
   .cartao-sem{right:auto;left:50%;top:auto;bottom:6px;transform:translateX(-50%) scale(.86);transform-origin:bottom center;animation:none;width:300px}
   .aviso-vivo{left:0;bottom:auto;top:0;transform:scale(.9);transform-origin:top left}
   .aviso-vivo.sai{transform:scale(.9) translateY(8px)}
@@ -339,7 +359,8 @@ footer nav a:hover{color:#fff}
 <section id="abertura">
  <canvas id="cenaHeroi" aria-hidden="true"></canvas>
  <div class="wrap h-in">
-  <div>
+  <div class="sis" id="sis"><video muted loop playsinline preload="none" width="560" height="560" aria-label="O holograma do sistema fala: chega de planilhas e de vários aplicativos. O futuro chegou, e te entrega tudo em um sistema só."></video><p class="sis-l" id="sisL"><span>Chega de planilhas</span><b>e de vários aplicativos.</b></p><button class="sis-b" id="sisB" type="button" aria-pressed="false">🔈 Ouvir o sistema</button></div>
+  <div class="h-tx">
    <span class="pilula"><i></i>Para consultorias, treinadores e nutricionistas</span>
    <h1>O app da sua consultoria. <b class="furta">Com a sua marca.</b></h1>
    <p class="lead">Treino, dieta, evolução e o relatório da semana num app só. Seu aluno registra cada série e cada refeição. Você enxerga tudo, ajusta e responde, sem planilha, PDF ou print. Na versão completa, só treino ou só nutrição.</p>
@@ -648,7 +669,7 @@ const Cena = (() => {
 })();
 const GRUPOS = [[['peito', 'tri', 'ombro'], 'Push 1 · peito, ombro e tríceps'], [['costas', 'bic'], 'Pull 1 · costas e bíceps'], [['coxa', 'glut', 'pant'], 'Legs 1 · pernas e glúteos']];
 let gi = 0; Cena.foco(GRUPOS[0][0]);
-Cena.criar($('#cenaHeroi'), 'atleta'); Cena.criar($('#cenaFinal'), 'final');
+Cena.criar($('#cenaFinal'), 'final');
 $$('canvas[data-cena]').forEach(c => Cena.criar(c, c.dataset.cena));
 
 /* aviso vivo no topo + troca de músculos do atleta */
@@ -745,6 +766,20 @@ $$('.versoes button').forEach(b => b.onclick = () => pintaPl(b.dataset.t)); pint
 /* números */
 const nio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const n = +e.target.dataset.n; conta(e.target, n, n >= 200 ? '+' : ''); nio.unobserve(e.target); } }), { threshold: .6 });
 $$('[data-n]').forEach(el => nio.observe(el));
+})();
+</script>
+<script>
+/* holograma da abertura: fala em laço, mudo até a pessoa pedir o som; legenda segue o tempo do vídeo */
+(() => { const s = document.getElementById('sis'); if (!s) return; const v = s.querySelector('video'), l = document.getElementById('sisL'), b = document.getElementById('sisB');
+  const fem = Math.random() < .5, T = fem ? [2.74, 3.94, 6.24] : [2.72, 3.9, 6.21], a = '/img/n/sis-' + (fem ? 'f' : 'm');
+  const L = [['Chega de planilhas', 'e de vários aplicativos.'], ['', 'O futuro chegou.'], ['E te entrega tudo', 'em um sistema só.']];
+  v.poster = a + '.jpg';
+  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+  if (parado) { l.innerHTML = '<span>O futuro chegou. E te entrega</span><b>tudo em um sistema só.</b>'; b.hidden = true; return; }
+  let k = 0; const leg = () => { const t = v.currentTime - .5, n = t < T[0] ? 0 : t < T[1] ? 1 : 2; if (n !== k) { k = n; l.innerHTML = (L[n][0] ? '<span>' + L[n][0] + '</span>' : '') + '<b>' + L[n][1] + '</b>'; } };
+  v.addEventListener('timeupdate', leg);
+  let posto = false; new IntersectionObserver(e => { if (e[0].isIntersecting) { if (!posto) { posto = true; v.src = a + '.mp4'; } v.play().catch(() => {}); } else v.pause(); }, { threshold: .25 }).observe(s);
+  b.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); } b.setAttribute('aria-pressed', String(!v.muted)); b.textContent = v.muted ? '🔈 Ouvir o sistema' : '🔇 Silenciar'; });
 })();
 </script>
 </body>
