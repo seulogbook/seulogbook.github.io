@@ -183,14 +183,14 @@
   /* ----- preços pesquisados na cidade (função "precos" no servidor): vale 15 dias e é a mesma para todos da cidade ----- */
   var CID = {}, MUN = {}, espera = null;
   var cidDe = function (a) { var x = (a.dieta || {}).cid || ((a.dieta || {}).uf ? null : (CFG.precos || {}).cid); return x && x.id && x.uf === ufDe(a) ? x : null; };
-  function cidLer(id) { if (CID[id] === undefined) { try { CID[id] = JSON.parse(localStorage.getItem('sl.pc3.' + id) || 'null'); } catch (e) { CID[id] = null; } } return CID[id]; }
+  function cidLer(id) { if (CID[id] === undefined) { try { CID[id] = JSON.parse(localStorage.getItem('sl.pc4.' + id) || 'null'); } catch (e) { CID[id] = null; } } return CID[id]; }
   var dadosC = function (a) { var c = cidDe(a), g = c && cidLer(c.id); return g && g.dados && g.dados.precos ? g.dados : null; };
   /* pede ao servidor: ele devolve o que tem e, se passou de 15 dias, pesquisa de novo em segundo plano */
   function cidPedir(c, volta) {
-    var g = cidLer(c.id) || {}; if (!volta && (g.indo || (g.em && Date.now() - g.em < (g.estado === 'pronto' ? 6 * 3600e3 : 60e3)))) return;
+    var g = cidLer(c.id) || {}; if (!volta && (g.indo || (g.em && Date.now() - g.em < (g.estado === 'pronto' ? 3600e3 : 60e3)))) return;
     g.indo = 1; CID[c.id] = g; var antes = g.estado;
     fetch(PORTAL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: 'precosCidade', ibge: c.id }) }).then(function (r) { return r.json(); }).then(function (j) {
-      var n = { em: Date.now(), estado: j.ok ? j.estado : 'falhou', erro: j.erro || '', dados: j.dados || g.dados || null }; CID[c.id] = n; try { localStorage.setItem('sl.pc3.' + c.id, JSON.stringify(n)); } catch (e) {}
+      var n = { em: Date.now(), estado: j.ok ? j.estado : 'falhou', erro: j.erro || '', dados: j.dados || g.dados || null }; CID[c.id] = n; try { localStorage.setItem('sl.pc4.' + c.id, JSON.stringify(n)); } catch (e) {}
       if (n.estado === 'buscando' && (volta || 0) < 24) { clearTimeout(espera); espera = setTimeout(function () { cidPedir(c, (volta || 0) + 1); }, 10000); }
       if (n.estado !== antes || !volta) { cidTela(c); if (antes === 'buscando' && n.estado === 'pronto') toast('Preços de ' + c.n + ' atualizados'); }
     }).catch(function () { CID[c.id] = { em: Date.now(), estado: 'rede', dados: g.dados || null }; cidTela(c); });
