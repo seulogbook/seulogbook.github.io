@@ -5797,6 +5797,7 @@ window.__ELA0 = window.__ELA0 ?? 5; window.__ELC = window.__ELC ?? 17;
     const k = Math.floor((idx - 1) / 4), f = (idx - 1) % 4, r = R[(k + 1) % R.length], prox = R[(k + 2) % R.length];
     return f === 0 ? { s: r.up, u: ee.u } : f === 1 ? { s: r.hold, u: ee.u } : f === 2 ? { s: r.down, u: ee.u } : { s: prox.rest, u: ee.u }; };
   const e1 = CE['elevacao-lateral'];
+  if (e1 && !e1._cam2 && Array.isArray(e1.camera)) { e1._cam2 = 1; e1.camera = e1.camera.map(([t, c]) => [t, { ...c, dist: c.dist * 1.08 }]); }   // câmera um pouco mais longe: os halteres não encostam na borda no topo
   if (MOC_ON && e1 && !e1._mc) { e1._mc = 1;
     e1.pose = function (n, e) { const t = n.rigs[0], M = MOC['elevacao-lateral'], T = trecho(M, e), S = T.s, u = T.u;
       const g = k => amostra(S[k], u), aL = g('aL'), aR = g('aR'), el = g('el'), ed = g('ed'), fw = g('fw'), ln = g('ln');

@@ -7,7 +7,14 @@
 import os, sys, json, subprocess, shutil, threading, queue, time, glob, functools, http.server, ctypes
 import numpy as np, bpy
 R = os.path.dirname(os.path.abspath(__file__)); SITE = os.path.join(R, 'estudio_sl'); F = os.path.join(SITE, '3d', 'fonte', 'blender'); NM = os.path.join(R, 'site', 'app', '3d', 'fonte', 'blender', 'node_modules')
-TRAB, OUT = os.path.join(R, 'trab_sl'), os.path.join(R, 'videos_sl'); CORPO = os.path.join(R, 'corpo.npz'); BL = bpy.app.binary_path
+TRAB, OUT = os.path.join(R, 'trab_sl'), os.path.join(R, 'videos_sl'); BL = bpy.app.binary_path
+# corpo esculpido (corpo_esc.npz, enviado em duas partes); sem ele, usa o corpo anterior
+CE_ = os.path.join(R, 'corpo_esc.npz'); _pts = [CE_ + '.p1', CE_ + '.p2']
+if all(os.path.exists(p) for p in _pts) and (not os.path.exists(CE_) or os.path.getmtime(CE_) < max(os.path.getmtime(p) for p in _pts)):
+    with open(CE_ + '.tmp', 'wb') as f:
+        for p in _pts: f.write(open(p, 'rb').read())
+    os.replace(CE_ + '.tmp', CE_)
+CORPO = CE_ if os.path.exists(CE_) else os.path.join(R, 'corpo.npz')
 SPP, FPS, CORTE, SEM_JANELA = '32', 60, 1360, 0x08000000
 # quadros por segundo do render: 30 (padrão, a montagem interpola para 60) ou 60 de verdade (qps_sl.txt com 60; o dobro do tempo, movimento mais fluido)
 try: QPS = 60 if open(os.path.join(R, 'qps_sl.txt')).read().split()[0] == '60' else 30
@@ -92,7 +99,7 @@ def lote():
         feito = lambda s: os.path.exists(os.path.join(OUT, 'feitos', s)) and not (s in refazer and os.path.getmtime(os.path.join(OUT, 'feitos', s)) < os.path.getmtime(rf))
         resto = [s for s in todos if not feito(s)]; slugs = resto[:n]
         for e in os.listdir(os.path.join(OUT, 'erros')): os.remove(os.path.join(OUT, 'erros', e))
-        log(f'ETAPA: {len(slugs)} exercícios agora, {len(resto) - len(slugs)} ficam para depois · {QPS} qps · Blender {bpy.app.version_string}')
+        log(f'ETAPA: {len(slugs)} exercícios agora, {len(resto) - len(slugs)} ficam para depois · {QPS} qps · {os.path.basename(CORPO)} · Blender {bpy.app.version_string}')
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8766), functools.partial(type('H', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None}), directory=SITE))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         parar = lambda: os.path.exists(os.path.join(R, 'parar.txt'))

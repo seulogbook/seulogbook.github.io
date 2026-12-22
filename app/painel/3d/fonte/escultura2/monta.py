@@ -69,11 +69,25 @@ wm_s=Ws[:,[i for i,a in enumerate(nomes) if 'Hand' in a]].sum(1); wm_o=(W*np.arr
 f_=ss(-.94,-.885,Vo[:,1])[:,None]; Vo=V*(1-f_)+Vo*f_
 # punho: a borda da mão encosta na escultura e o ajuste some ao longo da mão
 Lo=sp.diags(np.asarray(Ao.sum(1)).ravel())-Ao; dgo=np.asarray(Ao.sum(1)).ravel(); NVo=normais(Vo,T); tY=cKDTree(np.c_[Y2,.02*NY]); fx=(wm_o>.2)&(wm_o<.5); liv=(wm_o>=.5)&(wm_o<.985)
-q_=tY.query(np.c_[Vo[fx],.02*NVo[fx]],k=6)[1]; D_=np.zeros((n,3)); D_[fx]=Y2[q_].mean(1)-Vo[fx]; wf=np.where(liv,0.,1.); 
+q_=tY.query(np.c_[Vo[fx],.02*NVo[fx]],k=6)[1]
+# o punho da escultura é mais fino que o da mão antiga: a mão afina do meio da palma até o punho (sem degrau de "luva")
+for sd,sg in (('Left',1),('Right',-1)):
+    Hj=P[ix[sd+'Hand']]; a_=P[ix[sd+'HandMiddle1']]-Hj; a_/=np.linalg.norm(a_); lado_=(Vo[:,0]*sg>0)
+    def perp(X_): r_=X_-Hj; al=r_@a_; return al,r_-al[:,None]*a_
+    fb=np.where(fx)[0]; fb_=lado_[fb]; r0=np.linalg.norm(perp(Vo[fb[fb_]])[1],axis=1); r1=np.linalg.norm(perp(Y2[q_[fb_]].mean(1))[1],axis=1); sc_=float(np.median(r1/r0)); print(sd,'punho: escultura/antigo',round(sc_,3))
+    mz=np.where((wm_o>.12)&lado_)[0]; al,pp=perp(Vo[mz]); f_=sc_+(1-sc_)*ss(0.,.09,al); Vo[mz]=Hj+al[:,None]*a_+pp*f_[:,None]
+NVo=normais(Vo,T); q_=tY.query(np.c_[Vo[fx],.02*NVo[fx]],k=6)[1]; D_=np.zeros((n,3)); D_[fx]=Y2[q_].mean(1)-Vo[fx]; wf=np.where(liv,0.,1.); 
 for r_ in (.02,.012):
     B_=(sp.diags(dgo*(wf+1e-7))+(r_/.0032)**2*Lo).tocsr(); M_=sp.diags(1/B_.diagonal()); D_=np.stack([cg(B_,dgo*wf*D_[:,k],x0=D_[:,k],rtol=1e-6,M=M_,maxiter=2000)[0] for k in range(3)],1); wf=np.where(liv,.3,1.)
 zona=(wm_o>.2)[:,None]; print('ajuste do punho (mm)',(np.linalg.norm(D_[fx],axis=1).mean()*900).round(2)); Vo=Vo+D_*zona
-ps=(wm_s<.42)&(Y2[:,1]>-.875); po=(wm_o>.34)|(Vo[:,1]<-.868)
+# emenda do punho: na faixa de sobreposição a mão usa os mesmos pesos e o mesmo relevo da escultura e passa 0,4 mm por baixo dela
+zb=np.where((wm_o>.15)&(wm_o<.8))[0]; qz=cKDTree(Y2).query(Vo[zb],k=6,workers=2)[1]; bz=(1-ss(.5,.78,wm_o[zb]))[:,None]
+Wz=Ws[qz].mean(1)*bz+np.asarray(WD[zb].todense())*(1-bz); kz,vz_=topN(Wz,NB_); J6[zb]=kz; W6[zb]=vz_
+Co=Co*.3; Co[zb]=Cs[qz].mean(1)*bz[:,0]+Co[zb]*(1-bz[:,0])
+Vo=Vo-normais(Vo,T)*(.00045*(1-ss(.55,.75,wm_o)))[:,None]*(wm_o>.1)[:,None]
+# a escultura termina onde a mão começa, medido pela própria mão (antes sobrava uma "manga" aberta por cima da mão)
+cz=np.where(wm_s>.03)[0]; hz=np.where(wm_o>.01)[0]; wm_s=wm_s.copy(); wm_s[cz]=wm_o[hz[cKDTree(Vo[hz]).query(Y2[cz],workers=2)[1]]]
+ps=(wm_s<.40)&(Y2[:,1]>-.875); po=(wm_o>.3)|(Vo[:,1]<-.868)
 fs=FS[ps[FS].all(1)]; fo=T[po[T].all(1)]
 us,fs_=np.unique(fs,return_inverse=True); uo,fo_=np.unique(fo,return_inverse=True)
 partes=[(Y2[us],fs_.reshape(-1,3),Rs[us],Js[us],Wv[us],Mi[us],Mv[us],Cs[us]),(Vo[uo],fo_.reshape(-1,3),R[uo],J6[uo],W6[uo],MI[uo],MW[uo],Co[uo])]
