@@ -16,8 +16,8 @@
     ['coxaD', 'Coxa D'], ['coxaE', 'Coxa E'], ['pantD', 'Panturrilha D'], ['pantE', 'Panturrilha E']];
   var NOME = {}; DB.forEach(function (x) { NOME[x[0]] = x[1].toLowerCase(); });
   var L10 = function (x) { return Math.log(x) / Math.LN10; };
-  var DW = { M: [[19, 1.1620, .0630], [29, 1.1631, .0632], [39, 1.1422, .0544], [49, 1.1620, .0700], [200, 1.1715, .0779]],
-             F: [[19, 1.1549, .0678], [29, 1.1599, .0717], [39, 1.1423, .0632], [49, 1.1333, .0612], [200, 1.1339, .0645]] };
+  var DW = { M: [[16, 1.1533, .0643], [19, 1.1620, .0630], [29, 1.1631, .0632], [39, 1.1422, .0544], [49, 1.1620, .0700], [200, 1.1715, .0779]],
+             F: [[16, 1.1369, .0598], [19, 1.1549, .0678], [29, 1.1599, .0717], [39, 1.1423, .0632], [49, 1.1333, .0612], [200, 1.1339, .0645]] };
 
   /* Cada protocolo: dobras usadas (por sexo) e a conta. dens = densidade corporal (vira % pela equação de Siri ou de Brozek); pct = % direto. */
   var PROT = [
