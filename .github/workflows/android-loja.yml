@@ -1,5 +1,6 @@
 # Seu Logbook · monta o pacote da loja (AAB) para o Google Play. Roda só quando pedido (Actions › App Android (loja) › Run workflow).
-# Assinatura: segredos do repositório SL_KEYSTORE_B64 (arquivo da chave em base64), SL_STORE_PASS, SL_KEY_ALIAS e SL_KEY_PASS.
+# Assinatura: segredos do repositório SL_KEYSTORE_B64 (arquivo da chave em base64) e SL_STORE_PASS (senha).
+# SL_KEY_ALIAS e SL_KEY_PASS são opcionais: sem eles valem o nome 'seulogbook' e a mesma senha.
 # Sem os segredos, o pacote sai sem assinatura, só para conferir que a montagem funciona.
 name: App Android (loja)
 on:
@@ -37,11 +38,11 @@ jobs:
         env:
           SL_KEYSTORE_B64: ${{ secrets.SL_KEYSTORE_B64 }}
           SL_STORE_PASS: ${{ secrets.SL_STORE_PASS }}
-          SL_KEY_ALIAS: ${{ secrets.SL_KEY_ALIAS }}
-          SL_KEY_PASS: ${{ secrets.SL_KEY_PASS }}
+          SL_KEY_ALIAS: ${{ secrets.SL_KEY_ALIAS || 'seulogbook' }}
+          SL_KEY_PASS: ${{ secrets.SL_KEY_PASS || secrets.SL_STORE_PASS }}
         run: |
           chmod +x gradlew
-          if [ -n "$SL_KEYSTORE_B64" ]; then echo "$SL_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/loja.jks"; export SL_KEYSTORE="$RUNNER_TEMP/loja.jks"; echo "com assinatura"; else echo "SEM assinatura (segredos não cadastrados)"; fi
+          if [ -n "$SL_KEYSTORE_B64" ]; then echo "$SL_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/loja.jks"; export SL_KEYSTORE="$RUNNER_TEMP/loja.jks"; echo "com assinatura"; echo "Digital da chave (pública, vai no assetlinks.json):"; keytool -list -v -keystore "$SL_KEYSTORE" -storepass "$SL_STORE_PASS" -alias "$SL_KEY_ALIAS" | grep -E "SHA256|SHA-256" | head -1; else echo "SEM assinatura (segredos não cadastrados)"; fi
           for i in 1 2 3 4; do ./gradlew bundleRelease -PversionCode=${{ inputs.versao }} --no-daemon && break; [ $i = 4 ] && exit 1; sleep $((i*40)); done
           cp app/build/outputs/bundle/release/app-release.aab "../../SeuLogbook-${{ inputs.versao }}.aab"
           rm -f "$RUNNER_TEMP/loja.jks"
