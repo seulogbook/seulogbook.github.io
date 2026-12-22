@@ -92,6 +92,15 @@
   var CAT = { f: 'Força', p: 'Potência', e: 'Endurance' }, POR = {}; T.forEach(function (t) { POR[t.id] = t; });
   window.SL_testes = { T: T, reta: reta, tempoMin: tempoMin };
 
+
+  /* vai para o app do aluno (aba Evolução): o último resultado de cada teste e o anterior igual, para a variação */
+  var mp0 = window.montarPortal;
+  if (typeof mp0 === 'function') window.montarPortal = function (a) { var S = mp0.apply(this, arguments); try {
+    if (S && S.ativo !== false && liberado() && (a.testes || []).length) { var L = a.testes.slice().sort(function (x, y) { return y.data.localeCompare(x.data); }), v = {}, o = [];
+      L.forEach(function (x) { var t = POR[x.tipo]; if (!t) return; var g = x.tipo + '|' + (x.chave || ''); if (v[g]) { if (v[g].ant == null && x.p != null && x.data < v[g].d) v[g].ant = x.p; return; }
+        v[g] = { cat: t.cat, n: (t.n.replace(/ \(.*\)$/, '') + (t.chave && x.v[t.chave] ? ' · ' + (t.chave === 'kg' ? fmt(x.v.kg) + ' kg' : x.v[t.chave]) : '')).slice(0, 70), d: x.data, r: (x.res || []).slice(0, 3), p: x.p, ant: null, menor: !!t.menor }; o.push(v[g]); });
+      S.tst = o.slice(0, 30); }
+  } catch (e) {} return S; };
   var st = document.createElement('style');
   st.textContent = '.tt-g{display:grid;gap:8px}.tt-o{display:block;width:100%;text-align:left;border:1px solid var(--rule,rgba(128,128,128,.25));border-radius:14px;padding:11px 13px;background:none;color:inherit;cursor:pointer;font:inherit}.tt-o b{display:block;font-size:14px}.tt-o span{display:block;font-size:12px;color:var(--ink-2);line-height:1.35;margin-top:2px}' +
     '.tt-h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:14px 0 6px}.tt-h:first-child{margin-top:0}.tt-p{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px}.tt-p input{min-width:0}.tt-full{grid-column:1/-1}';

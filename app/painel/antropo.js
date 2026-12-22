@@ -89,6 +89,15 @@
   /* as listas do painel ganham os pontos novos (relatórios e gráficos usam as mesmas chaves) */
   try { DB.forEach(function (x) { if (!DOBRAS.some(function (y) { return y[0] === x[0]; })) DOBRAS.push(x); }); CI.forEach(function (x) { var y = CIRC.find(function (z) { return z[0] === x[0]; }); if (y) y[1] = x[1]; else CIRC.push(x); }); } catch (e) {}
 
+
+  /* vai para o app do aluno (aba Evolução): as 4 últimas avaliações, só com o que foi medido */
+  var mp0 = window.montarPortal;
+  if (typeof mp0 === 'function') window.montarPortal = function (a) { var S = mp0.apply(this, arguments); try {
+    var L = (a.avaliacoes || []).slice().sort(function (x, y) { return y.data.localeCompare(x.data); }).slice(0, 4);
+    if (S && S.ativo !== false && L.length) S.aval = L.map(function (v) { var c = {}, n = function (x) { x = num(x); return isFinite(x) ? x : null; };
+      CI.forEach(function (x) { var q = n((v.circ || {})[x[0]]); if (q) c[x[0]] = q; });
+      return { d: v.data, peso: n(v.peso), bf: n(v.bf), mm: n(v.mm), mg: n(v.mg), prot: String(v.protNome || '').slice(0, 60), ind: v.ind || null, circ: c }; });
+  } catch (e) {} return S; };
   var st = document.createElement('style');
   st.textContent = '.at-r{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--rule,rgba(128,128,128,.25));cursor:pointer}.at-r:first-child{border-top:0}.at-r input{flex:none;width:18px;height:18px;margin:0}' +
     '.at-r b{display:block;font-size:13.5px;font-weight:600}.at-r small{display:block;font-size:11.5px;color:var(--ink-2);line-height:1.35}.at-r .at-v{margin-left:auto;font-size:17px;font-weight:700;white-space:nowrap}.at-r.off{cursor:default;opacity:.6}.at-r.off .at-v{font-size:12px;font-weight:500}' +
