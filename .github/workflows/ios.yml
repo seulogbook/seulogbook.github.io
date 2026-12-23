@@ -7,6 +7,11 @@ on:
     branches: [main]
     paths: ['nativo/**', '.github/workflows/ios.yml']
   workflow_dispatch:
+    inputs:
+      completo:
+        description: 'Rodada completa (todas as telas no iPhone e também o iPad). Demora bem mais.'
+        type: boolean
+        default: false
 permissions:
   contents: write   # só para guardar as capturas no ramo ios-capturas
 concurrency:
@@ -15,7 +20,7 @@ concurrency:
 jobs:
   simulador:
     runs-on: macos-latest
-    timeout-minutes: 75
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,6 +56,11 @@ jobs:
           grep -E "warning: .*(App/App/|SLNativo)" "$RUNNER_TEMP/compila.log" | sort -u | head -20 || true
           tail -3 "$RUNNER_TEMP/compila.log"
       - name: Abrir o app no simulador, conferir e fotografar
+        # o simulador dos Macs do GitHub é lento: a rodada normal é curta (só iPhone, telas principais) e tem limite próprio,
+        # para as capturas feitas até ali serem guardadas mesmo se o tempo estourar
+        timeout-minutes: ${{ inputs.completo && 85 || 45 }}
+        env:
+          SL_COMPLETO: ${{ inputs.completo && '1' || '' }}
         run: |
           lim() { perl -e 'alarm shift; exec @ARGV' "$@"; }
           APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
@@ -107,8 +117,12 @@ jobs:
             lim 30 xcrun simctl terminate "$ID" $BID >/dev/null 2>&1 || true
             lim 120 xcrun simctl shutdown "$ID" || true
           }
-          roda '^iPhone [0-9]+ Pro$' iphone tudo
-          roda '^iPad Pro 13' ipad parte
+          if [ -n "$SL_COMPLETO" ]; then
+            roda '^iPhone [0-9]+ Pro$' iphone tudo
+            roda '^iPad Pro 13' ipad parte
+          else
+            roda '^iPhone [0-9]+ Pro$' iphone parte
+          fi
           echo "================ RESULTADO DA CONFERÊNCIA"
           for f in capturas/*-conferencia.json; do [ -f "$f" ] && { echo "$f"; python3 -c "
           import json,sys
