@@ -149,7 +149,7 @@ html.nativo #contaAss>:not(.mono):not(#assIos){display:none!important}html.nativ
    <button class="cta" type="button" id="assBt" style="margin-top:10px">Assinar e pagar</button>
    <a class="cta" id="assPagar" hidden target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Pagar a mensalidade</a>
    <button class="link" type="button" id="assCancelar" hidden>Cancelar assinatura</button>
-   <p class="sub" id="assIos" hidden style="margin-top:6px">A assinatura não pode ser contratada nem alterada por este app.</p>
+   <div class="sub" id="assIos" hidden style="margin-top:6px">A assinatura não pode ser contratada nem alterada por este app.</div>
   </div>
   <div id="contaEquipe" hidden style="margin-top:20px">
    <div class="mono">Sua equipe</div>
@@ -188,6 +188,7 @@ html.nativo #contaAss>:not(.mono):not(#assIos){display:none!important}html.nativ
 </main>
 
 <script src="supabase.js"></script>
+<script src="assinatura-loja.js?v=1"></script>
 <script>
 {
 const URL_SB = 'https://qhtewuqonbqzbuwbgxgz.supabase.co';
@@ -395,7 +396,15 @@ async function carregarAss() {
   $('assBt').hidden = !ligado; $('assBt').textContent = assinada ? 'Trocar plano' : 'Assinar e pagar';
   $('assPagar').hidden = !(ligado && j.link); if (j.link) $('assPagar').href = j.link;
   $('assCancelar').hidden = !(ligado && assinada);
+  if (window.SL_lojaTela) window.SL_lojaTela(Object.assign({ conta: ATUAL && ATUAL.prof, plano_id: $('contaPlanoSel').value }, j));
 }
+/* apps das lojas: a compra é da loja; o servidor confere o recibo e libera a conta em qualquer aparelho */
+window.SL_lojaValidar = async d => {
+  const { data: { session } } = await sb.auth.getSession(); if (!session) return { ok: false, erro: 'login' };
+  const r = await fetch(URL_SB + '/functions/v1/lojas', { method: 'POST', headers: { 'Content-Type': 'application/json', authorization: 'Bearer ' + session.access_token, apikey: CHAVE_PUBLICA }, body: JSON.stringify(Object.assign({ acao: 'validar' }, d)) });
+  return r.json();
+};
+window.SL_lojaDepois = async () => { const { data: { session } } = await sb.auth.getSession(); if (session) mostraConta(session.user); };
 $('assDoc').addEventListener('input', e => { const d = e.target.value.replace(/\D/g, '').slice(0, 14); e.target.value = d.length <= 11 ? d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2') : d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2'); });
 $('assBt').onclick = async () => {
   const plano = $('contaPlanoSel').value;

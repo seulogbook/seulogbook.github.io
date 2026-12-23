@@ -1,0 +1,115 @@
+/* Seu Logbook · assinatura pela loja (só nos apps instalados pela App Store e pelo Google Play).
+   No site este arquivo não faz nada: lá a assinatura é pelo Asaas.
+   Depende de uma ponte que o app nativo entrega em window.SL_LOJA:
+     loja               'apple' | 'google'
+     produtos()         -> [{ id: 'completa-25', preco: 'R$ 43,90' }, ...]   (preço já formatado pela loja)
+     comprar(id, conta) -> { ok: true, recibo } | { ok: false, cancelado: true } | { ok: false, erro }
+     restaurar()        -> { ok: true, recibos: [...] }
+     gerenciar()        -> abre a tela de assinaturas da loja
+   Sem a ponte (versões antigas do app), fica só o aviso de que não dá para assinar por aqui. */
+(function () {
+  'use strict';
+  if (!document.documentElement.classList.contains('nativo')) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var TIPOS = [['completa', 'Completa'], ['treino', 'Só treino'], ['nutricao', 'Só nutrição']];
+  var FAIXAS = { completa: [['completa-25', 'Até 25 alunos'], ['completa-50', 'Até 50 alunos'], ['completa-ilimitado', 'Alunos ilimitados']],
+    treino: [['treino-7', 'Até 7 alunos'], ['treino-20', 'Até 20 alunos'], ['treino-ilimitado', 'Alunos ilimitados']],
+    nutricao: [['nutricao-7', 'Até 7 alunos'], ['nutricao-20', 'Até 20 alunos'], ['nutricao-ilimitado', 'Alunos ilimitados']] };
+  var INCLUI = { completa: 'Treino, periodização, dieta e tudo do app.', treino: 'Tudo do treino: prescrição, periodização, avaliação e feedback.', nutricao: 'Tudo da nutrição: dieta, ciclo de carboidrato, avaliação e feedback.' };
+  var E = { tipo: 'completa', plano: 'completa-25', precos: null, ass: null, ocupado: false, aviso: '', avisoOk: false };
+
+  var css = document.createElement('style');
+  css.textContent = '#assIos .lj-st{margin:6px 0 0;color:var(--mut);font-size:15px}' +
+    '#assIos .lj-abas{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);margin:14px 0 8px}' +
+    '#assIos .lj-abas button{flex:1;min-height:44px;border-radius:999px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer;padding:0 6px}' +
+    '#assIos .lj-abas button[aria-pressed=true]{background:var(--ink);color:#05060a;font-weight:600}' +
+    '#assIos .lj-inc{font-size:13px;color:var(--mut);margin:0 2px 10px}' +
+    '#assIos .lj-op{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:12px 16px;margin:0 0 8px;border-radius:18px;border:0;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);font:inherit;text-align:left;cursor:pointer}' +
+    '#assIos .lj-op[aria-pressed=true]{background:rgba(143,166,255,.14);box-shadow:inset 0 0 0 2px var(--luz)}' +
+    '#assIos .lj-op b{font-weight:600;font-size:15.5px}#assIos .lj-op span{display:block}' +
+    '#assIos .lj-pr{text-align:right;white-space:nowrap;font-weight:600;font-size:16px}#assIos .lj-pr small{display:block;font-weight:400;font-size:12px;color:var(--mut)}' +
+    '#assIos .lj-cta{width:100%;margin-top:8px}' +
+    '#assIos .lj-leg{font-size:12px;line-height:1.5;color:var(--mut);margin:12px 0 0}' +
+    '#assIos .lj-lk{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:2px 0 0;font-size:13px}#assIos .lj-lk a{display:inline-flex;align-items:center;min-height:44px;color:var(--luz);text-underline-offset:3px}' +
+    '#assIos .lj-ac{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}' +
+    '#assIos .lj-ac button{min-height:44px}' +
+    '#assIos .lj-av{border-radius:14px;padding:11px 14px;font-size:14px;margin-top:10px;background:rgba(255,120,140,.12);box-shadow:inset 0 0 0 1px rgba(255,143,156,.5);color:#ffd2d8}' +
+    '#assIos .lj-av.ok{background:rgba(110,220,170,.1);box-shadow:inset 0 0 0 1px rgba(127,227,176,.45);color:#d4f7e5}';
+  document.head.appendChild(css);
+
+  function nomeLoja() { return window.SL_LOJA && window.SL_LOJA.loja === 'google' ? 'Google Play' : 'App Store'; }
+  function preco(id) { return E.precos && E.precos[id] || ''; }
+  function rotulo(id) { var f = (FAIXAS[id.split('-')[0]] || []).filter(function (x) { return x[0] === id; })[0]; var t = TIPOS.filter(function (x) { return x[0] === id.split('-')[0]; })[0]; return (t ? (t[0] === 'completa' ? 'Consultoria completa' : t[1]) : '') + (f ? ' · ' + f[1].toLowerCase() : ''); }
+
+  function desenha() {
+    var c = $('assIos'); if (!c) return;
+    var L = window.SL_LOJA, a = E.ass || {}, h = '';
+    if (!L) { c.innerHTML = 'A assinatura não pode ser contratada nem alterada por este app.'; return; }
+    var ativa = a.assinada && (a.status === 'ativa' || a.status === 'teste'), daqui = a.origem === L.loja;
+    if (ativa && !daqui) {
+      c.innerHTML = '<p class="lj-st">Sua assinatura está ativa e vale também neste app' + (a.plano_id ? ' (' + esc(rotulo(a.plano_id)) + ')' : '') + '.</p>'; return;
+    }
+    h += '<p class="lj-st">' + (ativa ? 'Assinatura ativa pela ' + nomeLoja() + (a.plano_id ? ': ' + esc(rotulo(a.plano_id)) + '.' : '.') + ' Para trocar de plano, escolha outro abaixo.'
+      : a.status === 'atrasada' ? 'O último pagamento não foi concluído. Confira a forma de pagamento na ' + nomeLoja() + ' ou assine de novo.'
+      : a.status === 'teste' ? 'Você está no período de teste. Assine quando quiser para continuar depois dele.'
+      : 'Escolha um plano para continuar usando com os seus alunos.') + '</p>';
+    h += '<div class="lj-abas" role="group" aria-label="Formato do plano">' + TIPOS.map(function (t) { return '<button type="button" data-tipo="' + t[0] + '" aria-pressed="' + (E.tipo === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    h += '<p class="lj-inc">' + INCLUI[E.tipo] + '</p>';
+    h += FAIXAS[E.tipo].map(function (f) { var p = preco(f[0]);
+      return '<button type="button" class="lj-op" data-plano="' + f[0] + '" aria-pressed="' + (E.plano === f[0]) + '"><span><b>' + f[1] + '</b></span><span class="lj-pr">' + (p ? esc(p) + '<small>por mês</small>' : '<small>preço indisponível</small>') + '</span></button>'; }).join('');
+    var pS = preco(E.plano), mesmo = ativa && a.plano_id === E.plano;
+    h += '<button type="button" class="cta lj-cta" id="ljAssinar"' + (E.ocupado || !pS || mesmo ? ' disabled' : '') + '>' + (E.ocupado ? 'Aguarde…' : mesmo ? 'Este é o seu plano' : !pS ? 'Indisponível agora' : (ativa ? 'Trocar para este · ' : 'Assinar · ') + esc(pS) + ' por mês') + '</button>';
+    if (E.aviso) h += '<div class="lj-av' + (E.avisoOk ? ' ok' : '') + '" role="status">' + esc(E.aviso) + '</div>';
+    h += '<p class="lj-leg">Assinatura mensal do Seu Logbook, com renovação automática. O valor é cobrado na sua conta da ' + nomeLoja() + ' na confirmação e a cada mês, até você cancelar. Para não renovar, cancele até 24 horas antes do fim do período, nas assinaturas da ' + nomeLoja() + '.</p>' +
+      '<p class="lj-lk"><a href="https://seulogbook.com.br/termos/" target="_blank" rel="noopener">Termos de Uso</a><a href="https://seulogbook.com.br/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a></p>';
+    h += '<div class="lj-ac"><button type="button" class="mini" id="ljRestaurar">Restaurar compra</button>' + (ativa ? '<button type="button" class="mini" id="ljGerenciar">Gerenciar assinatura</button>' : '') + '</div>';
+    c.innerHTML = h;
+  }
+  function avisa(t, ok) { E.aviso = t || ''; E.avisoOk = !!ok; desenha(); }
+
+  async function validar(recibo, plano) {
+    if (typeof window.SL_lojaValidar !== 'function') return { ok: false, erro: 'sem-servidor' };
+    try { return await window.SL_lojaValidar({ loja: window.SL_LOJA.loja, recibo: recibo, plano_id: plano }); } catch (e) { return { ok: false, erro: 'rede' }; }
+  }
+  async function assinar() {
+    if (E.ocupado) return; E.ocupado = true; avisa('');
+    var r = null; try { r = await window.SL_LOJA.comprar(E.plano, (E.ass && E.ass.conta) || ''); } catch (e) { r = { ok: false, erro: String(e && e.message || e) }; }
+    if (!r || !r.ok) { E.ocupado = false; avisa(r && r.cancelado ? '' : 'A compra não foi concluída. Nada foi cobrado. Tente de novo em instantes.'); return; }
+    var v = await validar(r.recibo, E.plano); E.ocupado = false;
+    if (!v || !v.ok) { avisa('A compra foi feita, mas ainda não conseguimos confirmar com a ' + nomeLoja() + '. Toque em Restaurar compra em alguns instantes.'); return; }
+    avisa('Assinatura confirmada. O painel já abre com o plano novo.', true);
+    try { localStorage.removeItem('sl.plano'); } catch (e) {}
+    if (typeof window.SL_lojaDepois === 'function') window.SL_lojaDepois();
+  }
+  async function restaurar() {
+    if (E.ocupado) return; E.ocupado = true; avisa('');
+    var r = null; try { r = await window.SL_LOJA.restaurar(); } catch (e) {}
+    var rec = r && r.ok && r.recibos && r.recibos[0];
+    if (!rec) { E.ocupado = false; avisa('Não encontramos assinatura do Seu Logbook nesta conta da ' + nomeLoja() + '.'); return; }
+    var v = await validar(rec, ''); E.ocupado = false;
+    if (!v || !v.ok) { avisa(v && v.erro === 'outra-conta' ? 'Esta assinatura já está ligada a outra conta do Seu Logbook.' : 'Não deu para confirmar agora. Tente de novo em instantes.'); return; }
+    avisa('Assinatura restaurada.', true); try { localStorage.removeItem('sl.plano'); } catch (e) {}
+    if (typeof window.SL_lojaDepois === 'function') window.SL_lojaDepois();
+  }
+  document.addEventListener('click', function (e) {
+    var c = $('assIos'); if (!c || !c.contains(e.target)) return;
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tipo) { E.tipo = b.dataset.tipo; if (E.plano.split('-')[0] !== E.tipo) E.plano = FAIXAS[E.tipo][0][0]; E.aviso = ''; desenha(); var n = c.querySelector('[data-tipo="' + E.tipo + '"]'); if (n) n.focus(); }
+    else if (b.dataset.plano) { E.plano = b.dataset.plano; E.aviso = ''; desenha(); var m = c.querySelector('[data-plano="' + E.plano + '"]'); if (m) m.focus(); }
+    else if (b.id === 'ljAssinar') assinar();
+    else if (b.id === 'ljRestaurar') restaurar();
+    else if (b.id === 'ljGerenciar') { try { window.SL_LOJA.gerenciar(); } catch (er) {} }
+  });
+
+  /* chamada pela página da conta sempre que o estado da assinatura é lido */
+  window.SL_lojaTela = async function (ass) {
+    E.ass = ass || {};
+    var ini = (ass && ass.plano_id) || ($('contaPlanoSel') && $('contaPlanoSel').value) || E.plano;
+    if (FAIXAS[String(ini).split('-')[0]]) { E.plano = ini; E.tipo = ini.split('-')[0]; }
+    desenha();
+    if (!window.SL_LOJA || E.precos) return;
+    try { var L = await window.SL_LOJA.produtos(); E.precos = {}; (L || []).forEach(function (p) { E.precos[p.id] = p.preco; }); } catch (e) { E.precos = {}; }
+    desenha();
+  };
+})();
