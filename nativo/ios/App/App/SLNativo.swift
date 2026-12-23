@@ -1,15 +1,103 @@
 import UIKit
+import StoreKit
 import Capacitor
 
 /// Ponte própria do Seu Logbook com o iPhone.
 /// - imprimir: abre a folha de impressão do sistema com a página atual (de onde também se salva o PDF).
+/// - loja…: assinatura pela App Store (StoreKit 2). O app só compra e entrega o recibo assinado pela Apple;
+///   quem confere o recibo e libera a conta é o servidor.
 @objc(SLNativoPlugin)
 public class SLNativoPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "SLNativoPlugin"
     public let jsName = "SLNativo"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "imprimir", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "imprimir", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lojaProdutos", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lojaComprar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lojaRestaurar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lojaGerenciar", returnType: CAPPluginReturnPromise)
     ]
+    private var ouvinteLoja: Task<Void, Never>?
+
+    /// Renovações e compras aprovadas fora do app (por exemplo, pelo responsável) chegam por aqui: basta dar baixa.
+    override public func load() {
+        ouvinteLoja = Task.detached {
+            for await r in Transaction.updates {
+                if case .verified(let t) = r { await t.finish() }
+            }
+        }
+    }
+
+    /// Preços dos planos, já no formato e na moeda da loja.
+    @objc func lojaProdutos(_ call: CAPPluginCall) {
+        let ids = call.getArray("ids", String.self) ?? []
+        Task {
+            do {
+                let lista = try await Product.products(for: ids)
+                let saida: [[String: String]] = lista.map { ["id": $0.id, "preco": $0.displayPrice] }
+                call.resolve(["produtos": saida])
+            } catch {
+                call.reject("loja indisponível")
+            }
+        }
+    }
+
+    /// Compra de um plano. "conta" é o identificador da consultoria: vai dentro do recibo, para o servidor saber de quem é.
+    @objc func lojaComprar(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), !id.isEmpty else { call.reject("sem produto"); return }
+        let conta = UUID(uuidString: call.getString("conta") ?? "")
+        Task {
+            do {
+                guard let produto = try await Product.products(for: [id]).first else {
+                    call.resolve(["ok": false, "erro": "produto"]); return
+                }
+                var opcoes: Set<Product.PurchaseOption> = []
+                if let conta = conta { opcoes.insert(.appAccountToken(conta)) }
+                let r = try await produto.purchase(options: opcoes)
+                switch r {
+                case .success(let v):
+                    switch v {
+                    case .verified(let t):
+                        await t.finish()
+                        call.resolve(["ok": true, "recibo": v.jwsRepresentation, "produto": t.productID])
+                    case .unverified:
+                        call.resolve(["ok": false, "erro": "nao-verificada"])
+                    }
+                case .userCancelled:
+                    call.resolve(["ok": false, "cancelado": true])
+                case .pending:
+                    call.resolve(["ok": false, "pendente": true])
+                @unknown default:
+                    call.resolve(["ok": false, "erro": "desconhecido"])
+                }
+            } catch {
+                call.resolve(["ok": false, "erro": "falhou"])
+            }
+        }
+    }
+
+    /// "Restaurar compra": confere com a App Store e devolve os recibos das assinaturas em vigor nesta conta da Apple.
+    @objc func lojaRestaurar(_ call: CAPPluginCall) {
+        Task {
+            try? await AppStore.sync()
+            var recibos: [String] = []
+            for await r in Transaction.currentEntitlements {
+                if case .verified = r { recibos.append(r.jwsRepresentation) }
+            }
+            call.resolve(["ok": true, "recibos": recibos])
+        }
+    }
+
+    /// Abre a tela de assinaturas da App Store (trocar de plano ou cancelar).
+    @objc func lojaGerenciar(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let cena = self.bridge?.webView?.window?.windowScene else { call.reject("sem tela"); return }
+            Task { @MainActor in
+                try? await AppStore.showManageSubscriptions(in: cena)
+                call.resolve()
+            }
+        }
+    }
 
     @objc func imprimir(_ call: CAPPluginCall) {
         DispatchQueue.main.async {

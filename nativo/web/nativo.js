@@ -124,6 +124,15 @@
     HTMLAnchorElement.prototype.dispatchEvent = function (e) { if (e && e.type === 'click' && !this.isConnected && baixar(this)) return true; return EventTarget.prototype.dispatchEvent.call(this, e); };
   } catch (e) {}
 
+  /* assinatura pela loja: a página da conta (app/assinatura-loja.js) usa esta ponte. No iPhone, StoreKit pela ponte própria.
+     Os produtos das lojas têm o id do plano com "sl_" na frente e "_" no lugar de "-" (completa-25 -> sl_completa_25). */
+  var PLANOS_LOJA = ['completa-25', 'completa-50', 'completa-ilimitado', 'treino-7', 'treino-20', 'treino-ilimitado', 'nutricao-7', 'nutricao-20', 'nutricao-ilimitado'];
+  var idLoja = function (p) { return 'sl_' + String(p).replace(/-/g, '_'); }, idPlano = function (x) { return String(x).replace(/^sl_/, '').replace(/_/g, '-'); };
+  if (IOS && P.SLNativo) window.SL_LOJA = { loja: 'apple',
+    produtos: function () { return P.SLNativo.lojaProdutos({ ids: PLANOS_LOJA.map(idLoja) }).then(function (r) { return ((r && r.produtos) || []).map(function (x) { return { id: idPlano(x.id), preco: x.preco }; }); }); },
+    comprar: function (plano, conta) { return P.SLNativo.lojaComprar({ id: idLoja(plano), conta: conta || '' }); },
+    restaurar: function () { return P.SLNativo.lojaRestaurar({}); },
+    gerenciar: function () { return P.SLNativo.lojaGerenciar({}); } };
   if (IOS) {
     /* imprimir / salvar PDF: a página não consegue chamar a impressão sozinha dentro do app; quem abre é o sistema */
     if (P.SLNativo) window.print = function () { P.SLNativo.imprimir({ titulo: document.title }).catch(function () {}).then(function () { try { window.dispatchEvent(new Event('afterprint')); } catch (e) {} }); };
