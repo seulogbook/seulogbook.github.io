@@ -1,0 +1,57 @@
+# Seu Logbook · Vigia: abre o site, o painel e o app do aluno em celular, tablet e computador e anota erro de
+# JavaScript, tela que rola para o lado, link interno quebrado e arquivo que não carrega (.github/vigia/varrer.py).
+# Roda todo dia às 05h23 de Salvador, a cada publicação que mexe nas telas e quando pedido (Actions › Vigia › Run workflow).
+# O relatório fica no ramo "vigia" (relatorio.md, relatorio.json e as telas), sempre só a última varredura.
+name: Vigia (varredura das telas)
+on:
+  schedule:
+    - cron: '23 8 * * *'
+  push:
+    branches: [main]
+    paths: ['app/**', 'nativo/web/**', 'index.html', 'termos/**', 'privacidade/**', 'excluir-conta/**', 'manual/**', '.github/vigia/**', '.github/workflows/vigia.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: vigia
+  cancel-in-progress: true
+jobs:
+  varrer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar o navegador
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+      - name: Varrer as telas
+        run: python .github/vigia/varrer.py
+      - name: Guardar o relatório no ramo vigia
+        if: always()
+        run: |
+          test -f vigia-saida/relatorio.md || { mkdir -p vigia-saida; echo "# Vigia do Seu Logbook" > vigia-saida/relatorio.md; echo "A varredura não terminou. Veja a rodada ${GITHUB_RUN_ID} no GitHub Actions." >> vigia-saida/relatorio.md; }
+          cd vigia-saida
+          git init -q -b vigia
+          git config user.name "vigia"
+          git config user.email "vigia@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Varredura de $(date -u '+%F %H:%M') UTC · ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vigia
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vigia
+          path: vigia-saida
+          retention-days: 14
+      - name: Rodada vermelha se houver erro
+        run: |
+          python - <<'PY'
+          import json, sys
+          r = json.load(open('vigia-saida/relatorio.json', encoding='utf8'))
+          print(open('vigia-saida/relatorio.md', encoding='utf8').read())
+          sys.exit(1 if r['por_tipo'].get('erro') else 0)
+          PY
