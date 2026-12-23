@@ -297,3 +297,18 @@ html.sxa.sxa.sxa .plano-unico .kpis .s{font-size:12.5px;color:var(--ink-3)}
 html.sxa.sxa.sxa #app .pesp-i{border:0;border-radius:16px;background:var(--paper,rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px var(--sx-edge);min-height:48px;padding:0 14px}
 html.sxa.sxa.sxa #app .pesp-i:focus-within{box-shadow:inset 0 0 0 1.5px var(--sx-ink)}
 html.sxa.sxa.sxa #app .pesp-i input{background:none!important;box-shadow:none!important;border-radius:0;padding:0;min-height:0}
+/* 23/12: atividade do dia na Dieta (plano só de nutrição) e intensidade em três níveis no registro de atividade */
+#app .atv-d{display:block}
+.atv-dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.atv-dh b{font-size:16px;font-weight:600}
+.atv-dh span{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.atv-dr{display:flex;align-items:center;gap:12px;margin-top:10px;padding:11px 13px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--sx-edge,var(--rule))}
+.atv-dr i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;background:var(--accent,var(--sx-cta,var(--ink)));color:var(--on-accent,var(--sx-cta-ink,var(--paper)))}
+.atv-dr span{min-width:0}.atv-dr b{display:block;font-weight:600;overflow-wrap:anywhere}.atv-dr small{font-size:13px;color:var(--ink-2)}
+.atv-dc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#app .atv-dc button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border-radius:999px;border:1px solid var(--sx-edge,var(--rule));background:var(--sx-glass,transparent);color:var(--sx-ink,var(--ink));font:600 14px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:none}
+#app .atv-dc button small{font-weight:400;font-size:13px;color:var(--ink-2)}#app .atv-dc button.mais{border-style:dashed}
+.atv-dn{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.atv-int{margin-top:12px}.atv-int>span{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.atv-int>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.atv-int button{min-height:46px;border-radius:14px;border:1px solid var(--sx-edge,var(--rule));background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+.atv-int button.on{background:var(--accent,var(--sx-cta,var(--ink)));color:var(--on-accent,var(--sx-cta-ink,var(--paper)));border-color:transparent}
