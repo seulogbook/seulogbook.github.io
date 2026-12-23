@@ -5604,7 +5604,7 @@ function montarPortal(a) {
     pag: pagOn() && finOn(a) && num(a.fin.valor) > 0 ? { valor: num(a.fin.valor), per: nomePer(a.fin) || 'Mensal', venc: dOk(a.fin.venc) ? a.fin.venc : '', st: finStatus(a), aviso: scriptOk(6),
       pix: { chave: pagCfg().chave, nome: pagCfg().nome || marcaNome(), cidade: pagCfg().cidade || 'Salvador' }, cartao: linkCartao(a.fin.valor) ? { valor: precoCartao(a.fin.valor), link: linkCartao(a.fin.valor), taxa: taxaCartao() } : null } : null,
     proprio: !!a.proprio, pedidoFb: !a.proprio && CFG.pedidoFb && difDias(CFG.pedidoFb.data, todayISO()) <= 7 ? { id: CFG.pedidoFb.id, data: CFG.pedidoFb.data, msg: CFG.pedidoFb.msg || '' } : null, hist: histDe(a), ultFeedback: fb ? fb.data : '', fbq: { off: fbCfg().off.slice(), perg: pqLimpa(fbCfg().perg) },
-    fotosOn: scriptOk(), fotos: (R.fotos || []).filter(f => !ehFotoPostura(f)).slice(0, 60).map(f => ({ id: f.id, data: f.data, pos: f.pos })),
+    fotosOn: scriptOk(), fotos: (R.fotos || []).filter(ehFotoProg).slice(0, 60).map(f => ({ id: f.id, data: f.data, pos: f.pos })),
     prop: dopProp(a),
     postura: posturaPendente(a) ? { pedido: a.postura.pedidoEm.slice(0, 10) } : null, videoOn: scriptOk(14),
     treinosFeitos: (R.treinos || []).slice(0, 30).map(t => ({ id: t.id, data: t.data, dia: t.dia })),
@@ -7781,6 +7781,8 @@ ACT.execAbrir = el => {
 const PST_POS = [['frente', 'De frente', 'frente'], ['lado-direito', 'Lado direito', 'lado'], ['costas', 'De costas', 'costas'], ['lado-esquerdo', 'Lado esquerdo', 'lado']];
 const PST_ID = { fr: 'frente', ld: 'lado-direito', co: 'costas', le: 'lado-esquerdo' };
 const ehFotoPostura = f => /^pst(fr|ld|co|le)/.test(String((f && f.id) || ''));
+/* fotos dos testes de mobilidade (mobilidade.js) não entram nas fotos de progresso */
+const ehFotoTeste = f => /^mob[a-z0-9]{2}[deu]/.test(String((f && f.id) || '')), ehFotoProg = f => !ehFotoPostura(f) && !ehFotoTeste(f);
 function posturaConjuntos(a) {
   const L = [], P = a.postura || {};
   if (P.anamnese && P.anamnese.p) L.push({ k: 'an:' + P.anamnese.data, data: P.anamnese.data, origem: 'anamnese', grade: P.anamnese.p });
@@ -7894,7 +7896,7 @@ ACT.pstAbrir = el => {
     } });
 };
 function fotosHTML(a) {
-  const F = ((a.registros || {}).fotos || []).filter(f => !ehFotoPostura(f)); if (!F.length) return '';
+  const F = ((a.registros || {}).fotos || []).filter(ehFotoProg); if (!F.length) return '';
   const dias = [...new Set(F.map(f => f.data))].sort().reverse();
   const ord = ['frente', 'lado', 'costas', 'outra'];
   return `<h2 class="sub-t">Fotos de progresso</h2>${syncAtivo() ? '' : `<div class="aviso">Conecte este aparelho na sincronização para ver as fotos.</div>`}
@@ -8913,6 +8915,7 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !IN_CLAUDE){ 
 <script src="conversa-comum.js?v=2"></script>
 <script src="conversa.js?v=2"></script>
 <script src="atividades.js?v=1"></script>
+<script src="mobilidade.js?v=1"></script>
 <script src="premios.js?v=1"></script>
 <script src="vencimento.js?v=1"></script>
 <script src="ia-aviso.js?v=1"></script>
