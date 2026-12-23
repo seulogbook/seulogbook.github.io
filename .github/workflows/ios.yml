@@ -43,8 +43,11 @@ jobs:
           cp teste/_teste.html www/_teste.html
           cp teste/previa.json www/_previa.json
           cp teste/_teste-painel.js www/_teste-painel.js
-          sed -i '' 's#<script src="/nativo.js"></script>#<script src="/nativo.js"></script><script src="/_teste-painel.js"></script>#' www/app/painel/index.html
+          cp teste/_teste-leve.js www/_teste-leve.js
+          sed -i '' 's#<script src="/nativo.js"></script>#<script src="/nativo.js"></script><script src="/_teste-leve.js"></script><script src="/_teste-painel.js"></script>#' www/app/painel/index.html
+          sed -i '' 's#<script src="/nativo.js"></script>#<script src="/nativo.js"></script><script src="/_teste-leve.js"></script>#' www/app/painel/aluno.html
           grep -c "_teste-painel.js" www/app/painel/index.html
+          grep -c "_teste-leve.js" www/app/painel/aluno.html
           npx cap sync ios
       - name: Compilar para o iPhone simulado
         working-directory: nativo/ios/App
@@ -80,7 +83,7 @@ jobs:
           # o que já foi feito vai sendo guardado no ramo ios-capturas a cada etapa e a cada minuto e pouco:
           # se a máquina cair no meio (já aconteceu), dá para ver até onde chegou
           TRAVA="$RUNNER_TEMP/sl-trava"; BATE="$RUNNER_TEMP/sl-batendo"
-          carga() { echo "   $(date +%T) carga $(sysctl -n vm.loadavg | tr -d '{}') · $(memory_pressure 2>/dev/null | tail -1)"; }
+          carga() { echo "   $(date +%T) carga $(sysctl -n vm.loadavg | tr -d '{}') · $(memory_pressure 2>/dev/null | tail -1) · mais ocupados: $(ps -Arc -o pcpu=,comm= 2>/dev/null | head -3 | tr -s ' ' | tr '\n' ';')"; }
           guarda() {
             mkdir "$TRAVA" 2>/dev/null || return 0
             ( cd capturas || exit 0
@@ -129,8 +132,8 @@ jobs:
             tail -2 "$RUNNER_TEMP/liga.log"
             echo "ligado · $(date +%T)"; carga; guarda
             # na primeira vez o simulador passa uns minutos arrumando a casa e a máquina (3 núcleos, sem placa de vídeo) fica
-            # sem fôlego: espera a carga baixar (até 8 min) antes de abrir o app
-            for i in $(seq 1 16); do C1=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$C1" -lt 15 ] && break; sleep 30; done
+            # sem fôlego: espera a carga baixar (até 7 min) antes de abrir o app
+            for i in $(seq 1 14); do C1=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$C1" -lt 60 ] && break; sleep 30; done
             echo "sossegou · $(date +%T)"; carga
             lim 30 xcrun simctl status_bar "$ID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
             lim 240 xcrun simctl install "$ID" "$APP" || { echo "não instalou"; return 0; }
