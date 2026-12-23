@@ -38,7 +38,11 @@
     '#assIos .lj-av.ok{background:rgba(110,220,170,.1);box-shadow:inset 0 0 0 1px rgba(127,227,176,.45);color:#d4f7e5}';
   document.head.appendChild(css);
 
-  function nomeLoja() { return window.SL_LOJA && window.SL_LOJA.loja === 'google' ? 'Google Play' : 'App Store'; }
+  function g() { return !!(window.SL_LOJA && window.SL_LOJA.loja === 'google'); }
+  function daLoja() { return g() ? 'do Google Play' : 'da App Store'; }
+  function naLoja() { return g() ? 'no Google Play' : 'na App Store'; }
+  function pelaLoja() { return g() ? 'pelo Google Play' : 'pela App Store'; }
+  function aLoja(M) { return g() ? (M ? 'O' : 'o') + ' Google Play' : (M ? 'A' : 'a') + ' App Store'; }
   function preco(id) { return E.precos && E.precos[id] || ''; }
   function rotulo(id) { var f = (FAIXAS[id.split('-')[0]] || []).filter(function (x) { return x[0] === id; })[0]; var t = TIPOS.filter(function (x) { return x[0] === id.split('-')[0]; })[0]; return (t ? (t[0] === 'completa' ? 'Consultoria completa' : t[1]) : '') + (f ? ' · ' + f[1].toLowerCase() : ''); }
 
@@ -47,13 +51,15 @@
     var L = window.SL_LOJA, a = E.ass || {}, h = '';
     if (!L) { c.innerHTML = 'A assinatura não pode ser contratada nem alterada por este app.'; return; }
     var ativa = a.assinada && (a.status === 'ativa' || a.status === 'teste'), daqui = a.origem === L.loja;
+    var semLoja = E.precos && !Object.keys(E.precos).length;
     if (ativa && !daqui) {
       c.innerHTML = '<p class="lj-st">Sua assinatura está ativa e vale também neste app' + (a.plano_id ? ' (' + esc(rotulo(a.plano_id)) + ')' : '') + '.</p>'; return;
     }
-    h += '<p class="lj-st">' + (ativa ? 'Assinatura ativa pela ' + nomeLoja() + (a.plano_id ? ': ' + esc(rotulo(a.plano_id)) + '.' : '.') + ' Para trocar de plano, escolha outro abaixo.'
-      : a.status === 'atrasada' ? 'O último pagamento não foi concluído. Confira a forma de pagamento na ' + nomeLoja() + ' ou assine de novo.'
+    h += '<p class="lj-st">' + (ativa ? 'Assinatura ativa ' + pelaLoja() + (a.plano_id ? ': ' + esc(rotulo(a.plano_id)) + '.' : '.') + ' Para trocar de plano, escolha outro abaixo.'
+      : a.status === 'atrasada' ? 'O último pagamento não foi concluído. Confira a forma de pagamento ' + naLoja() + ' ou assine de novo.'
       : a.status === 'teste' ? 'Você está no período de teste. Assine quando quiser para continuar depois dele.'
       : 'Escolha um plano para continuar usando com os seus alunos.') + '</p>';
+    if (semLoja && !(ativa && daqui)) { c.innerHTML = '<p class="lj-st">' + aLoja(1) + ' não respondeu agora, então não dá para mostrar os planos. Confira a internet e tente de novo.</p><div class="lj-ac"><button type="button" class="mini" id="ljDeNovo">Tentar de novo</button><button type="button" class="mini" id="ljRestaurar">Restaurar compra</button></div>' + (E.aviso ? '<div class="lj-av' + (E.avisoOk ? ' ok' : '') + '" role="status">' + esc(E.aviso) + '</div>' : ''); return; }
     h += '<div class="lj-abas" role="group" aria-label="Formato do plano">' + TIPOS.map(function (t) { return '<button type="button" data-tipo="' + t[0] + '" aria-pressed="' + (E.tipo === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
     h += '<p class="lj-inc">' + INCLUI[E.tipo] + '</p>';
     h += FAIXAS[E.tipo].map(function (f) { var p = preco(f[0]);
@@ -61,7 +67,7 @@
     var pS = preco(E.plano), mesmo = ativa && a.plano_id === E.plano;
     h += '<button type="button" class="cta lj-cta" id="ljAssinar"' + (E.ocupado || !pS || mesmo ? ' disabled' : '') + '>' + (E.ocupado ? 'Aguarde…' : mesmo ? 'Este é o seu plano' : !pS ? 'Indisponível agora' : (ativa ? 'Trocar para este · ' : 'Assinar · ') + esc(pS) + ' por mês') + '</button>';
     if (E.aviso) h += '<div class="lj-av' + (E.avisoOk ? ' ok' : '') + '" role="status">' + esc(E.aviso) + '</div>';
-    h += '<p class="lj-leg">Assinatura mensal do Seu Logbook, com renovação automática. O valor é cobrado na sua conta da ' + nomeLoja() + ' na confirmação e a cada mês, até você cancelar. Para não renovar, cancele até 24 horas antes do fim do período, nas assinaturas da ' + nomeLoja() + '.</p>' +
+    h += '<p class="lj-leg">Assinatura mensal do Seu Logbook, com renovação automática. O valor é cobrado na sua conta ' + daLoja() + ' na confirmação e a cada mês, até você cancelar. Para não renovar, cancele até 24 horas antes do fim do período, nas assinaturas ' + daLoja() + '.</p>' +
       '<p class="lj-lk"><a href="https://seulogbook.com.br/termos/" target="_blank" rel="noopener">Termos de Uso</a><a href="https://seulogbook.com.br/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a></p>';
     h += '<div class="lj-ac"><button type="button" class="mini" id="ljRestaurar">Restaurar compra</button>' + (ativa ? '<button type="button" class="mini" id="ljGerenciar">Gerenciar assinatura</button>' : '') + '</div>';
     c.innerHTML = h;
@@ -77,7 +83,7 @@
     var r = null; try { r = await window.SL_LOJA.comprar(E.plano, (E.ass && E.ass.conta) || ''); } catch (e) { r = { ok: false, erro: String(e && e.message || e) }; }
     if (!r || !r.ok) { E.ocupado = false; avisa(r && r.cancelado ? '' : 'A compra não foi concluída. Nada foi cobrado. Tente de novo em instantes.'); return; }
     var v = await validar(r.recibo, E.plano); E.ocupado = false;
-    if (!v || !v.ok) { avisa('A compra foi feita, mas ainda não conseguimos confirmar com a ' + nomeLoja() + '. Toque em Restaurar compra em alguns instantes.'); return; }
+    if (!v || !v.ok) { avisa('A compra foi feita, mas ainda não conseguimos confirmar com ' + aLoja() + '. Toque em Restaurar compra em alguns instantes.'); return; }
     avisa('Assinatura confirmada. O painel já abre com o plano novo.', true);
     try { localStorage.removeItem('sl.plano'); } catch (e) {}
     if (typeof window.SL_lojaDepois === 'function') window.SL_lojaDepois();
@@ -86,7 +92,7 @@
     if (E.ocupado) return; E.ocupado = true; avisa('');
     var r = null; try { r = await window.SL_LOJA.restaurar(); } catch (e) {}
     var rec = r && r.ok && r.recibos && r.recibos[0];
-    if (!rec) { E.ocupado = false; avisa('Não encontramos assinatura do Seu Logbook nesta conta da ' + nomeLoja() + '.'); return; }
+    if (!rec) { E.ocupado = false; avisa('Não encontramos assinatura do Seu Logbook nesta conta ' + daLoja() + '.'); return; }
     var v = await validar(rec, ''); E.ocupado = false;
     if (!v || !v.ok) { avisa(v && v.erro === 'outra-conta' ? 'Esta assinatura já está ligada a outra conta do Seu Logbook.' : 'Não deu para confirmar agora. Tente de novo em instantes.'); return; }
     avisa('Assinatura restaurada.', true); try { localStorage.removeItem('sl.plano'); } catch (e) {}
@@ -99,6 +105,7 @@
     else if (b.dataset.plano) { E.plano = b.dataset.plano; E.aviso = ''; desenha(); var m = c.querySelector('[data-plano="' + E.plano + '"]'); if (m) m.focus(); }
     else if (b.id === 'ljAssinar') assinar();
     else if (b.id === 'ljRestaurar') restaurar();
+    else if (b.id === 'ljDeNovo') { E.precos = null; E.aviso = ''; window.SL_lojaTela(E.ass); }
     else if (b.id === 'ljGerenciar') { try { window.SL_LOJA.gerenciar(); } catch (er) {} }
   });
 
