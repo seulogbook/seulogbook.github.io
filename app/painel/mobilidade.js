@@ -8,11 +8,11 @@
   if (typeof cur !== 'function' || typeof openSheet !== 'function') return;
   var D = document;
   var T = [
-    { k: 'jp', n: 'Joelho na parede', q: 'Tornozelo', lados: 1, g: 'vert', pt: ['Tornozelo', 'Joelho'], kp: function (c) { return c === 'e' ? [15, 13] : [16, 14]; }, ini: [[.62, .86], [.8, .58]],
+    { k: 'jp', n: 'Joelho na parede', q: 'Tornozelo', lados: 1, g: 'vert', fx: [40, 30], ref: '40° ou mais, adequado; 30° a 39°, limitado; menos de 30°, muito limitado', pt: ['Tornozelo', 'Joelho'], kp: function (c) { return c === 'e' ? [15, 13] : [16, 14]; }, ini: [[.62, .86], [.8, .58]],
       med: 'Inclinação da perna da frente em relação à vertical', como: 'Ponto 1 no tornozelo do pé da frente, ponto 2 no joelho. Quanto maior o ângulo, mais o joelho avançou com o calcanhar no chão. Confira se o calcanhar não saiu do chão.' },
-    { k: 'pe', n: 'Perna estendida para cima', q: 'Posteriores de coxa', lados: 1, g: 'tri', pt: ['Tornozelo de cima', 'Quadril', 'Tornozelo de baixo'], kp: function (c) { return c === 'e' ? [15, 11, 16] : [16, 12, 15]; }, ini: [[.62, .3], [.5, .8], [.9, .84]],
+    { k: 'pe', n: 'Perna estendida para cima', q: 'Posteriores de coxa', lados: 1, g: 'tri', fx: [70, 50], ref: '70° ou mais, adequado; 50° a 69°, limitado; menos de 50°, muito limitado (valores de estudos com o teste passivo; aqui o aluno sobe a perna sozinho, então é uma aproximação)', pt: ['Tornozelo de cima', 'Quadril', 'Tornozelo de baixo'], kp: function (c) { return c === 'e' ? [15, 11, 16] : [16, 12, 15]; }, ini: [[.62, .3], [.5, .8], [.9, .84]],
       med: 'Ângulo entre a perna que sobe e a perna que fica no chão', como: 'Ponto 1 no tornozelo da perna de cima, ponto 2 no quadril, ponto 3 no tornozelo da perna de baixo. Confira se o joelho de cima ficou esticado e se a outra perna não saiu do chão.' },
-    { k: 'th', n: 'Teste de Thomas', q: 'Flexores do quadril', lados: 1, g: 'tri', pt: ['Ombro', 'Quadril', 'Joelho da perna solta'], kp: function (c) { return c === 'e' ? [5, 11, 13] : [6, 12, 14]; }, ini: [[.2, .52], [.6, .56], [.82, .6]],
+    { k: 'th', n: 'Teste de Thomas', q: 'Flexores do quadril', lados: 1, g: 'tri', fx: [175, 165], ref: '175° ou mais, adequado; 165° a 174°, limitado; menos de 165°, muito limitado', pt: ['Ombro', 'Quadril', 'Joelho da perna solta'], kp: function (c) { return c === 'e' ? [5, 11, 13] : [6, 12, 14]; }, ini: [[.2, .52], [.6, .56], [.82, .6]],
       med: 'Ângulo entre o tronco e a coxa da perna solta', como: 'Ponto 1 no ombro, ponto 2 no quadril, ponto 3 no joelho da perna solta. Perto de 180° a coxa alinha com o tronco; menos que isso, a coxa ficou acima da linha da cama. Olhe também o joelho da perna solta: se ele estica, o reto femoral pode estar participando.' },
     { k: 'f4', n: 'Figura 4 sentado', q: 'Glúteo e rotadores do quadril', lados: 1, g: 'horiz', pt: ['Tornozelo de cima', 'Joelho de cima'], kp: function (c) { return c === 'e' ? [15, 13] : [16, 14]; }, ini: [[.6, .66], [.28, .64]],
       med: 'Inclinação da canela de cima em relação à horizontal', como: 'Ponto 1 no tornozelo que está por cima, ponto 2 no joelho da mesma perna. Perto de 0° a canela fica deitada; quanto maior o ângulo, mais o joelho ficou alto.' },
@@ -34,6 +34,7 @@
   var recebidas = function (a) { var p = (a.mob || {}).pedidoEm; if (!p) return []; return fotos(a).filter(function (f) { return quando(f) >= (f.em ? p : p.slice(0, 10)); }).map(function (f) { return f.id.slice(3, 6); }).filter(function (c, i, L) { return L.indexOf(c) === i; }); };
   var faltam = function (a) { var r = recebidas(a), n = 0; pedidosDe(a).forEach(function (t) { cotas(t).forEach(function (c) { if (r.indexOf(t.k + c) < 0) n++; }); }); return n; };
   var pendente = function (a) { return !!((a.mob || {}).pedidoEm) && faltam(a) > 0; };
+  var sugere = function (t, ang) { return !t.fx || !isFinite(ang) ? '' : ang >= t.fx[0] ? 'ok' : ang >= t.fx[1] ? 'lim' : 'mlim'; }, ASSIM = 10;
   var grau = function (v) { return (Math.round(v * 10) / 10).toString().replace('.', ',') + '°'; };
 
   /* ---------- o que vai para a página do aluno ---------- */
@@ -50,8 +51,8 @@
     cotas(t).forEach(function (c) { var f = serie(a, t.k, c)[0]; if (!f) return; tem++; var R = M.an[f.id] || {};
       if (R.fx) { if (['ok', 'lim', 'mlim'].indexOf(R.fx) > ['ok', 'lim', 'mlim'].indexOf(pior)) pior = R.fx; } else falta++;
       if (isFinite(R.ang)) { ang.push(R.ang); partes.push((LC[c] ? LC[c] + ' ' : '') + grau(R.ang)); } });
-    if (ang.length === 2 && Math.abs(ang[0] - ang[1]) >= 1) partes.push('diferença de ' + grau(Math.abs(ang[0] - ang[1])));
-    return { tem: tem, pior: pior, falta: falta, txt: partes.join(' · ') };
+    var dif = ang.length === 2 ? Math.abs(ang[0] - ang[1]) : 0;
+    return { tem: tem, pior: pior, falta: falta, txt: partes.join(' · '), dif: dif };
   }
   function blocoHTML(a) {
     if (!comTreino()) return '';
@@ -59,7 +60,7 @@
     var linhas = T.map(function (t) { var R = resumoTeste(a, t), f = serie(a, t.k, cotas(t)[0])[0] || serie(a, t.k, 'e')[0];
       if (!R.tem) return '';
       return '<button class="mob-l" type="button" data-act="mobAbrir" data-k="' + t.k + '"><span class="mob-th"><img data-foto="' + esc(f.path) + '" alt=""></span><span class="mob-li"><b>' + esc(t.n) + '</b><span class="note">' + esc(t.q) + ' · ' + dataCheia(f.data) + (R.txt ? ' · ' + esc(R.txt) : '') + '</span>' +
-        (R.falta ? '<span class="mob-tag">A classificar</span>' : '<span class="mob-tag ' + R.pior + '">' + FXN[R.pior] + '</span>') + '</span><span aria-hidden="true">›</span></button>'; }).join('');
+        (R.falta ? '<span class="mob-tag">A classificar</span>' : '<span class="mob-tag ' + R.pior + '">' + FXN[R.pior] + '</span>') + (R.dif > ASSIM ? '<span class="mob-tag lim">Diferença de ' + grau(R.dif) + ' entre os lados</span>' : '') + '</span><span aria-hidden="true">›</span></button>'; }).join('');
     return '<div class="block mob-b"><div class="row-sw" style="margin-bottom:6px"><h3 style="margin:0">Mobilidade e estabilidade</h3>' + (pend ? '<span class="tag">Aguardando ' + (tot - faltam(a)) + ' de ' + tot + ' fotos</span>' : '') + '</div>' +
       (linhas || '<p class="note" style="margin:0 0 10px">Seis testes por foto que o aluno faz em casa, um de cada vez, quando puder: tornozelo, posteriores de coxa, flexores do quadril, glúteo e ombro. Você escolhe quais pedir; a classificação é sua e só aparece aqui.</p>') +
       '<div class="btns" style="margin-top:10px"><button class="btn ' + (F.length || pend ? 'btn-line' : 'btn-ink') + '" type="button" data-act="mobPedir">' + (pend ? 'Mudar o pedido' : F.length ? 'Pedir de novo' : 'Pedir os testes') + '</button>' + (M.pedidoEm && pend ? '<button class="btn btn-line" type="button" data-act="mobCancelar">Cancelar o pedido</button>' : '') + '</div></div>';
@@ -123,10 +124,11 @@
       return '<div class="mob-v" data-c="' + c + '">' + (LN[c] ? '<h3>' + LN[c] + '</h3>' : '') + '<p class="note" style="margin:0 0 6px">Foto de ' + dataCheia(f.data) + '</p>' +
         '<div class="mob-cv"><canvas aria-label="Foto do teste com os pontos de medida"></canvas><span class="mob-ld">Carregando…</span></div>' +
         (t.g ? '<div class="mob-ang"><span><b class="mob-n">' + (isFinite(R.ang) ? grau(R.ang) : 'Sem medida') + '</b><small>' + esc(t.med) + '</small></span><button class="btn btn-line sm" type="button" data-auto="' + c + '">Achar os pontos</button></div>' : '') +
-        '<div class="opts mob-fx" role="group" aria-label="Classificação">' + FX.map(function (x) { return '<button class="opt sm' + (R.fx === x[0] ? ' on' : '') + '" type="button" data-fx="' + x[0] + '" aria-pressed="' + (R.fx === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        (t.fx ? '<p class="note mob-sg" style="margin:8px 0 0"></p>' : '') + '<div class="opts mob-fx" role="group" aria-label="Classificação">' + FX.map(function (x) { return '<button class="opt sm' + (R.fx === x[0] ? ' on' : '') + '" type="button" data-fx="' + x[0] + '" aria-pressed="' + (R.fx === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         (ant ? '<div class="mob-ant"><span class="mob-th"><img data-foto="' + esc(ant.path) + '" alt="Foto anterior"></span><span><b>Antes · ' + dataCheia(ant.data) + '</b><small>' + (isFinite(RA.ang) ? grau(RA.ang) : 'sem medida') + (RA.fx ? ' · ' + FXN[RA.fx] : '') + (isFinite(RA.ang) && isFinite(R.ang) ? ' · mudou <span class="mob-dif">' + ((R.ang - RA.ang) > 0 ? '+' : '') + grau(R.ang - RA.ang) + '</span>' : '') + '</small></span></div>' : '') + '</div>'; };
     openSheet({ title: t.n, tall: true,
-      body: '<p class="note" style="margin:0 0 10px">' + esc(primeiroNome(a.dados.nome)) + ' · ' + esc(t.q) + '</p>' + CS.map(parte).join('') +
+      body: '<p class="note" style="margin:0 0 10px">' + esc(primeiroNome(a.dados.nome)) + ' · ' + esc(t.q) + '</p>' + CS.map(parte).join('') + '<p class="mob-dif2" id="mobDif" hidden></p>' +
+        (t.ref ? '<p class="note"><b>Referência usada na sugestão:</b> ' + esc(t.ref) + '. Vale para adultos; ajuste pelo que você vê na foto.</p>' : '') +
         '<p class="note">' + esc(t.como) + (t.g ? ' <b>Arraste os pontos</b> para o lugar certo: a medida é refeita na hora. "Achar os pontos" tenta ler o corpo sozinho (neste aparelho, a foto não sai daqui) e costuma errar com a pessoa deitada: confira sempre.' : '') + ' A classificação é sua; o aluno não vê.</p>' +
         '<label class="campo" style="margin:0">Anotação deste teste<textarea id="mobNota" rows="3" placeholder="ex: Tornozelo direito mais limitado. Incluir mobilidade de tornozelo no aquecimento e reavaliar em 4 semanas.">' + esc(M.notas[t.k] || '') + '</textarea></label>',
       foot: '<button class="btn btn-line" type="button" id="mobRe">Pedir reteste</button><button class="btn btn-ink" type="button" data-act="closeSheet">Fechar</button>',
@@ -136,8 +138,12 @@
         sh.querySelector('#mobRe').onclick = function () { ACT.closeSheet(); ACT.mobPedir({ dataset: { k: t.k } }); };
         CS.forEach(function (c) {
           var box = sh.querySelector('.mob-v[data-c="' + c + '"]'), f = serie(a, t.k, c)[0], R = M.an[f.id], cv = box.querySelector('canvas'), ld = box.querySelector('.mob-ld'), num = box.querySelector('.mob-n'), tr = null, img = new Image();
-          var mudou = function (grava) { if (num) num.textContent = isFinite(R.ang) ? grau(R.ang) : 'Sem medida'; if (grava) { R.em = nowISO(); touch(a); } };
-          box.querySelectorAll('[data-fx]').forEach(function (b) { b.onclick = function () { R.fx = R.fx === b.dataset.fx ? '' : b.dataset.fx; box.querySelectorAll('[data-fx]').forEach(function (o) { var on = o.dataset.fx === R.fx; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); }); R.em = nowISO(); touch(a); }; });
+          var sg = box.querySelector('.mob-sg'), chips = function () { box.querySelectorAll('[data-fx]').forEach(function (o) { var on = o.dataset.fx === R.fx; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); }); if (sg) { var s = sugere(t, R.ang); sg.textContent = !s ? 'Meça o ângulo para o app sugerir a faixa.' : R.man && R.fx && R.fx !== s ? 'Faixa escolhida por você. Pela medida, a sugestão seria ' + FXN[s].toLowerCase() + '.' : 'Faixa sugerida pela medida: ' + FXN[s].toLowerCase() + '. Toque em outra para trocar.'; } };
+          var difLados = function () { var el = sh.querySelector('#mobDif'); if (!el) return; var A = CS.map(function (q) { return (M.an[serie(a, t.k, q)[0].id] || {}).ang; }).filter(isFinite); var d = A.length === 2 ? Math.abs(A[0] - A[1]) : 0; el.hidden = !(d >= 1); el.className = 'mob-dif2' + (d > ASSIM ? ' forte' : ''); el.textContent = 'Diferença entre os lados: ' + grau(d) + (d > ASSIM ? '. Acima de ' + ASSIM + '° merece atenção.' : '.'); };
+          var mudou = function (grava) { if (num) num.textContent = isFinite(R.ang) ? grau(R.ang) : 'Sem medida'; if (!R.man) R.fx = sugere(t, R.ang) || R.fx || ''; chips(); difLados(); if (grava) { R.em = nowISO(); touch(a); } };
+          box.querySelectorAll('[data-fx]').forEach(function (b) { b.onclick = function () { if (R.fx === b.dataset.fx && R.man) { R.man = 0; R.fx = sugere(t, R.ang); } else { R.fx = b.dataset.fx; R.man = 1; } chips(); R.em = nowISO(); touch(a); }; });
+          if (R.fx && !R.man && sugere(t, R.ang) && R.fx !== sugere(t, R.ang)) R.man = 1; /* classificada à mão antes de existir a sugestão */
+          chips(); difLados();
           img.onload = function () { ld.remove(); if (t.g && !R.p) R.p = t.ini.map(function (p) { return p.slice(); }); tr = transferidor(cv, img, t, R, mudou); };
           img.onerror = function () { ld.textContent = 'Não consegui abrir a foto. Confira a internet e abra de novo.'; };
           Promise.resolve(fotoURL(f.path)).then(function (u) { img.src = u; }, function () { img.onerror(); });
@@ -163,7 +169,7 @@
     '.mob-cv{position:relative;border-radius:14px;overflow:hidden;background:#000;min-height:120px}.mob-cv canvas{display:block;margin:0 auto;max-width:100%;cursor:grab}',
     '.mob-ld{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:13px;padding:12px;text-align:center}',
     '.mob-ang{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:10px 0 0}.mob-ang b{display:block;font-size:24px;font-weight:300;letter-spacing:-.02em;line-height:1.15}.mob-ang small{color:var(--ink-2);font-size:12.5px;display:block}',
-    '.mob-fx{margin:10px 0 0}',
+    '.mob-fx{margin:8px 0 0}','.mob-dif2{margin:0 0 12px;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule-soft,var(--rule));font-size:14px;font-weight:600}.mob-dif2.forte{color:var(--warn,#c98a1a)}','.mob-li .mob-tag+.mob-tag{margin-top:0}',
     '.mob-ant{display:flex;gap:12px;align-items:center;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--rule-soft,var(--rule))}.mob-ant b{display:block;font-weight:600;font-size:14px}.mob-ant small{color:var(--ink-2);font-size:13px}.mob-dif{font-weight:600;color:var(--ink)}'
   ].join('');
   D.head.appendChild(st);
