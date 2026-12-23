@@ -24,7 +24,8 @@
         <div class="r"><span>Consultoria</span><b>${esc(p.marca || p.nome || '')}${p.papel === 'equipe' ? ' · equipe' : ''}</b></div>
         <div class="r"><span>E-mail</span><b>${esc(p.email || '')}</b></div>
         <div class="r"><span>Última sincronização</span><b>${quando(SYNC && SYNC.last)}</b></div></div>
-      <div class="btns" style="margin-top:10px"><button class="btn btn-ink" type="button" data-act="syncAgora">Sincronizar agora</button><button class="btn btn-line" type="button" onclick="SL_conta()">${p.papel === 'equipe' ? 'Trocar consultoria' : 'Conta e equipe'}</button><button class="btn btn-line" type="button" onclick="SL_sair()">Sair da conta</button>${SL_ADMIN ? '<button class="btn btn-line" type="button" onclick="SL_admin()">Administração</button>' : ''}</div></div>`;
+      <div class="btns" style="margin-top:10px"><button class="btn btn-ink" type="button" data-act="syncAgora">Sincronizar agora</button><button class="btn btn-line" type="button" onclick="SL_conta()">${p.papel === 'equipe' ? 'Trocar consultoria' : 'Conta e equipe'}</button><button class="btn btn-line" type="button" onclick="SL_sair()">Sair da conta</button>${SL_ADMIN ? '<button class="btn btn-line" type="button" onclick="SL_admin()">Administração</button>' : ''}</div>
+      <p class="note" style="margin:12px 0 0"><a href="https://seulogbook.com.br/manual/" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:600">Manual do profissional: como usar cada função</a></p></div>`;
   };
   /* o servidor agora é o do Seu Logbook: nada de "atualize o script do Google" */
   try { blocoScript = function () { return ''; }; precisaScript = function () { return false; }; } catch (e) {}

@@ -5843,7 +5843,7 @@ function abrirRevisao() {
   const ni = a => { let n = 0; try { n = sinaisDe(a).nivel; } catch (e) {} return n; }, u = a => ultRegistro(a);
   openSheet({ title: 'Conferir os relatórios da semana', tall: true,
     body: `<div class="hj-pr" style="margin:0"><div class="hj-n"><b>${f === L.length ? 'Todos conferidos' : plur(L.length - f, 'aluno falta', 'alunos faltam')}</b><span>${f} de ${L.length} · semana desde ${dataBR(sx)}</span></div><div class="hj-bar"><i style="width:${L.length ? Math.round(f / L.length * 100) : 100}%"></i></div></div>
-      <p class="note">Abra o relatório de 7 dias de cada aluno. Ao abrir, ele fica marcado como conferido. A lista recomeça toda sexta. <a href="guia-semana.html" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:600">Manual da semana</a></p>
+      <p class="note">Abra o relatório de 7 dias de cada aluno. Ao abrir, ele fica marcado como conferido. A lista recomeça toda sexta. <a href="https://seulogbook.com.br/manual/#t-relatorio" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:600">Manual da semana</a></p>
       ${CFG.ia ? (() => { const com = L.filter(({ a }) => revTemReg(a)), prontos = com.filter(({ a }) => a.iaRes && a.iaRes.sem === sx).length, falta = com.length - prontos;
         return falta ? `<div class="btns" style="margin:8px 0 4px"><button class="btn btn-line btn-sm" type="button" data-act="iaResumosSemana">Gerar os resumos da semana com IA (${plur(falta, 'aluno', 'alunos')})</button></div>${prontos ? `<p class="note">${plur(prontos, 'resumo pronto', 'resumos prontos')}: o próximo passo aparece embaixo do nome, marcado com <b>IA</b>.</p>` : ''}`
           : com.length ? `<p class="note ia-ok"><b>Resumos da semana prontos.</b> O próximo passo de cada aluno aparece embaixo do nome, marcado com <b>IA</b>; o resumo completo fica no relatório (Abrir).${L.length > com.length ? ` ${plur(L.length - com.length, 'aluno ficou', 'alunos ficaram')} sem resumo por não ter registros na semana.` : ''}</p>` : ''; })() : ''}
@@ -6270,7 +6270,7 @@ function relMsgSheet(a, r, N, o = {}) {
   const av = [!tel ? 'Sem WhatsApp na ficha do aluno: você escolhe o contato na hora de enviar. Cadastre o número na Ficha para ir direto.' : '', r.vazio ? `Sem registros nos últimos ${N} dias.` : ''].filter(Boolean);
   openSheet({ title: `Relatório de ${N} dias · ${nome}`, tall: true,
     body: `${av.map(t => `<div class="aviso" style="margin:0 0 8px">${t}</div>`).join('')}
-      <div class="block rm-b"><h3>O que entra no relatório</h3><span class="note">O app separou estes pontos nos registros. Desmarque o que não quiser mostrar. <a href="guia-semana.html#relatorio" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:600">Como funciona</a></span>
+      <div class="block rm-b"><h3>O que entra no relatório</h3><span class="note">O app separou estes pontos nos registros. Desmarque o que não quiser mostrar. <a href="https://seulogbook.com.br/manual/#t-relatorio" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:600">Como funciona</a></span>
         <div class="rm-l">${itens.length ? itens.map(([k, t], i) => `<label class="rm-i ${k}"><input type="checkbox" data-i="${i}"${ras.off.includes(t) ? '' : ' checked'}><span>${esc(t)}</span></label>`).join('') : '<p class="note">Sem pontos automáticos neste período.</p>'}</div>
         ${fbs.length ? `<div class="rm-fb"><b>${esc(nome)} escreveu no feedback</b>${fbs.map(f => `<p>${esc(dataBR(f.data))}: ${esc([f.comentario, f.dores ? 'Dores: ' + f.dores : ''].filter(Boolean).join(' · ').slice(0, 320))}</p>`).join('')}</div>` : ''}</div>
       <div class="block rm-b"><h3>Foco da próxima semana</h3><span class="note">Um por linha, com as suas palavras. Aparece no fim da imagem. Deixe em branco para não mostrar.</span>
@@ -6681,7 +6681,7 @@ function pdPergHTML() {
   const linha = (n, off, tot) => `${tot - off} de ${tot} perguntas do app ligadas${n ? ` · ${n} ${n === 1 ? 'pergunta sua' : 'perguntas suas'}` : ''}`;
   return `<div class="block"><h3>Feedback semanal</h3><p>O questionário que o aluno responde toda semana no app. Desligue o que não usa e acrescente as suas perguntas.</p>
       <p class="note" style="margin-top:6px">${linha(nF, F.off.filter(k => FB_BASE.some(b => b[0] === k)).length, FB_BASE.length)}</p>
-      <div class="btns" style="margin-top:10px"><button class="btn btn-ink" type="button" data-act="fbPerguntas">Editar perguntas</button><a class="btn btn-line" href="guia-perguntas.html" target="_blank" rel="noopener">Como funciona</a></div></div>
+      <div class="btns" style="margin-top:10px"><button class="btn btn-ink" type="button" data-act="fbPerguntas">Editar perguntas</button><a class="btn btn-line" href="https://seulogbook.com.br/manual/#t-perguntas" target="_blank" rel="noopener">Como funciona</a></div></div>
     <div class="block"><h3>Anamnese</h3><p>O formulário de entrada de quem vai começar com você. Escolha as etapas que aparecem e acrescente as suas perguntas.</p>
       <p class="note" style="margin-top:6px">${linha(nA, A.off.filter(k => AN_BASE.some(b => b[0] === k)).length, AN_BASE.length).replace('perguntas do app', 'etapas do app')}</p>
       <div class="btns" style="margin-top:10px"><button class="btn btn-ink" type="button" data-act="anPerguntas">Editar anamnese</button></div>${scriptOk(15) ? '' : `<p class="note" style="margin-top:8px">A anamnese só passa a usar o que você editar aqui depois de atualizar o script do Google para a versão 15.</p>`}</div>`;
@@ -7649,7 +7649,7 @@ ACT.execAbrir = el => {
       <div class="exn-d"><p class="exn-ct" style="margin:0 0 8px">Ferramentas</p><div class="ex-tools" style="margin-top:0"><button type="button" data-t="ang">Medir ângulo</button><button type="button" data-t="lin">Linha</button><button type="button" id="exLimpa">Limpar</button><button type="button" data-t="pes">Escolher a pessoa</button><button type="button" id="exEsq" class="on">Esqueleto</button><button type="button" id="exTraj" class="on">Trajetória</button>${ref ? `<button type="button" data-cmp="3d">Comparar com a referência</button>` : ''}</div>
       <p class="note" id="exDica" hidden style="margin:0 0 8px"></p>
       <div class="ex-ct"><label>Movimento<select id="exFam"></select></label><label>Vista<select id="exVis"><option value="">Automática</option><option value="lado">De lado</option><option value="frente">De frente</option></select></label><label>Velocidade<select id="exVel"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select></label></div>
-      <p class="note" style="margin:2px 0 0"><a href="guia-analise.html" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:600">Como usar esta tela e ler cada variável</a></p></div>
+      <p class="note" style="margin:2px 0 0"><a href="https://seulogbook.com.br/manual/#t-execucao" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:600">Como usar esta tela e ler cada variável</a></p></div>
       <label class="campo" style="margin:12px 0 0"><span class="lbl">Resposta para o aluno</span><textarea id="exTx" rows="6" maxlength="1000" placeholder="A análise acima é só para você. Escreva aqui o que o aluno deve ajustar.">${esc(resp ? resp.txt : '')}</textarea></label>
       <div class="ex-anx" id="exAnx"></div>
       <div class="btns" style="margin-top:8px"><button class="btn btn-line btn-sm" type="button" id="exQd">Anexar este quadro à resposta</button><button class="btn btn-line btn-sm" type="button" id="exRasc">Montar rascunho com os achados</button></div>
@@ -8901,7 +8901,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) conf
 if('serviceWorker' in navigator && location.protocol==='https:' && !IN_CLAUDE){ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{})); window.addEventListener('load',()=>setTimeout(()=>{ try { pushCoachRenovar(); } catch (e) {} },6000)); }
 
 </script>
-<script src="painel-sl.js?v=5"></script>
+<script src="painel-sl.js?v=6"></script>
 <script src="micro.js?v=2"></script>
 <script src="precos.js?v=2"></script>
 <script src="nutri.js?v=10"></script>
