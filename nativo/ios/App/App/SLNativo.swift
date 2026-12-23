@@ -130,10 +130,25 @@ class SLViewController: CAPBridgeViewController {
         // só nas montagens de teste: abre direto numa tela (xcrun simctl launch … -SLInicio /caminho) para as capturas automáticas
         if let caminho = UserDefaults.standard.string(forKey: "SLInicio"), caminho.hasPrefix("/"),
            let dado = try? JSONSerialization.data(withJSONObject: [caminho]), let lista = String(data: dado, encoding: .utf8) {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
-                self?.webView?.evaluateJavaScript("location.href = \(lista)[0]", completionHandler: nil)
-            }
+            slAbrir(lista, 0)
         }
         #endif
     }
+
+    #if DEBUG
+    /// Espera a primeira página terminar de carregar (em máquina lenta demora bem mais que 2 s) e só então troca de endereço.
+    private func slAbrir(_ lista: String, _ vez: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            guard let self = self, let tela = self.webView else { return }
+            tela.evaluateJavaScript("document.readyState + '|' + location.protocol") { resposta, _ in
+                let estado = (resposta as? String) ?? ""
+                if estado.hasPrefix("complete|") && !estado.hasSuffix("|about:") {
+                    tela.evaluateJavaScript("location.href = \(lista)[0]", completionHandler: nil)
+                } else if vez < 90 {
+                    self.slAbrir(lista, vez + 1)
+                }
+            }
+        }
+    }
+    #endif
 }

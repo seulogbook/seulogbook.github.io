@@ -55,6 +55,15 @@ jobs:
             > "$RUNNER_TEMP/compila.log" 2>&1 || { grep -n -E "error:|error :|fatal" -B2 -A6 "$RUNNER_TEMP/compila.log" | head -150; tail -60 "$RUNNER_TEMP/compila.log"; exit 1; }
           grep -E "warning: .*(App/App/|SLNativo)" "$RUNNER_TEMP/compila.log" | sort -u | head -20 || true
           tail -3 "$RUNNER_TEMP/compila.log"
+      - name: Compilar a versão da loja (sem assinar), para pegar erro que só aparece nela
+        working-directory: nativo/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ddl" CODE_SIGNING_ALLOWED=NO build \
+            > "$RUNNER_TEMP/loja.log" 2>&1 || { grep -n -E "error:|error :|fatal" -B2 -A6 "$RUNNER_TEMP/loja.log" | head -150; tail -60 "$RUNNER_TEMP/loja.log"; exit 1; }
+          tail -3 "$RUNNER_TEMP/loja.log"
+          A="$RUNNER_TEMP/ddl/Build/Products/Release-iphoneos/App.app"
+          du -sh "$A"
       - name: Abrir o app no simulador, conferir e fotografar
         # o simulador dos Macs do GitHub é lento: a rodada normal é curta (só iPhone, telas principais) e tem limite próprio,
         # para as capturas feitas até ali serem guardadas mesmo se o tempo estourar
@@ -116,27 +125,33 @@ jobs:
             if [ -z "$ID" ]; then echo "sem aparelho para $2"; return 0; fi
             echo "== $2: $A · $(date +%T)"
             lim 240 xcrun simctl boot "$ID" || true
-            lim 900 xcrun simctl bootstatus "$ID" -b || echo "ligar demorou: segue assim mesmo"
+            lim 900 xcrun simctl bootstatus "$ID" -b > "$RUNNER_TEMP/liga.log" 2>&1 || echo "ligar demorou: segue assim mesmo"
+            tail -2 "$RUNNER_TEMP/liga.log"
             echo "ligado · $(date +%T)"; carga; guarda
+            # na primeira vez o simulador passa uns minutos arrumando a casa e a máquina (3 núcleos, sem placa de vídeo) fica
+            # sem fôlego: espera a carga baixar (até 8 min) antes de abrir o app
+            for i in $(seq 1 16); do C1=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$C1" -lt 15 ] && break; sleep 30; done
+            echo "sossegou · $(date +%T)"; carga
             lim 30 xcrun simctl status_bar "$ID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
             lim 240 xcrun simctl install "$ID" "$APP" || { echo "não instalou"; return 0; }
             echo "instalado · $(date +%T)"; guarda
-            foto "$ID" "$2" 00-aquecer "" 25
-            foto "$ID" "$2" 01-inicio "" 12
-            foto "$ID" "$2" 02-entrar "/app/index.html" 10
-            foto "$ID" "$2" 03-conferencia "/_teste.html" 24
+            foto "$ID" "$2" 00-aquecer "" 30
+            foto "$ID" "$2" 03-conferencia "/_teste.html" 30
             DADOS=$(lim 30 xcrun simctl get_app_container "$ID" $BID data 2>/dev/null || true)
-            if [ -n "$DADOS" ] && [ -f "$DADOS/Documents/sl-teste.json" ]; then cp "$DADOS/Documents/sl-teste.json" "capturas/$2-conferencia.json"; fi
-            foto "$ID" "$2" 04-aluno-treino "/_teste.html?v=aluno-t" 16
+            if [ -n "$DADOS" ] && [ -f "$DADOS/Documents/sl-teste.json" ]; then cp "$DADOS/Documents/sl-teste.json" "capturas/$2-conferencia.json"; guarda; else echo "a conferência não deixou o arquivo"; fi
+            foto "$ID" "$2" 01-inicio "" 12
+            foto "$ID" "$2" 02-entrar "/app/index.html" 12
+            foto "$ID" "$2" 09-painel-hoje "/_teste.html?v=painel-hoje" 20
+            foto "$ID" "$2" 10-painel-treino "/_teste.html?v=painel-treino" 20
+            if [ "$3" = "tudo" ]; then foto "$ID" "$2" 11-painel-dieta "/_teste.html?v=painel-dieta" 20; fi
+            carga
+            foto "$ID" "$2" 04-aluno-treino "/_teste.html?v=aluno-t" 25
             if [ "$3" = "tudo" ]; then
-              foto "$ID" "$2" 05-aluno-dieta "/_teste.html?v=aluno-d" 12
-              foto "$ID" "$2" 06-aluno-evolucao "/_teste.html?v=aluno-e" 12
-              foto "$ID" "$2" 07-guia "/app/painel/guia.html" 9
-              foto "$ID" "$2" 08-anamnese "/anamnese/index.html" 9
+              foto "$ID" "$2" 05-aluno-dieta "/_teste.html?v=aluno-d" 15
+              foto "$ID" "$2" 06-aluno-evolucao "/_teste.html?v=aluno-e" 15
+              foto "$ID" "$2" 07-guia "/app/painel/guia.html" 10
+              foto "$ID" "$2" 08-anamnese "/anamnese/index.html" 10
             fi
-            foto "$ID" "$2" 09-painel-hoje "/_teste.html?v=painel-hoje" 16
-            foto "$ID" "$2" 10-painel-treino "/_teste.html?v=painel-treino" 16
-            if [ "$3" = "tudo" ]; then foto "$ID" "$2" 11-painel-dieta "/_teste.html?v=painel-dieta" 16; fi
             lim 30 xcrun simctl terminate "$ID" $BID >/dev/null 2>&1 || true
             lim 120 xcrun simctl shutdown "$ID" || true
           }
@@ -175,16 +190,6 @@ jobs:
         with:
           name: iphone-capturas
           path: capturas
-      - name: Compilar a versão da loja (sem assinar), para pegar erro que só aparece nela
-        if: always()
-        working-directory: nativo/ios/App
-        run: |
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
-            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ddl" CODE_SIGNING_ALLOWED=NO build \
-            > "$RUNNER_TEMP/loja.log" 2>&1 || { grep -n -E "error:|error :|fatal" -B2 -A6 "$RUNNER_TEMP/loja.log" | head -150; tail -60 "$RUNNER_TEMP/loja.log"; exit 1; }
-          tail -3 "$RUNNER_TEMP/loja.log"
-          A="$RUNNER_TEMP/ddl/Build/Products/Release-iphoneos/App.app"
-          du -sh "$A"
       - name: Falhar se a conferência apontou problema
         run: |
           if ! ls capturas/*-conferencia.json >/dev/null 2>&1; then echo "a página de conferência não rodou"; exit 1; fi
