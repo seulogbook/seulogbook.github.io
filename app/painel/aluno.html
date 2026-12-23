@@ -603,7 +603,7 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="imersivo.css?v=6">
-<link rel="stylesheet" href="casca-aluno.css?v=18">
+<link rel="stylesheet" href="casca-aluno.css?v=19">
 <script src="glass.js?v=8"></script>
 <script src="cartao.js?v=5"></script>
 <script src="postura/familias.js?v=1"></script>
@@ -2461,6 +2461,8 @@ function pintarAtvD() { const C = $('atvD'); if (!C) return; const d = dataReg()
 function pintarAtv() { pintarAtvD(); const F = $('atvF'); if (!F) return; const L = LS.get('atv.' + dataReg(), []); F.innerHTML = L.map(x => `<div><span>${esc(x.n)} · ${x.min} min</span><em>${atvVG() && x.kcal ? '≈ ' + x.kcal + ' kcal' : 'registrada'}</em></div>`).join(''); }
 function abrirAtividade(pre) {
   const peso = +((SNAP.fc || {}).peso) || 0, d = dataReg(), qd = d === hojeISO() ? 'hoje' : d === isoMenos(1) ? 'ontem' : dataBR(d); let sel = null, grupo = -1, pse = '5';
+  let modo = 's', desc = 90; const SERIE_S = 40, DESC_T = { 45: 'curto', 90: 'médio', 150: 'longo' };   /* musculação por séries: cerca de 40 s por série + o descanso escolhido */
+  const ehMusc = () => !!sel && /^Muscula/.test(sel[0]), porSerie = () => ehMusc() && modo === 's', nSer = () => Math.round(numBR(($('atNs') || {}).value || 0) || 0);
   const fat = () => (ATV_INT[pse] || ATV_INT[5])[1], kcalDe = m => peso > 20 && sel ? Math.round(Math.max(0, sel[1] * fat() - 1) * peso * m / 60) : 0;
   const norm = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   document.body.insertAdjacentHTML('beforeend', `<div class="ov" id="ovOc" role="dialog" aria-modal="true" aria-labelledby="ocT"><div class="ov-c">
@@ -2475,19 +2477,28 @@ function abrirAtividade(pre) {
     METS.forEach((c, i) => { if (!t && grupo >= 0 && grupo !== i) return; c[1].forEach((x, j) => { if (!t || norm(x[0]).includes(t) || norm(c[0]).includes(t)) R.push([i, j, x]); }); });
     L.innerHTML = R.length ? R.slice(0, 60).map(([i, j, x]) => `<button type="button" data-i="${i}" data-j="${j}"><span>${esc(x[0].replace('*', ''))}${t || grupo < 0 ? `<small>${esc(METS[i][0])}</small>` : ''}</span>${atvVG() && peso > 20 ? `<em>${Math.round(x[1] * peso)} kcal/h</em>` : ''}</button>`).join('') + (R.length > 60 ? '<p class="oc-plan" style="margin-top:8px">Há mais resultados. Use a busca ou escolha um grupo.</p>' : '')
       : '<p class="oc-plan" style="margin-top:8px">Não achei. Escolha a atividade mais parecida em ritmo e pausas, e escreva o nome certo na anotação.</p>'; };
-  const kc = () => { const m = numBR(($('atM') || {}).value || 0) || 0, el = $('atK'); ok.disabled = !(sel && m > 0 && m <= 600); if (!el) return;
+  const kc = () => { if (porSerie() && $('atM')) { const n = nSer(); $('atM').value = n > 0 && n <= 200 ? String(Math.max(1, Math.round(n * (SERIE_S + desc) / 60))) : ''; }
+    const m = numBR(($('atM') || {}).value || 0) || 0, el = $('atK'); ok.disabled = !(sel && m > 0 && m <= 600); if (!el) return;
+    if (porSerie()) { el.innerHTML = m > 0 ? `Cerca de <b>${m} min de treino</b>: ${nSer()} séries de uns ${SERIE_S} s, com descanso ${DESC_T[desc]}. ` + (atvVG() && peso > 20 ? `Gasto estimado: cerca de ${kcalDe(m)} kcal além do repouso. ` : '') + esc((ATV_INT[pse] || ATV_INT[5])[2]) : 'Informe quantas séries você fez no treino todo.'; return; }
     el.innerHTML = m > 0 ? (atvVG() && peso > 20 ? `Gasto estimado: <b>cerca de ${kcalDe(m)} kcal</b> além do repouso. ` : '') + esc((ATV_INT[pse] || ATV_INT[5])[2]) : 'Informe o tempo que você ficou em movimento.'; };
   const form = () => { S.innerHTML = sel ? `<div class="atv-s"><h4>${esc(sel[0].replace('*', ''))}</h4>
-      <label>Minutos em movimento (sem contar pausas longas)<input id="atM" inputmode="numeric" placeholder="ex.: 60"></label>
+      ${ehMusc() ? `<div class="atv-int"><span>Como você quer informar</span><div id="atW" role="group" aria-label="Como informar" style="grid-template-columns:repeat(2,1fr)"><button type="button" data-w="s" class="${modo === 's' ? 'on' : ''}" aria-pressed="${modo === 's'}">Por séries</button><button type="button" data-w="t" class="${modo === 't' ? 'on' : ''}" aria-pressed="${modo === 't'}">Por tempo</button></div></div>
+      <div id="atSe"${modo === 's' ? '' : ' style="display:none"'}><label>Séries no treino todo (sem contar o aquecimento leve)<input id="atNs" inputmode="numeric" placeholder="ex.: 20"></label>
+        <div class="atv-int"><span>Descanso entre as séries</span><div id="atD" role="group" aria-label="Descanso entre as séries">${[[45, 'Curto', 'até 1 min'], [90, 'Médio', '1 a 2 min'], [150, 'Longo', '2 a 3 min']].map(([v, t, x]) => `<button type="button" data-d="${v}" class="${desc === v ? 'on' : ''}" aria-pressed="${desc === v}">${t}<small>${x}</small></button>`).join('')}</div></div></div>` : ''}
+      <label id="atMl"${porSerie() ? ' style="display:none"' : ''}>Minutos em movimento (sem contar pausas longas)<input id="atM" inputmode="numeric" placeholder="ex.: 60"></label>
       <div class="atv-int"><span>Como foi</span><div id="atP" role="group" aria-label="Intensidade">${[3, 5, 8].map(i => `<button type="button" data-p="${i}" class="${String(i) === pse ? 'on' : ''}" aria-pressed="${String(i) === pse}">${ATV_INT[i][0]}</button>`).join('')}</div></div>
       <label>Anotação (opcional)<textarea id="atN" rows="2" placeholder="Onde foi, como se sentiu…"></textarea></label><p class="atv-k" id="atK"></p></div>` : '';
-    if (!sel) return; $('atM').oninput = kc; $('atP').onclick = ev => { const b = ev.target.closest('[data-p]'); if (!b) return; pse = b.dataset.p; $('atP').querySelectorAll('button').forEach(o => { o.classList.toggle('on', o.dataset.p === pse); o.setAttribute('aria-pressed', o.dataset.p === pse); }); kc(); };
-    kc(); $('ocB').scrollTop = 0; setTimeout(() => { try { $('atM').focus(); } catch (e) {} }, 50); };
+    if (!sel) return; $('atM').oninput = kc;
+    if (ehMusc()) { $('atNs').oninput = kc;
+      $('atW').onclick = ev => { const b = ev.target.closest('[data-w]'); if (!b) return; modo = b.dataset.w; $('atW').querySelectorAll('button').forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); }); $('atSe').style.display = modo === 's' ? '' : 'none'; $('atMl').style.display = modo === 's' ? 'none' : ''; if (modo === 't') $('atM').value = ''; kc(); };
+      $('atD').onclick = ev => { const b = ev.target.closest('[data-d]'); if (!b) return; desc = +b.dataset.d; $('atD').querySelectorAll('button').forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); }); kc(); }; }
+    $('atP').onclick = ev => { const b = ev.target.closest('[data-p]'); if (!b) return; pse = b.dataset.p; $('atP').querySelectorAll('button').forEach(o => { o.classList.toggle('on', o.dataset.p === pse); o.setAttribute('aria-pressed', o.dataset.p === pse); }); kc(); };
+    kc(); $('ocB').scrollTop = 0; setTimeout(() => { try { (porSerie() ? $('atNs') : $('atM')).focus(); } catch (e) {} }, 50); };
   Q.oninput = lista;
   G.onclick = ev => { const b = ev.target.closest('[data-g]'); if (!b) return; grupo = +b.dataset.g; [...G.children].forEach(c => c.classList.toggle('on', c === b)); lista(); };
   L.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b) return; sel = METS[+b.dataset.i][1][+b.dataset.j]; form(); };
   ok.onclick = () => { const m = Math.round(numBR($('atM').value || 0) || 0); if (!(sel && m > 0 && m <= 600)) return;
-    const n = sel[0].replace('*', '').slice(0, 80), c = { id: 'atv', mod: 'ativ', eq: '', zona: 0, an: n, met: +(sel[1] * fat()).toFixed(2), min: String(m), fc: '', km: '', pse, nota: ($('atN').value || '').trim() };
+    const n = sel[0].replace('*', '').slice(0, 80), c = { id: 'atv', mod: 'ativ', eq: '', zona: 0, an: n, met: +(sel[1] * fat()).toFixed(2), min: String(m), fc: '', km: '', pse, nota: ((porSerie() ? `${nSer()} séries, descanso ${DESC_T[desc]}. ` : '') + ($('atN').value || '').trim()).trim() };
     const reg = { tipo: 'treino', id: novoId(), _v: Date.now(), data: d, dia: 'atv', nomeDia: n, exs: [], cardio: [c] };
     const kcal = kcalDe(m);
     LS.set('atv.' + d, [...LS.get('atv.' + d, []), { n, min: m, kcal, it: (ATV_INT[pse] || ATV_INT[5])[0] }].slice(-8));
@@ -2495,7 +2506,7 @@ function abrirAtividade(pre) {
     try { guardarEvo(reg); } catch (e) {}
     enfileirar(reg); fecharOv(); pintarAtv(); aviso(atvVG() && kcal ? `Atividade registrada: cerca de ${kcal} kcal` : 'Atividade registrada', 3500); };
   lista();
-  if (pre && pre.a) { sel = pre.a; form(); if (pre.min) { $('atM').value = pre.min; kc(); } }
+  if (pre && pre.a) { sel = pre.a; form(); if (pre.min && !porSerie()) { $('atM').value = pre.min; kc(); } }
 }
 /* gasto estimado do treino, além do repouso: musculação pelo tempo e pelo esforço da sessão; cardio pela zona; outras atividades pelo MET */
 /* tempo de cada série registrada: [esforço, pausa depois] em segundos (mesma conta do app do treinador) */

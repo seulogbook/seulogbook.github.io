@@ -312,3 +312,4 @@ html.sxa.sxa.sxa #app .pesp-i input{background:none!important;box-shadow:none!im
 .atv-int>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .atv-int button{min-height:46px;border-radius:14px;border:1px solid var(--sx-edge,var(--rule));background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
 .atv-int button.on{background:var(--accent,var(--sx-cta,var(--ink)));color:var(--on-accent,var(--sx-cta-ink,var(--paper)));border-color:transparent}
+.atv-int button small{display:block;margin-top:3px;font-weight:400;font-size:11.5px;opacity:.75}.atv-int button{padding:6px 4px;line-height:1.1}
