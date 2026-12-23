@@ -61,12 +61,34 @@ jobs:
         timeout-minutes: ${{ inputs.completo && 85 || 45 }}
         env:
           SL_COMPLETO: ${{ inputs.completo && '1' || '' }}
+          SL_TOKEN: ${{ github.token }}
         run: |
           lim() { perl -e 'alarm shift; exec @ARGV' "$@"; }
           APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
           BID=br.com.seulogbook.app
           mkdir -p capturas
           exec > >(tee capturas/_passos.txt) 2>&1
+          # o que já foi feito vai sendo guardado no ramo ios-capturas a cada etapa e a cada minuto e pouco:
+          # se a máquina cair no meio (já aconteceu), dá para ver até onde chegou
+          TRAVA="$RUNNER_TEMP/sl-trava"; BATE="$RUNNER_TEMP/sl-batendo"
+          carga() { echo "   $(date +%T) carga $(sysctl -n vm.loadavg | tr -d '{}') · $(memory_pressure 2>/dev/null | tail -1)"; }
+          guarda() {
+            mkdir "$TRAVA" 2>/dev/null || return 0
+            ( cd capturas || exit 0
+              [ -d .git ] || { git init -q -b ios-capturas .; git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"; }
+              git add -A >/dev/null 2>&1
+              git commit -q -m "parcial · $GITHUB_SHA" >/dev/null 2>&1 || exit 0
+              lim 90 git push -q -f "https://x-access-token:${SL_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ios-capturas >/dev/null 2>&1 || echo "   não deu para guardar agora"
+            ) || true
+            rmdir "$TRAVA" 2>/dev/null || true
+          }
+          echo "$(sw_vers -productName) $(sw_vers -productVersion) · $(sysctl -n hw.ncpu) núcleos · $(( $(sysctl -n hw.memsize) / 1073741824 )) GB · $(xcodebuild -version | tr '\n' ' ')"
+          xcrun simctl list runtimes | grep -i ios || true
+          # menos peso na máquina antes de ligar o simulador: indexação do Spotlight e os serviços da compilação
+          lim 30 sudo mdutil -a -i off >/dev/null 2>&1 || true
+          killall -9 SWBBuildService XCBBuildService SourceKitService swift-frontend 2>/dev/null || true
+          carga; guarda
+          touch "$BATE"; ( while [ -f "$BATE" ]; do for i in 1 2 3 4 5; do [ -f "$BATE" ] || break 2; sleep 15; done; carga; guarda; done ) &
           plutil -p "$APP/Info.plist" | grep -E "Usage|Encryption|Region|DisplayName" || true
           ls "$APP" | grep -i -E "privacy|Assets|public" || true
           SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
@@ -87,7 +109,7 @@ jobs:
             if [ -n "$4" ]; then lim 90 xcrun simctl launch --stdout="$SAI" --stderr="$SAI" "$1" $BID -SLInicio "$4" || echo "não abriu: $3"
             else lim 90 xcrun simctl launch --stdout="$SAI" --stderr="$SAI" "$1" $BID || echo "não abriu: $3"; fi
             sleep "$5"; lim 60 xcrun simctl io "$1" screenshot "capturas/$2-$3.png" >/dev/null 2>&1 || echo "sem captura: $3"
-            echo "$(date +%T) $2-$3"
+            echo "$(date +%T) $2-$3"; guarda
           }
           roda() { # padrão do nome, prefixo, quanto
             A=$(acha "$1"); ID=${A%% *}
@@ -95,9 +117,10 @@ jobs:
             echo "== $2: $A · $(date +%T)"
             lim 240 xcrun simctl boot "$ID" || true
             lim 900 xcrun simctl bootstatus "$ID" -b || echo "ligar demorou: segue assim mesmo"
-            echo "ligado · $(date +%T)"
+            echo "ligado · $(date +%T)"; carga; guarda
             lim 30 xcrun simctl status_bar "$ID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
             lim 240 xcrun simctl install "$ID" "$APP" || { echo "não instalou"; return 0; }
+            echo "instalado · $(date +%T)"; guarda
             foto "$ID" "$2" 00-aquecer "" 25
             foto "$ID" "$2" 01-inicio "" 12
             foto "$ID" "$2" 02-entrar "/app/index.html" 10
@@ -132,11 +155,14 @@ jobs:
           echo "================ RECADOS DO PAINEL DE TESTE"
           grep -h -o "SLTESTE-PAINEL.*" capturas/*.log | sort | uniq -c || true
           ls -la capturas | head -60
+          rm -f "$BATE"; for i in $(seq 1 50); do [ -d "$TRAVA" ] || break; sleep 2; done; rmdir "$TRAVA" 2>/dev/null || true; guarda
       - name: Guardar as capturas no ramo ios-capturas
         if: always()
         run: |
           [ -d capturas ] || exit 0
+          rm -f "$RUNNER_TEMP/sl-batendo"; sleep 3
           cd capturas
+          rm -f .git/index.lock
           for f in *.png; do [ -f "$f" ] && sips -Z 1500 "$f" >/dev/null 2>&1 || true; done
           cp "$RUNNER_TEMP/compila.log" _compila.txt 2>/dev/null || true
           for f in *.log; do [ -f "$f" ] && { tail -c 60000 "$f" > "$f.txt"; rm "$f"; }; done
