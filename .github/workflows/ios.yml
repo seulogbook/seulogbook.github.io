@@ -136,6 +136,7 @@ jobs:
           name: iphone-capturas
           path: capturas
       - name: Compilar a versão da loja (sem assinar), para pegar erro que só aparece nela
+        if: always()
         working-directory: nativo/ios/App
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
