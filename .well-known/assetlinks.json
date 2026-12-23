@@ -1,11 +1,14 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "br.com.seulogbook.app",
       "sha256_cert_fingerprints": [
-        "B3:7E:D0:9B:38:1E:AC:64:64:27:A5:6D:96:33:4E:A9:A2:1B:6C:C5:1A:EB:5B:F7:88:B5:DF:54:BD:1E:04:93"
+        "B3:7E:D0:9B:38:1E:AC:64:64:27:A5:6D:96:33:4E:A9:A2:1B:6C:C5:1A:EB:5B:F7:88:B5:DF:54:BD:1E:04:93",
+        "70:F3:44:AB:7E:E4:BD:A4:7C:6B:C4:EC:B2:D2:A4:C6:DC:DD:CB:74:82:CC:B3:6B:8D:F7:B2:C0:26:C6:E7:47"
       ]
     }
   }
