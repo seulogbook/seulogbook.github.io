@@ -1887,13 +1887,14 @@ function novoExercicio(nome, onDone) {
   openSheet({ title: 'Novo exercício', body: `<label class="campo">Nome<input id="neN" value="${esc(nome || '')}" placeholder="ex: Remada articulada unilateral"></label>
     <label class="campo">Grupo principal<select id="neM">${GRUPOS.map(g => `<option value="${g}">${MUSC[g]}</option>`).join('')}</select></label>
     <label class="campo">Equipamento<select id="neE">${Object.entries(EQ).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
-    <label class="campo">Instruções (uma por linha, opcional)<textarea id="neI"></textarea></label>`,
+    <label class="campo">Instruções (uma por linha, opcional)<textarea id="neI"></textarea></label>
+    ${window.SL && SL.sb ? '<p class="note" style="margin-top:4px">Depois de salvar, o exercício abre para você enviar o seu vídeo de execução.</p>' : ''}`,
     foot: `<button class="btn btn-line" type="button" data-act="closeSheet">Cancelar</button><button class="btn btn-ink" type="button" id="neOk">Salvar exercício</button>`,
     onMount: () => { $('neOk').onclick = async () => {
       const n = $('neN').value.trim(); if (!n) return $('neN').focus();
       const ex = { id: 'u_' + uid(), tipo: 'ex', n, en: '', pm: [$('neM').value], sm: [], eq: $('neE').value, ins: $('neI').value.split('\n').map(s => s.trim()).filter(Boolean), gif: null, img: null };
       BIB.push(ex); await dbPut('biblioteca', ex); toast('Exercício salvo');
-      if (onDone) swapSheet(() => onDone(ex)); else { closeSheet(); render(); }
+      if (onDone) swapSheet(() => onDone(ex)); else if (window.SL && SL.sb) { render(); swapSheet(() => verExercicio(ex)); } else { closeSheet(); render(); }
     }; } });
 }
 ACT.delMeuEx = el => { const id = el.dataset.id; swapSheet(() => confirmar({ title: 'Excluir este exercício?', text: 'Ele sai da sua lista. Os treinos que já usam continuam com o nome.', ok: 'Excluir', danger: true, onOk: async () => { BIB = BIB.filter(b => b.id !== id); await dbDel('biblioteca', id); render(); toast('Exercício excluído'); } })); };
@@ -8909,8 +8910,8 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !IN_CLAUDE){ 
 <script src="agenda.js?v=1"></script>
 <script src="desafios.js?v=1"></script>
 <script src="fbcomp.js?v=1"></script>
-<script src="conversa-comum.js?v=1"></script>
-<script src="conversa.js?v=1"></script>
+<script src="conversa-comum.js?v=2"></script>
+<script src="conversa.js?v=2"></script>
 <script src="premios.js?v=1"></script>
 <script src="vencimento.js?v=1"></script>
 <script src="ia-aviso.js?v=1"></script>

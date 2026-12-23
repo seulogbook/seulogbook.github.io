@@ -110,6 +110,7 @@ h1:focus,h2:focus{outline:none}
    <button role="tab" id="aNum" aria-selected="true" aria-controls="pNum">Números</button>
    <button role="tab" id="aCli" aria-selected="false" aria-controls="pCli" tabindex="-1">Clientes</button>
    <button role="tab" id="aCon" aria-selected="false" aria-controls="pCon" tabindex="-1">Convites</button>
+   <button role="tab" id="aDen" aria-selected="false" aria-controls="pDen" tabindex="-1">Denúncias</button>
    <button role="tab" id="aAdm" aria-selected="false" aria-controls="pAdm" tabindex="-1">Admins</button>
   </div>
  </section>
@@ -180,6 +181,13 @@ h1:focus,h2:focus{outline:none}
   </div>
   <div class="msg" id="mCon" role="alert"></div>
   <ul class="lista" id="conLista"></ul>
+ </section>
+
+ <section class="cartao" id="pDen" role="tabpanel" aria-labelledby="aDen" hidden>
+  <div class="row"><h2>Denúncias da conversa</h2><span class="mono" id="dQt"></span></div>
+  <p class="dica">Chegam quando um aluno ou um profissional usa "Denunciar esta conversa". Vêm com as últimas mensagens. Depois de analisar, marque como resolvida.</p>
+  <p class="msg" id="mDen" role="alert" hidden></p>
+  <div id="dLista"></div>
  </section>
 
  <section class="cartao" id="pAdm" role="tabpanel" aria-labelledby="aAdm" hidden>
@@ -327,12 +335,28 @@ async function carregarNumeros() {
   const P = Object.entries(r.por_plano || {}).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...P.map(x => x[1]));
   $('nPlanos').innerHTML = P.length ? P.map(([k, n]) => `<li><span>${esc(PLANOS[k] || k)}</span><i style="width:${Math.max(6, n / mx * 100)}%"></i><s>${n}</s></li>`).join('') : '<li class="dica">Nenhum plano pago ainda.</li>'; }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { perNum = b.dataset.p; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); carregarNumeros(); });
+/* denúncias da conversa (tabela denuncias; só administradores leem) */
+async function carregarDenuncias() {
+  const L = $('dLista'), m = $('mDen'); m.hidden = true;
+  const { data, error } = await sb.from('denuncias').select('id,criado_em,lado,motivo,detalhe,mensagens,consultoria,ref,situacao').order('criado_em', { ascending: false }).limit(100);
+  if (error) { m.textContent = 'Não deu para carregar as denúncias agora.'; m.hidden = false; return; }
+  const abertas = data.filter(d => d.situacao !== 'resolvida').length;
+  $('dQt').textContent = abertas ? abertas + (abertas === 1 ? ' em aberto' : ' em aberto') : 'nenhuma em aberto';
+  $('aDen').textContent = abertas ? 'Denúncias (' + abertas + ')' : 'Denúncias';
+  L.innerHTML = data.length ? data.map(d => `<details style="border-top:1px solid rgba(255,255,255,.12);padding:12px 0"${d.situacao === 'resolvida' ? '' : ' open'}>
+    <summary style="cursor:pointer;min-height:44px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${esc(d.motivo)}</b><span class="mono">${esc(new Date(d.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))} · ${d.lado === 'a' ? 'aluno denunciou' : 'profissional denunciou'}${d.consultoria ? ' · ' + esc(d.consultoria) : ''} · ${esc(d.situacao)}</span></summary>
+    ${d.detalhe ? `<p style="margin:8px 0;white-space:pre-wrap">${esc(d.detalhe)}</p>` : ''}
+    <ol style="margin:8px 0;padding-left:18px;display:grid;gap:4px;font-size:14px;opacity:.9">${(d.mensagens || []).map(x => `<li><b>${x.de === 'a' ? 'Aluno' : 'Profissional'}:</b> ${esc(String(x.txt || '').replace(/^\u2063/, ''))}</li>`).join('') || '<li>Sem mensagens anexadas.</li>'}</ol>
+    ${d.situacao === 'resolvida' ? '' : `<button class="sec" type="button" data-den="${esc(d.id)}">Marcar como resolvida</button>`}</details>`).join('') : '<p class="dica">Nenhuma denúncia recebida.</p>';
+  L.querySelectorAll('[data-den]').forEach(b => b.onclick = async () => { b.disabled = true; const { error: e2 } = await sb.from('denuncias').update({ situacao: 'resolvida' }).eq('id', b.dataset.den); if (e2) { b.disabled = false; m.textContent = 'Não deu para salvar agora.'; m.hidden = false; return; } carregarDenuncias(); });
+}
 /* abas */
-const ABAS = [['aNum', 'pNum'], ['aCli', 'pCli'], ['aCon', 'pCon'], ['aAdm', 'pAdm']];
+const ABAS = [['aNum', 'pNum'], ['aCli', 'pCli'], ['aCon', 'pCon'], ['aDen', 'pDen'], ['aAdm', 'pAdm']];
 const carregado = {};
 function abrir(id) { for (const [a, p] of ABAS) { const sel = a === id; $(a).setAttribute('aria-selected', sel); $(a).tabIndex = sel ? 0 : -1; $(p).hidden = !sel; }
   if (id === 'aCli' && !carregado.cli) { carregado.cli = 1; carregarClientes(); }
   if (id === 'aCon' && !carregado.con) { carregado.con = 1; carregarConvites(); }
+  if (id === 'aDen') carregarDenuncias();
   if (id === 'aAdm' && !carregado.adm) { carregado.adm = 1; carregarAdmins(); } }
 ABAS.forEach(([a], i) => { $(a).onclick = () => abrir(a); $(a).onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = ABAS[(i + d + ABAS.length) % ABAS.length][0]; abrir(n); $(n).focus(); }; });
 

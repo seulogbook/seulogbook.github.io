@@ -26,6 +26,7 @@
       var d = diaDe(new Date(m.em));
       if (d !== dia) { dia = d; ant = ''; h += '<div class="cv-d"><span>' + E(rotuloDia(m.em)) + '</span></div>'; }
       var prox = L[i + 1], fim = !prox || prox.de !== m.de || diaDe(new Date(prox.em)) !== d;
+      if (String(m.txt || '').charAt(0) === '\u2063') { h += '<div class="cv-m sis"><span class="cv-t">' + E(String(m.txt).slice(1)) + '</span><span class="cv-h">' + hora(m.em) + '</span></div>'; ant = ''; return; }
       h += '<div class="cv-m ' + (m.de === eu ? 'eu' : 'ele') + (ant === m.de ? ' jn' : '') + (fim ? ' fim' : '') + '"><span class="cv-t">' + E(m.txt) + '</span><span class="cv-h">' + hora(m.em) + '</span></div>';
       if (i === ultMinha && st) h += '<div class="cv-st">' + E(st) + '</div>';
       ant = m.de;
@@ -47,8 +48,72 @@
   }
   function fundo(l) { if (l) l.scrollTop = l.scrollHeight; }
 
+  /* ---- menu da conversa: bloquear e denunciar (exigência das lojas para conversa entre usuários) ---- */
+  var IC_MAIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+  var URL_SB = 'https://qhtewuqonbqzbuwbgxgz.supabase.co', CHAVE = 'sb_publishable_0hY5tbdjpAtFvuPHhGOsuQ_ySBGCR-5';
+  var MARCA_CTL = '\u2063';   /* mensagens de sistema (bloqueio) começam com este caractere invisível */
+  /* folha pequena, por cima de tudo: o = { titulo, html, botoes: [{ t, cls, f(folha) -> false para não fechar }] } */
+  function folha(o) {
+    var ant = document.activeElement, x = document.createElement('div'); x.className = 'cvz'; x.setAttribute('role', 'dialog'); x.setAttribute('aria-modal', 'true'); x.setAttribute('aria-label', o.titulo);
+    x.innerHTML = '<div class="cvz-c"><h3>' + E(o.titulo) + '</h3><div class="cvz-b">' + (o.html || '') + '</div><div class="cvz-bt"></div></div>';
+    var fechar = function () { document.removeEventListener('keydown', tecla, true); x.remove(); try { if (ant && ant.focus) ant.focus(); } catch (e) {} };
+    var tecla = function (e) { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } };
+    (o.botoes || []).forEach(function (b) { var el = document.createElement('button'); el.type = 'button'; el.className = 'cvz-x ' + (b.cls || ''); el.textContent = b.t; el.onclick = function () { if (!b.f || b.f(x, fechar) !== false) fechar(); }; x.querySelector('.cvz-bt').appendChild(el); });
+    x.addEventListener('click', function (e) { if (e.target === x) fechar(); });
+    document.addEventListener('keydown', tecla, true);
+    document.body.appendChild(x);
+    var pri = x.querySelector('input,textarea,button'); if (pri) try { pri.focus(); } catch (e) {}
+    return { el: x, fechar: fechar };
+  }
+  var MOTIVOS = ['Ofensa, ameaça ou assédio', 'Conteúdo sexual ou impróprio', 'Golpe ou pedido de dinheiro', 'Outro motivo'];
+  /* o = { lado: 'a' | 'p', consultoria, ref, mensagens: [{de, txt, em}], aviso(texto) } · a denúncia vai para a equipe do Seu Logbook, nunca para a outra pessoa */
+  function denunciar(o) {
+    folha({ titulo: 'Denunciar esta conversa',
+      html: '<p>A denúncia vai para a equipe do Seu Logbook, não para a outra pessoa. As últimas mensagens da conversa vão junto, para a análise.</p>' +
+        '<div class="cvz-op" role="radiogroup" aria-label="Motivo">' + MOTIVOS.map(function (m, i) { return '<label><input type="radio" name="cvMot" value="' + E(m) + '"' + (i ? '' : ' checked') + '><span>' + E(m) + '</span></label>'; }).join('') + '</div>' +
+        '<textarea id="cvDet" rows="3" maxlength="1000" placeholder="Conte o que aconteceu (opcional)" aria-label="Conte o que aconteceu (opcional)"></textarea><p class="cvz-er" id="cvDer" role="alert" hidden></p>',
+      botoes: [{ t: 'Cancelar' }, { t: 'Enviar denúncia', cls: 'pri', f: function (x, fechar) {
+        var bt = x.querySelector('.cvz-x.pri'), er = x.querySelector('#cvDer'), mot = (x.querySelector('input[name=cvMot]:checked') || {}).value || MOTIVOS[3];
+        if (bt.disabled) return false; bt.disabled = true; bt.textContent = 'Enviando'; er.hidden = true;
+        var corpo = { lado: o.lado, motivo: mot, detalhe: (x.querySelector('#cvDet').value || '').trim().slice(0, 1000) || null,
+          mensagens: (o.mensagens || []).slice(-30).map(function (m) { return { de: m.de, txt: String(m.txt || '').slice(0, 1000), em: m.em }; }),
+          consultoria: String(o.consultoria || '').slice(0, 120) || null, ref: String(o.ref || '').slice(0, 80) || null };
+        var cab = { 'Content-Type': 'application/json', apikey: CHAVE, Authorization: 'Bearer ' + CHAVE, Prefer: 'return=minimal' };
+        try { if (o.lado === 'p') { var ses = JSON.parse(localStorage.getItem('sb-qhtewuqonbqzbuwbgxgz-auth-token') || 'null'); if (ses && ses.access_token) cab.Authorization = 'Bearer ' + ses.access_token; } } catch (e) {}
+        fetch(URL_SB + '/rest/v1/denuncias', { method: 'POST', headers: cab, body: JSON.stringify(corpo) }).then(function (r) {
+          if (!r.ok) throw new Error('http ' + r.status);
+          fechar(); folha({ titulo: 'Denúncia enviada', html: '<p>Recebemos a sua denúncia. A equipe do Seu Logbook analisa e pode suspender a conta de quem descumpre as regras de uso.</p><p>Se quiser parar de receber mensagens agora, use Bloquear no mesmo menu.</p>', botoes: [{ t: 'Fechar', cls: 'pri' }] });
+        }).catch(function () { bt.disabled = false; bt.textContent = 'Enviar denúncia'; er.textContent = navigator.onLine === false ? 'Sem internet. Tente de novo quando a conexão voltar.' : 'Não foi possível enviar agora. Tente de novo em instantes.'; er.hidden = false; });
+        return false; } }] });
+  }
+  /* menu de três pontos: itens = [{ t, s (linha de apoio), perigo, f }] */
+  function menu(itens) {
+    var F = folha({ titulo: 'Conversa', html: '<div class="cvz-mn"></div>', botoes: [{ t: 'Fechar' }] });
+    itens.forEach(function (it) { var b = document.createElement('button'); b.type = 'button'; b.className = 'cvz-it' + (it.perigo ? ' cvp' : ''); b.innerHTML = '<b>' + E(it.t) + '</b>' + (it.s ? '<span>' + E(it.s) + '</span>' : ''); b.onclick = function () { F.fechar(); it.f(); }; F.el.querySelector('.cvz-mn').appendChild(b); });
+    var pri = F.el.querySelector('.cvz-it'); if (pri) try { pri.focus(); } catch (e) {}
+  }
+
   var st = document.createElement('style');
   st.textContent = [
+    '.cvz{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:flex-end;justify-content:center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:rgba(4,6,12,.62);animation:cvFo .18s ease both}',
+    '@media(min-width:700px){.cvz{align-items:center}}',
+    '.cvz-c{width:100%;max-width:440px;max-height:calc(100dvh - 40px);overflow:auto;box-sizing:border-box;padding:20px 18px 16px;border-radius:24px;background:linear-gradient(var(--sx-sheet,rgba(12,14,20,.97)),var(--sx-sheet,rgba(12,14,20,.97))),var(--cv-base,#0c0e14);color:var(--sx-ink,var(--ink));border:1px solid var(--sx-edge,var(--rule));box-shadow:0 24px 70px rgba(0,0,0,.5);font-size:15px;line-height:1.45}',
+    'html:is(.gl-papel,:not(.gl)) .cvz{--cv-base:#fafaf8}','html:not(.gl) .cvz-c{background:#fff}',
+    '.cvz-c h3{margin:0 0 8px;font-size:18px;font-weight:600;letter-spacing:-.01em;color:inherit}.cvz-b p{margin:0 0 10px;color:var(--sx-mut,var(--ink-2))}.cvz-b a{color:inherit}',
+    '.cvz-bt{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}',
+    '.cvz .cvz-x{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--sx-edge,var(--rule));background:var(--sx-glass,transparent);color:inherit;box-shadow:none;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}',
+    '.cvz .cvz-x.pri{background:var(--accent,var(--sx-cta,#f2f4f8));color:var(--on-accent,var(--sx-cta-ink,#06070a));border-color:transparent}',
+    '.cvz .cvz-x.cvp{background:#e5484d;border-color:#e5484d;color:#fff}.cvz .cvz-x:disabled{opacity:.55;cursor:default}',
+    '.cvz-op{display:grid;gap:2px;margin:4px 0 10px}.cvz-op label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.cvz-op input{width:20px;height:20px;flex:none;accent-color:var(--accent,#8fa6ff)}',
+    '.cvz-c textarea{display:block;width:100%;box-sizing:border-box;padding:11px 13px;border-radius:14px;border:1px solid var(--sx-edge,var(--rule));background:var(--sx-glass,transparent);color:inherit;font:inherit;resize:vertical}',
+    '.cvz-er{margin:8px 0 0!important;color:#e5484d!important;font-weight:600}',
+    '.cvz-mn{display:grid;gap:8px}.cvz-it{display:block;width:100%;text-align:left;padding:13px 15px;border-radius:16px;border:1px solid var(--sx-edge,var(--rule));background:var(--sx-glass,transparent);color:inherit;font:inherit;cursor:pointer}',
+    '.cvz-it b{display:block;font-weight:600}.cvz-it span{display:block;margin-top:2px;font-size:13px;color:var(--sx-mut,var(--ink-2))}.cvz-it.cvp b{color:#e5484d}',
+    '.cv-mais{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--sx-edge,var(--rule,rgba(128,134,150,.4)));background:var(--sx-glass,var(--card,transparent));color:inherit;display:grid;place-items:center;cursor:pointer;margin-left:auto}.cv-mais svg{width:20px;height:20px;fill:currentColor}',
+    '.cv-bq{margin:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--sx-edge,var(--rule,rgba(128,134,150,.3)));display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;font-size:14px;color:var(--sx-mut,var(--ink-2))}',
+    '.cv-bq button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--sx-edge,var(--rule,rgba(128,134,150,.5)));background:none;color:var(--sx-ink,var(--ink));font:600 14px/1 inherit;font-family:inherit;cursor:pointer}',
+    '.cv-m.sis{align-self:center;max-width:90%;background:none;border:1px dashed var(--sx-edge,var(--rule,rgba(128,134,150,.5)));color:var(--sx-mut,var(--ink-2));font-size:13px;text-align:center;border-radius:14px}.cv-m.sis .cv-h{text-align:center}',
+    '@keyframes cvFo{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.cvz{animation:none}}',
     '.cv-l{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 14px 14px;scroll-behavior:smooth}',
     '.cv-d{align-self:center;margin:14px 0 8px}.cv-d span{font:500 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--sx-mut,var(--ink-2));padding:6px 11px;border-radius:999px;border:1px solid var(--sx-edge,var(--rule));background:var(--sx-glass,var(--card))}',
     '.cv-m{position:relative;max-width:min(82%,520px);margin-top:10px;padding:9px 13px 7px;border-radius:19px;font-size:15px;line-height:1.42;overflow-wrap:anywhere;animation:cvEntra .28s cubic-bezier(.2,.8,.2,1) both}',
@@ -70,5 +135,5 @@
   ].join('');
   document.head.appendChild(st);
 
-  window.SL_conversa = { E: E, listaHTML: listaHTML, compositorHTML: compositorHTML, ligar: ligar, fundo: fundo, hora: hora, IC_CONVERSA: IC_CONVERSA };
+  window.SL_conversa = { E: E, listaHTML: listaHTML, compositorHTML: compositorHTML, ligar: ligar, fundo: fundo, hora: hora, IC_CONVERSA: IC_CONVERSA, IC_MAIS: IC_MAIS, MARCA_CTL: MARCA_CTL, folha: folha, menu: menu, denunciar: denunciar };
 })();
