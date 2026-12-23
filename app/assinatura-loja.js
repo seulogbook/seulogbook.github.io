@@ -50,7 +50,7 @@
     var c = $('assIos'); if (!c) return;
     var L = window.SL_LOJA, a = E.ass || {}, h = '';
     if (!L) { c.innerHTML = 'A assinatura não pode ser contratada nem alterada por este app.'; return; }
-    var ativa = a.assinada && (a.status === 'ativa' || a.status === 'teste'), daqui = a.origem === L.loja;
+    var ativa = a.assinada && (a.status === 'ativa' || a.status === 'teste'), daqui = (a.origem || a.provedor) === L.loja;
     var semLoja = E.precos && !Object.keys(E.precos).length;
     if (ativa && !daqui) {
       c.innerHTML = '<p class="lj-st">Sua assinatura está ativa e vale também neste app' + (a.plano_id ? ' (' + esc(rotulo(a.plano_id)) + ')' : '') + '.</p>'; return;
