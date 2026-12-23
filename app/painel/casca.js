@@ -116,7 +116,14 @@
     head.after(meio);
     var pane = D.getElementById('pane');
     if (paneVigia) paneVigia.disconnect();
-    if (pane && window.IM) { paneVigia = new MutationObserver(function () { window.IM.atualizar(); }); paneVigia.observe(pane, { childList: true }); }
+    if (pane) { paneVigia = new MutationObserver(function () { miniAluno(); if (window.IM) window.IM.atualizar(); }); paneVigia.observe(pane, { childList: true }); }
+    miniAluno();
+  }
+  /* depois da Ficha, o cabeçalho do aluno encolhe (nome numa linha, boneco pequeno ao lado): o conteúdo sobe quase 200 px no celular */
+  function miniAluno() {
+    var on = false;
+    try { on = typeof UI !== 'undefined' && UI.tab === 'alunos' && !!UI.alunoId && !!UI.sec && UI.sec !== 'ficha'; } catch (e) {}
+    if (view.classList.contains('al-mini') !== on) { view.classList.toggle('al-mini', on); if (window.IM) { try { window.IM.atualizar(); } catch (e) {} } }
   }
   function remontarCabeca(mono, titulo) {
     var head = view.querySelector(':scope>section.head');
@@ -138,6 +145,7 @@
   }
   function remontar() {
     if (typeof UI === 'undefined') return;
+    try { miniAluno(); } catch (e) {}
     try {
       if (UI.tab === 'hoje' && !UI.alunoId) remontarHoje();
       else if (UI.tab === 'alunos' && UI.alunoId) remontarAluno();

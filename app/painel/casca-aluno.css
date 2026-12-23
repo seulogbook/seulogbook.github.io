@@ -284,3 +284,5 @@ html.sxa #glrs .gl-rs-an{display:none}
 
 /* pente fino 23/12: área de toque maior em botões pequenos */
 #ppX{min-height:40px}
+/* esforço da sessão (0 a 10): no celular vira duas linhas de botões largos, mais fáceis de acertar */
+@media (max-width:480px){.pse{grid-template-columns:repeat(6,1fr);gap:6px}.pse button{padding:11px 0;font-size:14px;min-height:44px}}

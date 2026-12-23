@@ -230,3 +230,13 @@ html.gl-tx.sx body{zoom:1.18}
 /* relatório no tema escuro: a cor de destaque é clara, então o texto em cima dela é escuro (antes saía branco no branco) */
 html.gl-vidro:not(.rl-imp) .rl{--on-accent:#06070a}
 html.gl-vidro:not(.rl-imp) .rl .rl-map i.ok,html.gl-vidro:not(.rl-imp) .rl .rl-map i.md,html.gl-vidro:not(.rl-imp) .rl .rl-map i.bx{color:#06070a}
+
+/* cabeçalho compacto do aluno nas seções depois da Ficha (celular e tablet em pé) */
+@media (max-width:899px){
+  html.sx main#view.al-mini{position:relative}
+  html.sx main#view.al-mini>section.head{padding-right:96px}
+  html.sx main#view.al-mini>section.head h1{font-size:clamp(24px,7vw,30px)!important;line-height:1.12!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.sx main#view.al-mini>section.head h1 br{display:none}
+  html.sx main#view.al-mini>section.head h1 b::before{content:" "}
+  html.sx main#view.al-mini>.sx-meio{position:absolute;right:4px;top:calc(var(--sx-top,62px) + env(safe-area-inset-top,0px) + 10px);width:96px;height:104px!important}
+}

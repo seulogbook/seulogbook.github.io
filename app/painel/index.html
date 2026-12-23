@@ -681,7 +681,7 @@ html:not(.gl)[data-layout="pc"] .side-vis b{color:#fff}html:not(.gl)[data-layout
 <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="imersivo.css?v=5">
-<link rel="stylesheet" href="casca.css?v=18">
+<link rel="stylesheet" href="casca.css?v=19">
 <script src="cartao.js?v=5"></script>
 <script>(function(){var e='auto';try{e=localStorage.getItem('mgcons.vis')||'auto'}catch(x){}var w=innerWidth,h=innerHeight,m=e!=='auto'?e:(w>=1100&&h>=560?'pc':w>=700&&h>=500?'tablet':'celular');var d=document.documentElement;d.setAttribute('data-layout',m);if(m!=='celular')d.classList.add('lg')})();</script>
 </head>
@@ -7946,7 +7946,7 @@ ACT.scriptConferir = async el => {
   el.disabled = true; el.textContent = 'Conferindo…';
   const ok = await conferirScript(true);
   if (!ok) { el.disabled = false; el.textContent = 'Já atualizei, conferir'; return toast('O script ainda está na versão antiga. Confira o passo 3: Nova versão → Implantar.'); }
-  closeSheet(); render(); toast('Script atualizado. Agora toque em Testar pelo script do Google.'); agendarSync(300);
+  closeSheet(); render(); toast('Script atualizado. Agora toque em Testar pelo servidor.'); agendarSync(300);
 };
 const NTFY = 'https://ntfy.sh/';
 /* ================= Notificações no celular (Firebase Cloud Messaging) =================
@@ -8004,9 +8004,7 @@ function blocoAvisos() {
   const P = lsJSON('mgcons.push', null), pOn = pushCoachOk() && !!(P && P.on) && window.Notification && Notification.permission === 'granted';
   if (pOn) { if (!CFG.ntfy) return ''; /* as notificações do próprio app substituem o ntfy: ele vira reserva, recolhido */
     return `<details class="block"><summary style="cursor:pointer"><b>Avisos pelo ntfy</b> <span class="note">reserva, ligado</span></summary><p class="note" style="margin-top:8px">As notificações do app já chegam neste aparelho. O ntfy continua mandando os mesmos avisos pelo canal <b style="font-weight:500;user-select:all">${esc(CFG.ntfy)}</b>. Se todos os seus aparelhos já recebem pelo app, pode desligar.</p><div class="btns" style="margin-top:10px"><button class="btn btn-line" type="button" data-act="avisosDesligar">Desligar o ntfy</button></div></details>`; }
-  if (!CFG.ntfy) return `<div class="block"><h3>Avisos de registro no celular</h3><p>Receba uma notificação no celular e no notebook quando um aluno salvar o treino, mandar o feedback, mandar fotos ou responder a anamnese, mesmo com este app fechado.</p>
-    <p class="note" style="margin-top:8px">Os avisos passam pelo ntfy, um serviço gratuito de notificações. Vai só o primeiro nome do aluno e o tipo do registro, nunca o conteúdo.</p>
-    <div class="btns" style="margin-top:12px"><button class="btn btn-ink" type="button" data-act="avisosLigar">Ativar avisos</button></div></div>`;
+  if (!CFG.ntfy) return '';   /* Seu Logbook: os avisos chegam pelas notificações do próprio app; o ntfy (sistema antigo) não é mais oferecido, só continua para quem já tinha ligado */
   return `<div class="block"><div class="row-sw"><h3 style="margin:0">Avisos de registro no celular</h3><span class="tag up">Ligado</span></div>
     <p style="margin-top:6px">Falta só assinar o canal em cada aparelho onde você quer receber. Faça uma vez:</p>
     <ol class="ins" style="margin-top:10px;color:var(--ink)">
@@ -8016,7 +8014,7 @@ function blocoAvisos() {
     </ol>
     <div class="rows" style="margin-top:8px"><div class="r"><span>Canal</span><b style="font-weight:500;user-select:all">${esc(CFG.ntfy)}</b></div></div>
     <div class="btns" style="margin-top:12px"><button class="btn btn-ink" type="button" data-act="avisosCopiar">Copiar o canal</button><a class="btn btn-line" href="${NTFY}${esc(CFG.ntfy)}" target="_blank" rel="noopener">Abrir no navegador</a></div>
-    <div class="btns" style="margin-top:8px">${scriptOk(4) ? `<button class="btn btn-ink" type="button" data-act="avisosTesteScript">Testar pelo script do Google</button>` : `<button class="btn btn-line" type="button" data-act="verScript">Atualizar o script (versão ${SCRIPT_V})</button>`}<button class="btn btn-line" type="button" data-act="avisosTeste">Teste direto deste aparelho</button></div>
+    <div class="btns" style="margin-top:8px">${scriptOk(4) ? `<button class="btn btn-ink" type="button" data-act="avisosTesteScript">Testar pelo servidor</button>` : `<button class="btn btn-line" type="button" data-act="verScript">Atualizar o script (versão ${SCRIPT_V})</button>`}<button class="btn btn-line" type="button" data-act="avisosTeste">Teste direto deste aparelho</button></div>
     <div class="btns" style="margin-top:8px"><button class="btn btn-line" type="button" data-act="avisosDesligar">Desligar avisos</button></div>
     <p class="note" style="margin-top:10px">Quem tiver o nome do canal recebe os avisos, então não passe para ninguém. Na dieta, o aviso sai na primeira refeição do dia e quando o dia fica completo, não a cada refeição.</p></div>`;
 }
@@ -8028,7 +8026,7 @@ function blocoEmailAviso() {
     <div class="hj-add" style="margin-top:10px"><input type="email" id="avEm" value="${esc(e)}" autocomplete="off" inputmode="email" placeholder="exemplo@mail.instinct.com" aria-label="E-mail para os avisos"><button class="btn btn-ink" type="button" data-act="avEmSalvar">Salvar</button></div>
     ${e && !scriptOk(5) ? `<p class="note" style="margin-top:8px;color:var(--alert-text)">Falta atualizar o script do Google. Enquanto isso, nada vai para este e-mail.</p>` : ''}
     <div class="row-sw" style="margin-top:12px"><div><b>Cópia no meu Gmail</b><br><span class="note">Todo aviso chega também no e-mail da conta do script.${scriptOk(6) ? '' : ' Precisa do script na versão 6.'}</span></div><label class="switch"><input type="checkbox" id="avGm" data-act="avGmail" ${CFG.avisoGmail !== false ? 'checked' : ''} aria-label="Cópia dos avisos no meu Gmail"><i></i></label></div>
-    ${e ? `<div class="btns" style="margin-top:8px">${scriptOk(5) ? `<button class="btn btn-ink" type="button" data-act="avisosTesteScript">Testar pelo script do Google</button>` : ''}<button class="btn btn-line" type="button" data-act="avEmRemover">Parar de mandar</button></div>` : ''}
+    ${e ? `<div class="btns" style="margin-top:8px">${scriptOk(5) ? `<button class="btn btn-ink" type="button" data-act="avisosTesteScript">Testar pelo servidor</button>` : ''}<button class="btn btn-line" type="button" data-act="avEmRemover">Parar de mandar</button></div>` : ''}
     <p class="note" style="margin-top:8px">Vai só o primeiro nome do aluno e o tipo do registro, nunca o conteúdo.</p></div>`;
 }
 const AVISO_TIPOS = [['treino', 'Treino salvo', 'Também os testes de cardio.'], ['dieta', 'Dieta', 'Um aviso na primeira refeição do dia e outro quando o dia fica completo.'], ['obs', 'Observações do aluno', 'Anotação em exercício, no cardio ou na dieta.'], ['feedback', 'Feedback semanal', 'Diz quando veio com comentário ou dor relatada.'], ['foto', 'Fotos de progresso', ''], ['pag', 'Pagamento informado', '']];
@@ -8072,7 +8070,7 @@ function textoAviso(r) {
 ACT.avisosTesteScript = async el => {
   el.disabled = true; el.textContent = 'Testando…';
   let r = null; try { const x = await fetch(PORTAL_API + '?acao=testeaviso' + trQ(), { cache: 'no-store' }); r = await x.json(); } catch (e) { r = { falhou: true }; }
-  el.disabled = false; el.textContent = 'Testar pelo script do Google';
+  el.disabled = false; el.textContent = 'Testar pelo servidor';
   if (r && !r.falhou && r.v > (CFG.scriptV || 0)) { CFG.scriptV = r.v; saveCfg(); }
   openSheet({ title: 'Teste pelo script do Google', body: `<p>${r.falhou ? 'Não deu para falar com o script. Confira a internet e tente de novo.' : esc(textoAviso(r))}</p>${r.erro ? `<p class="note" style="margin-top:10px">Resposta do ntfy: ${esc(r.erro)}</p>` : ''}`, foot: `<button class="btn btn-ink" type="button" data-act="closeSheet">Ok</button>` });
 };
@@ -8916,7 +8914,7 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !IN_CLAUDE){ 
 <script src="meu-plano.js?v=1"></script>
 <script src="antropo.js?v=3"></script>
 <script src="testes.js?v=3"></script>
-<script src="casca.js?v=10"></script>
+<script src="casca.js?v=11"></script>
 <script src="imersivo.js?v=17"></script>
 </body>
 </html>
