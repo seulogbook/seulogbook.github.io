@@ -114,6 +114,8 @@ def main():
         while True:
             try: s = fila.get_nowait()
             except queue.Empty: return
+            # duas máquinas no mesmo lote: o que a outra já entregou (repositório de vídeos, atualizado a cada 2 min) é pulado
+            if os.path.exists(f'{R}/vid/{s}.mp4') or os.path.exists(f'{OUT}/feitos/{s}'): log('pulado (já entregue)', s); continue
             t = time.time()
             try: exporta(s); log('exportado', s, f'{time.time() - t:.0f}s', open(f'{TRAB}/{s}/exportado').read()); qr.put(s)
             except Exception as e: log('ERRO exportando', s, e); open(f'{OUT}/erros/{s}', 'w').write(str(e))
