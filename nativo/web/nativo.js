@@ -166,6 +166,35 @@
     try { new MutationObserver(function (M) { for (var i = 0; i < M.length; i++) for (var j = 0; j < M[i].addedNodes.length; j++) { var x = M[i].addedNodes[j]; if (x.nodeType === 1 && /instalar|tela inicial/.test(x.innerHTML || '')) tira(x.parentNode || x); } }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   });
 
+  /* profissional que abriu a página de um aluno pelo painel (Registros › Abrir página): botão para voltar ao painel.
+     Só aparece para quem está com a conta de profissional aberta neste aparelho; o aluno nunca vê. */
+  if (/\/app\/painel\/aluno\.html$/.test(location.pathname)) dom.then(function () {
+    var prof = false; try { prof = Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); }); } catch (e) {}
+    if (!prof) return;
+    var css = document.createElement('style');
+    css.textContent = '.sl-volta{flex:none;position:relative;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 15px 0 11px;margin:0 0 0 8px;border:0;border-radius:999px;background:var(--sx-glass,rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px var(--sx-edge,rgba(255,255,255,.16));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--sx-ink,#f2f4f8);font:600 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '.sl-volta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}' +
+      '.sl-volta.fx{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:2147483000;margin:0}' +
+      '.sl-volta.so{width:42px;padding:0;justify-content:center}.sl-volta.so span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}' +
+      '@media print{.sl-volta{display:none!important}}';
+    document.head.appendChild(css);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sl-volta'; b.setAttribute('aria-label', 'Voltar ao painel do profissional');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Painel</span>';
+    b.onclick = function () { location.href = '/app/painel/index.html'; };
+    var poe = function () {
+      var bar = document.querySelector('header.bar .bar-in'), ok = bar && bar.offsetParent !== null;
+      if (ok) {
+        if (b.parentNode !== bar) { b.classList.remove('fx'); var m = bar.querySelector('.mark'); bar.insertBefore(b, m ? m.nextSibling : bar.firstChild); }
+        /* com a marca comprida num celular estreito, fica só a seta */
+        var usado = 0; for (var i = 0; i < bar.children.length; i++) { var x = bar.children[i]; if (x !== b && x.offsetParent !== null) usado += x.getBoundingClientRect().width + 12; }
+        b.classList.toggle('so', bar.clientWidth - usado < 112);
+      }
+      else if (b.parentNode !== document.body) { b.classList.remove('so'); b.classList.add('fx'); document.body.appendChild(b); }
+    };
+    poe();
+    var t = 0; try { new MutationObserver(function () { clearTimeout(t); t = setTimeout(poe, 150); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] }); } catch (e) {}
+  });
+
   /* versão de teste: o app traz os arquivos dentro dele, então mudança no site só chega instalando o APK novo.
      Ao abrir, confere se saiu um APK mais novo e mostra uma faixa com o botão de baixar. */
   var APK = 'https://github.com/seulogbook/seulogbook.github.io/releases/download/android-teste/SeuLogbook-teste.apk';
