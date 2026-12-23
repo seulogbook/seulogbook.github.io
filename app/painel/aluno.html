@@ -603,9 +603,9 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="imersivo.css?v=6">
-<link rel="stylesheet" href="casca-aluno.css?v=15">
+<link rel="stylesheet" href="casca-aluno.css?v=16">
 <script src="glass.js?v=8"></script>
-<script src="cartao.js?v=4"></script>
+<script src="cartao.js?v=5"></script>
 <script src="postura/familias.js?v=1"></script>
 </head>
 <body>
@@ -2520,7 +2520,7 @@ function abrirResumo(reg, k) {
   o.querySelector('.rs-x').onclick = fechar; o.querySelector('.rs-ok').onclick = fechar;
   o.querySelector('.rs-sh').onclick = async ev => { const b = ev.currentTarget; b.disabled = true; b.textContent = 'Preparando a imagem…';
     try { const novo = !!(window.Cartao && window.GL && GL.estado().m !== 'classico');
-      const blob = novo ? await Cartao.treino({ marca: CT ? (SNAP.marca || 'Consultoria') : 'AnabTech', data: dia, nome: R.nome, cena: 'cenas/' + GL.estado().c + '.jpg', nums: cel.map(c => [String(c[0]) + (c[1] === 'kg levantados' ? ' kg' : c[1] === 'minutos' ? ' min' : ''), c[1] === 'kg levantados' ? 'volume' : c[1] === 'minutos' ? 'duração' : c[1]]), recordes: R.PR.slice(0, 4).map(p => [curtoN(p.n), kgTxt(p.kg) + ' kg × ' + p.r]), rodape: 'Treino registrado no app' }) : await cardTreino(R, dia);
+      const blob = novo ? await Cartao.treino({ marca: CT ? (SNAP.marca || 'Consultoria') : 'Seu Logbook', data: dia, nome: R.nome, cena: 'cenas/' + GL.estado().c + '.jpg', nums: cel.map(c => [String(c[0]) + (c[1] === 'kg levantados' ? ' kg' : c[1] === 'minutos' ? ' min' : ''), c[1] === 'kg levantados' ? 'volume' : c[1] === 'minutos' ? 'duração' : c[1]]), recordes: R.PR.slice(0, 4).map(p => [curtoN(p.n), kgTxt(p.kg) + ' kg × ' + p.r]), rodape: 'Treino registrado no app' }) : await cardTreino(R, dia);
       const f = new File([blob], (CT ? 'treino' : 'treino-anabtech') + (novo ? '.jpg' : '.png'), { type: novo ? 'image/jpeg' : 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); aviso('Imagem salva. Agora é só postar.'); }

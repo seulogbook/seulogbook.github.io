@@ -69,6 +69,8 @@
       return R(200, { ref: 'refs/heads/main', object: { sha: data, type: 'commit' } }, { ETag: et });
     }
     if (p.startsWith('/git/trees/')) {
+      /* sem sessão, o banco devolve uma lista vazia (e não um erro): isso não pode ser lido como "tudo foi apagado" */
+      const ss = (await sb.auth.getSession()).data.session; if (!ss) return R(401, { message: 'Sessão encerrada' });
       const tree = [];
       for (let de = 0; ; de += 1000) {
         const { data, error } = await sb.from('nuvem').select('caminho, sha').eq('profissional_id', pid).order('caminho').range(de, de + 999);

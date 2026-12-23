@@ -676,13 +676,13 @@ html:not(.gl)[data-layout="pc"] .side-vis b{color:#fff}html:not(.gl)[data-layout
 <link rel="stylesheet" href="glass.css?v=12" data-gl>
 <link rel="stylesheet" href="plus.css?v=2">
 <script src="supabase.js"></script>
-<script src="nuvem.js?v=5"></script>
+<script src="nuvem.js?v=6"></script>
 <script src="glass.js?v=8"></script>
 <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="imersivo.css?v=5">
-<link rel="stylesheet" href="casca.css?v=17">
-<script src="cartao.js?v=4"></script>
+<link rel="stylesheet" href="casca.css?v=18">
+<script src="cartao.js?v=5"></script>
 <script>(function(){var e='auto';try{e=localStorage.getItem('mgcons.vis')||'auto'}catch(x){}var w=innerWidth,h=innerHeight,m=e!=='auto'?e:(w>=1100&&h>=560?'pc':w>=700&&h>=500?'tablet':'celular');var d=document.documentElement;d.setAttribute('data-layout',m);if(m!=='celular')d.classList.add('lg')})();</script>
 </head>
 <body>
@@ -946,7 +946,7 @@ function thumbHTML(e, name) {
   return `<span class="thumb${vs.length ? ' tv' : ''}">${esc(iniciais(name || (e && e.n) || ''))}${im ? `<img src="${esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
 }
 function videoTag(v) { return `<video src="${esc(vidURL(v.v))}.mp4" poster="${esc(vidURL(v.v))}.jpg" controls muted loop playsinline preload="metadata"></video><button class="b3d" type="button" data-act="ver3d" data-v="${esc(v.v)}">Girar em 3D</button>`; }
-const V3D_BASE = (location.protocol === 'https:' && /github\.io$/.test(location.hostname)) ? new URL('3d/', location.href).href : 'https://anabtech.github.io/app/3d/';
+const V3D_BASE = /^https?:$/.test(location.protocol) ? new URL('3d/', location.href).href : 'https://seulogbook.com.br/app/painel/3d/';   /* Seu Logbook: o boneco 3D é servido pelo próprio app */
 {
   ACT.ver3d = el => { document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (x) {} }); const o = document.createElement('div'); o.className = 'ov3d'; o.innerHTML = `<iframe src="${esc(V3D_BASE)}?ex=${encodeURIComponent(el.dataset.v)}${document.documentElement.classList.contains('gl-vidro') ? '&tema=escuro' : ''}" title="Exercício em 3D" allow="fullscreen"></iframe><button class="ov3d-x" type="button" data-act="fechar3d">✕ Fechar 3D</button>`; document.body.appendChild(o); history.pushState({ v3d: 1 }, ''); };
   ACT.fechar3d = () => { const o = document.querySelector('.ov3d'); if (o) { o.remove(); if (history.state && history.state.v3d) history.back(); } };
@@ -4149,6 +4149,8 @@ async function sincronizar({ manual = false } = {}) {
     for (let tentativa = 0; tentativa < 2; tentativa++) {
       const remoto = await ghArvore(); const L = await locais();
       SYNC.shas = SYNC.shas || {}; SYNC.synced = SYNC.synced || {};
+      /* trava de segurança: depois da primeira sincronização a nuvem nunca fica vazia (os ajustes ficam lá). Se a lista vier vazia, é falha de sessão ou de rede: para aqui, em vez de entender que tudo foi apagado em outro aparelho */
+      if (!remoto.size && Object.keys(SYNC.shas).length) { const ev = new Error('nuvem vazia'); ev.status = 0; throw ev; }
       const primeira = !Object.keys(SYNC.shas).length;   /* aparelho novo: os ajustes da nuvem valem mais que os de fábrica daqui */
       /* 1. traz o que mudou na nuvem */
       for (const [path, sha] of remoto) {
@@ -4192,7 +4194,7 @@ async function sincronizar({ manual = false } = {}) {
     if (UI.tab === 'backup' && !SHEET) render();
     return true;
   } catch (e) {
-    SYNC_ERR = e.status === 401 ? 'O token foi recusado. Gere um novo e conecte de novo.' : e.status === 403 ? 'O token não tem permissão de escrita nesse repositório.' : e.status === 404 ? 'Repositório não encontrado. Confira o nome e a permissão do token.' : 'Não deu para sincronizar agora. Tento de novo em instantes.';
+    SYNC_ERR = e.status === 401 ? 'Sua sessão expirou. Entre de novo na sua conta.' : e.status === 403 ? 'Sua conta não tem permissão para gravar agora. Tento de novo em instantes.' : 'Não deu para sincronizar agora. Tento de novo em instantes.';
     syncStatus('Sem sincronizar'); if (manual) toast(SYNC_ERR);
     if (UI.tab === 'backup' && !SHEET) render();
     return false;
@@ -7388,7 +7390,7 @@ ACT.finDelPag = el => { const a = ALUNOS.find(x => x.id === el.dataset.id); if (
 const FIN_MSGS = [
   ['renovacao', 'Renovação', a => `Olá, ${primeiroNome(a.dados.nome)}! 👋\n\nPassando pra avisar que seu plano${casalPar(a) ? ' casal' : ''}${nomeMod(a.fin) ? ' *' + nomeMod(a.fin) + '*' : ''} com a *${marcaNome()}* vence em breve (${dataCheia(a.fin.venc)}).\n\nPara garantir a continuidade do seu acompanhamento e não perder seu progresso, farei a renovação mediante pagamento de *${brl(a.fin.valor)}* via ${a.fin.forma || 'PIX'}.${pagOn() && a.portal && a.portal.ativo ? `\n\n💳 Você pode pagar direto pelo app, por Pix ou cartão: abra o app e toque em *Pagar plano*.\n👉 ${linkPortal(a)}` : ''}\n\nQualquer dúvida, pode falar comigo! 💪\n\n— ${assinaturaMsg()}`],
   ['vencido', 'Plano vencido', a => `Olá, ${primeiroNome(a.dados.nome)}! Tudo bem?\n\nNotei que seu plano com a *${marcaNome()}* venceu em ${dataCheia(a.fin.venc)}. 😊\n\nSe quiser retomar o acompanhamento, fico à disposição! Estamos com ótimos resultados e adoraria continuar trabalhando contigo.\n\nValor para renovação: *${brl(a.fin.valor)}*\n\n— ${assinaturaMsg()}`],
-  ['feedback', 'Feedback', a => `Oi, ${primeiroNome(a.dados.nome)}! 👊\n\nTá na hora do seu *feedback semanal*! ${a.portal && a.portal.ativo ? `Abra o seu app e toque em *Feedback*, leva menos de 2 minutinhos:\n\n👉 ${linkPortal(a)}` : 'Preenche o formulário abaixo, leva menos de 2 minutinhos:\n\n👉 https://mgcoach.github.io/feedbacksemanal/'}\n\nÉ por lá que consigo acompanhar de perto sua evolução e fazer os ajustes certeiros no seu treino/dieta. Seu progresso depende disso! 💥\n\n— ${assinaturaMsg()}`],
+  ['feedback', 'Feedback', a => `Oi, ${primeiroNome(a.dados.nome)}! 👊\n\nTá na hora do seu *feedback semanal*! ${a.portal && a.portal.ativo ? `Abra o seu app e toque em *Feedback*, leva menos de 2 minutinhos:\n\n👉 ${linkPortal(a)}` : 'Me responde por aqui mesmo, leva menos de 2 minutinhos: peso da semana, como foram os treinos e a dieta, sono e energia.'}\n\nÉ assim que consigo acompanhar de perto sua evolução e fazer os ajustes certeiros no seu treino/dieta. Seu progresso depende disso! 💥\n\n— ${assinaturaMsg()}`],
   ['registro', 'Registros', a => { const u = ultRegistro(a), sumiu = !u || difDias(u, todayISO()) >= 4;
     return `Oi, ${primeiroNome(a.dados.nome)}! 👊\n\n${sumiu ? 'Não vi seus registros nos últimos dias, então passando' : 'Passando'} para reforçar uma coisa que faz toda a diferença no seu resultado: *registrar no app*.\n\n🏋️ *Treino:* anote a carga e as repetições de cada série e toque em *Salvar treino*.\n🍽️ *Dieta:* marque as refeições que você fez (e as trocas que escolheu).\n📝 *Observações:* se algo não encaixou, escreve ali que eu te respondo.\n\nÉ com esses dados que eu sei a hora certa de subir a carga ou ajustar a dieta. Sem registro, eu ajusto no escuro. 😉\n\nEsqueceu algum dia? No topo da aba *Treino* ou *Dieta*, em *Registrando*, escolha o dia (dá para voltar até 7 dias).\n\n${a.portal && a.portal.ativo ? `👉 ${linkPortal(a)}\n\n` : ''}Leva 1 minuto por treino. Bora! 💪\n\n— ${assinaturaMsg()}`; }],
   ['checkin', 'Check-in', a => `E aí, ${primeiroNome(a.dados.nome)}! Como você está? 💪\n\nPassei para dar um oi e saber como andam os treinos. Qualquer coisa que precisar — dúvida de exercício, ajuste de dieta, ou só dar um desabafo — pode contar comigo!\n\nContinua firme! Os resultados são consequência da consistência. 🔥\n\n— ${assinaturaMsg()}`],
@@ -7922,8 +7924,9 @@ ACT.apagarFoto = el => {
    A versão 3 do script recebe as fotos e, se houver um tópico em config.json (CFG.ntfy), manda um
    aviso pelo ntfy.sh quando chega treino, feedback, foto ou anamnese. */
 const SCRIPT_V = 16;
-const precisaScript = () => (CFG.scriptV || 0) < 7;
-const scriptOk = (v = 3) => (CFG.scriptV || 0) >= v;   /* fotos e avisos precisam da 3; a 4 manda por e-mail quando o ntfy recusa */
+/* Seu Logbook: o servidor é o do próprio app e está sempre na versão atual; o aviso de "script do Google" não existe aqui */
+const precisaScript = () => false;
+const scriptOk = (v = 3) => true;   /* fotos e avisos precisam da 3; a 4 manda por e-mail quando o ntfy recusa */
 async function conferirScript(forcar) {
   if (scriptOk(SCRIPT_V)) return true;
   if (IN_CLAUDE || !syncAtivo()) return false;

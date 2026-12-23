@@ -220,3 +220,13 @@ html.gl-tx.sx body{zoom:1.18}
 
 /* barra de tarefas do tablet e barra de navegação do Android: as folhas e janelas terminam acima dela (--sl-inf vem do app nativo) */
 .ov{padding-bottom:var(--sl-inf,0px);box-sizing:border-box}
+
+/* pente fino 23/12 */
+.cobreg>.opts{flex:0 0 auto}                                   /* o botão não é mais espremido para fora da tela */
+.ex-troca{padding:9px 0;margin:-9px 0}                         /* área de toque maior, sem mudar o desenho */
+.lnk.nv-ok,.lnk.tr-del{padding:11px 6px;margin:-11px -6px}
+.lnk.tr-del{margin-top:-1px}
+.sheet .link{padding:10px 0;margin:-6px 0}
+/* relatório no tema escuro: a cor de destaque é clara, então o texto em cima dela é escuro (antes saía branco no branco) */
+html.gl-vidro:not(.rl-imp) .rl{--on-accent:#06070a}
+html.gl-vidro:not(.rl-imp) .rl .rl-map i.ok,html.gl-vidro:not(.rl-imp) .rl .rl-map i.md,html.gl-vidro:not(.rl-imp) .rl .rl-map i.bx{color:#06070a}

@@ -272,7 +272,7 @@ html.sxa #app main.wrap{padding-bottom:calc(max(2px,env(safe-area-inset-bottom,0
 html.sxa .stats{flex-wrap:wrap;row-gap:6px}
 html.sxa .stat{white-space:nowrap}
 /* 22/12: o que rola por baixo do topo fica desfocado, para não embolar com a marca e o sino */
-html.sxa #app header.bar::before{display:block;content:"";position:absolute;left:-16px;right:-16px;top:0;bottom:auto;height:calc(100% + 12px);z-index:-1;pointer-events:none;background:none;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+html.sxa #app header.bar::before{display:block;content:"";position:absolute;left:0;right:0;top:0;bottom:auto;height:calc(100% + 12px);z-index:-1;pointer-events:none;background:none;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
 /* 22/12: a abertura da aba Treino já cumprimenta o aluno; o título repetido do resumo do dia sai (a data e os atalhos ficam) */
 html.sxa #glrs .gl-rs-t{display:none}
 /* 22/12: proteína, carbo e gordura do plano são só números; saem a caixinha de vidro apertada e o contorno que ficavam atrás */
@@ -281,3 +281,6 @@ html.sxa #glrs .gl-rs-an{display:none}
 
 /* barra de tarefas do tablet e barra de navegação do Android: as folhas e janelas terminam acima dela (--sl-inf vem do app nativo) */
 .ov{padding-bottom:var(--sl-inf,0px);box-sizing:border-box}
+
+/* pente fino 23/12: área de toque maior em botões pequenos */
+#ppX{min-height:40px}

@@ -28,7 +28,7 @@
     rr(c, x, y, 60, 60, 18); c.fillStyle = LIME; c.fill();
     c.strokeStyle = '#0b0c0e'; c.lineWidth = 5; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x + 30, y + 17); c.lineTo(x + 45, y + 46); c.lineTo(x + 15, y + 46); c.closePath(); c.stroke();
     c.fillStyle = '#0b0c0e'; c.beginPath(); c.arc(x + 30, y + 17, 5, 0, 6.3); c.fill();
-    var n = String(nome || 'AnabTech'); c.textBaseline = 'alphabetic';
+    var n = String(nome || 'Seu Logbook'); c.textBaseline = 'alphabetic';
     if (/^anabtech$/i.test(n)) { c.font = "700 38px 'Space Grotesk', " + F; c.fillStyle = T1; c.fillText('anab', x + 78, y + 43); var w = c.measureText('anab').width; c.font = "300 38px 'Space Grotesk', " + F; c.fillStyle = T1; c.fillText('tech', x + 78 + w, y + 43); }
     else { c.font = fonte(700, 36); c.fillStyle = T1; c.fillText(n.slice(0, 28), x + 78, y + 43); }
   }
@@ -130,7 +130,7 @@
   /* manda a imagem com o texto como legenda. O texto também vai para a área de transferência, porque o WhatsApp do iPhone costuma descartar a legenda.
      Devolve 'enviado', 'cancelado' ou 'baixado' (quando o aparelho não compartilha imagem: a imagem é baixada). */
   function enviar(o) {
-    var b = o.blob, nome = o.nome || 'anabtech.jpg', f = null; if (!b) return Promise.resolve('erro');
+    var b = o.blob, nome = o.nome || 'seulogbook.jpg', f = null; if (!b) return Promise.resolve('erro');
     try { f = new File([b], nome, { type: 'image/jpeg' }); } catch (e) { f = null; }
     return copiar(o.texto).then(function (copiou) {
       var d = { files: f ? [f] : [] }; if (o.texto) d.text = o.texto; if (o.titulo) d.title = o.titulo;
