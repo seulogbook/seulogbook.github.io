@@ -31,7 +31,7 @@ jobs:
         working-directory: nativo
         run: |
           npm ci
-          npm run web
+          SL_LOJA=1 npm run web
           npx cap sync android
       - name: Gerar o pacote da loja
         working-directory: nativo/android

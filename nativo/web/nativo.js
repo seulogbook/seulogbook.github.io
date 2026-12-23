@@ -162,7 +162,8 @@
   var APK = 'https://github.com/seulogbook/seulogbook.github.io/releases/download/android-teste/SeuLogbook-teste.apk';
   window.SL_VERSAO = null;
   if (!IOS) fetch('/versao.json').then(function (r) { return r.json(); }).then(function (v) { return dom.then(function () { return v; }); }).then(function (v) {
-    window.SL_VERSAO = v; var rod = document.querySelector('.rodape');
+    window.SL_VERSAO = v; if (v.loja) return; /* versão das lojas: sem rodapé de teste nem faixa de APK */
+    var rod = document.querySelector('.rodape');
     var quando = new Date(v.data).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     if (rod) rod.textContent = 'Ambiente de teste · app de ' + quando;
     var ult = 0; try { ult = +localStorage.getItem('sl.apkVisto') || 0; } catch (e) {}

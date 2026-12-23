@@ -40,7 +40,7 @@ jobs:
         working-directory: nativo
         run: |
           npm ci
-          npm run web
+          SL_LOJA=1 npm run web
           npx cap sync ios
           if ls www | grep -q "_teste"; then echo "arquivo de teste na versão da loja"; exit 1; fi
       - name: Montar, assinar e enviar
