@@ -179,7 +179,53 @@ def t_rascunho_antigo(p, srv):
     ok = v['kg'].replace(',', '.') == '41.5' and v['rp'] == '9' and v['ok'] and v['kg2'].replace(',', '.') == '41.5' and not v['ok2'] and v['nota'] == 'anotação antiga'
     return ok, json.dumps(v, ensure_ascii=False)
 
-TESTES = [t_offline, t_sem_duplicar, t_dieta, t_erro, t_recusado, t_auto_completo, t_auto_parcial, t_auto_mesmo_id, t_cronometro, t_dia_todo, t_situacao, t_rascunho_antigo]
+
+JS_TEMPO = """([ini, ua]) => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); const h = d.toISOString().slice(0, 10), k = window.__k, t = Date.now();
+  localStorage.setItem('mgal.ini.' + h + '.' + k, String(t - ini * 60000)); localStorage.setItem('mgal.ua.' + h + '.' + k, String(t - ua * 60000)); }"""
+
+@teste('30 min sem registrar série: o treino salva sozinho, com a duração até a última série')
+def t_parado(p, srv):
+    entrar(p); p.evaluate(JS_SESSAO); marcar(p, 2); p.evaluate(JS_TEMPO, [58, 31]); n = p.evaluate("fecharParados()"); p.wait_for_timeout(1500)
+    T = srv.de('treino'); u = T[-1] if T else {}
+    feito = p.evaluate("JSON.parse(localStorage.getItem('mgal.feitos') || '[]').length"); txt = p.evaluate("document.querySelector('.lg-fim[data-k=\"' + window.__k + '\"] p').textContent")
+    de_novo = p.evaluate("fecharParados()")
+    ok = n == 1 and bool(u.get('parado')) and not u.get('andamento') and u.get('min') == 27 and feito == 1 and 'sozinho' in txt and de_novo == 0
+    return ok, f'fechados {n}; salvo sozinho {bool(u.get("parado"))}; em andamento {bool(u.get("andamento"))}; duração {u.get("min")} min (esperado 27); treinos feitos no celular {feito}; repetiu {de_novo}'
+
+@teste('Antes de 30 min parado, nada é salvo sozinho')
+def t_nao_parado(p, srv):
+    entrar(p); p.evaluate(JS_SESSAO); marcar(p, 2); p.evaluate(JS_TEMPO, [40, 29]); n = p.evaluate("fecharParados()"); p.wait_for_timeout(800)
+    return n == 0 and not srv.de('treino'), f'fechados {n}; envios {len(srv.de("treino"))}'
+
+@teste('Treino de ontem que ficou sem salvar é fechado ao abrir o app no dia seguinte')
+def t_parado_ontem(p, srv):
+    entrar(p); p.evaluate(JS_SESSAO); marcar(p, 2)
+    ontem = p.evaluate("""() => { const iso = n => { const d = new Date(); d.setDate(d.getDate() - n); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+      const h = iso(0), o = iso(1), k = window.__k, t = Date.now() - 20 * 3600e3;
+      localStorage.setItem('mgal.rasc.' + o + '.' + k, localStorage.getItem('mgal.rasc.' + h + '.' + k));
+      ['rasc', 'ini', 'ua', 'rid', 'envT'].forEach(x => localStorage.removeItem('mgal.' + x + '.' + h + '.' + k));
+      localStorage.setItem('mgal.ini.' + o + '.' + k, String(t - 45 * 60000)); localStorage.setItem('mgal.ua.' + o + '.' + k, String(t)); return o; }""")
+    p.reload(wait_until='load'); p.wait_for_timeout(2500)
+    T = [x for x in srv.de('treino') if x.get('data') == ontem]; u = T[-1] if T else {}   # ao recarregar, a página manda também o que estava na tela de hoje: aqui só conta o de ontem
+    feitos = p.evaluate("JSON.parse(localStorage.getItem('mgal.feitos') || '[]')"); hist = p.evaluate("Object.keys(JSON.parse(localStorage.getItem('mgal.hist') || '{}')).length")
+    ok = len(T) == 1 and u.get('data') == ontem and bool(u.get('parado')) and u.get('min') == 45 and any(f.get('data') == ontem for f in feitos) and hist > 0
+    return ok, f'envios do treino de ontem {len(T)}; data {u.get("data")} (ontem {ontem}); salvo sozinho {bool(u.get("parado"))}; duração {u.get("min")} min; na lista de feitos {any(f.get("data") == ontem for f in feitos)}; cargas guardadas {hist}'
+
+@teste('Depois de salvo, o que o aluno corrigir vai sem a marca de em andamento')
+def t_corrige_depois(p, srv):
+    entrar(p); p.evaluate(JS_SESSAO); marcar(p, 2); salvar(p); fechar_resumo(p); p.wait_for_timeout(600)
+    marcar(p, 1, 2); sair_do_app(p); T = srv.de('treino')
+    ok = len(T) == 2 and len({x.get('id') for x in T}) == 1 and not any(x.get('andamento') for x in T)
+    return ok, f'envios {len(T)}; ids {len({x.get("id") for x in T})}; algum em andamento {any(x.get("andamento") for x in T)}'
+
+@teste('A duração vai até a última série, não até a hora de salvar')
+def t_duracao(p, srv):
+    entrar(p); p.evaluate(JS_SESSAO); marcar(p, 2); p.evaluate(JS_TEMPO, [40, 10]); salvar(p); p.wait_for_timeout(900)
+    T = srv.de('treino'); u = T[-1] if T else {}
+    return u.get('min') == 30 and bool(u.get('ult')), f'duração enviada {u.get("min")} min (início há 40, última série há 10); hora da última ação enviada {bool(u.get("ult"))}'
+
+TESTES = [t_offline, t_sem_duplicar, t_dieta, t_erro, t_recusado, t_auto_completo, t_auto_parcial, t_auto_mesmo_id, t_cronometro, t_dia_todo, t_situacao, t_rascunho_antigo,
+          t_parado, t_nao_parado, t_parado_ontem, t_corrige_depois, t_duracao]
 
 def main():
     so = sys.argv[1:] ; V.servidor()

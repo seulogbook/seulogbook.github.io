@@ -1720,7 +1720,7 @@ function montarTreino(app) {
         if (row.classList.contains('ok')) { row.classList.remove('ok'); b.setAttribute('aria-pressed', 'false'); if (_tm && _tm.row === row) pararDescanso(); salvarRascunho(k); return; }
         if (!kg.value.trim() && kg.dataset.u) kg.value = kg.dataset.u; if (!rp.value.trim() && rp.dataset.u) rp.value = rp.dataset.u;
         if (!rp.value.trim()) { salvarRascunho(k); rp.focus(); aviso('Anote as repetições e toque no ✓ de novo.'); return; }
-        row.classList.add('ok'); b.setAttribute('aria-pressed', 'true'); marcarInicio(k); salvarRascunho(k); art.classList.add('feito'); LS.set('okUsos', LS.get('okUsos', 0) + 1);
+        row.classList.add('ok'); b.setAttribute('aria-pressed', 'true'); marcarInicio(k); marcarAcao(k); salvarRascunho(k); art.classList.add('feito'); LS.set('okUsos', LS.get('okUsos', 0) + 1);
         try { const al = div.dataset.alt === '1' && x.alt; recordeNaHora(al ? x.alt.exId : x.exId, al ? x.alt.n : x.n, kg.value, rp.value, row); } catch (e) {}
         const rs = [...div.querySelectorAll('.lg-r')], blocoMeio = /^(Bloco|C\d)/.test(row.dataset.rot || '') && rs.indexOf(row) < rs.length - 1;
         if (art.classList.contains('bi1') && !blocoMeio) { /* bi-set: sem descanso entre A1 e A2 — vai direto para o par (entre blocos de cluster, o descanso curto continua) */
@@ -1731,7 +1731,7 @@ function montarTreino(app) {
         const d = descansoDaLinha(row); iniciarDescanso(d.seg, d.tit, x.uid + '|' + d.tipo, row);
         if (art.classList.contains('bi2')) { const a1 = art.previousElementSibling; if (a1 && a1.classList.contains('bi1')) { const pend = [...a1.querySelectorAll('.lg-r')].find(r => !r.classList.contains('ok'));
           if (pend) { const n1 = curtoN((a1.querySelector('.ex-name') || {}).textContent || ''), t = $('tmrN'); if (t) { const ro = pend.dataset.rot || ''; t.textContent = 'Descanso · a seguir: ' + n1 + (ro ? ', ' + (/^\d+$/.test(ro) ? 'série ' + ro : ro.toLowerCase()) : ''); } } } } });
-      div.addEventListener('input', ev => { telaAcesa(); if (ev.target.classList.contains('aq-alvo')) { ev.target.dataset.mexeu = '1'; pintarAq(div); pintarComoKg(art, x, div, h); const sc = div.querySelector('.aq-src'); if (sc) sc.textContent = (/dumbbell/.test(div.querySelector('.lg-aq').dataset.eq) ? 'em cada halter · ' : '') + 'você ajustou'; } else marcarInicio(k); salvarRascunho(k); });
+      div.addEventListener('input', ev => { telaAcesa(); if (ev.target.classList.contains('aq-alvo')) { ev.target.dataset.mexeu = '1'; pintarAq(div); pintarComoKg(art, x, div, h); const sc = div.querySelector('.aq-src'); if (sc) sc.textContent = (/dumbbell/.test(div.querySelector('.lg-aq').dataset.eq) ? 'em cada halter · ' : '') + 'você ajustou'; } else { marcarInicio(k); marcarAcao(k); } salvarRascunho(k); });
       if (r0.rir !== undefined && r0.rir !== '') div.dataset.rir = String(r0.rir);
       div.querySelectorAll('.lg-rir button').forEach(b => b.onclick = () => { div.dataset.rir = div.dataset.rir === b.dataset.r ? '' : b.dataset.r; div.querySelectorAll('.lg-rir button').forEach(o => o.classList.toggle('on', o.dataset.r === div.dataset.rir)); salvarRascunho(k); });
       div.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => { div.dataset.alt = b.dataset.alt; div.querySelectorAll('[data-alt]').forEach(o => o.classList.toggle('on', o === b)); const hh = histDe(x, b.dataset.alt === '1'); const u = div.querySelector('.lg-ult'); const t = hh ? `Última vez (${dataBR(hh.data)}): ${hh.sets.filter(z => z.kg || z.reps).map(z => `${z.kg ? kgTxt(z.kg) : '—'} kg × ${z.reps || '—'}`).join(' · ')}` : ''; if (u) u.textContent = t; else if (t) div.querySelector('.lg-h').insertAdjacentHTML('beforeend', `<span class="lg-ult">${esc(t)}</span>`); salvarRascunho(k); });
@@ -1777,44 +1777,52 @@ function lerSessao(k) {
   return out;
 }
 function salvarRascunho(k) { LS.set(rascKey(k), lerSessao(k)); }
-/* duração do treino: do primeiro registro do dia até agora */
+/* duração do treino: do primeiro registro do dia até a última ação do aluno na sessão (série marcada, carga ou repetição anotada) */
 function marcarInicio(k) { const key = 'ini.' + dataReg() + '.' + k; if (!LS.get(key, 0)) LS.set(key, Date.now()); }
-function minDesde(k) { const t = LS.get('ini.' + dataReg() + '.' + k, 0); if (!t) return 0; const m = Math.round((Date.now() - t) / 60000); return m >= 5 && m <= 240 ? m : 0; }
+const uaKey = (k, d) => 'ua.' + (d || dataReg()) + '.' + k;
+function marcarAcao(k) { if (k) LS.set(uaKey(k), Date.now()); }
+function minDesde(k, d) { d = d || dataReg(); const t = LS.get('ini.' + d + '.' + k, 0); if (!t) return 0; const f = LS.get(uaKey(k, d), 0) || Date.now(); const m = Math.round((Math.max(f, t) - t) / 60000); return m >= 5 && m <= 240 ? m : 0; }
 /* monta o registro do treino a partir do que está na tela. Não grava nem envia nada. */
-function registroTreino(k) {
-  const dados = lerSessao(k); const L = (SNAP.treino[k] || {}).ex || [];
+function registroTreino(k, de) {
+  const dados = de ? de.dados : lerSessao(k); const L = (SNAP.treino[k] || {}).ex || [];
   const exs = L.map(x => { const d = dados[x.uid] || {}, alt = !!(x.alt && d.alt); const o = { uid: x.uid, exId: alt ? x.alt.exId : x.exId, n: alt ? x.alt.n : x.n, alt: alt ? 1 : undefined, sets: (d.sets || []).map(z => { const c = Object.assign({}, z); delete c.ok; return c; }), nota: d.nota || '' }; if (d.rir !== undefined && d.rir !== '') o.rir = +d.rir; if (d.fmt) o.fmt = d.fmt; if (d.fim) o.fim = 1; return o; }).filter(x => x.sets.length || x.nota || x.fim);
   const cardio = ((SNAP.treino[k] || {}).cardio || []).map(c => { const d = dados['c:' + c.id] || {}; const o = { id: c.id, mod: c.mod, eq: c.eq, zona: c.zona, min: d.min, fc: d.fc, km: d.km, pse: d.pse, nota: d.nota }; if (c.mod === 'ativ') { o.an = c.an; o.met = c.met; } return o; }).filter(c => c.min || c.fc || c.km || c.pse !== '' && c.pse != null || c.nota);
   if (!exs.length && !cardio.length) return { vazio: true, L };
-  const data = dataReg(); const feitos = LS.get('feitos', []);
+  const data = de ? de.d : dataReg(); const feitos = LS.get('feitos', []);
   const ant = feitos.find(t => t.data === data && t.dia === k) || (SNAP.treinosFeitos || []).find(t => t.data === data && t.dia === k);
   /* o treino do dia tem um número só, do primeiro envio automático até o último "Atualizar": o coach nunca vê o mesmo treino duas vezes */
   const ridK = 'rid.' + data + '.' + k, id = ant ? ant.id : (LS.get(ridK, '') || novoId()); if (!ant) LS.set(ridK, id);
   const reg = { tipo: 'treino', id, _v: Date.now(), data, dia: k, nomeDia: SNAP.treino[k].nome, exs };
   if (cardio.length) reg.cardio = cardio;
-  { const ss = dados._s || {}, mn = parseInt(ss.min, 10) || minDesde(k); if (ss.pse !== undefined && ss.pse !== '') reg.pse = +ss.pse; if (mn > 0 && mn <= 400) reg.min = mn; }
+  { const ss = dados._s || {}, mn = parseInt(ss.min, 10) || minDesde(k, data), ua = LS.get(uaKey(k, data), 0); if (ss.pse !== undefined && ss.pse !== '') reg.pse = +ss.pse; if (mn > 0 && mn <= 400) reg.min = mn; if (ua) reg.ult = ua; }
   return { reg, dados, exs, data, feitos };
 }
 const assinaTreino = reg => { const t = JSON.stringify([reg.exs, reg.cardio || [], reg.pse == null ? '' : reg.pse]); let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return t.length + '.' + h; };
 const envTKey = (data, k) => 'envT.' + data + '.' + k;
-function salvarTreino(k, fim, auto) {
-  const R = registroTreino(k);
-  if (R.vazio) { if (!auto) aviso(R.L.length ? 'Anote pelo menos uma série antes de salvar.' : 'Anote o tempo ou o esforço do cardio antes de salvar.'); return; }
-  const { reg, dados, exs, data, feitos } = R;
+/* guarda o treino neste celular: última carga de cada exercício, evolução e a lista de treinos feitos */
+function gravarTreinoLocal(reg, exs, data, k, feitos) {
   LS.set(envTKey(data, k), assinaTreino(reg));
   guardarEvo(reg);
   const hist = LS.get('hist', {});
   const novo = h => !h || String(h.data) <= data;
   exs.forEach(x => { const ku = x.alt ? x.uid + '|alt' : x.uid; if (x.sets.some(z => z.kg || z.reps)) { const hv = x.rir != null ? { data, sets: x.sets, rir: x.rir } : { data, sets: x.sets }; if (novo(hist[ku])) hist[ku] = hv; if (novo(hist['ex:' + x.exId])) hist['ex:' + x.exId] = hv; } });
   LS.set('hist', hist);
-  LS.set('feitos', [{ id: reg.id, data, dia: k }, ...feitos.filter(t => !(t.data === data && t.dia === k))].slice(0, 40));
+  LS.set('feitos', [{ id: reg.id, data, dia: k }, ...(feitos || LS.get('feitos', [])).filter(t => !(t.data === data && t.dia === k))].slice(0, 40));
+}
+function salvarTreino(k, fim, auto) {
+  const R = registroTreino(k);
+  if (R.vazio) { if (!auto) aviso(R.L.length ? 'Anote pelo menos uma série antes de salvar.' : 'Anote o tempo ou o esforço do cardio antes de salvar.'); return; }
+  const { reg, dados, exs, data, feitos } = R;
+  const parado = auto === 'parado'; if (parado) reg.parado = 1;
+  gravarTreinoLocal(reg, exs, data, k, feitos);
   document.querySelectorAll(`.lg[data-k="${k}"]:not(.cdlg)`).forEach(div => { const d = dados[div.dataset.uid]; if (d && d.sets.some(z => z.kg || z.reps)) div.closest('article.ex').classList.add('feito'); });
   document.querySelectorAll(`.cdlg[data-k="${k}"]`).forEach(b => { const d = dados['c:' + b.dataset.cid]; if (d && (d.min || d.fc || d.pse)) b.closest('article.cardio').classList.add('feito'); });
-  pararDescanso(); soltarTela(); sairFoco(k, true); pintarProg(k); try { abrirResumo(reg, k); } catch (e) {}
+  pararDescanso(); soltarTela(); sairFoco(k, true); pintarProg(k); try { if (!parado) abrirResumo(reg, k); } catch (e) {}
   fim.querySelector('.bt').textContent = 'Atualizar treino ' + deDia(data);
-  const p = fim.querySelector('p'); p.className = 'ok'; p.textContent = data === hojeISO() ? 'Treino salvo. Bom trabalho!' : `Treino ${deDia(data)} salvo. Valeu por registrar!`; mostrarLembrete();
+  const p = fim.querySelector('p'); p.className = 'ok'; p.textContent = parado ? 'Treino salvo sozinho: passaram 30 min sem registro. A duração conta até a sua última série. Se faltou algo, anote e toque em Atualizar.' : data === hojeISO() ? 'Treino salvo. Bom trabalho!' : `Treino ${deDia(data)} salvo. Valeu por registrar!`; mostrarLembrete();
+  if (parado) aviso('Treino salvo sozinho, com a duração até a sua última série.', 5200);
   enfileirar(reg).then(n => { if (fila().some(x => x.id === reg.id)) { p.className = ''; p.textContent = 'Treino salvo no celular. Vai para o seu coach quando tiver internet.'; }
-    else if (auto) { p.textContent = 'Treino completo e enviado ao seu coach. Se quiser, marque acima como foi o esforço.'; } });
+    else if (auto && !parado) { p.textContent = 'Treino completo e enviado ao seu coach. Se quiser, marque acima como foi o esforço.'; } });
 }
 /* ---------- envio do treino sem depender do botão ----------
    1) treino completo (todas as séries marcadas): salva e abre o resumo sozinho;
@@ -1831,9 +1839,29 @@ function autoEnviarTreino(k) {
   let R; try { R = registroTreino(k); } catch (e) { return false; }
   if (R.vazio || !(R.exs.some(x => x.sets.some(z => z.kg || z.reps)) || (R.reg.cardio || []).length)) return false;
   const as = assinaTreino(R.reg); if (LS.get(envTKey(R.data, k), '') === as) return false;   /* nada mudou desde o último envio */
-  if (!sessaoCompleta(k)) R.reg.andamento = 1;
+  const jaSalvo = R.feitos.some(t => t.data === R.data && t.dia === k);
+  if (jaSalvo) gravarTreinoLocal(R.reg, R.exs, R.data, k, R.feitos); else if (!sessaoCompleta(k)) R.reg.andamento = 1;
   LS.set(envTKey(R.data, k), as); enfileirar(R.reg); return true;
 }
+/* ---------- o aluno não precisa lembrar de salvar ----------
+   Passaram 30 min sem registrar série: o treino é salvo sozinho, com a duração até a última ação.
+   Vale com o app aberto, ao voltar para ele e ao abrir no dia seguinte (o treino de ontem ou anteontem que ficou sem salvar). */
+const PARADO_MS = 30 * 60000;
+function fecharParados() {
+  if (!PIN || !SNAP || !SNAP.treino || window.__PREVIA) return 0;
+  const agora = Date.now(), dTela = dataReg(); let n = 0;
+  [0, 1, 2].forEach(i => { const d = isoMenos(i);
+    Object.keys(SNAP.treino).forEach(k => { try {
+      const ua = LS.get(uaKey(k, d), 0); if (!ua || agora - ua < PARADO_MS) return;
+      if (LS.get('feitos', []).some(t => t.data === d && t.dia === k)) return;
+      if (d === dTela) { const fim = document.querySelector(`.lg-fim[data-k="${k}"]`); if (!fim) return; const R0 = registroTreino(k); if (R0.vazio || !R0.exs.some(x => x.sets.some(z => z.kg || z.reps))) return; salvarTreino(k, fim, 'parado'); n++; return; }
+      const dados = LS.get('rasc.' + d + '.' + k, null); if (!dados) return;
+      const R = registroTreino(k, { d, dados }); if (R.vazio || !R.exs.some(x => x.sets.some(z => z.kg || z.reps))) return;
+      R.reg.parado = 1; gravarTreinoLocal(R.reg, R.exs, d, k, R.feitos); enfileirar(R.reg); n++;
+    } catch (e) {} }); });
+  return n;
+}
+setInterval(() => { if (document.visibilityState !== 'hidden') fecharParados(); }, 60000);
 document.addEventListener('click', ev => {
   const ok = ev.target.closest && ev.target.closest('.lg-ok'), ps = !ok && ev.target.closest && ev.target.closest('.lg-fim .pse button');
   if (ok) { const lg = ok.closest('.lg'); if (!lg) return; const k = _trK = lg.dataset.k; clearTimeout(_autoT);
@@ -1845,13 +1873,14 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('input', ev => { const lg = ev.target.closest && ev.target.closest('.lg[data-k]'); if (lg) _trK = lg.dataset.k; });
 const _aoSair = () => { try { enviarDietaPendente(); } catch (e) {} try { if (_trK) autoEnviarTreino(_trK); } catch (e) {} };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _aoSair(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _aoSair(); else { try { fecharParados(); } catch (e) {} } });
 window.addEventListener('pagehide', _aoSair);
 /* ao abrir: retoma o cronômetro do descanso e manda o que ficou anotado e não foi enviado (app fechado à força, por exemplo) */
 function aposMontar() {
   try { retomarDescanso(); } catch (e) {}
+  try { fecharParados(); } catch (e) {}
   try { const d = dataReg(); Object.keys(SNAP.treino || {}).forEach(k => { if (LS.get('ini.' + d + '.' + k, 0) && LS.get(rascKey(k), null)) autoEnviarTreino(k); }); } catch (e) {}
-  try { const lim = Date.now() - 8 * 864e5; for (let i = localStorage.length - 1; i >= 0; i--) { const key = localStorage.key(i) || '', m = /^mgal\.(rid|envT)\.(\d{4}-\d{2}-\d{2})\./.exec(key); if (m && new Date(m[2] + 'T12:00:00').getTime() < lim) localStorage.removeItem(key); } } catch (e) {}
+  try { const lim = Date.now() - 8 * 864e5; for (let i = localStorage.length - 1; i >= 0; i--) { const key = localStorage.key(i) || '', m = /^mgal\.(rid|envT|ua|ini)\.(\d{4}-\d{2}-\d{2})\./.exec(key); if (m && new Date(m[2] + 'T12:00:00').getTime() < lim) localStorage.removeItem(key); } } catch (e) {}
 }
 
 /* ---------- dieta: marcar as refeições do dia ---------- */
