@@ -1,6 +1,13 @@
 {
   "itens": [
     {
+      "data": "2026-12-24",
+      "seq": "a",
+      "titulo": "Seu treino é salvo sozinho",
+      "resumo": "Marcou a última série? O treino já foi salvo e enviado. Esqueceu de salvar? Depois de 30 minutos sem registro, o app salva para você.",
+      "texto": "Você não precisa mais lembrar de salvar o treino.<br><br><b>Última série marcada</b>: o app salva, envia para a sua equipe e abre o resumo.<br><br><b>Parou no meio?</b> Depois de 30 minutos sem registrar série, o treino é salvo sozinho, com a duração até a sua última série. Se faltou algo, é só anotar e tocar em Atualizar.<br><br><b>Saiu do app?</b> O cronômetro do descanso continua de onde parou quando você voltar.<br><br><b>Na Dieta</b>: o botão <b>Comi tudo como planejado</b> marca o dia inteiro com um toque.<br><br>No topo do app, uma faixa mostra se o seu registro está salvo no celular ou se já foi enviado."
+    },
+    {
       "data": "2026-12-21",
       "seq": "a",
       "titulo": "Bem-vindo ao seu app",
