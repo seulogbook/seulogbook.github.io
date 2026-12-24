@@ -4036,10 +4036,10 @@ const syncAtivo = () => !!(SYNC && SYNC.on && SYNC.token && SYNC.repo);
 function treinadorId() { return (SYNC && SYNC.c) || ''; }
 function ehDono() { return !treinadorId(); }
 function assinaturaMsg() { return [coachNome(), marcaNome()].filter(Boolean).join(' | '); }
-function marcaNome() { return String(CFG.marca || (ehDono() ? 'AnabTech' : (SYNC && SYNC.nome) || 'Consultoria')).trim(); }
+function marcaNome() { return String(CFG.marca || (SYNC && SYNC.nome) || (window.SL && SL.prof && (SL.prof.marca || SL.prof.nome)) || 'Consultoria').trim(); }
 function coachNome() { return String(CFG.coach || (ehDono() ? 'Matheus Garrido' : '')).trim(); }
 function marcaHTML() { return ehDono() ? 'anab<b>tech</b>' : esc(marcaNome()); }
-function cQ() { const c = treinadorId(); return c ? '&c=' + encodeURIComponent(c) : ''; }   /* no link do aluno (página do GitHub) */
+function cQ() { const c = treinadorId() || ((window.SL && SL.prof && SL.prof.id) || ''); return c ? '&c=' + encodeURIComponent(c) : ''; }   /* sem o profissional no link a página do aluno não abre: se a sincronização estiver desligada, vale a conta que está aberta */   /* no link do aluno (página do GitHub) */
 function trQ() { const c = treinadorId(); return c ? '&tr=' + encodeURIComponent(c) : ''; }   /* nas chamadas ao script: o Google reserva "c" na URL */
 function planosOf() { return ehDono() ? PLANOS_OFICIAIS : []; }
 function aplicarMarca() {

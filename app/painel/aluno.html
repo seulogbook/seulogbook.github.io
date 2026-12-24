@@ -686,13 +686,14 @@ const CT = T ? C_URL : LS.get('c', '');   /* id do treinador em toda chamada ao 
 T = T || LS.get('t', '');
 if (T && !tokenDaUrl()) { try { history.replaceState(null, '', location.pathname + '#t=' + T + (CT ? '&c=' + CT : '')); } catch (e) {} }
 let PIN = LS.get('pin', ''), SNAP = LS.get('snap', null);
-/* marca: AnabTech, ou o nome da consultoria do treinador dono da página (vem na página publicada; antes do código, do servidor) */
+/* marca: o nome da consultoria do profissional dono da página (vem na página publicada; antes do código, do servidor).
+   Link sem o profissional ("c") não abre página nenhuma no Seu Logbook: nesse caso a tela leva o nome do próprio app, nunca o da consultoria de origem. */
 function marcaAl() { return CT ? String((SNAP && SNAP.marca) || LS.get('mkNome', '') || '') : ''; }
-const marcaTxt = () => marcaAl() || (CT ? 'seu coach' : 'AnabTech');
-const mkHTML = () => (CT ? esc(marcaAl()) : 'anab<b>tech</b>');
-const mkTroca = s => (CT ? String(s == null ? '' : s).replace(/\bd[ao] AnabTech\b/g, m => (m[1] === 'a' ? 'da ' : 'do ') + (marcaAl() || 'sua consultoria')).replace(/@anab\.tech/g, marcaAl()).replace(/AnabTech/g, marcaAl() || 'sua consultoria') : s);
+const marcaTxt = () => marcaAl() || (CT ? 'seu coach' : 'Seu Logbook');
+const mkHTML = () => (CT ? esc(marcaAl()) : 'Seu <b>Logbook</b>');
+const mkTroca = s => String(s == null ? '' : s).replace(/\bd[ao] AnabTech\b/g, m => (m[1] === 'a' ? 'da ' : 'do ') + (marcaAl() || 'sua consultoria')).replace(/@anab\.tech/g, marcaAl()).replace(/AnabTech/g, marcaAl() || 'sua consultoria');
 const SYM_AL = '<svg class="sym" viewBox="0 0 100 100" aria-hidden="true"><polygon points="20.3,83.5 50,30.3 79.7,83.5 70.8,83.5 50,46.3 29.2,83.5" fill="currentColor"/><circle cx="50" cy="21" r="6" fill="currentColor"/></svg>';
-const symHTML = () => (CT ? `<span class="sym" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;padding:0;font:700 14px 'Space Grotesk',sans-serif">${esc((marcaAl() || 'C').trim().charAt(0).toUpperCase())}</span>` : SYM_AL);
+const symHTML = () => (CT ? `<span class="sym" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;padding:0;font:700 14px 'Space Grotesk',sans-serif">${esc((marcaAl() || 'C').trim().charAt(0).toUpperCase())}</span>` : SYM_AL.replace(/<polygon[^>]*>|<circle[^>]*>/g, '').replace('</svg>', '<rect x="26" y="20" width="48" height="60" rx="7" fill="none" stroke="currentColor" stroke-width="7"/><path d="M38 40h24M38 52h24M38 64h14" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>'));
 /* ícone e nome do app na tela inicial com a marca do treinador */
 function iconeMarca() {
   if (!CT) return; const nome = marcaAl(); if (!nome) return;
@@ -715,11 +716,13 @@ async function buscar(pin) {
   return r.json();
 }
 function telaSemLink() {
-  $('app').innerHTML = `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Link incompleto</h1><p>Abra de novo o link que seu coach mandou pelo WhatsApp.</p></div>`;
+  $('app').innerHTML = `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Link incompleto</h1><p>Este app abre pelo link que o seu profissional envia, junto com um código de 4 números. Toque no link da mensagem que você recebeu.</p><p style="margin-top:22px"><a href="../" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px">É profissional? Entre por aqui</a></p></div>`;
 }
 function telaInativa() {
   ['pin', 'snap'].forEach(LS.del);
-  $('app').innerHTML = `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Página indisponível</h1><p>Esta página não está ativa no momento. Fale com seu coach pelo WhatsApp.</p></div>`;
+  /* link sem o profissional ("c"): o servidor não tem como achar a página. Não é página desativada: é link cortado ou copiado pela metade */
+  $('app').innerHTML = CT ? `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Página indisponível</h1><p>Esta página não está ativa no momento. Fale com o seu profissional.</p></div>`
+    : `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Link incompleto</h1><p>Este link veio cortado: falta a parte que identifica o seu profissional. Peça para ele enviar o link de novo e toque nele direto na mensagem, sem copiar.</p><p style="margin-top:22px"><a href="../" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px">É profissional? Entre por aqui</a></p></div>`;
 }
 function telaPin(msg) {
   $('app').innerHTML = `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Sua página</h1><p>Digite o código de 4 números que seu coach mandou junto com o link.</p>
@@ -1436,7 +1439,7 @@ function primeirosPassos() {
   const box = $('ppAv'); if (!box) return;
   if (LS.get('ppOk', false)) { box.innerHTML = ''; return; }
   const pe = pushEstado(), P = [
-    { k: 'tela', ok: appInstalado() || LS.get('ppTela', false), t: 'Colocar o app na tela inicial', s: LS.get('migrou', false) && !LS.get('mudouOk', false) ? 'O app agora se chama AnabTech. Se você usava o ícone antigo, apague e coloque o novo.' : 'Assim ele abre como aplicativo, mesmo sem internet.', a: 'Ver como', h: 'guia.html#instalar' },
+    { k: 'tela', ok: appInstalado() || LS.get('ppTela', false), t: 'Colocar o app na tela inicial', s: LS.get('migrou', false) && !LS.get('mudouOk', false) ? 'O app mudou de endereço. Se você usava o ícone antigo, apague e coloque o novo.' : 'Assim ele abre como aplicativo, mesmo sem internet.', a: 'Ver como', h: 'guia.html#instalar' },
     { k: 'lemb', ok: !!(LS.get('push', null) || {}).on || pe === 'off' || pe === 'sem', t: 'Ativar os lembretes', s: 'O app avisa na hora de marcar cada refeição.', a: 'Ativar' },
     { k: 'guia', ok: LS.get('bv', false), t: 'Ver como usar o app', s: 'Cargas, refeições e feedback em 2 minutos.', a: 'Abrir', h: 'guia.html' }];
   const feitos = P.filter(x => x.ok).length;
@@ -2557,7 +2560,7 @@ function abrirResumo(reg, k) {
   o.querySelector('.rs-sh').onclick = async ev => { const b = ev.currentTarget; b.disabled = true; b.textContent = 'Preparando a imagem…';
     try { const novo = !!(window.Cartao && window.GL && GL.estado().m !== 'classico');
       const blob = novo ? await Cartao.treino({ marca: CT ? (SNAP.marca || 'Consultoria') : 'Seu Logbook', data: dia, nome: R.nome, cena: 'cenas/' + GL.estado().c + '.jpg', nums: cel.map(c => [String(c[0]) + (c[1] === 'kg levantados' ? ' kg' : c[1] === 'minutos' ? ' min' : ''), c[1] === 'kg levantados' ? 'volume' : c[1] === 'minutos' ? 'duração' : c[1]]), recordes: R.PR.slice(0, 4).map(p => [curtoN(p.n), kgTxt(p.kg) + ' kg × ' + p.r]), rodape: 'Treino registrado no app' }) : await cardTreino(R, dia);
-      const f = new File([blob], (CT ? 'treino' : 'treino-anabtech') + (novo ? '.jpg' : '.png'), { type: novo ? 'image/jpeg' : 'image/png' });
+      const f = new File([blob], 'treino' + (novo ? '.jpg' : '.png'), { type: novo ? 'image/jpeg' : 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); aviso('Imagem salva. Agora é só postar.'); }
     } catch (e) { if (!e || e.name !== 'AbortError') aviso('Não deu para gerar a imagem agora.'); }
@@ -2591,7 +2594,7 @@ async function cardTreino(R, dia) {
   R.PR.slice(0, 3).forEach(p => { if (y + 196 > H - 200) return; g.fillStyle = L; rr(M, y, W - 2 * M, 196, 34); g.fill(); g.fillStyle = '#0b0c0e'; g.font = '700 30px Inter, sans-serif'; g.fillText(R.prLab || 'Recorde pessoal', M + 40, y + 58);
     g.font = '700 46px "Space Grotesk", sans-serif'; g.fillText(corta(p.n, W - 2 * M - 80), M + 40, y + 114); g.font = '500 36px Inter, sans-serif'; g.fillText(`${kgTxt(p.kg)} kg × ${p.r}   ·   1RM estimado ${fmtN(p.e, 1)} kg`, M + 40, y + 164); y += 220; });
   /* rodapé */
-  g.fillStyle = '#fff'; g.font = '700 40px "Space Grotesk", sans-serif'; g.fillText(CT ? marcaAl() : '@anab.tech', M, H - 150); g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '500 34px Inter, sans-serif'; g.fillText(CT ? 'Consultoria on-line' : 'Consultoria on-line de hipertrofia', M, H - 96);
+  g.fillStyle = '#fff'; g.font = '700 40px "Space Grotesk", sans-serif'; g.fillText(CT ? marcaAl() : 'Seu Logbook', M, H - 150); g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '500 34px Inter, sans-serif'; g.fillText(CT ? 'Consultoria on-line' : 'Consultoria on-line de hipertrofia', M, H - 96);
   return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('img')), 'image/png'));
 }
 

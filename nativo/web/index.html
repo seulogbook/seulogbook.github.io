@@ -67,6 +67,7 @@ p.s{color:rgba(242,244,248,.72);font-size:15.5px;line-height:1.5;margin:14px 0 0
     e.preventDefault(); var v = document.getElementById('lnk').value.trim(), er = document.getElementById('erro');
     var m = v.match(/aluno\.html#(\S+)/) || v.match(/#(t=\S+)/), h = m ? m[1] : '', q = new URLSearchParams(h);
     if (!q.get('t')) { er.textContent = 'Esse não parece o link do app. Copie a mensagem inteira que você recebeu e cole aqui.'; return; }
+    if (!q.get('c')) { er.textContent = 'Esse link veio cortado: falta o fim dele. Copie a mensagem inteira que você recebeu e cole aqui.'; return; }
     LS.setItem('sl.inicio', 'aluno'); location.href = '/app/painel/aluno.html#' + h;
   };
 })();
