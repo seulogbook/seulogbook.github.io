@@ -801,8 +801,10 @@ function montar() { if (!consentido()) return telaConsent(); enviarConsent(); ic
   const doc = new DOMParser().parseFromString(SNAP.html, 'text/html');
   let st = $('pcss'); if (!st) { st = document.createElement('style'); st.id = 'pcss'; document.head.appendChild(st); }
   st.textContent = [...doc.querySelectorAll('style')].map(x => x.textContent).join('\n') + `\n.vlink{aspect-ratio:9/16!important}#tb-f:checked~main .pg-f{display:block}#tb-f:checked~.bar label[for=tb-f]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}#tb-n:checked~main .pg-n{display:block}#tb-n:checked~.bar label[for=tb-n]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}#tb-e:checked~main .pg-e{display:block}#tb-e:checked~.bar label[for=tb-e]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}`;
-  /* os vídeos mudaram de endereço (repositório próprio): treinos publicados antes continuam valendo */
-  doc.querySelectorAll('a.vlink, .vlink img, video').forEach(el => ['href', 'src', 'poster'].forEach(at => { const v = el.getAttribute(at); if (v && v.includes('anabtech.github.io/app/videos/')) el.setAttribute(at, v.replace('anabtech.github.io/app/videos/', 'anabtech.github.io/videos/')); }));
+  /* os vídeos mudaram de endereço (repositório do Seu Logbook): treinos publicados antes passam a abrir os vídeos novos;
+     os 12 exercícios que ainda não têm vídeo novo seguem no endereço anterior */
+  const VID_SO_ANT = new Set(['barra-fixa', 'burpee', 'elevacao-pelvica-maquina', 'escalador', 'extensao-quadril-polia', 'gravitron', 'polichinelo', 'prancha', 'puxada-triangulo', 'skipping', 'supino-halteres-execucao', 'voador']);
+  doc.querySelectorAll('a.vlink, .vlink img, video').forEach(el => ['href', 'src', 'poster', 'data-mp4'].forEach(at => { const v = el.getAttribute(at); if (!v || !v.includes('anabtech.github.io/')) return; const n = v.replace('anabtech.github.io/app/videos/', 'anabtech.github.io/videos/').replace(/https:\/\/anabtech\.github\.io\/videos\/([\w-]+)(?=\.(?:mp4|jpg|html))/, (m, f) => VID_SO_ANT.has(f) ? m : 'https://seulogbook.com.br/videos/' + f); if (n !== v) el.setAttribute(at, n); }));
   doc.querySelectorAll('.vlink img').forEach(i => i.setAttribute('loading', 'lazy'));
   $('app').innerHTML = doc.body.innerHTML;
   const app = $('app');
