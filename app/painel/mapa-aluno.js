@@ -49,7 +49,15 @@
       var med = function (a, b) { var s = [0, 0, 0], q = [0, 0, 0], k, j; if (b <= a) return null; for (k = a; k < b; k++) { for (j = 0; j < 3; j++) s[j] += C.p[k * 3 + j]; q[0] += C.nx[k]; q[2] += C.nz[k]; }
         var c = s.map(function (v) { return v / (b - a); }), r = 0; for (k = a; k < b; k++) { var d = Math.hypot(C.p[k * 3] - c[0], C.p[k * 3 + 1] - c[1], C.p[k * 3 + 2] - c[2]); if (d > r) r = d; } return { c: c, nm: q, r: r, n: b - a }; };
       G.forEach(function (m, gi) { var a = C.fx[(gi + 1) * 2], b = C.fx[(gi + 1) * 2 + 1], L0 = med(a[0], a[1]), L1 = med(b[0], b[1]), T = med(a[0], b[1]); C.meta[m] = { lados: [L0, L1], tudo: T }; });
-      CORPO = C; return C; });
+      CORPO = C;
+      var forte = window.SL_MAPA_FINO === true || !(leve() || (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4));
+      if (forte) fetch(sx === 'f' ? 'mapa-corpo-fx.bin' : 'mapa-corpo-x.bin').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b2) { if (!b2) return;
+        var d2 = new DataView(b2), nk2 = d2.getUint16(0, true), o2 = 2, c2 = [], n2 = 0, q; for (q = 0; q < nk2; q++) { c2.push(d2.getUint32(o2, true)); o2 += 4; n2 += c2[q]; }
+        var X = { p: new Float32Array(n2 * 3), d: new Float32Array(n2 * 3), nx: new Float32Array(n2), nz: new Float32Array(n2), h: new Float32Array(n2), fx: [] }, in2 = 0;
+        for (q = 0; q < n2; q++, o2 += 13) { X.p[q * 3] = d2.getInt16(o2, true) / 32000; X.p[q * 3 + 1] = d2.getInt16(o2 + 2, true) / 32000; X.p[q * 3 + 2] = d2.getInt16(o2 + 4, true) / 32000; X.d[q * 3] = d2.getInt8(o2 + 6) / 127; X.d[q * 3 + 1] = d2.getInt8(o2 + 7) / 127; X.d[q * 3 + 2] = d2.getInt8(o2 + 8) / 127; X.nx[q] = d2.getInt8(o2 + 9) / 127; X.nz[q] = d2.getInt8(o2 + 10) / 127; X.h[q] = d2.getUint8(o2 + 11) / 5000; }
+        for (q = 0; q < nk2; q++) { X.fx.push([in2, in2 + c2[q]]); in2 += c2[q]; }
+        C.x = X; try { if (ST && ST.S) pintar(); } catch (e) {} }).catch(function () {});
+      return C; });
     return CORPOS[sx];
   }
   function corTema() {
@@ -168,6 +176,7 @@
     var cam = ST.cam, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cx0 = cam.c[0], cy0 = cam.c[1], cz0 = cam.c[2], D = cam.D, F = ST.F, W2 = W / 2, H2 = H / 2, borr = ST.borr || 1, eco = ST.eco;
     /* plataforma do holograma, no chão */
     var chao = proj(0, C.chao, 0); if (chao && chao[1] < H + 60) { g.save(); var lz = g.createRadialGradient(chao[0], chao[1], 0, chao[0], chao[1], 0.5 * chao[2]); lz.addColorStop(0, Cr.mix(0.25, 0.34)); lz.addColorStop(1, Cr.mix(0.2, 0)); g.fillStyle = lz; g.beginPath(); g.ellipse(chao[0], chao[1], 0.5 * chao[2], 0.11 * chao[2], 0, 0, 6.2832); g.fill(); g.strokeStyle = Cr.mix(0.2, 0.5); g.lineWidth = 1; [[0.52, 2, 7, 1], [0.36, 1, 9, -0.7]].forEach(function (o) { g.beginPath(); g.setLineDash([o[1], o[2]]); g.lineDashOffset = mov ? t * 7 * o[3] : 0; g.ellipse(chao[0], chao[1], o[0] * chao[2], o[0] * chao[2] * 0.22, 0, 0, 6.2832); g.stroke(); }); g.restore(); g.setLineDash([]); }
+    if (eco === 0 && C.x && ST.fino !== false) { var nu = proj(0, C.chao + C.alt * 0.71, 0); if (nu) { var rn = 0.27 * nu[2]; g.save(); g.translate(nu[0], nu[1]); g.scale(0.3, 1); var gn = g.createRadialGradient(0, 0, 0, 0, 0, rn); var ab = ST.sel || ST.prev ? 0.35 : 1; gn.addColorStop(0, Cr.mix(0.3, 0.26 * ab)); gn.addColorStop(0.45, Cr.mix(0.25, 0.11 * ab)); gn.addColorStop(1, Cr.mix(0.2, 0)); g.fillStyle = gn; g.beginPath(); g.arc(0, 0, rn, 0, 6.2832); g.fill(); g.restore(); } }
     var foco = ST.sel, pv = ST.prev, B = {}, P = C.p, NX = C.nx, NZ = C.nz, FB = C.d, HH = C.h, TT = C.t, KB = (G.length + 1) * 2, add = function (id) { return B[id] || (B[id] = new Path2D()); };
     var onda3 = mov ? t * 3.2 : 0, economia = eco >= 1;
     /* economia, em degraus: 1 = sem o lado de trás e sem o brilho em volta; 2 = metade das linhas da pele; 3 = metade de tudo */
@@ -180,6 +189,13 @@
         if (n < 0) { var pp = add(contorno ? (foco ? 'xb' : 'b') + fr : borda ? 'rb' : 'p' + fr); pp.moveTo(sx - fx, sy2 + fy); pp.lineTo(sx + fx, sy2 - fy); continue; }
         var id = ehFoco ? 'w' + ((TT[i] * 3 + onda3) % 3 | 0) + fr : borda && n < 2 ? (foco ? 'xrb' : 'rb') : (foco ? 'x' : '') + n + fr, pa = add(id);
         pa.moveTo(sx - fx, sy2 + fy); pa.lineTo(sx + fx, sy2 - fy); } }
+    /* fibras finas entre as linhas principais: só em aparelho forte e enquanto o quadro cabe no tempo */
+    var espPx = 0.0065 * F / D * ST.dpr, af = Math.max(0, Math.min(1, (espPx - 2.4) / 3.2)), XF = C.x && eco === 0 && ST.fino !== false && af > 0.06 ? C.x : null;
+    if (XF) { var xP = XF.p, xD = XF.d, xNX = XF.nx, xNZ = XF.nz, xH = XF.h;
+      for (k = 2; k < KB && k < XF.fx.length; k++) { var gi2 = (k >> 1) - 1, m2 = G[gi2], n2 = pv ? (pv.pm.indexOf(m2) >= 0 ? 3 : pv.sm.indexOf(m2) >= 0 ? 2 : 0) : nivel(S, m2), foc2 = foco && m2 === foco && (CENTRAL[m2] || (k & 1) === ST.lado), pe = add(foc2 ? 'ew' : (foco ? 'ex' : 'e') + n2), a2 = XF.fx[k][0], b2 = XF.fx[k][1];
+        for (i = a2; i < b2; i++) { j = i * 3; X = xP[j] - cx0; Y = xP[j + 1] - cy0; Z = xP[j + 2] - cz0; xr = X * cy - Z * sy; zc = D - (X * sy + Z * cy); if (zc < 0.12) continue;
+          kk = F / zc; sx = W2 + xr * kk; sy2 = H2 - Y * kk; if (sx < -8 || sx > W + 8 || sy2 < -8 || sy2 > H + 8) continue;
+          if (xNX[i] * sy + xNZ[i] * cy < 0.12) continue; hl = xH[i] * borr * kk; fx = (xD[j] * cy - xD[j + 2] * sy) * hl; fy = xD[j + 1] * hl; pe.moveTo(sx - fx, sy2 + fy); pe.lineTo(sx + fx, sy2 - fy); } } }
     var lw = Math.max(0.6, Math.min(1.25, 0.0012 * F / D)), pulso = mov ? 0.86 + 0.14 * Math.sin(t * 2.6) : 1;
     var tinta = function (id, cor, larg) { if (!B[id]) return; g.strokeStyle = cor; g.lineWidth = larg; g.stroke(B[id]); };
     g.lineCap = 'butt';
@@ -189,6 +205,7 @@
       tinta(px + '0f', Cr.esc(0.82, 0.5 * e), lw); tinta(px + '1f', Cr.esc(0.72, 0.8 * e), lw * 1.1); tinta(px + '2f', Cr.mix(0.12, 0.92 * e), lw * 1.2);
       if (B[px + '3f']) { if (!px) tinta('3f', Cr.mix(0.3, 0.13 * pulso), lw * 4.2); tinta(px + '3f', Cr.mix(0.66, (px ? 0.34 : 1) * pulso), lw * 1.3); } });
     [0, 1, 2].forEach(function (w) { var a = mov ? [1, 0.72, 0.5][w] : 0.9; tinta('w' + w + 't', Cr.mix(0.5, 0.3 * a), lw); if (B['w' + w + 'f']) { tinta('w' + w + 'f', Cr.mix(0.3, 0.14 * a), lw * 4); tinta('w' + w + 'f', Cr.mix(0.74, a), lw * 1.35); } });
+    if (XF) { var lf = lw * 0.72; tinta('e0', Cr.esc(0.82, 0.22 * af), lf); tinta('e1', Cr.esc(0.72, 0.36 * af), lf); tinta('e2', Cr.mix(0.12, 0.44 * af), lf); tinta('e3', Cr.mix(0.6, 0.5 * af * pulso), lf); tinta('ex0', Cr.esc(0.82, 0.07 * af), lf); tinta('ex1', Cr.esc(0.72, 0.1 * af), lf); tinta('ex2', Cr.mix(0.12, 0.13 * af), lf); tinta('ex3', Cr.mix(0.6, 0.16 * af), lf); tinta('ew', Cr.mix(0.74, 0.6 * af), lf); }
     /* linha de varredura do holograma */
     if (mov && D > 2.4) { var vy = (t * 0.22 % 1) * H, gr = g.createLinearGradient(0, vy - 26, 0, vy + 2); gr.addColorStop(0, Cr.mix(0.4, 0)); gr.addColorStop(1, Cr.mix(0.5, 0.07)); g.fillStyle = gr; g.fillRect(W * 0.2, vy - 26, W * 0.6, 27); g.fillStyle = Cr.mix(0.6, 0.22); g.fillRect(W * 0.2, vy, W * 0.6, 1); }
     /* etiquetas: fio até o músculo */
@@ -208,7 +225,7 @@
       else if (!ST.arr && !parado() && !leve()) { var q = (agora - (ST.t0s || agora)) / 1000, amp = ST.sel ? 0.1 : 0.2; ST.cam.yaw = ST.base + Math.sin(q * 0.5) * amp; }
       /* parado no lugar (só o balanço leve), desenha 1 quadro a cada 2: metade do custo e da bateria */
       ST.qd++; if (!v && !ST.arr && !ST.onda && (ST.qd & 1)) { ST.raf = requestAnimationFrame(passo); return; }
-      var t1 = performance.now(); pintar(agora); var gasto = performance.now() - t1; if (gasto > 11) { if (++ST.lento > 8 && ST.eco < 3) { ST.eco++; ST.lento = 0; ST.cv.style.filter = 'none'; } } else if (ST.lento > 0) ST.lento--;
+      var t1 = performance.now(); pintar(agora); var gasto = performance.now() - t1; if (gasto > 11) { if (++ST.lento > 8) { if (CORPO && CORPO.x && ST.fino !== false) { ST.fino = false; ST.lento = 0; } else if (ST.eco < 3) { ST.eco++; ST.lento = 0; ST.cv.style.filter = 'none'; } } } else if (ST.lento > 0) ST.lento--;
       if ((parado() || leve()) && !ST.voo) return; ST.raf = requestAnimationFrame(passo); };
     ST.raf = requestAnimationFrame(passo);
   }
