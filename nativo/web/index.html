@@ -66,6 +66,9 @@ p.s{color:rgba(242,244,248,.72);font-size:15.5px;line-height:1.5;margin:14px 0 0
   bx.onsubmit = function (e) {
     e.preventDefault(); var v = document.getElementById('lnk').value.trim(), er = document.getElementById('erro');
     var m = v.match(/aluno\.html#(\S+)/) || v.match(/#(t=\S+)/), h = m ? m[1] : '', q = new URLSearchParams(h);
+    /* link de outro endereço (por exemplo, o de uma consultoria que ainda não está no Seu Logbook): não é link cortado, é de outro lugar */
+    var end = v.match(/https?:\/\/([^\/\s#?]+)/i);
+    if (end && !/(^|\.)seulogbook\.(com\.br|github\.io)$/i.test(end[1])) { er.textContent = 'Esse link não é do Seu Logbook. Ele abre no navegador do celular: toque nele direto na mensagem que você recebeu.'; return; }
     if (!q.get('t')) { er.textContent = 'Esse não parece o link do app. Copie a mensagem inteira que você recebeu e cole aqui.'; return; }
     if (!q.get('c')) { er.textContent = 'Esse link veio cortado: falta o fim dele. Copie a mensagem inteira que você recebeu e cole aqui.'; return; }
     LS.setItem('sl.inicio', 'aluno'); location.href = '/app/painel/aluno.html#' + h;
