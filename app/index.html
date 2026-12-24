@@ -368,7 +368,7 @@ $('salvarPlano').onclick = async () => {
   const { data: { session } } = await sb.auth.getSession(); if (session) await mostraConta(session.user);
   msg('mConta', 'Formato salvo. O painel já abre assim.', 'ok');
 };
-if (document.documentElement.classList.contains('nativo')) { try { [...document.querySelectorAll('#contaPlanoSel option')].forEach(o => { o.textContent = o.textContent.replace(/ · R\$ .*$/, ''); }); } catch (e) {} }
+if (document.documentElement.classList.contains('nativo')) { try { [...document.querySelectorAll('#contaPlanoSel option, #cPlano option')].forEach(o => { o.textContent = o.textContent.replace(/ · R\$ .*$/, ''); }); } catch (e) {} }
 /* ---------- assinatura (Asaas) ---------- */
 const URL_COB = URL_SB + '/functions/v1/cobranca';
 async function cob(metodo, corpo) {
