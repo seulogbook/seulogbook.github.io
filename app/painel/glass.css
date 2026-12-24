@@ -458,3 +458,11 @@ html.gl-papel.ck-branco .g-hero small,html.gl-papel.ck-branco .g-n,html.gl-papel
 html.gl-papel.ck-branco .g-range .edge,html.gl-papel.ck-branco .g-num.acc,html:not(.gl) .g-range .edge,html:not(.gl) .g-num.acc{color:#fff!important}
 html.gl-papel.ck-branco .mes button,html:not(.gl) .mes button{background:#f4f4f1!important;color:#0b0c0e!important}
 html.gl-papel[data-layout="pc"] .side-mark .mark span{color:var(--ink-3)!important}html.gl-papel[data-layout="pc"] .side-vis{color:var(--ink-2)!important;border-color:var(--rule)!important}html.gl-papel[data-layout="pc"] .side-vis b{color:var(--ink)!important}
+
+/* painel Aparência no celular: título e fechar sempre à vista, abaixo da barra de status do aparelho; só o conteúdo rola */
+@media (max-width:899px){
+#glsh .glsh-c{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100% - 24px - env(safe-area-inset-top,0px))}
+#glsh .glsh-h{flex:none}
+#glsh .glsh-b{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0 -18px -16px;padding:2px 18px 16px}
+#glsh .glsh-b::-webkit-scrollbar{display:none}
+}

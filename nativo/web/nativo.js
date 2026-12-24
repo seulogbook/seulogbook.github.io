@@ -50,7 +50,7 @@
     P.App.addListener('appUrlOpen', function (ev) { var i = interno(ev && ev.url); if (i) location.href = i; });
     /* voltar do Android: fecha a janela aberta (folhas e telas por cima usam o histórico); na primeira tela, sai */
     P.App.addListener('backButton', function (ev) {
-      var aberta = document.querySelector('.sheet.open .sh-x, .sheet.show .sh-x, #relov .relov-x, .ov.open .ov-x');
+      var aberta = document.querySelector('#glsh .glsh-x, .sheet.open .sh-x, .sheet.show .sh-x, #relov .relov-x, .ov.open .ov-x');
       if (aberta) { aberta.click(); return; }
       if (ev && ev.canGoBack && history.length > 1) history.back(); else P.App.minimizeApp ? P.App.minimizeApp() : P.App.exitApp();
     });
