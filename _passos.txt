@@ -3,3 +3,16 @@ iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
 iOS 26.4 (26.4.1 - 23E254a) - com.apple.CoreSimulator.SimRuntime.iOS-26-4
 iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
    01:00:02 carga  16.08 28.88 15.41  · System-wide memory free percentage: 72% · mais ocupados:  48.2 mds; 23.9 provjobd3662891212; 6.2 Spotlight;
+  "CFBundleDevelopmentRegion" => "pt-BR"
+  "CFBundleDisplayName" => "Seu Logbook"
+  "ITSAppUsesNonExemptEncryption" => false
+  "NSCameraUsageDescription" => "A câmera é usada quando você escolhe fotografar uma refeição, tirar as fotos de avaliação e de progresso, gravar um vídeo de execução de exercício ou ler o código de barras de um alimento."
+  "NSMicrophoneUsageDescription" => "O microfone é usado só quando você grava um vídeo de execução de exercício ou dita o que comeu em vez de digitar."
+  "NSPhotoLibraryAddUsageDescription" => "Usado quando você escolhe salvar na galeria uma imagem criada no app, como o relatório da semana ou o cartão do treino."
+  "NSPhotoLibraryUsageDescription" => "O acesso às fotos é usado quando você escolhe uma foto ou um vídeo da galeria para enviar à equipe que te acompanha."
+  "NSSpeechRecognitionUsageDescription" => "O reconhecimento de fala é usado só quando você toca no microfone para ditar o que comeu em vez de digitar."
+Assets.car
+PrivacyInfo.xcprivacy
+public
+== iphone: 8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F iPhone 17 Pro · iOS 26.5 · 01:00:08
+   01:01:26 carga  106.22 54.70 26.54  · System-wide memory free percentage: 59% · mais ocupados:  18.3 diskimagesiod; 11.6 appprotectiond; 8.5 icloudmailagent;
