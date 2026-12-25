@@ -40,3 +40,5 @@ br.com.seulogbook.app: 28324
 01:12:55 iphone-02-entrar
 br.com.seulogbook.app: 29230
 01:13:26 iphone-09-painel-hoje
+br.com.seulogbook.app: 30178
+01:13:53 iphone-10-painel-treino
