@@ -1,0 +1,32 @@
+2026-12-25 01:11:43.600 App[26094:77852] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Data/Application/C2A1CABD-0535-4291-B9B3-5D05333F4BDF/Library/Cookies/br.com.seulogbook.app.binarycookies
+⚡️  Loading app at capacitor://localhost...
+SplashScreen.hideSplash: SplashScreen was automatically hidden after default timeout. You should call `SplashScreen.hide()` as soon as your web app is loaded (or increase the timeout). Read more at https://capacitorjs.com/docs/apis/splash-screen#hiding-the-splash-screen
+⚡️  To Native ->  App addListener 121388849
+⚡️  To Native ->  App addListener 121388850
+⚡️  To Native ->  PushNotifications checkPermissions 121388851
+⚡️  To Native ->  PushNotifications addListener 121388852
+⚡️  To Native ->  LocalNotifications addListener 121388853
+⚡️  To Native ->  PushNotifications addListener 121388854
+⚡️  To Native ->  StatusBar setStyle 121388855
+⚡️  TO JS {}
+⚡️  TO JS {"receive":"prompt"}
+⚡️  WebView loaded
+⚡️  To Native ->  App addListener 53054610
+⚡️  To Native ->  App addListener 53054611
+⚡️  To Native ->  PushNotifications checkPermissions 53054612
+⚡️  To Native ->  PushNotifications addListener 53054613
+⚡️  To Native ->  LocalNotifications addListener 53054614
+⚡️  To Native ->  PushNotifications addListener 53054615
+⚡️  To Native ->  StatusBar setStyle 53054616
+⚡️  TO JS {}
+⚡️  TO JS {"receive":"prompt"}
+⚡️  WebView loaded
+⚡️  To Native ->  Filesystem writeFile 53054617
+⚡️  TO JS {"uri":"file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F\/data\/Containers\/Data\/Application\/C2A1CABD-0535-4291-B9B3-5D05333F4BDF\/Library\/Caches\/sl-arquivos\/teste.txt"}
+⚡️  To Native ->  Filesystem writeFile 53054618
+⚡️  To Native ->  Filesystem writeFile 53054619
+⚡️  TO JS {"uri":"file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F\/data\/Containers\/Data\/Application\/C2A1CABD-0535-4291-B9B3-5D05333F4BDF\/Library\/Caches\/sl-arquivos\/consulta.ics"}
+⚡️  TO JS {"uri":"file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F\/data\/Containers\/Data\/Application\/C2A1CABD-0535-4291-B9B3-5D05333F4BDF\/Library\/Caches\/sl-arquivos\/ficha.pdf"}
+⚡️  To Native ->  Filesystem writeFile 53054620
+⚡️  [log] - SLTESTE [{"n":"plataforma","ok":null,"x":"ios"},{"n":"aparelho","ok":null,"x":"iPhone; CPU iPhone OS 18_7 like Mac OS X"},{"n":"classes","ok":true,"x":"nativo nativo-ios"},{"n":"ponte App","ok":true,"x":""},{"n":"ponte Browser","ok":true,"x":""},{"n":"ponte Share","ok":true,"x":""},{"n":"ponte Filesystem","ok":true,"x":""},{"n":"ponte PushNotifications","ok":true,"x":""},{"n":"ponte LocalNotifications","ok":true,"x":""},{"n":"ponte StatusBar","ok":true,"x":""},{"n":"ponte SplashScreen","ok":true,"x":""},{"n":"ponte Haptics","ok":true,"x":""},{"n":"ponte SLNativo","ok":true,"x":""},{"n":"área segura (cima/baixo)","ok":null,"x":"62px / 34px"},{"n":"app conta como instalado","ok":true,"x":""},{"n":"endereço do aluno abre no app","ok":true,"x":""},{"n":"site e privacidade abrem fora","ok":true,"x":""},{"n":"compartilhar arquivo (navigator.share)","ok":true,"x":""},{"n":"câmera na página (getUserMedia)","ok":true,"x":""},{"n":"leitor de código nativo (BarcodeDetector)","ok":null,"x":"não (usa a biblioteca)"},{"n":"ditado (SpeechRecognition)","ok":null,"x":"sim"},{"n":"reduzir vídeo (VideoEncoder)","ok":null,"x":"sim"},{"n":"impressão pelo sistema","ok":true,"x":""},{"n":"memória do app (localStorage)","ok":true,"x":""},{"n":"servidor: função painel responde (CORS)","ok":true,"x":"HTTP 401"},{"n":"servidor: função aluno responde (CORS)","ok":true,"x":"HTTP 200"},{"n":"Open Food Facts responde (CORS)","ok":true,"x":"HTTP 200"},{"n":"gravar arquivo temporário","ok":true,"x":""},{"n":"\"baixar\" vira compartilhar","ok":true,"x":"1 arquivo(s): ficha.pdf"},{"n":"sem menção a Android nem a outra loja","ok":true,"x":""},{"n":"tudo certo","ok":true,"x":""}]
+⚡️  TO JS {"uri":"file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F\/data\/Containers\/Data\/Application\/C2A1CABD-
