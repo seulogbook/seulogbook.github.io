@@ -46,3 +46,58 @@ br.com.seulogbook.app: 30178
 br.com.seulogbook.app: 31617
    01:14:08 carga  56.11 114.96 113.50  · System-wide memory free percentage: 31% · mais ocupados:  23.9 diagnosticd; 21.2 STExtractionService.privileged; 20.5 provjobd3662891212;
 01:14:25 iphone-04-aluno-treino
+================ RESULTADO DA CONFERÊNCIA
+capturas/iphone-conferencia.json
+  .   plataforma · ios
+  .   aparelho · iPhone; CPU iPhone OS 18_7 like Mac OS X
+OK    classes · nativo nativo-ios
+OK    ponte App 
+OK    ponte Browser 
+OK    ponte Share 
+OK    ponte Filesystem 
+OK    ponte PushNotifications 
+OK    ponte LocalNotifications 
+OK    ponte StatusBar 
+OK    ponte SplashScreen 
+OK    ponte Haptics 
+OK    ponte SLNativo 
+  .   área segura (cima/baixo) · 62px / 34px
+OK    app conta como instalado 
+OK    endereço do aluno abre no app 
+OK    site e privacidade abrem fora 
+OK    compartilhar arquivo (navigator.share) 
+OK    câmera na página (getUserMedia) 
+  .   leitor de código nativo (BarcodeDetector) · não (usa a biblioteca)
+  .   ditado (SpeechRecognition) · sim
+  .   reduzir vídeo (VideoEncoder) · sim
+OK    impressão pelo sistema 
+OK    memória do app (localStorage) 
+OK    servidor: função painel responde (CORS) · HTTP 401
+OK    servidor: função aluno responde (CORS) · HTTP 200
+OK    Open Food Facts responde (CORS) · HTTP 200
+OK    gravar arquivo temporário 
+OK    "baixar" vira compartilhar · 1 arquivo(s): ficha.pdf
+OK    sem menção a Android nem a outra loja 
+OK    tudo certo 
+================ ERROS DE PÁGINA NO APP
+================ RECADOS DO PAINEL DE TESTE
+total 11440
+-rw-r--r--   1 runner  staff     5312 Dec 25 01:14 _passos.txt
+drwxr-xr-x  19 runner  staff      608 Dec 25 01:14 .
+drwxr-xr-x  25 runner  staff      800 Dec 25 00:59 ..
+drwxr-xr-x  12 runner  staff      384 Dec 25 01:14 .git
+-rw-r--r--   1 runner  staff      321 Dec 25 01:11 iphone-00-aquecer.log
+-rw-r--r--@  1 runner  staff   654700 Dec 25 01:11 iphone-00-aquecer.png
+-rw-r--r--   1 runner  staff      321 Dec 25 01:12 iphone-01-inicio.log
+-rw-r--r--@  1 runner  staff   654700 Dec 25 01:12 iphone-01-inicio.png
+-rw-r--r--   1 runner  staff      321 Dec 25 01:12 iphone-02-entrar.log
+-rw-r--r--@  1 runner  staff   786349 Dec 25 01:12 iphone-02-entrar.png
+-rw-r--r--   1 runner  staff     4417 Dec 25 01:11 iphone-03-conferencia.log
+-rw-r--r--@  1 runner  staff   385422 Dec 25 01:12 iphone-03-conferencia.png
+-rw-r--r--   1 runner  staff      321 Dec 25 01:13 iphone-04-aluno-treino.log
+-rw-r--r--@  1 runner  staff  1033279 Dec 25 01:14 iphone-04-aluno-treino.png
+-rw-r--r--   1 runner  staff      321 Dec 25 01:13 iphone-09-painel-hoje.log
+-rw-r--r--@  1 runner  staff  1238139 Dec 25 01:13 iphone-09-painel-hoje.png
+-rw-r--r--   1 runner  staff      321 Dec 25 01:13 iphone-10-painel-treino.log
+-rw-r--r--@  1 runner  staff  1045077 Dec 25 01:13 iphone-10-painel-treino.png
+-rw-r--r--@  1 runner  staff     1679 Dec 25 01:12 iphone-conferencia.json
