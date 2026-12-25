@@ -25,3 +25,6 @@ ligado · 01:02:16
    01:07:29 carga  130.64 235.53 137.41  · System-wide memory free percentage: 41% · mais ocupados:  30.2 diagnosticd; 24.4 spindump; 17.2 diagnosticd;
    01:08:47 carga  77.64 194.52 130.59  · System-wide memory free percentage: 39% · mais ocupados:  30.9 nbagent; 25.0 diagnosticd; 15.6 apsd;
    01:10:06 carga  66.83 163.25 124.36  · System-wide memory free percentage: 40% · mais ocupados:  43.8 diagnosticd; 32.9 amsengagementd; 28.6 nsurlsessiond;
+sossegou · 01:10:14
+   01:10:14 carga  72.20 162.77 124.42  · System-wide memory free percentage: 40% · mais ocupados: 104.3 amsengagementd; 40.4 diagnosticd; 22.3 diagnosticd;
+instalado · 01:10:45
