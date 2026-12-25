@@ -23,3 +23,4 @@ ligado · 01:02:16
    01:04:40 carga  572.44 278.39 125.17  · System-wide memory free percentage: 22% · mais ocupados:  43.6 CalendarWidgetExtension; 29.6 diagnosticd; 23.2 diagnosticd;
    01:06:10 carga  315.95 286.45 144.79  · System-wide memory free percentage: 45% · mais ocupados:  74.8 BackgroundShortcutRunner; 26.0 diagnosticd; 17.0 provjobd3662891212;
    01:07:29 carga  130.64 235.53 137.41  · System-wide memory free percentage: 41% · mais ocupados:  30.2 diagnosticd; 24.4 spindump; 17.2 diagnosticd;
+   01:08:47 carga  77.64 194.52 130.59  · System-wide memory free percentage: 39% · mais ocupados:  30.9 nbagent; 25.0 diagnosticd; 15.6 apsd;
