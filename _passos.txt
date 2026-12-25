@@ -33,3 +33,5 @@ br.com.seulogbook.app: 24896
 01:11:34 iphone-00-aquecer
 br.com.seulogbook.app: 26094
 01:12:15 iphone-03-conferencia
+br.com.seulogbook.app: 27761
+01:12:36 iphone-01-inicio
