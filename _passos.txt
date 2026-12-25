@@ -16,3 +16,8 @@ PrivacyInfo.xcprivacy
 public
 == iphone: 8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F iPhone 17 Pro · iOS 26.5 · 01:00:08
    01:01:26 carga  106.22 54.70 26.54  · System-wide memory free percentage: 59% · mais ocupados:  18.3 diskimagesiod; 11.6 appprotectiond; 8.5 icloudmailagent;
+	Finished
+
+ligado · 01:02:16
+   01:02:17 carga  272.16 107.64 47.86  · System-wide memory free percentage: 52% · mais ocupados:  53.7 mobileassetd; 49.7 ControlCenter; 24.7 PassbookWidgetsExtension-iPhone;
+   01:04:40 carga  572.44 278.39 125.17  · System-wide memory free percentage: 22% · mais ocupados:  43.6 CalendarWidgetExtension; 29.6 diagnosticd; 23.2 diagnosticd;
