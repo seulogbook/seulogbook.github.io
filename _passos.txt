@@ -42,3 +42,6 @@ br.com.seulogbook.app: 29230
 01:13:26 iphone-09-painel-hoje
 br.com.seulogbook.app: 30178
 01:13:53 iphone-10-painel-treino
+   01:13:55 carga  54.24 117.63 114.39  · System-wide memory free percentage: 33% · mais ocupados:  19.1 provjobd3662891212; 19.0 diagnosticd; 17.9 AOSHeartbeat;
+br.com.seulogbook.app: 31617
+   01:14:08 carga  56.11 114.96 113.50  · System-wide memory free percentage: 31% · mais ocupados:  23.9 diagnosticd; 21.2 STExtractionService.privileged; 20.5 provjobd3662891212;
