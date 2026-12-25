@@ -5715,10 +5715,24 @@ window.__tcPe = F => { F.Left.pole = p(.08, .2, 1).normalize(); F.Right.pole = p
   if (ex && !ex._mb) { ex._mb = 1; const s = ex.pose.toString().replace(/^pose\(/, 'function(').replace('l=z(.45+o*.95,', 'l=z(.45+o*(window.__MBO||.9),')
       .replace('grip:p(f*.22,.46,-.17),fingers:p(0,-.3,1),palm:p(0,-1,0)', 'grip:p(f*.22,.475,-.1),fingers:p(0,-.15,1),palm:p(0,-1,0),curl:.25'); ex.pose = eval('(' + s + ')'); } }
 
+/* ---------- polichinelo: braços sem torção no cotovelo ----------
+   Com os braços para baixo a palma ficava virada para FORA e o cotovelo dobrava para o lado: o antebraço girava meia volta em
+   relação ao braço e a pele estrangulava no cotovelo. Agora o cotovelo dobra para a frente e a palma acompanha o movimento:
+   voltada para a coxa embaixo, para baixo e para a frente na abertura e para a frente (um pouco para dentro) acima da cabeça.
+   Fica antes da regra das mãos soltas (abaixo), que embrulha a pose e esconderia o texto procurado aqui. */
+window.__POLE = window.__POLE ?? .45;   /* ombro sobe junto com o braço (escápula), senão abre um buraco entre o ombro e o pescoço */
+window.__POLI = window.__POLI ?? 115;   /* giro da palma no topo, em graus, a partir da palma voltada para o corpo */
+{ const e5 = CE['polichinelo']; const A5 = 'pt(r,c,h,v(8),p(0,0,d),()=>p(0,0,1).cross(h).multiplyScalar(d))';
+  window.__palmaPoli = (h, d, i) => { const n0 = p(0, 0, 1).cross(h).multiplyScalar(-d).normalize(), f0 = p(0, 0, 1).addScaledVector(h, -h.z).normalize(), a = v(window.__POLI) * i;
+    return n0.multiplyScalar(Math.cos(a)).addScaledVector(f0, Math.sin(a)).normalize(); };
+  if (e5 && !e5._pal) { e5._pal = 1; const s = e5.pose.toString();
+    if (s.includes(A5)) e5.pose = eval('(' + s.replace(/^pose\(/, 'function(').replace(A5, 'pt(r,c,h,v(10),h.clone().cross(p(0,0,1)).normalize(),()=>window.__palmaPoli(h,d,i))').replace('spine:[0,0,0],', 'spine:[0,0,0],shoulders:{Left:{elev:window.__POLE*i*i},Right:{elev:window.__POLE*i*i}},') + ')');
+    else console.warn('polichinelo: padrão não achado'); } }
+
 /* ---------- mãos soltas no ar ficam relaxadas ou abertas, não em punho ----------
    Sem "curl", a mão fecha por padrão (punho), como se segurasse algo. Em braços estendidos no ar (bird dog, dead bug,
    v-up, maior alongamento) a mão fica aberta; nos braços que balançam (box jump, step-up com joelho) fica relaxada. */
-window.__MAOSOLTA = { 'bird-dog': .12, 'dead-bug': .12, 'v-up': .15, 'maior-alongamento': .12, 'box-jump': .45, 'step-up-joelho': .45 };
+window.__MAOSOLTA = { 'bird-dog': .12, 'dead-bug': .12, 'v-up': .15, 'maior-alongamento': .12, 'box-jump': .45, 'step-up-joelho': .45, 'polichinelo': .16 };
 { const _p4 = W.prototype.pose;
   W.prototype.pose = function (e) { const c = window.__maoSolta; if (c != null && e && e.hands) { const h = e.hands, f = H => { if (!H) return H; const o = {}; for (const k in H) o[k] = H[k] && H[k].curl == null && !(H[k].grip && H[k].grip.y < .15) ? Object.assign({}, H[k], { curl: c }) : H[k]; return o; };   /* mão de apoio no chão fica com a regra das mãos espalmadas */
       e = Object.assign({}, e, { hands: typeof h === 'function' ? r => f(h(r)) : f(h) }); } return _p4.call(this, e); };
