@@ -1,0 +1,556 @@
+{
+ "quando": "2026-12-26T15:03:25Z",
+ "commit": "44a352f",
+ "segundos": 214,
+ "telas_abertas": 108,
+ "total": 0,
+ "por_tipo": {
+  "erro": 0,
+  "layout": 0,
+  "link": 0,
+  "imagem": 0
+ },
+ "achados": [],
+ "telas": [
+  {
+   "tela": "site /",
+   "tamanho": "celular",
+   "imagem": "site-celular.jpg"
+  },
+  {
+   "tela": "site /termos/",
+   "tamanho": "celular",
+   "imagem": "site-termos-celular.jpg"
+  },
+  {
+   "tela": "site /privacidade/",
+   "tamanho": "celular",
+   "imagem": "site-privacidade-celular.jpg"
+  },
+  {
+   "tela": "site /excluir-conta/",
+   "tamanho": "celular",
+   "imagem": "site-excluir-conta-celular.jpg"
+  },
+  {
+   "tela": "site /manual/",
+   "tamanho": "celular",
+   "imagem": "site-manual-celular.jpg"
+  },
+  {
+   "tela": "site /app/",
+   "tamanho": "celular",
+   "imagem": "site-app-celular.jpg"
+  },
+  {
+   "tela": "site /app/painel/guia.html",
+   "tamanho": "celular",
+   "imagem": "site-app-painel-guia-html-celular.jpg"
+  },
+  {
+   "tela": "painel hoje",
+   "tamanho": "celular",
+   "imagem": "painel-hoje-celular.jpg"
+  },
+  {
+   "tela": "painel alunos",
+   "tamanho": "celular",
+   "imagem": "painel-alunos-celular.jpg"
+  },
+  {
+   "tela": "painel financeiro",
+   "tamanho": "celular",
+   "imagem": "painel-financeiro-celular.jpg"
+  },
+  {
+   "tela": "painel biblioteca",
+   "tamanho": "celular",
+   "imagem": "painel-biblioteca-celular.jpg"
+  },
+  {
+   "tela": "painel admin",
+   "tamanho": "celular",
+   "imagem": "painel-admin-celular.jpg"
+  },
+  {
+   "tela": "painel mais",
+   "tamanho": "celular",
+   "imagem": "painel-mais-celular.jpg"
+  },
+  {
+   "tela": "painel aluno ficha",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-ficha-celular.jpg"
+  },
+  {
+   "tela": "painel aluno conversa",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-conversa-celular.jpg"
+  },
+  {
+   "tela": "painel aluno inicio",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-inicio-celular.jpg"
+  },
+  {
+   "tela": "painel aluno anamnese",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-anamnese-celular.jpg"
+  },
+  {
+   "tela": "painel aluno treino",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-treino-celular.jpg"
+  },
+  {
+   "tela": "painel aluno period",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-period-celular.jpg"
+  },
+  {
+   "tela": "painel aluno dieta",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-dieta-celular.jpg"
+  },
+  {
+   "tela": "painel aluno protocolo",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-protocolo-celular.jpg"
+  },
+  {
+   "tela": "painel aluno habitos",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-habitos-celular.jpg"
+  },
+  {
+   "tela": "painel aluno agenda",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-agenda-celular.jpg"
+  },
+  {
+   "tela": "painel aluno desafio",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-desafio-celular.jpg"
+  },
+  {
+   "tela": "painel aluno aval",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-aval-celular.jpg"
+  },
+  {
+   "tela": "painel aluno exames",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-exames-celular.jpg"
+  },
+  {
+   "tela": "painel aluno registros",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-registros-celular.jpg"
+  },
+  {
+   "tela": "painel aluno plano",
+   "tamanho": "celular",
+   "imagem": "painel-aluno-plano-celular.jpg"
+  },
+  {
+   "tela": "aluno codigo de acesso",
+   "tamanho": "celular",
+   "imagem": "aluno-codigo-de-acesso-celular.jpg"
+  },
+  {
+   "tela": "aluno consentimento",
+   "tamanho": "celular",
+   "imagem": "aluno-consentimento-celular.jpg"
+  },
+  {
+   "tela": "aluno treino",
+   "tamanho": "celular",
+   "imagem": "aluno-treino-celular.jpg"
+  },
+  {
+   "tela": "aluno dieta",
+   "tamanho": "celular",
+   "imagem": "aluno-dieta-celular.jpg"
+  },
+  {
+   "tela": "aluno evolucao",
+   "tamanho": "celular",
+   "imagem": "aluno-evolucao-celular.jpg"
+  },
+  {
+   "tela": "aluno feedback",
+   "tamanho": "celular",
+   "imagem": "aluno-feedback-celular.jpg"
+  },
+  {
+   "tela": "aluno protocolo",
+   "tamanho": "celular",
+   "imagem": "aluno-protocolo-celular.jpg"
+  },
+  {
+   "tela": "aluno conversa",
+   "tamanho": "celular",
+   "imagem": "aluno-conversa-celular.jpg"
+  },
+  {
+   "tela": "site /",
+   "tamanho": "tablet",
+   "imagem": "site-tablet.jpg"
+  },
+  {
+   "tela": "site /termos/",
+   "tamanho": "tablet",
+   "imagem": "site-termos-tablet.jpg"
+  },
+  {
+   "tela": "site /privacidade/",
+   "tamanho": "tablet",
+   "imagem": "site-privacidade-tablet.jpg"
+  },
+  {
+   "tela": "site /excluir-conta/",
+   "tamanho": "tablet",
+   "imagem": "site-excluir-conta-tablet.jpg"
+  },
+  {
+   "tela": "site /manual/",
+   "tamanho": "tablet",
+   "imagem": "site-manual-tablet.jpg"
+  },
+  {
+   "tela": "site /app/",
+   "tamanho": "tablet",
+   "imagem": "site-app-tablet.jpg"
+  },
+  {
+   "tela": "site /app/painel/guia.html",
+   "tamanho": "tablet",
+   "imagem": "site-app-painel-guia-html-tablet.jpg"
+  },
+  {
+   "tela": "painel hoje",
+   "tamanho": "tablet",
+   "imagem": "painel-hoje-tablet.jpg"
+  },
+  {
+   "tela": "painel alunos",
+   "tamanho": "tablet",
+   "imagem": "painel-alunos-tablet.jpg"
+  },
+  {
+   "tela": "painel financeiro",
+   "tamanho": "tablet",
+   "imagem": "painel-financeiro-tablet.jpg"
+  },
+  {
+   "tela": "painel biblioteca",
+   "tamanho": "tablet",
+   "imagem": "painel-biblioteca-tablet.jpg"
+  },
+  {
+   "tela": "painel admin",
+   "tamanho": "tablet",
+   "imagem": "painel-admin-tablet.jpg"
+  },
+  {
+   "tela": "painel mais",
+   "tamanho": "tablet",
+   "imagem": "painel-mais-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno ficha",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-ficha-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno conversa",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-conversa-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno inicio",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-inicio-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno anamnese",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-anamnese-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno treino",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-treino-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno period",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-period-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno dieta",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-dieta-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno protocolo",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-protocolo-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno habitos",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-habitos-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno agenda",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-agenda-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno desafio",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-desafio-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno aval",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-aval-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno exames",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-exames-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno registros",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-registros-tablet.jpg"
+  },
+  {
+   "tela": "painel aluno plano",
+   "tamanho": "tablet",
+   "imagem": "painel-aluno-plano-tablet.jpg"
+  },
+  {
+   "tela": "aluno codigo de acesso",
+   "tamanho": "tablet",
+   "imagem": "aluno-codigo-de-acesso-tablet.jpg"
+  },
+  {
+   "tela": "aluno consentimento",
+   "tamanho": "tablet",
+   "imagem": "aluno-consentimento-tablet.jpg"
+  },
+  {
+   "tela": "aluno treino",
+   "tamanho": "tablet",
+   "imagem": "aluno-treino-tablet.jpg"
+  },
+  {
+   "tela": "aluno dieta",
+   "tamanho": "tablet",
+   "imagem": "aluno-dieta-tablet.jpg"
+  },
+  {
+   "tela": "aluno evolucao",
+   "tamanho": "tablet",
+   "imagem": "aluno-evolucao-tablet.jpg"
+  },
+  {
+   "tela": "aluno feedback",
+   "tamanho": "tablet",
+   "imagem": "aluno-feedback-tablet.jpg"
+  },
+  {
+   "tela": "aluno protocolo",
+   "tamanho": "tablet",
+   "imagem": "aluno-protocolo-tablet.jpg"
+  },
+  {
+   "tela": "aluno conversa",
+   "tamanho": "tablet",
+   "imagem": "aluno-conversa-tablet.jpg"
+  },
+  {
+   "tela": "site /",
+   "tamanho": "computador",
+   "imagem": "site-computador.jpg"
+  },
+  {
+   "tela": "site /termos/",
+   "tamanho": "computador",
+   "imagem": "site-termos-computador.jpg"
+  },
+  {
+   "tela": "site /privacidade/",
+   "tamanho": "computador",
+   "imagem": "site-privacidade-computador.jpg"
+  },
+  {
+   "tela": "site /excluir-conta/",
+   "tamanho": "computador",
+   "imagem": "site-excluir-conta-computador.jpg"
+  },
+  {
+   "tela": "site /manual/",
+   "tamanho": "computador",
+   "imagem": "site-manual-computador.jpg"
+  },
+  {
+   "tela": "site /app/",
+   "tamanho": "computador",
+   "imagem": "site-app-computador.jpg"
+  },
+  {
+   "tela": "site /app/painel/guia.html",
+   "tamanho": "computador",
+   "imagem": "site-app-painel-guia-html-computador.jpg"
+  },
+  {
+   "tela": "painel hoje",
+   "tamanho": "computador",
+   "imagem": "painel-hoje-computador.jpg"
+  },
+  {
+   "tela": "painel alunos",
+   "tamanho": "computador",
+   "imagem": "painel-alunos-computador.jpg"
+  },
+  {
+   "tela": "painel financeiro",
+   "tamanho": "computador",
+   "imagem": "painel-financeiro-computador.jpg"
+  },
+  {
+   "tela": "painel biblioteca",
+   "tamanho": "computador",
+   "imagem": "painel-biblioteca-computador.jpg"
+  },
+  {
+   "tela": "painel admin",
+   "tamanho": "computador",
+   "imagem": "painel-admin-computador.jpg"
+  },
+  {
+   "tela": "painel mais",
+   "tamanho": "computador",
+   "imagem": "painel-mais-computador.jpg"
+  },
+  {
+   "tela": "painel aluno ficha",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-ficha-computador.jpg"
+  },
+  {
+   "tela": "painel aluno conversa",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-conversa-computador.jpg"
+  },
+  {
+   "tela": "painel aluno inicio",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-inicio-computador.jpg"
+  },
+  {
+   "tela": "painel aluno anamnese",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-anamnese-computador.jpg"
+  },
+  {
+   "tela": "painel aluno treino",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-treino-computador.jpg"
+  },
+  {
+   "tela": "painel aluno period",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-period-computador.jpg"
+  },
+  {
+   "tela": "painel aluno dieta",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-dieta-computador.jpg"
+  },
+  {
+   "tela": "painel aluno protocolo",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-protocolo-computador.jpg"
+  },
+  {
+   "tela": "painel aluno habitos",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-habitos-computador.jpg"
+  },
+  {
+   "tela": "painel aluno agenda",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-agenda-computador.jpg"
+  },
+  {
+   "tela": "painel aluno desafio",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-desafio-computador.jpg"
+  },
+  {
+   "tela": "painel aluno aval",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-aval-computador.jpg"
+  },
+  {
+   "tela": "painel aluno exames",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-exames-computador.jpg"
+  },
+  {
+   "tela": "painel aluno registros",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-registros-computador.jpg"
+  },
+  {
+   "tela": "painel aluno plano",
+   "tamanho": "computador",
+   "imagem": "painel-aluno-plano-computador.jpg"
+  },
+  {
+   "tela": "aluno codigo de acesso",
+   "tamanho": "computador",
+   "imagem": "aluno-codigo-de-acesso-computador.jpg"
+  },
+  {
+   "tela": "aluno consentimento",
+   "tamanho": "computador",
+   "imagem": "aluno-consentimento-computador.jpg"
+  },
+  {
+   "tela": "aluno treino",
+   "tamanho": "computador",
+   "imagem": "aluno-treino-computador.jpg"
+  },
+  {
+   "tela": "aluno dieta",
+   "tamanho": "computador",
+   "imagem": "aluno-dieta-computador.jpg"
+  },
+  {
+   "tela": "aluno evolucao",
+   "tamanho": "computador",
+   "imagem": "aluno-evolucao-computador.jpg"
+  },
+  {
+   "tela": "aluno feedback",
+   "tamanho": "computador",
+   "imagem": "aluno-feedback-computador.jpg"
+  },
+  {
+   "tela": "aluno protocolo",
+   "tamanho": "computador",
+   "imagem": "aluno-protocolo-computador.jpg"
+  },
+  {
+   "tela": "aluno conversa",
+   "tamanho": "computador",
+   "imagem": "aluno-conversa-computador.jpg"
+  }
+ ]
+}
