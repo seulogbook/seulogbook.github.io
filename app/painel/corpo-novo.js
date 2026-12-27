@@ -27,7 +27,7 @@
     return '';
   }
   function quandoParado(f, ms) { setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 2500 }); else f(); }, ms); }
-  function motor() { return window.SL_PONTOS ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'mapa-pontos.js?v=3'; s.onload = function () { window.SL_PONTOS ? ok() : no(new Error('motor')); }; s.onerror = function () { s.remove(); no(new Error('motor')); }; document.head.appendChild(s); }); }
+  function motor() { return window.SL_PONTOS ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'mapa-pontos.js?v=4'; s.onload = function () { window.SL_PONTOS ? ok() : no(new Error('motor')); }; s.onerror = function () { s.remove(); no(new Error('motor')); }; document.head.appendChild(s); }); }
   /* espera a tela parar, baixa o motor, mede (se ainda não mediu) e devolve o nível. Quem chama já conferiu impede() */
   function escolher() {
     var nota = lerNota(); if (nota && nota.n === 'atual' && FORCA !== 'novo') return Promise.resolve('atual');
@@ -55,8 +55,15 @@
   function corPapel() {
     var c = rgbDe(varCss('--im-luz') || '#4f5c8d'), mx = Math.max(c[0], c[1], c[2]) / 255, mn = Math.min(c[0], c[1], c[2]) / 255, dl = mx - mn, h = 228;
     if (dl > 0.06) { var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255; h = 60 * (mx === r ? ((g - b) / dl + 6) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4); }
-    return { c0: hexHsl(h, 0.2, 0.2), c1: hexHsl(h, 0.14, 0.38), c2: hexHsl(h, 0.12, 0.55), n1: hexHsl(h, 0.48, 0.68), n2: hexHsl(h, 0.56, 0.58), n3: hexHsl(h, 0.62, 0.45) };
+    return { c0: hexHsl(h, 0.2, 0.2), c1: hexHsl(h, 0.14, 0.38), c2: hexHsl(h, 0.12, 0.55), n1: hexHsl(h, 0.48, 0.68), n2: hexHsl(h, 0.56, 0.58), n3: hexHsl(h, 0.62, 0.45), h: h };
   }
+  /* as mesmas funções de cor do mapa, em tinta: 'mix' escurece (mais destaque) e 'esc' clareia (menos destaque) */
+  function corTinta() {
+    var P = corPapel(), h = P.h, em = function (s, l, a) { return 'hsla(' + Math.round(h) + ',' + Math.round(s * 100) + '%,' + Math.round(l * 100) + '%,' + a + ')'; };
+    return { pts: P, fundo: hexHsl(h, 0.42, 0.93), acento: hexHsl(h, 0.5, 0.31), mix: function (t, a) { return em(0.6, 0.52 - t * 0.3, a); }, esc: function (k, a) { return em(0.3, 0.52 + (1 - k) * 0.5, a); } };
+  }
+  /* cartão do mapa claro nos temas claros; por enquanto só no teste, junto com o corpo novo */
+  function claro() { return (H.classList.contains('gl-papel') || !H.classList.contains('gl')) && (LIBERADO.aluno || !!FORCA); }
 
   /* ---------- boneco da abertura ----------
      Dá uma volta lenta e acende os músculos que o dono da tela disser: o.niveis() -> { musculo: 0 a 1 }. o.sexo() -> 'm' ou 'f'. o.aoCair(motivo): avisa quem abriu */
@@ -80,7 +87,7 @@
       var dq = a.ag ? agora - a.ag : 0; a.ag = agora; if (o.mov && nasce >= 1 && dq > 0 && dq < 400) { a.med = a.med ? a.med * 0.92 + dq * 0.08 : dq; if (a.med > 45 && FORCA !== 'novo') { if (++a.pes > 60) { cair(a, 'lento no uso', 30); return 0; } } else if (a.pes > 0) a.pes--; }
       if (o.mov && nasce >= 1 && (a.q++ % (a.nivel === 'alto' ? 2 : 3))) return 1; /* gira devagar: metade dos quadros basta */
       var sx = a.o.sexo(); if (sx !== a.quer) trazer(a, sx);
-      var chave = H.className + '|' + o.claro; if (chave !== a.chave) { a.chave = chave; a.cor = o.claro ? corPapel() : corTema().pts; }
+      var chave = H.className + '|' + o.claro + H.style.getPropertyValue('--im-luz'); if (chave !== a.chave) { a.chave = chave; a.cor = o.claro ? corPapel() : corTema().pts; }
       var N = a.o.niveis() || {}, k = o.mov && a.tn ? 1 - Math.exp(-Math.min(200, agora - a.tn) / 260) : 1; a.tn = agora;
       G.forEach(function (mm, gi) { var v = N[mm] || 0; for (var l = 0; l < 2; l++) { var i = (gi + 1) * 2 + l; a.niv[i] += (v - a.niv[i]) * k; } });
       var t = o.mov ? (agora - a.t0) / 1000 : 0, dpr = Math.min(a.nivel === 'alto' ? 3 : 2, window.devicePixelRatio || 1);
@@ -89,7 +96,7 @@
     },
     esconde: function () { if (AB) { AB.ag = 0; if (AB.cv.style.display !== 'none') AB.cv.style.display = 'none'; } }
   };
-  var API = window.SL_CORPO = { G: G, ARQ: ARQ, FORCA: FORCA, liberado: LIBERADO, medida: null, impede: impede, lerNota: lerNota, anotar: anotar, escolher: escolher, quandoParado: quandoParado, corTema: corTema, abertura: abertura, fecharAbertura: fechar, estado: function () { return AB; } };
+  var API = window.SL_CORPO = { G: G, ARQ: ARQ, FORCA: FORCA, liberado: LIBERADO, medida: null, impede: impede, lerNota: lerNota, anotar: anotar, escolher: escolher, quandoParado: quandoParado, corTema: corTema, corTinta: corTinta, claro: claro, abertura: abertura, fecharAbertura: fechar, estado: function () { return AB; } };
 
   /* ---------- painel do profissional ---------- */
   if (!PAINEL) return;

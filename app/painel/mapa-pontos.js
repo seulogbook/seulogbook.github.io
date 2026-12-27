@@ -33,12 +33,12 @@
     'L=clamp(L+nit*(L-m1)+.45*(L-m2),0.,1.);L=pow(L,.80);float dim=foco>.5?.62:1.;' +
     'float X=mix(L*.82*dim,.11+L*.90,smoothstep(.0,.9,lv));' +
     /* tema claro: a sombra vira tinta, a luz fica no branco do papel; um mínimo de tinta segura o contorno */
-    'if(papel>.5){float S=1.-L;S=smoothstep(.02,.98,S);X=mix(.12+.74*S,.24+.74*S,smoothstep(0.,.9,lv));}X*=1.+mov*.06*sin(t*2.6)*lv;' +
+    'if(papel>.5){float S=1.-L;S=smoothstep(.02,.98,S);X=mix((.12+.74*S)*dim,.24+.74*S,smoothstep(0.,.9,lv));}X*=1.+mov*.06*sin(t*2.6)*lv;' +
     'float vy=fract(t*.13)*1.5-.25;X*=1.+mov*.35*exp(-pow((ce.y/tela.y-vy)*16.,2.));X+=od*.4*cv;' +
     'float ch=1.;if(nasce<1.){float a=h(vec2(c)+.5);ch=smoothstep(0.,.25,nasce*1.35-(1.-u.y)*.0-(1.-ce.y/tela.y)*.75-a*.3+.0);}' +
     'float lim=by(c);float on=smoothstep(lim-.05,lim+.06,X)*step(.4,cv)*step(.012,X)*ch;' +
     'vec3 base=L<.5?mix(c0,c1,L*2.):mix(c1,c2,(L-.5)*2.);vec3 al=lv<.5?mix(n1*.55,n1,min(1.,L*1.6)):lv<.84?mix(n2*.55,n2,min(1.,L*1.6)):(papel>.5?mix(n3*.55,n3,min(1.,L*1.6)):mix(n3*.62,vec3(1.),smoothstep(.45,1.,L)*.85));' +
-    'vec3 k=mix(base*(.60+.4*L)*mix(1.,.8,foco),al,smoothstep(.12,.3,lv));' +
+    'if(papel>.5)base=mix(base,vec3(.66,.69,.74),foco*.5);vec3 k=mix(base*(.60+.4*L)*mix(1.,.8,foco*(1.-papel)),al,smoothstep(.12,.3,lv));' +
     'float tm=floor(cel*mix(.55,1.,clamp(on*X*1.5,0.,1.))+.3);tm=max(1.,min(tm,cel-(cel>2.5&&X<.40+.25*h(vec2(c))?1.:0.)));vec2 pq=fract(fc/cel)*cel;float qd=step(pq.x,tm)*step(pq.y,tm);' +
     'k*=1.+.22*step(2.5,cel);vec3 cor=min(k,vec3(1.))*on*qd;float al2=on*qd;' +
     /* luz que vaza dos músculos do dia */
