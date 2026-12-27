@@ -45,14 +45,16 @@ def run(cmd, logf, cwd=None):
 
 def exporta(slug):
     d = os.path.join(TRAB, slug)
-    if os.path.exists(os.path.join(d, 'exportado')): return
+    # assinatura das correções: se elas mudaram desde a exportação, refaz do zero (não aproveita cena nem quadros antigos)
+    import hashlib; sig = hashlib.md5(b''.join(open(os.path.join(F, n), 'rb').read() for n in ('ajusta.py', 'maos.py', 'braco.py', 'pesos.py', 'ajustes.json', 'estudio_bl.py', 'exporta.js'))).hexdigest(); sg = os.path.join(d, 'assinatura.txt')
+    if os.path.exists(os.path.join(d, 'exportado')) and os.path.exists(sg) and open(sg).read() == sig: return
     shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     os.environ.update(BASE='/3d', SEMCAMADA='1', NODE_PATH=NM); run([NODE, os.path.join(F, 'exporta.js'), slug, str(FPS), d.replace('\\', '/')], os.path.join(d, 'exporta.log'), cwd=F)
     # correções de cena do exercício (peças, mãos, aparelho no lugar) e quadros que se repetem: a mesma posição é renderizada uma vez só
     sys.path.insert(0, F); import ajusta; ajusta.arquivo(d, slug)
     Q = [json.loads(l) for l in open(os.path.join(d, 'quadros.jsonl'), encoding='utf-8')]; esc, mapa = ajusta.iguais(Q, PASSO); n = len(Q); del Q
     json.dump(esc, open(os.path.join(d, 'lista.json'), 'w')); json.dump(mapa, open(os.path.join(d, 'mapa.json'), 'w'))
-    open(os.path.join(d, 'exportado'), 'w').write(f'{n} {len(esc)}')
+    open(sg, 'w').write(sig); open(os.path.join(d, 'exportado'), 'w').write(f'{n} {len(esc)}')
 
 try: NPROC = max(1, min(4, int(open(os.path.join(R, 'processos_sl.txt')).read().split()[0])))   # quantos processos dividem a placa
 except Exception: NPROC = 1
