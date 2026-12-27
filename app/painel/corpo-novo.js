@@ -7,8 +7,8 @@
 (function () {
   'use strict';
   var H = document.documentElement, PAINEL = !/aluno\.html/.test(location.pathname);
-  /* false = no ar, mas só abre com corpo=medir ou corpo=novo no endereço (ou em /teste-corpo/). true = ligado para todos */
-  var LIBERADO = { aluno: false, painel: false };
+  /* ligado para todos em 26/12/2026, com o ok do Matheus. false = só abre com corpo=medir ou corpo=novo no endereço (ou em /teste-corpo/) */
+  var LIBERADO = { aluno: true, painel: true };
   var G = ['chest', 'shoulders', 'triceps', 'biceps', 'forearms', 'traps', 'lats', 'middle back', 'lower back', 'abdominals', 'glutes', 'quadriceps', 'hamstrings', 'calves', 'adductors', 'abductors'];
   var ARQ = { m: 'mapa-corpo3d.bin?v=1', f: 'mapa-corpo3d-f.bin?v=1' }, CHAVE = 'sl-corpo-1', DIA = 864e5, D0 = 4.4;
   var FORCA = (/[?&]corpo=(novo|atual|medir)/.exec(location.search + location.hash) || [])[1] || '';
@@ -62,7 +62,7 @@
     var P = corPapel(), h = P.h, em = function (s, l, a) { return 'hsla(' + Math.round(h) + ',' + Math.round(s * 100) + '%,' + Math.round(l * 100) + '%,' + a + ')'; };
     return { pts: P, fundo: hexHsl(h, 0.42, 0.93), acento: hexHsl(h, 0.5, 0.31), mix: function (t, a) { return em(0.6, 0.52 - t * 0.3, a); }, esc: function (k, a) { return em(0.3, 0.52 + (1 - k) * 0.5, a); } };
   }
-  /* cartão do mapa claro nos temas claros; por enquanto só no teste, junto com o corpo novo */
+  /* cartão do mapa claro nos temas claros; ligado junto com o corpo novo */
   function claro() { return (H.classList.contains('gl-papel') || !H.classList.contains('gl')) && (LIBERADO.aluno || !!FORCA); }
 
   /* ---------- boneco da abertura ----------

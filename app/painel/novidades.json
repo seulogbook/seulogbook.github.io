@@ -1,6 +1,13 @@
 {
   "itens": [
     {
+      "data": "2026-12-26",
+      "seq": "a",
+      "titulo": "Um corpo novo no mapa do treino",
+      "resumo": "O mapa do treino ganhou um corpo com a musculatura detalhada, e os músculos de hoje aparecem na cor do seu tema.",
+      "texto": "O <b>mapa do treino</b> ganhou um corpo novo, com os músculos desenhados em detalhe. Ele também aparece na abertura do treino, com os músculos de hoje acesos.<br><br><b>Gire</b>: arraste para o lado ou use Frente e Costas.<br><br><b>Toque num músculo</b>: a câmera vai até ele e mostra as séries de hoje, como ele trabalha e em quais exercícios.<br><br><b>Tema claro</b>: o cartão do mapa agora fica claro também.<br><br>O app escolhe o desenho pelo seu aparelho. Nos mais simples continua o mapa de antes, com as mesmas funções, para não travar nem gastar bateria."
+    },
+    {
       "data": "2026-12-24",
       "seq": "a",
       "titulo": "Seu treino é salvo sozinho",
