@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Teste do corpo novo · Seu Logbook</title><meta name="theme-color" content="#04060b">
+<style>
+@font-face{font-family:IT;src:url(../fonts/inter-tight-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#04060b;color:#f2f5fb;font-family:IT,system-ui,sans-serif}body{display:flex;flex-direction:column}
+.b{padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid rgba(169,196,255,.22);display:grid;gap:8px}
+.l{display:flex;gap:6px}.l button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(169,196,255,.3);background:none;color:#dbe4f8;font:600 14px IT,system-ui;padding:0 6px}.l button.on{background:#a9c4ff;color:#0a0d14;border-color:#a9c4ff}
+p{font-size:14px;line-height:1.4;color:#c3cde2}p b{color:#fff}iframe{flex:1;border:0;width:100%;background:#04060b}
+</style></head><body>
+<div class="b"><div class="l" id="sx"><button data-v="M">Aluno</button><button data-v="F">Aluna</button></div>
+<div class="l" id="md"><button data-v="medir">Regra do app</button><button data-v="novo">Corpo novo</button><button data-v="atual">Mapa de hoje</button></div>
+<p id="st" role="status">Abrindo…</p></div><iframe id="f" title="App do aluno com dados de exemplo"></iframe>
+<script>
+(function () {
+  var D = null, sx = 'M', md = 'medir', f = document.getElementById('f'), st = document.getElementById('st'), q = 0, ini = 0, fps = 0, pior = 0, vez = 0, rolou = -1;
+  function marca() { [['sx', sx], ['md', md]].forEach(function (x) { document.querySelectorAll('#' + x[0] + ' button').forEach(function (b) { var on = b.dataset.v === x[1]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }); }
+  function abrir() {
+    marca(); if (!D) return; D.fc.sexo = sx; D.nome = sx === 'F' ? 'Aluna de exemplo' : 'Aluno de exemplo'; fps = pior = 0; vez++;
+    try { sessionStorage.setItem('sl.previa', JSON.stringify(D)); } catch (e) { st.textContent = 'Este navegador não deixou abrir o teste. Tente fora da aba anônima.'; return; }
+    st.textContent = 'Abrindo…'; f.src = '../app/painel/aluno.html?teste=' + Date.now() + '#t=previa&previa=1&corpo=' + md;
+  }
+  function conta() { q++; var a = performance.now(); if (!ini) ini = a; if (a - ini >= 1000) { fps = Math.round(q * 1000 / (a - ini)); if (!pior || fps < pior) pior = fps; q = 0; ini = a; } requestAnimationFrame(conta); }
+  function estado() {
+    var w = f.contentWindow, m = null; try { m = w && w.SL_MAPA; } catch (e) {} if (!m || !m.estado || !m.estado()) return;
+    var e = m.estado(); if (rolou !== vez) { rolou = vez; try { e.el.querySelector('.mpx-p').scrollIntoView({ block: 'center' }); } catch (x) {} } var r = m.medida && m.medida(), t = 'Na tela: <b>' + (e.modo === 'novo' ? 'corpo novo' : 'mapa de hoje') + '</b>';
+    if (r) t += ' · medida <b>' + String(r.ms).replace('.', ',') + ' ms</b>' + (r.ms <= 11 ? ' (rápido)' : r.ms <= 20 ? ' (médio)' : ' (lento: fica no mapa de hoje)');
+    else if (md === 'medir') t += e.modo === 'novo' ? '' : ' · medindo, ou o aparelho não aceita o novo';
+    t += ' · <b>' + fps + '</b> quadros por segundo'; if (st.innerHTML !== t) st.innerHTML = t;
+  }
+  document.getElementById('sx').onclick = function (e) { var b = e.target.closest('button'); if (b) { sx = b.dataset.v; abrir(); } };
+  document.getElementById('md').onclick = function (e) { var b = e.target.closest('button'); if (b) { md = b.dataset.v; abrir(); } };
+  marca(); requestAnimationFrame(conta); setInterval(estado, 1000);
+  fetch('dados.json').then(function (r) { return r.json(); }).then(function (d) { D = d; abrir(); }).catch(function () { st.textContent = 'Não consegui abrir os dados do teste. Atualize a página.'; });
+})();
+</script></body></html>

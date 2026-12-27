@@ -247,8 +247,10 @@
   function lerNota() { try { var j = JSON.parse(localStorage.getItem(CHAVE)); return j && j.a === aparelho() && Date.now() < j.ate && FORCA !== 'medir' ? j : null; } catch (e) { return null; } }
   function anotar(n, motivo, ms, dias) { try { localStorage.setItem(CHAVE, JSON.stringify({ n: n, motivo: motivo, ms: ms, a: aparelho(), ate: Date.now() + dias * DIA })); } catch (e) {} }
   /* o que já dá para saber sem medir */
+  /* false = no ar, mas só abre pela página de teste (/teste-corpo/) ou com corpo=medir / corpo=novo no endereço. true = ligado para todos os alunos */
+  var LIBERADO = false;
   function impede() {
-    if (FORCA === 'atual') return 'forcado'; if (FORCA === 'novo') return ''; if (leve()) return 'modo leve';
+    if (FORCA === 'atual') return 'forcado'; if (FORCA === 'novo') return ''; if (!LIBERADO && FORCA !== 'medir') return 'ainda nao liberado'; if (leve()) return 'modo leve';
     if (!window.WebGL2RenderingContext || !window.DecompressionStream || !window.fetch) return 'navegador antigo';
     if (navigator.deviceMemory && navigator.deviceMemory <= 2) return 'pouca memória';
     var c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return 'internet';
