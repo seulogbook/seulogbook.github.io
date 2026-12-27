@@ -278,7 +278,7 @@ section{position:relative}
 
 /* ---------- 3D ---------- */
 .holo-l{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:14px;max-width:560px}.holo-l li{padding-left:18px;border-left:2px solid rgba(143,166,255,.55);color:var(--mut);font-size:16px;line-height:1.55}.holo-l b{color:#f2f4f8;font-weight:600}
-.holo-v{position:relative;justify-self:center;width:min(100%,360px)}.holo-v video{display:block;width:100%;height:auto;border-radius:34px;border:1px solid rgba(143,166,255,.4);box-shadow:0 0 60px rgba(90,130,255,.28);background:#080a10}.holo-v .btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);white-space:nowrap}.holo-v.on .btn{position:static;transform:none;display:block;margin:14px auto 0}
+.dor-v{position:relative;justify-self:center;width:min(100%,520px);aspect-ratio:1/1.26}.dor-v .fone{right:auto;bottom:auto;width:51%;min-width:0;top:0;left:0}.dor-v .fone+.fone{left:48%;top:9%}.dor-v .fone img{display:block;height:auto}@media (max-width:900px){.dor-v{order:2;width:min(100%,440px)}}.holo-v{position:relative;justify-self:center;width:min(100%,360px)}.holo-v video{display:block;width:100%;height:auto;border-radius:34px;border:1px solid rgba(143,166,255,.4);box-shadow:0 0 60px rgba(90,130,255,.28);background:#080a10}.holo-v .btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);white-space:nowrap}.holo-v.on .btn{position:static;transform:none;display:block;margin:14px auto 0}
 .d3{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,5vw,70px);align-items:center}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
 .chips button{height:40px;padding:0 15px;border-radius:999px;font-size:14px;color:var(--mut);box-shadow:inset 0 0 0 1px var(--edge2)}
@@ -441,6 +441,19 @@ html{overflow-x:clip}
    </ul>
    <p style="margin-top:26px;max-width:460px;font-size:12px;line-height:1.5;opacity:.62">Modelo anatômico: <a href="https://www.z-anatomy.com/" target="_blank" rel="noopener" style="color:inherit">Z-Anatomy</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 4.0</a>), derivado do BodyParts3D, modificado. Cabeça: Lee Perry-Smith (<a href="https://creativecommons.org/licenses/by/3.0/deed.pt-br" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>), modificada.</p></div>
   <div class="holo-v" data-r><video id="holoV" muted loop playsinline preload="none" poster="img/n/corpo.jpg" width="520" height="1000" aria-label="Demonstração do mapa do treino: o corpo gira, o aluno toca no peitoral e a câmera vai até o músculo"><source src="img/n/corpo.mp4" type="video/mp4"></video><button class="btn btn-w" type="button" id="holoB" aria-pressed="false">Ver a demonstração</button></div>
+ </div>
+</section>
+
+<section id="dor" class="sec" style="padding-top:0">
+ <div class="wrap d3 dor">
+  <div class="dor-v" data-r><div class="fone"><img src="img/n/dor-painel.jpg" width="520" height="1125" loading="lazy" alt="Painel do profissional: no topo do dia, Rafael sentiu dor forte, 8 de 10, no ombro direito, com botão para falar com ele"></div><div class="fone"><img src="img/n/dor-aluno.jpg" width="520" height="1125" loading="lazy" alt="App do aluno: corpo com o ombro direito marcado e a pergunta quanto doeu, nota 8"></div></div>
+  <div><span class="eb" data-r>Novo · Dor e recuperação</span><h2 data-r style="margin-top:22px">Seu aluno sentiu dor. <b style="display:inline-block">Você fica sabendo.</b></h2><p class="lead" data-r style="margin-top:22px">Ele registra no próprio exercício, na hora: onde doeu, quanto, de 0 a 10, e como foi. O registro chega ao seu painel com o exercício e o que ele escreveu.</p>
+   <ul class="holo-l" data-r>
+    <li><b>Dor forte vai para o topo do seu dia.</b> O app pede para o aluno parar o exercício e não sugere outro no lugar. Quem decide é você.</li>
+    <li><b>A dor não some no próximo treino.</b> Antes de começar, o app pergunta como ela está. Você vê se melhora ou piora e marca quando resolver.</li>
+    <li><b>Recuperação por músculo.</b> Uma estimativa feita com as séries, o esforço, as horas de descanso e a nota que o aluno dá antes do treino.</li>
+   </ul>
+   <p style="margin-top:26px;max-width:460px;font-size:12px;line-height:1.5;opacity:.62">Nas versões com treino. O registro ajuda no acompanhamento e não substitui avaliação de saúde.</p></div>
  </div>
 </section>
 
@@ -754,7 +767,7 @@ const TUDO = [
  ['Periodização', 'PLANEJAMENTO', ['Diária, mesociclo e macrociclo', 'Fases do bloco: adaptação, hipertrofia, força', 'Semana de base, choque e regenerativa', 'Meta de carga do próximo treino', 'Modelos e regras automáticas por anamnese']],
  ['Dieta', 'NUTRIÇÃO', ['Substituições equilibradas: proteína e calorias dentro de 10%', 'Refeições com opções para o aluno escolher', 'Ciclo de carboidrato: dias alto e baixo', 'Divisão das calorias e metas de macros', 'Testar uma dieta nova sem perder a atual', 'Banco de alimentos, rótulos e receitas', 'Água, peso ao acordar e passos', 'Atividade do dia com gasto estimado no balanço (versão só nutrição)']],
  ['Registro do aluno', 'ROTINA', ['Treino guiado e descanso automático', 'Aviso do fim do descanso fora do app', 'Recorde na hora e cartão do treino', 'Comi outra coisa: a IA calcula por texto ou foto', 'Lembretes nos horários que ele escolhe', 'Funciona sem internet e instala como app']],
- ['Acompanhamento', 'EVOLUÇÃO', ['Painel Hoje: quem registrou e o que espera por você', 'Sinais de atenção: dor, desconforto, carga para subir', 'Relatório de 7, 15 ou 30 dias, comparado', 'Relatório em imagem para o WhatsApp', 'Tendência de peso, curva de força, mapa dos músculos', 'Feedback semanal com fotos e perguntas suas', 'Conversa por escrito com cada aluno, com aviso no celular', 'Premiações: ranking ou meta com prêmio, pelos registros do app']],
+ ['Acompanhamento', 'EVOLUÇÃO', ['Painel Hoje: quem registrou e o que espera por você', 'Dor registrada no exercício: local, nota e evolução, com a dor forte no topo do dia', 'Recuperação estimada por músculo e nota do aluno antes do treino', 'Sinais de atenção: desconforto, carga para subir', 'Relatório de 7, 15 ou 30 dias, comparado', 'Relatório em imagem para o WhatsApp', 'Tendência de peso, curva de força, mapa dos músculos', 'Feedback semanal com fotos e perguntas suas', 'Conversa por escrito com cada aluno, com aviso no celular', 'Premiações: ranking ou meta com prêmio, pelos registros do app']],
  ['Gestão', 'CONSULTORIA', ['Anamnese on-line com o seu link', 'Avaliação postural por fotos', 'Antropometria: 10 dobras, 16 circunferências e 10 protocolos de gordura', 'Testes de força, potência e endurance, do dinamômetro ao VO2máx', 'Análise de vídeo com relatório em PDF', 'Testes de mobilidade por foto: ângulo medido, faixa sugerida, antes e depois', 'Financeiro: planos, vencimentos e cobrança', 'Plano vencido: você escolhe a tolerância e se o app do aluno pausa', 'Equipe: chame quem ajuda na consultoria']]];
 const estreito = matchMedia('(max-width:640px)').matches;
 $('#tudoG').innerHTML = TUDO.map((g, i) => `<details ${!estreito || i === 0 ? 'open' : ''}><summary><b>${g[0]}</b><span>${g[1]}</span></summary><ul>${g[2].map(x => `<li>${x}</li>`).join('')}</ul></details>`).join('');
