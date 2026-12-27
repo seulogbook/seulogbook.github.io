@@ -167,8 +167,8 @@
   }
   function atletaEm(t, al, cx, fy, esc, meio) {
     halo(cx, fy - 30 * esc, 130 * esc, 0.3 * al);
-    /* app do aluno, em aparelho que aguenta: o corpo anatômico entra no lugar deste boneco (mapa-aluno.js) */
-    if (meio && !claro && window.IM_CORPO) { var n = IM_CORPO.pinta({ bg: cv.parentNode, antes: cv, meio: meio, al: al, mov: !parado() }); if (n) { temCorpo = true; if (n >= 1) return; al *= 1 - n; } }
+    /* em aparelho que aguenta, o corpo anatômico entra no lugar deste boneco (corpo-novo.js) */
+    if (meio && window.IM_CORPO) { if (window.SL_CORPO && SL_CORPO.pedir) SL_CORPO.pedir(); var n = IM_CORPO.pinta({ bg: cv.parentNode, antes: cv, meio: meio, al: al, mov: !parado(), claro: claro }); if (n) { temCorpo = true; if (n >= 1) return; al *= 1 - n; } }
     var ang = Math.sin(t * 0.3) * 0.75 + 0.3, ca = Math.cos(ang), sa = Math.sin(ang), scanY = ((t * 30) % 176) - 86;
     g.globalCompositeOperation = luz(); g.fillStyle = 'rgb(' + base + ')';
     var sz = Math.max(0.55 * dpr, esc / 4.2), r0 = 2.6 * sz;

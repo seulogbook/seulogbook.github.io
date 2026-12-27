@@ -4,7 +4,7 @@
    Arrastar gira o corpo. Tocar num músculo faz a câmera virar e mergulhar até ele e abre o detalhe: quanto ele é exigido,
    como trabalha e em quais exercícios. "Prévia do treino" passa a sessão exercício por exercício.
    Dois desenhos para o mesmo mapa: o holograma de fibras (canvas 2D, roda em qualquer aparelho) aparece sempre primeiro; o corpo anatômico em pontos
-   (mapa-pontos.js, WebGL 2) entra no lugar quando o aparelho passa no teste de velocidade. Ver "escolha do corpo".
+   (mapa-pontos.js, WebGL 2) entra no lugar quando o aparelho passa no teste de velocidade. Ver "escolha do corpo" aqui e o corpo-novo.js.
    Dados: SNAP.treino[dia].ex (pm = músculos principais, sm = auxiliares, que contam meia série) e SNAP.musc (nomes). */
 (function () {
   'use strict';
@@ -62,17 +62,7 @@
       return C; });
     return CORPOS[sx];
   }
-  function corTema() {
-    var c = document.createElement('canvas').getContext('2d'); c.fillStyle = '#8fb4ff'; try { c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8fb4ff'; } catch (e) {}
-    c.fillRect(0, 0, 1, 1); var d = c.getImageData(0, 0, 1, 1).data, r = d[0], g = d[1], b = d[2], lum = function () { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }, n = 0;
-    /* tema sem cor (cinza do vidro claro): usa o azul do Seu Logbook, para o holograma não ficar apagado */
-    var mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 0.2 * mx && mx < 200) { r = 143; g = 180; b = 255; }
-    while (lum() < 0.5 && n++ < 12) { r += (255 - r) * 0.18; g += (255 - g) * 0.18; b += (255 - b) * 0.18; }
-    /* cores do corpo em pontos: seguem o destaque do tema; tema branco ou cinza usa o índigo do Seu Logbook */
-    var R = [r, g, b], sat = (Math.max(r, g, b) - Math.min(r, g, b)) / Math.max(r, g, b), hx = function (f) { return '#' + R.map(function (v, i) { return ('0' + Math.round(Math.max(0, Math.min(255, f(v, i)))).toString(16)).slice(-2); }).join(''); }, br = function (t) { return function (v) { return v + (255 - v) * t; }; };
-    var pts = sat < 0.22 ? null : { c0: hx(function (v) { return v * 0.24; }), c1: hx(function (v) { return v * 0.88; }), c2: hx(br(0.84)), n1: hx(function (v) { return v * 0.72; }), n2: hx(br(0.12)), n3: hx(br(0.74)) };
-    return { pts: pts, mix: function (t, a) { return 'rgba(' + Math.round(r + (255 - r) * t) + ',' + Math.round(g + (255 - g) * t) + ',' + Math.round(b + (255 - b) * t) + ',' + a + ')'; }, esc: function (k, a) { return 'rgba(' + Math.round(r * k) + ',' + Math.round(g * k) + ',' + Math.round(b * k) + ',' + a + ')'; } };
-  }
+  var K = window.SL_CORPO, corTema = K.corTema; /* escolha por aparelho, cores e boneco da abertura: corpo-novo.js */
   /* ---------- o cartão ---------- */
   var ST = null, D0 = 4.4;
   var CAM0 = function () { return { yaw: 0, c: [0, 0, 0], D: D0 }; };
@@ -237,70 +227,24 @@
   }
   /* ---------- escolha do corpo ----------
      1. O holograma de fibras aparece na hora, em qualquer aparelho.
-     2. Com a tela parada, o aparelho desenha alguns quadros de prova fora da tela, com o mesmo peso do corpo novo:
-        até 11 ms por quadro = 'alto'; até 20 ms = 'medio' (menos pixels); acima disso fica o holograma atual. O resultado vale 60 dias.
+     2. O corpo-novo.js mede o aparelho uma vez e diz se ele aguenta.
      3. Só então baixa o corpo (1,6 MB, uma vez) e troca, sem interromper quem está girando ou lendo um músculo.
-     4. Se na prática travar (menos de 22 quadros por segundo), se o vídeo do aparelho cair ou se ligarem o modo leve, volta ao holograma na mesma posição e lembra disso por 30 dias.
-     Para testar: aluno.html?corpo=novo força o novo, ?corpo=atual força o holograma e ?corpo=medir refaz a medida. */
-  var MEDIDA = null, NOVO = null, ARQ = { m: 'mapa-corpo3d.bin?v=1', f: 'mapa-corpo3d-f.bin?v=1' }, CHAVE = 'sl-corpo-1', escolhendo = false, FORCA = (/[?&]corpo=(novo|atual|medir)/.exec(location.search + location.hash) || [])[1] || '';
-  var DIA = 864e5, aparelho = function () { return navigator.userAgent.replace(/[\d._]+/g, '') + '|' + (window.devicePixelRatio || 1) + '|' + (navigator.hardwareConcurrency || 0); };
-  function lerNota() { try { var j = JSON.parse(localStorage.getItem(CHAVE)); return j && j.a === aparelho() && Date.now() < j.ate && FORCA !== 'medir' ? j : null; } catch (e) { return null; } }
-  function anotar(n, motivo, ms, dias) { try { localStorage.setItem(CHAVE, JSON.stringify({ n: n, motivo: motivo, ms: ms, a: aparelho(), ate: Date.now() + dias * DIA })); } catch (e) {} }
-  /* o que já dá para saber sem medir */
-  /* false = no ar, mas só abre pela página de teste (/teste-corpo/) ou com corpo=medir / corpo=novo no endereço. true = ligado para todos os alunos */
-  var LIBERADO = false;
-  function impede() {
-    if (FORCA === 'atual') return 'forcado'; if (FORCA === 'novo') return ''; if (!LIBERADO && FORCA !== 'medir') return 'ainda nao liberado'; if (leve()) return 'modo leve';
-    if (!window.WebGL2RenderingContext || !window.DecompressionStream || !window.fetch) return 'navegador antigo';
-    if (navigator.deviceMemory && navigator.deviceMemory <= 2) return 'pouca memória';
-    var c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return 'internet';
-    return '';
-  }
-  function quandoParado(f, ms) { setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 2500 }); else f(); }, ms); }
-  function motor() { return window.SL_PONTOS ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'mapa-pontos.js?v=2'; s.onload = function () { window.SL_PONTOS ? ok() : no(new Error('motor')); }; s.onerror = function () { s.remove(); no(new Error('motor')); }; document.head.appendChild(s); }); }
+     4. Se na prática travar (menos de 22 quadros por segundo), se o vídeo do aparelho cair ou se ligarem o modo leve, volta ao holograma na mesma posição e lembra disso por 30 dias. */
+  var NOVO = null, ARQ = K.ARQ, FORCA = K.FORCA, anotar = K.anotar, quandoParado = K.quandoParado, escolhendo = false;
   function escolherCorpo() {
-    var nota = lerNota(); if (escolhendo || !ST || impede() || (nota && nota.n === 'atual' && FORCA !== 'novo')) return; escolhendo = true;
-    quandoParado(function () {
-      motor().then(function () {
-        if (FORCA === 'novo') return 'alto'; if (nota) return nota.n;
-        return SL_PONTOS.medir().then(function (r) { MEDIDA = r; var n = r.ms <= 11 ? 'alto' : r.ms <= 20 ? 'medio' : 'atual'; anotar(n, r.motivo, r.ms, n === 'atual' ? 30 : 60); return n; });
-      }).then(function (n) { if (n === 'atual') { escolhendo = false; return; } return prepararNovo(n); }).catch(function (e) { escolhendo = false; soltarNovo(); console.warn('mapa: segue o holograma atual.', e && e.message); });
-    }, nota ? 0 : 1200);
+    if (escolhendo || !ST || K.impede()) return; escolhendo = true;
+    K.escolher().then(function (n) { if (n === 'atual') { escolhendo = false; return; } return prepararNovo(n); }).catch(function (e) { escolhendo = false; soltarNovo(); console.warn('mapa: segue o holograma atual.', e && e.message); });
   }
   function soltarNovo() { var a = NOVO; NOVO = null; if (a) { a.vivo = false; if (a.cv.parentNode) a.cv.remove(); try { a.px && a.px.fim(); } catch (e) {} } }
   function prepararNovo(n) {
-    soltarNovo(); if (FORCA === 'novo') window.SL_PONTOS_TESTE = true; var sx = sexoDe(), cv = document.createElement('canvas'), eu = { cv: cv, px: null, sexo: sx, nivel: n, corpo: null, vivo: true }; cv.className = 'mpx-3d';
+    soltarNovo(); var sx = sexoDe(), cv = document.createElement('canvas'), eu = { cv: cv, px: null, sexo: sx, nivel: n, corpo: null, vivo: true }; cv.className = 'mpx-3d';
     eu.px = SL_PONTOS(cv, function () { if (eu.vivo) voltar('video', 7); }); if (!eu.px) throw new Error('sem webgl2'); NOVO = eu;
-    return eu.px.carregar(ARQ[sx], G).then(function (c) { if (NOVO !== eu) return; eu.corpo = { meta: c.meta, chao: sx === 'f' ? -0.83 : -0.9, alt: sx === 'f' ? 1.66 : 1.8 }; escolhendo = false; esperarVez(); quandoParado(function () { if (NOVO === eu) abertura(sx, n); }, 300); });
+    return eu.px.carregar(ARQ[sx], G).then(function (c) { if (NOVO !== eu) return; eu.corpo = { meta: c.meta, chao: sx === 'f' ? -0.83 : -0.9, alt: sx === 'f' ? 1.66 : 1.8 }; escolhendo = false; esperarVez(); quandoParado(function () { if (NOVO === eu) abertura(n); }, 300); });
   }
-  /* ---------- boneco da abertura do treino ----------
-     Mesmo corpo, em outro quadro, no lugar do boneco de pontos do imersivo.js (que chama IM_CORPO.pinta a cada quadro e segue com o dele se receber 0).
-     Só existe depois que o aparelho passou na medida; dá uma volta lenta e acende os músculos do dia. */
-  var AB = null;
-  function fecharAbertura() { var a = AB; AB = null; if (!a) return; a.cv.remove(); try { a.px && a.px.fim(); } catch (e) {} if (window.IM) IM.atualizar(); }
-  function abertura(sx, n) {
-    if (AB && AB.sexo === sx) return; fecharAbertura(); var cv = document.createElement('canvas'), a = { cv: cv, sexo: sx, nivel: n, px: null, pronto: false, t0: 0, q: 0, niv: new Float32Array(64), tn: 0, chave: '', cor: null, pos: '' }; cv.id = 'imCorpo'; cv.setAttribute('aria-hidden', 'true');
-    a.px = SL_PONTOS(cv, function () { if (AB === a) fecharAbertura(); }); if (!a.px) return; AB = a;
-    a.px.carregar(ARQ[sx], G).then(function () { if (AB !== a) return; a.pronto = true; if (window.IM) IM.atualizar(); }).catch(function () { if (AB === a) fecharAbertura(); });
-  }
-  window.IM_CORPO = {
-    /* o: { bg, antes, meio (caixa da cena, em px da tela), al (0 a 1), mov }. Devolve quanto do corpo já apareceu: 0 = desenhe o boneco antigo */
-    pinta: function (o) {
-      var a = AB; if (!a || !a.pronto || leve()) return 0; var m = o.meio, agora = performance.now(), alt = m.height * 0.98, W = Math.round(Math.min(m.width * 1.1, alt * 0.8)), H = Math.round(alt * 1.12);
-      if (a.cv.parentNode !== o.bg || a.cv.previousSibling !== o.antes) o.bg.insertBefore(a.cv, o.antes.nextSibling);
-      if (!a.t0) a.t0 = agora; var nasce = o.mov ? Math.min(1, (agora - a.t0) / 900) : 1, pos = Math.round(m.left + m.width / 2 - W / 2) + 'px,' + Math.round(m.top + m.height / 2 - H / 2) + 'px';
-      if (pos !== a.pos) { a.pos = pos; a.cv.style.transform = 'translate(' + pos + ')'; } if (a.W !== W || a.H !== H) { a.W = W; a.H = H; a.cv.style.width = W + 'px'; a.cv.style.height = H + 'px'; a.q = 0; }
-      var op = 'calc(var(--sx-cena-op, 1) * ' + o.al.toFixed(3) + ')'; if (op !== a.op) { a.op = op; a.cv.style.opacity = op; } a.cv.style.display = '';
-      if (o.mov && nasce >= 1 && (a.q++ % (a.nivel === 'alto' ? 2 : 3))) return 1; /* gira devagar: metade dos quadros basta */
-      var chave = document.documentElement.className; if (chave !== a.chave) { a.chave = chave; a.cor = corTema(); }
-      var hj = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][new Date().getDay()]; if (a.dia !== hj) { a.dia = hj; a.S = sessao(hj); } /* o treino de hoje, como o texto ao lado, e não o dia aberto embaixo */ var S = a.S, k = o.mov && a.tn ? 1 - Math.exp(-Math.min(200, agora - a.tn) / 260) : 1; a.tn = agora;
-      G.forEach(function (mm, gi) { var v = S && S.musc.length ? [0, 0.34, 0.67, 1][nivel(S, mm)] : 0; for (var l = 0; l < 2; l++) { var i = (gi + 1) * 2 + l; a.niv[i] += (v - a.niv[i]) * k; } });
-      var t = o.mov ? (agora - a.t0) / 1000 : 0, dpr = Math.min(a.nivel === 'alto' ? 3 : 2, window.devicePixelRatio || 1);
-      a.px.pinta({ yaw: 0.35 + t * 0.36, c: [0, a.sexo === 'f' ? -0.03 : 0, 0], D: D0, F: alt * D0 / 1.8, W: W, H: H, dpr: dpr, niv: a.niv, t: t, mov: o.mov, foco: 0, nasce: nasce, celula: 0.67, cores: a.cor.pts, onda: null, chao: null });
-      return nasce;
-    },
-    esconde: function () { if (AB && AB.cv.style.display !== 'none') AB.cv.style.display = 'none'; }
-  };
+  /* boneco da abertura do treino: o mesmo corpo, com os músculos do treino de hoje (como o texto ao lado), e não os do dia aberto embaixo */
+  var HOJE = { d: '', v: {} };
+  function deHoje() { var d = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][new Date().getDay()]; if (HOJE.d !== d) { var S = sessao(d), v = {}; S.musc.forEach(function (m) { v[m] = [0, 0.34, 0.67, 1][nivel(S, m)]; }); HOJE = { d: d, v: v }; } return HOJE.v; }
+  function abertura(n) { K.abertura(n, { sexo: sexoDe, niveis: deHoje, aoCair: voltar }); }
   /* troca só quando ninguém está mexendo no mapa */
   function esperarVez() { if (!NOVO || !NOVO.corpo || !ST || ST.modo === 'novo') return; if (NOVO.sexo !== sexoDe()) { soltarNovo(); escolherCorpo(); return; } if (ST.sel || ST.prev || ST.voo || ST.arr) { setTimeout(esperarVez, 900); return; } ligarNovo(false); }
   /* uma foto do desenho que sai fica por cima e some aos poucos */
@@ -310,7 +254,7 @@
     ST.el.querySelector('.mpx-cap').textContent = ''; if (ST.S) { medir(); if (!ST.sel) resumo(); pintar(); rodar(); }
   }
   function voltar(motivo, dias) {
-    fecharAbertura();
+    K.fecharAbertura();
     if (FORCA !== 'novo') anotar('atual', motivo, Math.round(ST && ST.med || 0), dias); var era = ST && ST.modo === 'novo'; soltarNovo(); escolhendo = false; if (!era) return;
     ST.modo = 'atual'; CORPO = FIBRAS[sexoDe()] || null; ST.el.classList.remove('novo'); ST.cv.style.filter = ST.eco ? 'none' : ''; ST.lento = 0;
     carregarCorpo().then(function (C) { if (!ST) return; CORPO = C; medir(); if (!ST.sel) resumo(); pintar(); rodar(); }).catch(function () {});
@@ -337,7 +281,7 @@
     ST.raf = requestAnimationFrame(passo);
   }
   var seguro = function () { try { criar(); } catch (e) { console.warn('mapa', e); } };
-  var m0 = montar; montar = function () { var r = m0.apply(this, arguments); if (ST) { cancelAnimationFrame(ST.raf); clearTimeout(ST.pvT); } ST = null; seguro(); return r; };
+  var m0 = montar; montar = function () { HOJE.d = ''; var r = m0.apply(this, arguments); if (ST) { cancelAnimationFrame(ST.raf); clearTimeout(ST.pvT); } ST = null; seguro(); return r; };
   var css = document.createElement('style');
   css.textContent = '.mpx{margin:14px 15px 0;border-radius:var(--r-card,22px);border:1px solid rgba(143,180,255,.22);color:#f2f5fb;padding:16px 14px 14px;overflow:hidden;--mp:var(--accent,#8fb4ff)}.mpx[hidden]{display:none}body.em-foco .mpx{display:none}' +
     '.mpx-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.mpx-h small,.mpx-dt small,.mpx-b small{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.08em;color:#a9c4ff}.mpx-h h2{margin:4px 0 0;font-size:21px;line-height:1.15;font-weight:600;letter-spacing:-.02em;color:#f2f5fb}' +
@@ -353,5 +297,5 @@
     '.mpx-b{margin-top:14px}.mpx-b p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#e6ebf5}.mpx-b ol{list-style:none;margin:6px 0 0;padding:0}.mpx-b li{display:grid;grid-template-columns:minmax(0,1fr) 64px 30px;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.1)}.mpx-b li b{display:block;font-size:14.5px;font-weight:600}.mpx-b li span{display:block;font-size:12px;color:#b4bfd4}.mpx-b li em{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;font-style:normal;text-align:right}';
   document.head.appendChild(css);
   seguro();
-  window.SL_MAPA = { pintar: function () { pintar(); }, sessao: sessao, estado: function () { return ST; }, corpo: function () { return CORPO; }, proj: proj, novo: function () { return NOVO; }, abertura: function () { return AB; }, medida: function () { return MEDIDA; }, voltar: voltar };
+  window.SL_MAPA = { pintar: function () { pintar(); }, sessao: sessao, estado: function () { return ST; }, corpo: function () { return CORPO; }, proj: proj, novo: function () { return NOVO; }, abertura: K.estado, medida: function () { return K.medida; }, voltar: voltar };
 })();

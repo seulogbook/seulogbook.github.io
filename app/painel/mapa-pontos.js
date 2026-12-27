@@ -23,7 +23,7 @@
     'float L=.075+.62*d+.75*e*(.35+fr)+.5*e2*(.3+fr)+.22*sp+.10*max(0.,n.y);L*=mix(.26,1.,pow(ao,.62));L*=1.+amp*.45;if(g==1)L*=.82;if(pele)L*=.86;' +
     'o=vec4(clamp(L,0.,1.),lv,clamp(ao,0.,1.),1.);id=vec4((float(g)+1.)/255.,0.,0.,1.);}';
   var VT = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
-  var FP = '#version 300 es\nprecision highp float;uniform sampler2D s;uniform vec2 tela,grade,chao,onda,toque;uniform float nit,cel,t,mov,foco,ondaT,plat,nasce,alt;uniform vec3 c0,c1,c2,n1,n2,n3;out vec4 o;' +
+  var FP = '#version 300 es\nprecision highp float;uniform sampler2D s;uniform vec2 tela,grade,chao,onda,toque;uniform float nit,cel,t,mov,foco,ondaT,plat,nasce,alt,papel;uniform vec3 c0,c1,c2,n1,n2,n3;out vec4 o;' +
     'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}' +
     'float by(ivec2 p){int r=0;for(int i=0;i<3;i++){int k=2-i;int x=(p.x>>i)&1,y=(p.y>>i)&1;r|=((x^y)<<(2*k+1))|(y<<(2*k));}return (float(r)+.5)/64.;}' +
     'void main(){vec2 fc=vec2(gl_FragCoord.x,tela.y-gl_FragCoord.y);ivec2 c=ivec2(floor(fc/cel));vec2 ce=(vec2(c)+.5)*cel,dn=(fract(fc/cel)-.5)*cel;vec2 u=vec2(ce.x/tela.x,1.-ce.y/tela.y);' +
@@ -31,16 +31,18 @@
     'float od=0.;if(ondaT<1.){float dd=length(ce-onda),R=ondaT*tela.x*.55;od=exp(-pow((dd-R)/(tela.x*.045),2.))*(1.-ondaT);u-=(ce-onda)/max(dd,1.)*vec2(1.,-1.)/tela*od*tela.x*.02;}' +
     'vec4 q=textureLod(s,u,1.),b1=textureLod(s,u,3.),b2=textureLod(s,u,5.);float cv=q.a;float L=cv>.001?q.r/cv:0.,m1=b1.r/max(b1.a,.02),m2=b2.r/max(b2.a,.02);float lv=cv>.001?q.g/cv:0.;' +
     'L=clamp(L+nit*(L-m1)+.45*(L-m2),0.,1.);L=pow(L,.80);float dim=foco>.5?.62:1.;' +
-    'float X=mix(L*.82*dim,.11+L*.90,smoothstep(.0,.9,lv));X*=1.+mov*.06*sin(t*2.6)*lv;' +
+    'float X=mix(L*.82*dim,.11+L*.90,smoothstep(.0,.9,lv));' +
+    /* tema claro: a sombra vira tinta, a luz fica no branco do papel; um mínimo de tinta segura o contorno */
+    'if(papel>.5){float S=1.-L;S=smoothstep(.02,.98,S);X=mix(.12+.74*S,.24+.74*S,smoothstep(0.,.9,lv));}X*=1.+mov*.06*sin(t*2.6)*lv;' +
     'float vy=fract(t*.13)*1.5-.25;X*=1.+mov*.35*exp(-pow((ce.y/tela.y-vy)*16.,2.));X+=od*.4*cv;' +
     'float ch=1.;if(nasce<1.){float a=h(vec2(c)+.5);ch=smoothstep(0.,.25,nasce*1.35-(1.-u.y)*.0-(1.-ce.y/tela.y)*.75-a*.3+.0);}' +
     'float lim=by(c);float on=smoothstep(lim-.05,lim+.06,X)*step(.4,cv)*step(.012,X)*ch;' +
-    'vec3 base=L<.5?mix(c0,c1,L*2.):mix(c1,c2,(L-.5)*2.);vec3 al=lv<.5?mix(n1*.55,n1,min(1.,L*1.6)):lv<.84?mix(n2*.55,n2,min(1.,L*1.6)):mix(n3*.62,vec3(1.),smoothstep(.45,1.,L)*.85);' +
+    'vec3 base=L<.5?mix(c0,c1,L*2.):mix(c1,c2,(L-.5)*2.);vec3 al=lv<.5?mix(n1*.55,n1,min(1.,L*1.6)):lv<.84?mix(n2*.55,n2,min(1.,L*1.6)):(papel>.5?mix(n3*.55,n3,min(1.,L*1.6)):mix(n3*.62,vec3(1.),smoothstep(.45,1.,L)*.85));' +
     'vec3 k=mix(base*(.60+.4*L)*mix(1.,.8,foco),al,smoothstep(.12,.3,lv));' +
     'float tm=floor(cel*mix(.55,1.,clamp(on*X*1.5,0.,1.))+.3);tm=max(1.,min(tm,cel-(cel>2.5&&X<.40+.25*h(vec2(c))?1.:0.)));vec2 pq=fract(fc/cel)*cel;float qd=step(pq.x,tm)*step(pq.y,tm);' +
     'k*=1.+.22*step(2.5,cel);vec3 cor=min(k,vec3(1.))*on*qd;float al2=on*qd;' +
     /* luz que vaza dos músculos do dia */
-    'float gl=b2.g*.34+b1.g*.13;cor+=mix(n2,n3,.35)*gl*(1.-al2)*.42;al2=max(al2,gl*.42);' +
+    'float gl=(b2.g*.34+b1.g*.13)*(papel>.5?.45:1.);cor+=mix(n2,n3,.35)*gl*(1.-al2)*.42;al2=max(al2,gl*.42);' +
     /* plataforma, em pontos também */
     'if(plat>.5&&cv<.4){vec2 e=(ce-chao)/vec2(alt,alt*.2);float r=length(e),an=atan(e.y,e.x);float v=exp(-r*r*7.)*.42;v+=exp(-pow((r-.52)*42.,2.))*.75*step(.45,fract(an*9.55+t*mov*.15));v+=exp(-pow((r-.37)*46.,2.))*.5*step(.6,fract(an*7.2-t*mov*.12));float w=smoothstep(lim,lim+.07,v-.012);cor+=mix(c1,c2,.35)*w*qd*.8;al2=max(al2,w*qd*.8);}' +
     /* poeira de luz subindo */
@@ -76,8 +78,8 @@ var cx = null; try { cx = window.caches || null; } catch (e) {} if (!cx) return 
     var alvo = function (w, h) { if (w === fw && h === fh) return; fw = w; fh = h; if (fbo) { gl.deleteFramebuffer(fbo); gl.deleteTexture(tx); gl.deleteTexture(ti); gl.deleteRenderbuffer(rb); } fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
       var T = function (at, filtro) { var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, filtro ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1, gl.RGBA8, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filtro ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filtro ? gl.LINEAR : gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.framebufferTexture2D(gl.FRAMEBUFFER, at, gl.TEXTURE_2D, x, 0); return x; };
       tx = T(gl.COLOR_ATTACHMENT0, true); ti = T(gl.COLOR_ATTACHMENT1, false); rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); };
-    var montarMalha = function (P, N, F, E, IX) { vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-      var bf = function (a, alv) { var q = gl.createBuffer(); gl.bindBuffer(alv || gl.ARRAY_BUFFER, q); gl.bufferData(alv || gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); }, at = function (i, n, t, nm, st, of) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, nm, st || 0, of || 0); };
+    var bufs = [], montarMalha = function (P, N, F, E, IX) { if (vao) { gl.deleteVertexArray(vao); bufs.forEach(function (b) { gl.deleteBuffer(b); }); bufs = []; } vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+      var bf = function (a, alv) { var q = gl.createBuffer(); bufs.push(q); gl.bindBuffer(alv || gl.ARRAY_BUFFER, q); gl.bufferData(alv || gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); }, at = function (i, n, t, nm, st, of) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, nm, st || 0, of || 0); };
         bf(P); at(0, 3, gl.SHORT, true, 8); bf(N); at(1, 3, gl.BYTE, true, 4); bf(F); at(2, 2, gl.SHORT, true); bf(E); at(3, 1, gl.UNSIGNED_BYTE, true, 4, 0); at(4, 1, gl.UNSIGNED_BYTE, false, 4, 1); bf(IX, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null); nt = IX.length; };
     api.carregar = function (url, G) {
       return (LIDOS[url] || (LIDOS[url] = ler(url, G).catch(function (e) { delete LIDOS[url]; throw e; }))).then(function (K) { montarMalha(K.P, K.N, K.F, K.E, K.IX); api.meta = K.meta; return api; });
@@ -90,7 +92,7 @@ var cx = null; try { cx = window.caches || null; } catch (e) {} if (!cx) return 
       gl.useProgram(A.p); gl.uniform4f(A.l('cam'), Math.cos(e.yaw), Math.sin(e.yaw), e.D, 0); gl.uniform3f(A.l('cen'), e.c[0], e.c[1], e.c[2]); gl.uniform2f(A.l('esc'), 2 * e.F / e.W, 2 * e.F / e.H); gl.uniform1fv(A.l('niv'), e.niv); gl.bindVertexArray(vao); gl.drawElements(gl.TRIANGLES, nt, gl.UNSIGNED_INT, 0);
       gl.bindTexture(gl.TEXTURE_2D, tx); gl.generateMipmap(gl.TEXTURE_2D); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(B.p); gl.bindVertexArray(vazio);
       gl.uniform1i(B.l('s'), 0); gl.uniform2f(B.l('tela'), W, H); gl.uniform1f(B.l('cel'), cel); gl.uniform1f(B.l('nit'), Math.max(.12, Math.min(.8, (4.4 - e.D) * .32))); gl.uniform1f(B.l('t'), e.t % 600); gl.uniform1f(B.l('mov'), e.mov ? 1 : 0); gl.uniform1f(B.l('foco'), e.foco || 0); gl.uniform1f(B.l('nasce'), e.nasce == null ? 1 : e.nasce);
-      gl.uniform1f(B.l('ondaT'), e.onda ? e.onda.t : 2); if (e.onda) gl.uniform2f(B.l('onda'), e.onda.x * e.dpr, e.onda.y * e.dpr); gl.uniform1f(B.l('plat'), e.chao ? 1 : 0); if (e.chao) { gl.uniform2f(B.l('chao'), e.chao[0] * e.dpr, e.chao[1] * e.dpr); gl.uniform1f(B.l('alt'), e.chao[2] * e.dpr); }
+      gl.uniform1f(B.l('papel'), e.papel ? 1 : 0); gl.uniform1f(B.l('ondaT'), e.onda ? e.onda.t : 2); if (e.onda) gl.uniform2f(B.l('onda'), e.onda.x * e.dpr, e.onda.y * e.dpr); gl.uniform1f(B.l('plat'), e.chao ? 1 : 0); if (e.chao) { gl.uniform2f(B.l('chao'), e.chao[0] * e.dpr, e.chao[1] * e.dpr); gl.uniform1f(B.l('alt'), e.chao[2] * e.dpr); }
       [['c0', '#1a2468'], ['c1', '#7f95ff'], ['c2', '#e9edff'], ['n1', '#5f80dc'], ['n2', '#8db4ff'], ['n3', '#d6e9ff']].forEach(function (c) { gl.uniform3fv(B.l(c[0]), rgb((e.cores || {})[c[0]] || c[1])); }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     /* qual músculo está debaixo do dedo: lê a segunda imagem do 1º passo, no ponto e em volta */
