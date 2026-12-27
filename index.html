@@ -412,7 +412,7 @@ footer nav a:hover{color:#fff}
   </div>
   <div class="abas-tela" role="group" aria-label="Telas do painel">
    <button aria-pressed="true" data-k="hoje" data-l="Hoje: quem registrou, o que espera por você e a dieta da semana.">Hoje</button>
-   <button aria-pressed="false" data-k="aluno" data-l="A ficha do aluno: treino por dia, periodização, dieta, protocolo e avaliação.">Aluno</button>
+   <button aria-pressed="false" data-k="aluno" data-l="O aluno em quatro áreas: acompanhar, treino, dieta e cadastro. No topo, o que está esperando você.">Aluno</button>
    <button aria-pressed="false" data-k="rel" data-l="O relatório da semana, pronto para mandar no WhatsApp com o seu recado.">Relatório</button>
    <button aria-pressed="false" data-k="fin" data-l="Planos, vencimentos e cobrança dos seus alunos.">Financeiro</button>
   </div>
@@ -737,8 +737,8 @@ cg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b
 const mN = $('#mNome'); mN.addEventListener('input', () => { const v = mN.value.trim() || 'Sua Marca'; $('#mIc').textContent = v[0].toUpperCase(); $('#mTx').textContent = v; });
 
 /* app do aluno */
-const AL = [['Treino', 'Guiado, um exercício por vez', 'O treino do dia com o atleta de luz, os músculos que trabalham e o registro de cada série.', 'al-t'], ['Dieta', 'Refeição com um toque', 'As calorias do dia, as refeições em ordem e as trocas que você liberou.', 'al-d'], ['Evolução', 'Peso, força e medidas', 'Tendência de peso, curva de força, mapa dos músculos e o relatório que você mandou.', 'al-e'], ['Feedback', 'A semana em 1 minuto', 'Sono, energia, fome e como foi a dieta, com fotos de progresso.', 'al-f'], ['Protocolo', 'Seu plano, explicado', 'Tudo o que você orientou, em seções que abrem e fecham.', 'al-p']];
-$('#alVis').innerHTML = AL.map((a, i) => `<img src="/img/n/c-${a[3]}.jpg" alt="App do aluno, aba ${a[0]}" class="${i ? '' : 'on'}" ${i ? 'loading="lazy"' : ''}>`).join('');
+const AL = [['Seu dia', 'O próximo passo à vista', 'O aluno abre o app e já vê o que falta hoje: treino, feedback, refeições, água e hábitos. Um toque leva ao lugar certo.', 'al-t'], ['Treino', 'Guiado, um exercício por vez', 'Os músculos que trabalham hoje, o vídeo, o registro de cada série e as suas orientações, no mesmo lugar.', 'al-m'], ['Dieta', 'Refeição com um toque', 'As calorias do dia, as refeições em ordem e as trocas que você liberou.', 'al-d'], ['Evolução', 'Peso, força e medidas', 'Tendência de peso, curva de força, séries por músculo e o relatório que você mandou.', 'al-e'], ['Feedback', 'Uma pergunta por vez', 'Sono, energia, fome e como foi a dieta, com um toque. Se ele sair no meio, continua de onde parou.', 'al-f']];
+$('#alVis').innerHTML = AL.map((a, i) => `<img src="/img/n/c-${a[3]}.jpg" alt="App do aluno: ${a[0]}" class="${i ? '' : 'on'}" ${i ? 'loading="lazy"' : ''}>`).join('');
 $('.al-lista').innerHTML = AL.map((a, i) => `<button type="button" aria-pressed="${i === 0}" data-i="${i}"><b>${a[0]}</b><span>${a[1]}</span><i></i></button>`).join('');
 let ali = 0, alT = 0;
 const pintaAl = (i, auto) => { ali = i % AL.length; $$('.al-lista button').forEach((b, k) => b.setAttribute('aria-pressed', k === ali)); $$('#alVis img').forEach((im, k) => im.classList.toggle('on', k === ali)); $('#alDesc').textContent = AL[ali][2]; clearTimeout(alT); if (!reduz) alT = setTimeout(() => pintaAl(ali + 1, true), 6000); };

@@ -1,6 +1,14 @@
 {
   "itens": [
     {
+      "data": "2026-12-27",
+      "seq": "a",
+      "titulo": "Seu dia, num lugar só",
+      "resumo": "O app agora mostra o próximo passo, o feedback ficou mais rápido e as cinco abas viraram três. Nada do que você registrou mudou.",
+      "texto": "O app ficou mais fácil de usar.<br><br><b>Seu dia</b>: a primeira tela mostra o que falta hoje. O próximo passo fica em destaque e cada linha leva ao lugar certo.<br><br><b>Feedback da semana</b>: uma pergunta por vez, com um toque. Se sair no meio, você continua de onde parou. Ele fica no Seu dia e dentro da Evolução.<br><br><b>Três abas</b>: Treino, Dieta e Evolução. As orientações do seu plano, que ficavam em Protocolo, agora estão no assunto delas: Entenda o seu treino, Entenda a sua dieta e Sono e rotina.<br><br><b>Procurar no app</b>: digite o que você quer, como água ou recorde, e o app leva até lá.<br><br>Os seus registros continuam todos aí.",
+      "link": "guia.html#dia"
+    },
+    {
       "data": "2026-12-26",
       "seq": "a",
       "titulo": "Um corpo novo no mapa do treino",
@@ -19,7 +27,7 @@
       "seq": "a",
       "titulo": "Bem-vindo ao seu app",
       "resumo": "Treino, dieta, evolução e feedback num lugar só, montados pela sua equipe. Tudo funciona mesmo sem internet e é enviado quando a conexão volta.",
-      "texto": "Este é o app do seu acompanhamento. Cada aba tem uma função:<br><br><b>Treino</b>: o treino do dia com vídeo e passo a passo de cada exercício. Anote as séries e o app mostra a meta da próxima vez.<br><br><b>Dieta</b>: suas refeições, uma de cada vez. Marque o que comeu, troque opções e registre o que saiu do plano.<br><br><b>Evolução</b>: peso, constância, recordes e séries por músculo.<br><br><b>Feedback</b>: uma vez por semana, conte como foi. Leva um minuto e ajuda a ajustar o seu plano.<br><br><b>Protocolo</b>: o seu plano explicado, com os métodos e as regras.<br><br>Em <b>Aparência</b> (toque no nome no topo) você escolhe o fundo, a cor e as opções de acessibilidade.",
+      "texto": "Este é o app do seu acompanhamento. Cada aba tem uma função:<br><br><b>Treino</b>: o treino do dia com vídeo e passo a passo de cada exercício. Anote as séries e o app mostra a meta da próxima vez.<br><br><b>Dieta</b>: suas refeições, uma de cada vez. Marque o que comeu, troque opções e registre o que saiu do plano.<br><br><b>Evolução</b>: peso, constância, recordes e séries por músculo.<br><br><b>Feedback da semana</b>: dentro da Evolução. Conte como foi, leva um minuto e ajuda a ajustar o seu plano.<br><br>Em <b>Aparência</b> (toque no nome no topo) você escolhe o fundo, a cor e as opções de acessibilidade.",
       "link": "guia.html#novo",
       "acao": {
         "rotulo": "Escolher fundo e cor",

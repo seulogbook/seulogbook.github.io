@@ -1240,8 +1240,8 @@ function ligar3D(app) {
 const GUIA_ABAS = { t: ['treino', 'Treino', 'Começar o treino, ver o vídeo e o passo a passo da técnica, anotar as séries e salvar.', '2026-12-09'],
   d: ['dieta', 'Dieta', 'Marcar as refeições, ajustar o que comeu, refeição livre e cálculo de calorias com IA.', '2026-12-02'],
   e: ['evolucao', 'Evolução', 'Recordes, constância e séries por músculo, a partir do que você registra.', '2026-12-02'],
-  f: ['feedback', 'Feedback', 'O feedback da semana, as fotos de progresso e o lembrete para registrar.', '2026-12-02'],
-  p: ['avisos', 'Protocolo', 'As orientações do seu plano, os lembretes no celular e as novidades do app.', '2026-12-02'] };
+  f: ['feedback', 'Feedback da semana', 'O feedback da semana, as fotos de progresso e o lembrete para registrar.', '2026-12-02'],
+  p: ['avisos', 'Lembretes e orientações', 'As orientações do seu plano, os lembretes no celular e as novidades do app.', '2026-12-02'] };
 function guiaAbas(app) {
   const main = app.querySelector('main'), ref = $('lembAv'); if (!main || !ref || $('gdW')) return;
   const html = k => { const [anc, nome, txt, v] = GUIA_ABAS[k];

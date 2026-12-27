@@ -39,7 +39,7 @@
     var dias = Math.round((new Date(hojeISO() + 'T12:00:00') - new Date(b.d0 + 'T12:00:00')) / 864e5), quem = (typeof marcaAl === 'function' && marcaAl()) || '';
     var L = [[0, 'm', quem ? 'Mensagem de ' + quem : 'Boas-vindas', String(s.bv.txt || '')],
       [2, 'r', 'Como registrar', 'Em cada exercício, anote a carga e as repetições de cada série e salve o treino no fim.' + (id('tb-d') ? ' Na dieta, marque cada refeição que fizer.' : '') + ' É por esses registros que o seu plano é ajustado.'],
-      [6, 'f', 'Seu primeiro feedback', 'Uma semana de app. Na aba Feedback, conte como foi: leva menos de 2 minutos e é o que guia os próximos ajustes.']];
+      [6, 'f', 'Seu primeiro feedback', 'Uma semana de app. No Seu dia, toque em Feedback da semana e conte como foi: leva menos de 2 minutos e é o que guia os próximos ajustes.']];
     for (var i = 0; i < L.length; i++) { var x = L[i]; if (dias >= x[0] && !b.v[x[1]] && x[3] && (x[1] !== 'f' || id('tb-f'))) return { k: x[1], t: x[2], m: x[3] }; }
     return null;
   }

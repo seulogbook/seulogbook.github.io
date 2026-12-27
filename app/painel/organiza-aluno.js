@@ -4,7 +4,7 @@
    LIBERADO = false: só abre com abas=novas no endereço (vale até fechar a aba do navegador). */
 (function () {
   'use strict';
-  var LIBERADO = false, D = document, H = D.documentElement, app = D.getElementById('app'), F = (/[?&#]abas=(novas|atuais)/.exec(location.search + location.hash) || [])[1] || '';
+  var LIBERADO = true, D = document, H = D.documentElement, app = D.getElementById('app'), F = (/[?&#]abas=(novas|atuais)/.exec(location.search + location.hash) || [])[1] || '';
   try { if (F) sessionStorage.setItem('sl-abas', F); else F = sessionStorage.getItem('sl-abas') || ''; } catch (e) {}
   if (!app || F === 'atuais' || (!LIBERADO && F !== 'novas')) return;
   H.classList.add('sl-org');

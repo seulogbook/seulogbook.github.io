@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (typeof SECS === 'undefined' || typeof renderAluno !== 'function' || typeof cur !== 'function') return;
-  var LIBERADO = false, D = document, F = (/[?&]abas=(novas|atuais)/.exec(location.search + location.hash) || [])[1] || '';
+  var LIBERADO = true, D = document, F = (/[?&]abas=(novas|atuais)/.exec(location.search + location.hash) || [])[1] || '';
   try { if (F) sessionStorage.setItem('sl-abas', F); else F = sessionStorage.getItem('sl-abas') || ''; } catch (e) {}
   if (F === 'atuais' || (!LIBERADO && F !== 'novas')) return;
   D.documentElement.classList.add('sl-grupos');
