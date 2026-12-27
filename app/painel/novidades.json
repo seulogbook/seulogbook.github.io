@@ -2,6 +2,17 @@
   "itens": [
     {
       "data": "2026-12-27",
+      "seq": "b",
+      "so": [
+        "completa",
+        "treino"
+      ],
+      "titulo": "Sentiu dor? Avise no exercício",
+      "resumo": "Cada exercício tem o botão Senti dor, e a tela Recuperação mostra quais músculos ainda estão cansados.",
+      "texto": "<b>Senti dor</b>: fica em cada exercício, logo acima da anotação. Marque o lugar, uma nota de 0 a 10 e como foi. Com nota 7 ou mais, ou com formigamento, perda de força ou estalo com inchaço, a sua equipe é avisada na hora.<br><br><b>Antes do treino</b>: se uma dor ficou aberta, o app pergunta como ela está. Ele também pergunta o quanto você se sente recuperado. Dá para pular.<br><br><b>Recuperação</b>: na aba Treino, logo acima do mapa. É uma estimativa feita com as suas séries, as horas de descanso e a sua resposta, não uma medida do músculo.<br><br>O app não substitui atendimento. Se a dor for forte, não passar ou piorar em repouso, procure um profissional de saúde."
+    },
+    {
+      "data": "2026-12-27",
       "seq": "a",
       "titulo": "Seu dia, num lugar só",
       "resumo": "O app agora mostra o próximo passo, o feedback ficou mais rápido e as cinco abas viraram três. Nada do que você registrou mudou.",

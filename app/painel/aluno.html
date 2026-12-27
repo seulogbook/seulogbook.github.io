@@ -1255,6 +1255,7 @@ function guiaAbas(app) {
 async function montarNovidades(sec) {
   let L = [];
   try { const r = await fetch('novidades.json?v=' + Date.now(), { cache: 'no-store' }); L = (await r.json()).itens || []; } catch (e) { L = LS.get('nov', []); }
+  { const tpN = (SNAP && SNAP.tipoPlano) || 'completa'; L = L.filter(n => !Array.isArray(n.so) || n.so.includes(tpN)); }   /* so: novidade que só vale para alguns planos */
   if (L.length) LS.set('nov', L);
   /* novidade que leva a uma aba que este aluno não tem (ex.: Dieta desligada) não aparece */
   if (CT) L = L.filter(n => !n.dono).map(n => ({ ...n, titulo: mkTroca(n.titulo), resumo: mkTroca(n.resumo), texto: mkTroca(n.texto) }));
