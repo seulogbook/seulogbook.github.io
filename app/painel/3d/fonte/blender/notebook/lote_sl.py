@@ -16,6 +16,9 @@ if all(os.path.exists(p) for p in _pts) and (not os.path.exists(CE_) or os.path.
     os.replace(CE_ + '.tmp', CE_)
 CORPO = CE_ if os.path.exists(CE_) else os.path.join(R, 'corpo.npz')
 SPP, FPS, CORTE, SEM_JANELA = '32', 60, 1360, 0x08000000
+# qualidade_sl.txt: escala e amostras do render (ex.: "0.75 24"). O vídeo final sai em 720 de largura: 0.75 (810) já sobra
+try: _q = open(os.path.join(R, 'qualidade_sl.txt')).read().split(); ESC, SPP = _q[0], _q[1]
+except Exception: ESC = '0.75'
 # quadros por segundo do render: 30 (padrão, a montagem interpola para 60) ou 60 de verdade (qps_sl.txt com 60; o dobro do tempo, movimento mais fluido)
 try: QPS = 60 if open(os.path.join(R, 'qps_sl.txt')).read().split()[0] == '60' else 30
 except Exception: QPS = 30
@@ -52,12 +55,12 @@ def exporta(slug):
     open(os.path.join(d, 'exportado'), 'w').write(f'{n} {len(esc)}')
 
 try: NPROC = max(1, min(4, int(open(os.path.join(R, 'processos_sl.txt')).read().split()[0])))   # quantos processos dividem a placa
-except Exception: NPROC = 2
+except Exception: NPROC = 1
 def render(slug, nproc=None, extra=(), pasta='q', passo=1, esperado=None):
     d = os.path.join(TRAB, slug); q = os.path.join(d, pasta); nproc = nproc or NPROC; PS = []
     for k in range(nproc):
         o = q if nproc == 1 else os.path.join(d, f'{pasta}{k}')
-        args = [f'dir={d}', f'out={o}', 'eng=CYCLES', 'dev=GPU', f'spp={SPP}', 'fmt=JPEG', f'corte={CORTE}', f'corpo={CORPO}', 'esc=1', 'sl=1'] + ([f'parte={k}/{nproc}'] if nproc > 1 else []) + list(extra)
+        args = [f'dir={d}', f'out={o}', 'eng=CYCLES', 'dev=GPU', f'spp={SPP}', 'fmt=JPEG', f'corte={CORTE}', f'corpo={CORPO}', f'esc={ESC}', 'sl=1'] + ([f'parte={k}/{nproc}'] if nproc > 1 else []) + list(extra)
         PS.append(subprocess.Popen([BL, '--background', '--factory-startup', '--python', os.path.join(F, 'estudio_bl.py'), '--'] + args, stdout=open(os.path.join(d, f'render{k}.log'), 'a'), stderr=subprocess.STDOUT, creationflags=SEM_JANELA))
     for p in PS: p.wait()
     if nproc > 1:
@@ -78,7 +81,7 @@ def compor(slug):
     lg = os.path.join(d, 'compor.log'); S = lambda p: p.replace('\\', '/')
     mi = 'minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'
     l = os.path.join(OUT, 'limpo', slug + '.mp4')
-    run([FF, '-v', 'error', '-y', '-framerate', str(QPS), '-i', S(seq) + '/%05d.jpg', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', l + '.tmp.mp4'], lg); os.replace(l + '.tmp.mp4', l)
+    run([FF, '-v', 'error', '-y', '-framerate', str(QPS), '-i', S(seq) + '/%05d.jpg', '-vf', f'scale=1080:{CORTE}:flags=lanczos', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', l + '.tmp.mp4'], lg); os.replace(l + '.tmp.mp4', l)
     open(os.path.join(OUT, 'feitos', slug), 'w').write(time.strftime('%d/%m %H:%M:%S'))
     shutil.rmtree(d, ignore_errors=True)
 

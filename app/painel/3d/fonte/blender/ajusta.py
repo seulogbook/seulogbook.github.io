@@ -107,11 +107,11 @@ CINT=([.2365,.2205,-.1087],[-.28,-.151,.948],[-.96,.021,-.28])
 def cintura(x,l,fora=0.):
     """mão apoiada na cintura (pose do vácuo abdominal, presa ao quadril)"""
     P,f,m=(np.array(v,float) for v in CINT); s_=1 if l=='Left' else -1; S=np.array([s_,1,1.]); H=x.Kos('Hips'); u,_,w=np.linalg.svd(H[:,:3,:3]); R=u@w
-    x.poe(l,P=np.einsum('nij,j->ni',H[:,:3,:3],P*S)+H[:,:3,3]+R[:,:,0]*s_*fora,f=R@(f*S),m=R@(m*S),curva=22.)
+    x.poe(l,P=np.einsum('nij,j->ni',H[:,:3,:3],P*S)+H[:,:3,3]+R[:,:,0]*s_*fora,f=R@(f*S),m=R@(m*S),curva=26.,fundo=.0143)
 COXA=([-.1714,-.3875,-.0088],[.139,-.988,.07],[-.029,-.075,-.997])
 def coxa(x,l,desce=0.):
     """mão aberta apoiada na coxa, perto do joelho"""
-    P,f,m=(np.array(v,float) for v in COXA); S=np.array([1 if l=='Right' else -1,1,1.]); H=x.Kos(l+'UpLeg'); u,_,w=np.linalg.svd(H[:,:3,:3]); R=u@w; x.poe(l,P=np.einsum('nij,j->ni',H[:,:3,:3],(P+[0,desce,0])*S)+H[:,:3,3],f=R@(f*S),m=R@(m*S),curva=16.)
+    P,f,m=(np.array(v,float) for v in COXA); S=np.array([1 if l=='Right' else -1,1,1.]); H=x.Kos(l+'UpLeg'); u,_,w=np.linalg.svd(H[:,:3,:3]); R=u@w; x.poe(l,P=np.einsum('nij,j->ni',H[:,:3,:3],(P+[0,desce,0])*S)+H[:,:3,3],f=R@(f*S),m=R@(m*S),curva=26.,fundo=.0143)
 def escora(x,k,post,apoio):
     """troca a escora solta por uma que liga a coluna do banco ao encosto"""
     x.some(k); x.nova(cil(post,apoio,.02),FERRO)
@@ -241,13 +241,10 @@ def _(x): escora(x,93,(0,.2,-.02),(0,.62,-.3))
 def _(x):
     c0,c1=None,None; g=halteres(x)['Left']; hs=[k for k in g if x.M[k]['mat']['cor']=='191b1e']
     for l,s_ in LR:
-        k=max(hs,key=lambda k:s_*x.centro(k)[0,0]); o=min(hs,key=lambda k:s_*x.centro(k)[0,0]); a=nrm(x.centro(k)-x.centro(o)); P=x.centro(k)+a*.040; h=x.osso(l+'Hand'); fa=x.osso(l+'ForeArm'); f=nrm(h-fa); x.poe(l,P=P,f=f,m=-a,curva=14.)
-@para('escalador')
-def _(x): x.aj['abrir']={'Left':14.,'Right':14.}
+        k=max(hs,key=lambda k:s_*x.centro(k)[0,0]); o=min(hs,key=lambda k:s_*x.centro(k)[0,0]); a=nrm(x.centro(k)-x.centro(o)); P=x.centro(k)+a*.040; h=x.osso(l+'Hand'); fa=x.osso(l+'ForeArm'); f=h-fa; f=nrm(f-a*(f*a).sum(1)[:,None]); x.poe(l,P=P,f=f,m=-a,curva=14.)
 @para('prancha')
-def _(x): x.aj['abrir']={'Left':12.,'Right':12.}
-@para('burpee')
-def _(x): x.aj['abrir']={'Left':14.,'Right':14.}
+def _(x):      # antebraço no chão e a mão deitada na mesma linha
+    for l,s_ in LR: h=x.osso(l+'Hand'); f=nrm((h-x.osso(l+'ForeArm'))*[1,0,1]); x.poe(l,P=(h+f*.08)*[1,0,1]+[0,.005,0],f=f,m=(0,-1,0),curva=10.)
 def solta(x,l,max_=14.,curva=18.):
     """mão livre: fica quase na linha do antebraço, sem punho quebrado"""
     K=x.Kos(l+'Hand'); u,_,w=np.linalg.svd(K[:,:3,:3]); R=u@w; x.aj.setdefault('solta',{})[l]=(max_,curva)
@@ -331,10 +328,9 @@ def _(x):
         k=x.nova(G[0],dict(x.M[c0]['mat'],map=None),None,[g[0] for g in G]); M=np.zeros((x.N,4,4)); M[:,3,3]=1; M[:,:3,1]=v; M[:,:3,2]=nrm(np.cross([1.,0,0],v)); M[:,:3,0]=np.cross(v,M[:,:3,2]); M[:,:3,3]=w
         x.nova(cil([0,-.082,0],[0,-.060,0],.0215),dict(PRETO,cor='8fa6ff',rough=.5),M); x.barra(l,w,v,.0185)
 @para('agachamento-frontal')
-def _(x):
-    k=next(k for k in range(88,len(x.M)) if len(x.P(k))==196); c=x.centro(k)
-    for l,s_ in LR: x.barra(l,c+[s_*.255,0,0],(1,0,0),.014)
-    x.aj['punho']=62; x.aj['cot']=(.12,-.05,1.)
+def _(x):      # pegada cruzada: braços cruzados, mãos por cima da barra no ombro do outro lado, cotovelos altos e punho reto
+    k=next(k for k in range(88,len(x.M)) if len(x.P(k))==196); c=x.centro(k); f=nrm(np.array([-.80,.05,-.55]))
+    for l,s_ in LR: x.poe(l,P=c+[-s_*.15,.014,0],f=f*[s_,1,1],m=(0,-1,0),curva=None,bar=(c,np.broadcast_to([1.,0,0],c.shape).copy(),.014),cot=np.array([.10,-.38,1.] if l=='Left' else [-.10,.26,1.]))
 @para('pullover-halter','triceps-frances-em-pe','triceps-frances-sentado')
 def _(x):
     """halter pendurado na vertical, com as palmas por baixo da cabeça de cima"""
@@ -349,7 +345,7 @@ def _(x):
 def _(x):
     g=halteres(x)['Left']; hs=[k for k in g if len(x.P(k))==348]
     for l,s_ in LR:
-        k=max(hs,key=lambda k:s_*x.centro(k)[0,0]); o=min(hs,key=lambda k:s_*x.centro(k)[0,0]); a=nrm(x.centro(k)-x.centro(o)); fo=nrm(x.osso(l+'Hand')-x.osso(l+'ForeArm')); x.poe(l,P=x.centro(k)+a*.040+[0,.0,-.02],f=nrm(fo*[.2,1,1]),m=-a,curva=16.)
+        k=max(hs,key=lambda k:s_*x.centro(k)[0,0]); o=min(hs,key=lambda k:s_*x.centro(k)[0,0]); a=nrm(x.centro(k)-x.centro(o)); fo=nrm(x.osso(l+'Hand')-x.osso(l+'ForeArm')); f=fo*[.2,1,1]; f=nrm(f-a*(f*a).sum(1)[:,None]); x.poe(l,P=x.centro(k)+a*.040+[0,.0,-.02],f=f,m=-a,curva=16.)
 @para('remada-invertida','remada-invertida-supinada')
 def _(x):
     sup='sup' in x.slug; x.aj['cot']=(.25,-.85,.3) if sup else (.65,-.7,.1); x.move([88,89,90],(0,-.20,.30)); q=x.osso('Hips')[:,1]; p=(q-q.min())/np.ptp(q); gr=np.radians(-5.9*(1-p)-(2.6 if sup else 1.2)*p); o=np.array([0,.05,.97])
@@ -375,16 +371,112 @@ def _(x):      # uma mão no pegador e a outra por cima dela
     k=125; A=x.A(k); c=x.centro(k); ax=nrm(A[:,:3,1]); x.barra('Left',c,ax,.0155); x.barra('Right',c,ax,.034)
 @para('bird-dog')
 def _(x):      # a mão que levanta volta para o chão embaixo do ombro, na mesma linha da outra
-    h=x.osso('RightHand'); o=x.osso('LeftHand'); q=1-np.clip((h[:,1]-.065)/.10,0,1); q=q*q*(3-2*q); s=nrm((x.osso('LeftHandMiddle1')-o)*[1,0,1]) if 'LeftHandMiddle1' in x.nm else np.array([0,0,1.]); f=s*[-1,1,1]; x.poe('Right',P=(o+s*.08)*[-1,0,1]+[0,.0,0],f=f,m=(0,-1,0),curva=10.,peso=q)
+    h=x.osso('RightHand'); o=x.osso('LeftHand'); q=1-np.clip((h[:,1]-.065)/.10,0,1); q=q*q*(3-2*q); s=nrm((x.osso('LeftHandMiddle1')-o)*[1,0,1]) if 'LeftHandMiddle1' in x.nm else np.array([0,0,1.]); f=s*[-1,1,1]; fim=(o+s*.08)*[-1,0,1]; z=h[:,2]+f[:,2]*.08; z=z-np.median((z-fim[:,2])[q>.95]) if (q>.95).any() else z; d=np.abs(z-fim[:,2]); P=np.stack([fim[:,0],np.minimum(.10,.32*np.maximum(0,d-.008)),z],1); x.poe('Right',P=P,f=f,m=(0,-1,0),curva=10.,peso=q); planta(x,('Left',),gira_=False)
 @para('puxada-unilateral')
-def _(x): x.poe('Right',P=(-.17,.797,.26),f=(.25,-.12,.95),m=(0,-1,-.12),curva=24.)
+def _(x): x.poe('Right',P=(-.17,.797,.26),f=(.25,-.12,.95),m=(0,-1,-.12),curva=26.,fundo=.0143)
 @para('hip-thrust-smith')
 def _(x): x.gira_cam(-28)
 
+def planta(x,lados=('Left','Right'),gira_=True,y0=.005,alto=.04,tronco=False):
+    """mão no chão de verdade: a palma encosta (o app deixava uns 3 a 5 cm de ar, só com a ponta dos dedos no chão). Com o braço esticado, o corpo inteiro gira um pouco em volta da ponta dos pés; com folga no cotovelo, só a mão desce"""
+    ALT=y0+.031; w={l:x.osso(l+'Hand') for l in lados}; base=np.median(np.concatenate([w[l][:,1] for l in lados])) if x.slug!='burpee' else min(w[l][:,1].min() for l in lados); q={l:1-np.clip((w[l][:,1]-base-.012)/alto,0,1) for l in lados}; q={l:v*v*(3-2*v) for l,v in q.items()}
+    if gira_:
+        qq=np.max([q[l] for l in lados],0); cai=np.mean([w[l][:,1] for l in lados],0)-ALT; pe=(x.osso('LeftToeBase')+x.osso('RightToeBase'))/2 if not tronco else x.osso('Hips'); fixo=[] if not tronco else [i for i,n_ in enumerate(x.nm) if n_=='Hips' or 'Leg' in n_ or 'Foot' in n_ or 'Toe' in n_]; hz=np.mean([w[l] for l in lados],0)-pe; dist=np.linalg.norm(hz[:,[0,2]],axis=1); ang_=np.where(dist>.2,np.arcsin(np.clip(cai/np.maximum(dist,.2),0,.2)),0)*qq*(np.clip((dist-.45)/.25,0,1) if not tronco else 1.)
+        for n,Q_ in enumerate(x.Q):
+            if abs(ang_[n])<1e-6: continue
+            d=np.array([hz[n,0],0,hz[n,2]]); d/=np.linalg.norm(d); eixo=np.cross([0,1.,0],d); a=ang_[n]; S=np.array([[0,-eixo[2],eixo[1]],[eixo[2],0,-eixo[0]],[-eixo[1],eixo[0],0]]); R=np.eye(3)+np.sin(a)*S+(1-np.cos(a))*S@S; o=np.array([pe[n,0],pe[n,1]*tronco,pe[n,2]]); D=np.eye(4); D[:3,:3]=R; D[:3,3]=o-R@o
+            for i in range(len(x.nm)):
+                if i not in fixo: M=np.array(Q_['ossos'][i],float).reshape(4,4).T; Q_['ossos'][i]=[float(v) for v in (D@M).T.ravel()]
+            for k in range(4):
+                if Q_['ap'][k]: M=np.array(Q_['ap'][k],float).reshape(4,4).T; Q_['ap'][k]=[float(v) for v in (D@M).T.ravel()]
+    for l in lados:
+        h=x.osso(l+'Hand'); f=nrm((x.osso(l+'HandMiddle1')-h)*[1,0,1]); x.poe(l,P=(h+f*.08)*[1,0,1]+[0,y0,0],f=f,m=(0,-1,0),curva=10.,peso=q[l])
+@para('flexao-braco','escalador','burpee','spider-crawl')
+def _(x): planta(x)
+@para('maior-alongamento','postura-crianca')
+def _(x): planta(x,tronco=True)
+@para('gluteo-coice-solo')
+def _(x): planta(x,gira_=False)
+@para('prancha-lateral')
+def _(x): planta(x,('Left',),gira_=False)
+@para('elevacao-pernas-banco')
+def _(x):      # as mãos seguram a borda do banco, ao lado da cabeça
+    for l,s_ in LR: x.barra(l,(s_*.112,.349,-.50),(0,0,1),.040)
+    x.aj['palma']={l:(-s_*.95,-.30,0.) for l,s_ in LR}
+@para('agachamento-goblet')
+def _(x):      # palmas nas laterais da bola do kettlebell, dedos abraçando a curva
+    x.aj.pop('maos',None); P=x.W(88); C=x.centro(88); r=float(np.ptp(P[:,0])/2)
+    for l,s_ in LR: d=nrm(np.array([s_*.93,.34,-.10])); f=np.array([-s_*.10,.42,.9]); f=nrm(f-d*(f@d)); B=np.broadcast_to; x.poe(l,P=C+d*r,f=B(f,C.shape).copy(),m=B(-d,C.shape).copy(),curva=None,bar=(C,B(np.cross(d,f),C.shape).copy(),r))
+@para('gluteo-coice-polia-banco')
+def _(x): planta(x,gira_=False,y0=x.W(127)[:,1].max()-.004)
+@para('mergulho-banco')
+def _(x):
+    ks=[k for k in range(4,len(x.M)) if x.Q[0]['ap'][k] and x.M[k]['mat']['cor']=='1d1f23' and np.ptp(x.W(k)[:,1])>.05]; h=x.osso('LeftHand')[0]; k=min(ks,key=lambda k:abs(x.W(k)[:,1].max()-h[1])); planta(x,gira_=False,y0=x.W(k)[:,1].max()-.004)
+@para('hiperextensao-45')
+def _(x):      # braços cruzados: cada mão deitada no ombro do outro lado
+    K=x.Kos('Spine2'); u,_,w=np.linalg.svd(K[:,:3,:3]); R=u@w
+    for l,s_ in LR:
+        o=x.osso(('Right' if l=='Left' else 'Left')+'Arm'); v=lambda a:R@nrm(np.array(a,float)*[s_,1,1]); m=v([.42,-.05,-.9]); x.poe(l,P=o-m*(.100 if l=='Left' else .088)+R@np.array([s_*.03,-.045 if l=='Left' else -.02,0]),f=v([-.86,.46,-.12]),m=m,curva=26.,cot=v([.40,-.60,.85]))
+@para('pulldown-maquina')
+def _(x): x.gira_cam(34)      # a coluna da máquina não cruza mais as costas
+def tomadas(x):
+    """quadros em que o corpo inteiro muda de lugar de uma vez (começo de cada tomada)"""
+    p=np.array([[b[12:15] for c in (q.get('corpos') or [q]) for b in c['ossos']] for q in x.Q],float); d=np.linalg.norm(np.diff(p,axis=0),axis=-1).mean(1); r=[0]
+    for n in range(1,x.N):
+        v=max(d[n-2] if n>1 else 0,d[n] if n<len(d) else 0)
+        if d[n-1]>.02 and d[n-1]>4*v+.01: r.append(n)
+    return r+[x.N]
+def joelhos(x):
+    """o joelho só dobra para um lado: se o app dobrou ao contrário (ou o jogou de lado de repente), o plano da perna volta para o lado certo"""
+    I=x.I; ix=x.nm.index
+    for q_c in range(max(len(q.get('corpos') or [1]) for q in x.Q)):
+        C=[(q['corpos'][q_c] if q.get('corpos') else q)['ossos'] for q in x.Q]; G=lambda n:np.array([np.array(o[ix(n)],float).reshape(4,4).T for o in C]); lat=nrm((G('Hips')@I[ix('Hips')])[:,:3,0])
+        for l,s_ in LR:
+            H,K,A=(G(l+n)[:,:3,3] for n in ('UpLeg','Leg','Foot')); ex=nrm(A-H); nat=nrm(np.cross(ex,lat)); la=nrm(np.cross(nat,ex)); q=(K-H)-ex*((K-H)*ex).sum(1)[:,None]; y=np.linalg.norm(q,axis=1); u=nrm(q); an=np.arctan2((u*la).sum(1),(u*nat).sum(1)); ruim=(np.abs(an)>np.radians(22 if x.slug=='burpee' else 62))&(y>.03)
+            if not ruim.any(): continue
+            w=int(max(1,round(.12*x.fps))); g=np.convolve(np.pad(ruim.astype(float),w,'edge'),np.ones(2*w+1),'valid')>0; bom=~g; t=np.arange(x.N); base=np.interp(t,t[bom],an[bom]) if bom.any() else an*0; alvo=np.where(g,np.clip(base,-.3 if x.slug=='burpee' else -.6,.3 if x.slug=='burpee' else .6),an)
+            m=max(1,w//2); k=np.hanning(2*m+3)[1:-1]; al=np.convolve(np.pad(alvo,m,'edge'),k/k.sum(),'valid'); alvo=np.where(np.convolve(np.pad(g.astype(float),m,'edge'),np.ones(2*m+1),'valid')>0,al,an); K2=H+ex*((K-H)*ex).sum(1)[:,None]+(nat*np.cos(alvo)[:,None]+la*np.sin(alvo)[:,None])*y[:,None]
+            baixo=K2[:,1]<.065       # joelho não entra no chão: abre a perna para o lado o quanto precisar
+            for n in np.where(baixo&g)[0]:
+                for e in np.radians(np.arange(5,95,5)):
+                    a=alvo[n]+s_*e*np.sign((la[n]*lat[n]).sum() or 1); k_=H[n]+ex[n]*((K[n]-H[n])@ex[n])+(nat[n]*np.cos(a)+la[n]*np.sin(a))*y[n]
+                    if k_[1]>=.065: break
+                K2[n]=k_
+            for nome,p0,p1,q0,q1 in ((l+'UpLeg',H,K2,H,K),(l+'Leg',K2,A,K,A)):
+                a_,b_=nrm(q1-q0),nrm(p1-p0); c=np.cross(a_,b_); sn=np.linalg.norm(c,axis=1); eixo=np.where(sn[:,None]>1e-6,c/np.maximum(sn,1e-9)[:,None],[1.,0,0]); th=np.arctan2(sn,(a_*b_).sum(1))
+                for n in np.where(np.linalg.norm(K2-K,axis=1)>1e-4)[0]:
+                    v=eixo[n]; S=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]); R=np.eye(3)+np.sin(th[n])*S+(1-np.cos(th[n]))*S@S; M=np.array(C[n][ix(nome)],float).reshape(4,4).T; D=np.eye(4); D[:3,:3]=R; D[:3,3]=p0[n]-R@q0[n]; C[n][ix(nome)]=[float(v) for v in (D@M).T.ravel()]
+            x.aj['joelho']=x.aj.get('joelho',0)+int(ruim.sum())
+def alisa(x,jan=.085):
+    """tira pulos de um quadro para o outro: média curta (85 ms) das matrizes dentro de cada tomada. Só na exportação de verdade (acima de 25 quadros por segundo)"""
+    m=int(round(jan*x.fps/2))
+    if x.fps<25 or m<1: return
+    k=np.hanning(2*m+3)[1:-1]; k/=k.sum(); T=tomadas(x)
+    def media(A,fila):       # A (N,16) com nan onde não aparece
+        B=A.copy()
+        for a,z in fila:
+            if z-a<3 or np.isnan(A[a:z]).any(): continue
+            S=A[a:z]; Z=np.stack([np.convolve(np.pad(S[:,i],m,'edge'),k,'valid') for i in range(S.shape[1])],1)
+            if S.shape[1]==16 and np.abs(S-S[:1]).max()>1e-6:
+                O=S.reshape(-1,4,4); F=Z.reshape(-1,4,4); e=np.linalg.norm(O[:,:3,:3],axis=2,keepdims=True); f=np.linalg.norm(F[:,:3,:3],axis=2,keepdims=True); F[:,:3,:3]*=e/np.maximum(f,1e-9); Z=F.reshape(-1,16)
+            B[a:z]=Z
+        return B
+    fila=list(zip(T[:-1],T[1:])); NC=max(len(q.get('corpos') or [1]) for q in x.Q)
+    for c in range(NC):
+        C=[(q['corpos'][c] if q.get('corpos') else q)['ossos'] for q in x.Q]; O=np.array(C,float)
+        for i in range(O.shape[1]): O[:,i]=media(O[:,i],fila)
+        for n in range(x.N):
+            for i in range(O.shape[1]): C[n][i]=[round(float(v),6) for v in O[n,i]]
+    for j in range(len(x.M)):
+        A=np.array([q['ap'][j] if q['ap'][j] else [np.nan]*16 for q in x.Q],float)
+        if np.isnan(A).all() or np.nanmax(np.abs(A-A[~np.isnan(A[:,0])][:1]),initial=0)<1e-6: continue
+        v=~np.isnan(A[:,0]); lim=[n for n in range(1,x.N) if v[n]!=v[n-1]]; L=sorted(set(T+lim)); B=media(A,[(a,z) for a,z in zip(L[:-1],L[1:]) if v[a]])
+        for n in range(x.N):
+            if v[n]: x.Q[n]['ap'][j]=[round(float(z),6) for z in B[n]]
 AJ=json.load(open(AQ+'/ajustes.json'))
 def ajusta(slug,c,Q):
     """muda cena e quadros no lugar; devolve as opções das mãos"""
-    x=X(slug,c,Q); j=AJ.get(slug,{})
+    x=X(slug,c,Q); j=AJ.get(slug,{}); alisa(x); joelhos(x)
     for k,d in j.get('desloca',{}).items(): x.move(x.capa(int(k)),d)
     e=j.get('encosto')
     if e: x.roda(e['ks'],e['piv'],(1,0,0),e['graus'],e['d'])

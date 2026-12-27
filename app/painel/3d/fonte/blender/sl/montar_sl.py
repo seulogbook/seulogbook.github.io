@@ -26,7 +26,7 @@ def compor(fg, bg, ov):
         out = ((out.astype(np.uint16) * (255 - m) + bl.astype(np.uint16) * m) // 255).astype(np.uint8)
         A = oa[..., None].astype(np.uint16); out = ((out.astype(np.uint16) * (255 - A) + ov[..., :3].astype(np.uint16) * A) // 255).astype(np.uint8)
     return out
-dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-vf', f'scale={W}:{HF}:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
 fdo = subprocess.Popen(['ffmpeg', '-v', 'error', '-stream_loop', '-1', '-i', fundo, '-vf', f'scale={W}:{H}', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '60', '-i', '-', '-c:v', 'libx264', '-crf', '17',
                         '-preset', os.environ.get('PRESET', 'medium'), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out + '.tmp.mp4'], stdin=subprocess.PIPE)

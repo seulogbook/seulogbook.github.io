@@ -52,8 +52,13 @@ d=np.load(CORPO); V=d['V'].astype(np.float64); T=d['T']; R=d['R']; J=d['J'].asty
 MI=d['MI'].astype(int); MW=d['MW'].astype(np.float64)
 ESCU='CAV' in d.files; CAV=d['CAV'] if ESCU else None   # corpo esculpido: relevo fino por vértice
 if ESCU and args.get('pesos','1')=='1':
-    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from pesos import quadril
-    J,Wt=quadril(V,T.astype(int),J,Wt.astype(np.float32)); Wt=Wt.astype(np.float64)
+    _aqui=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,_aqui); import pesos as PS_; _cp=os.path.splitext(CORPO)[0]+'_pesos.npz'      # conta uma vez e guarda ao lado do corpo
+    if os.path.exists(_cp) and os.path.getmtime(_cp)>max(os.path.getmtime(CORPO),os.path.getmtime(os.path.join(_aqui,'pesos.py'))): _z=np.load(_cp); J,Wt=_z['J'],_z['W']
+    else:
+        J,Wt=PS_.quadril(V,T.astype(int),J,Wt.astype(np.float32)); _i=np.array([M4(m) for m in cena['inv']]); _v=(np.c_[V,np.ones(len(V))]@M4(cena['bind']).T)[:,:3]; J,Wt=PS_.punhos(_v,J,Wt,cena['nomes'],_i)
+        try: np.savez(_cp+'.%d.npz'%os.getpid(),J=J,W=Wt); os.replace(_cp+'.%d.npz'%os.getpid(),_cp)
+        except OSError: pass
+    J=J.astype(int); Wt=Wt.astype(np.float64)
 # tênis: casca lisa em volta de cada pé (fecho convexo dos vértices do pé, 1,9 mm para fora), com os pesos dos próprios vértices
 TEN=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tenis.npz')
 if os.path.exists(TEN) and len(V)==371103:
@@ -253,7 +258,7 @@ if args.get('braco','1')=='1' and ESCU:
             if args.get('maos','1')=='1':
                 from maos import Maos,cilindros
                 if kc==0: CY=cilindros(cena['meshes']); AP_=[[M4(a_) if a_ else None for a_ in q_['ap']] for q_ in QT]
-                K_,REL=Maos(cena['nomes'],INV,CY).resolve(K_,AP_,_fps,BRACO,meshes=cena['meshes'],geo=[q_.get('geo') for q_ in QT],aj={**AJ_,**AJ_.get('corpos',{}).get(kc,{})}); print('mãos',{l_:{a_:b_ for a_,b_ in r_.items() if a_!='pux'} for l_,r_ in REL.items()},flush=True)
+                MM_=Maos(cena['nomes'],INV,CY); MM_.malha(Vb,J,Wt); K_,REL=MM_.resolve(K_,AP_,_fps,BRACO,meshes=cena['meshes'],geo=[q_.get('geo') for q_ in QT],aj={**AJ_,**AJ_.get('corpos',{}).get(kc,{})}); print('mãos',{l_:{a_:b_ for a_,b_ in r_.items() if a_!='pux'} for l_,r_ in REL.items()},flush=True)
                 # halter que a mão não alcança acompanha a mão
                 from ajusta import grupo
                 for r_ in REL.values():
