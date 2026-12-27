@@ -788,12 +788,12 @@ $$('[data-n]').forEach(el => nio.observe(el));
 (() => { const s = document.getElementById('sis'); if (!s) return; const v = s.querySelector('video'), l = document.getElementById('sisL'), b = document.getElementById('sisB');
   const fem = Math.random() < .5, T = fem ? [2.74, 3.94, 6.24] : [2.72, 3.9, 6.21], a = '/img/n/fala-' + (fem ? 'f' : 'm');
   const L = [['Chega de planilhas', 'e de vários aplicativos.'], ['', 'O futuro chegou.'], ['E te entrega tudo', 'em um sistema só.']];
-  v.poster = a + '.jpg';
+  v.poster = a + '.jpg?v=2';
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
   if (parado) { l.innerHTML = '<span>O futuro chegou. E te entrega</span><b>tudo em um sistema só.</b>'; b.hidden = true; return; }
   let k = 0; const leg = () => { const t = v.currentTime - .5, n = t < T[0] ? 0 : t < T[1] ? 1 : 2; if (n !== k) { k = n; l.innerHTML = (L[n][0] ? '<span>' + L[n][0] + '</span>' : '') + '<b>' + L[n][1] + '</b>'; } };
   v.addEventListener('timeupdate', leg);
-  let posto = false; new IntersectionObserver(e => { if (e[0].isIntersecting) { if (!posto) { posto = true; v.src = a + '.mp4'; } v.play().catch(() => {}); } else v.pause(); }, { threshold: .25 }).observe(s);
+  let posto = false; new IntersectionObserver(e => { if (e[0].isIntersecting) { if (!posto) { posto = true; v.src = a + '.mp4?v=2'; } v.play().catch(() => {}); } else v.pause(); }, { threshold: .25 }).observe(s);
   b.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); } b.setAttribute('aria-pressed', String(!v.muted)); b.querySelector('span').textContent = v.muted ? 'Ouvir o sistema' : 'Silenciar'; });
 })();
 </script>
