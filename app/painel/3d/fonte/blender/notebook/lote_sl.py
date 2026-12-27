@@ -109,7 +109,7 @@ def lote():
         try: ATE = float(open(os.path.join(R, 'ate_sl.txt')).read().split()[0])
         except Exception: ATE = 24
         hora = lambda: time.localtime().tm_hour + time.localtime().tm_min / 60
-        parar = lambda: os.path.exists(os.path.join(R, 'parar.txt')) or hora() >= ATE or hora() < 5
+        parar = lambda: os.path.exists(os.path.join(R, 'parar.txt')) or (ATE < 24 and (hora() >= ATE or hora() < 5))      # 24 ou mais: roda até acabar, mesmo de madrugada
         qr, qc = queue.Queue(maxsize=1), queue.Queue()
         if os.path.exists(os.path.join(R, 'medir_sl.txt')):   # mede a velocidade com 1, 2 e 3 processos, em poucos quadros, e termina
             s = slugs[0]; t = time.time(); exporta(s); log('medir: exportado', s, f'{time.time() - t:.0f}s', open(os.path.join(TRAB, s, 'exportado')).read())
