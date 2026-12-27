@@ -2,7 +2,7 @@
 // Página: busca a versão nova na rede primeiro e usa a cópia guardada sem internet.
 // Fontes, ícones e GIFs: usa a cópia guardada e atualiza em segundo plano.
 // Imagens de exercícios de fora e buscas no Open Food Facts não passam pelo cache.
-const CACHE_NAME = 'mgcoach-consultoria-sl-77';
+const CACHE_NAME = 'mgcoach-consultoria-sl-78';
 const ICONES = ['./apple-touch-icon.png', './icon-192.png', './icon-512.png', './favicon.png', './apple-touch-icon-preto.png', './favicon-preto.png', './icon-neutro-192.png'];
 const GL = ['./glass.css?v=13', './glass.js?v=8', './cartao.js?v=5']; // visual de vidro, usado pelos dois apps
 const TEC_JS = './tec.js?v=3'; // técnicas de treino, usado pelos dois apps: a versão no endereço evita juntar página nova com arquivo velho
@@ -35,6 +35,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.pathname.endsWith('novidades.json')) { e.respondWith(fetch(req, { cache: 'no-store' }).then(res => { const c = res.clone(); caches.open(CACHE_NAME).then(x => x.put(url.pathname, c)); return res; }).catch(() => caches.match(url.pathname))); return; }
+  if (/\/mapa-corpo3d/.test(url.pathname)) return; // o corpo 3D do mapa tem cache próprio (mapa-pontos.js), que não é apagado a cada versão
   if (url.pathname.endsWith('.mp4')) return; // vídeo vai direto da rede (o iPhone pede por partes)
   const fonte = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (url.origin === self.location.origin || fonte) {
