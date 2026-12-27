@@ -71,7 +71,7 @@
   window.IM_CORPO = {
     /* o: { bg, antes, meio (caixa da cena, em px da tela), al (0 a 1), mov, claro }. Devolve quanto do corpo já apareceu: 0 = desenhe o boneco antigo */
     pinta: function (o) {
-      var a = AB; if (!a || !a.pronto || leve()) return 0; var m = o.meio, agora = performance.now(), alt = m.height * 0.98, W = Math.round(Math.min(m.width * 1.1, alt * 0.8)), h = Math.round(alt * 1.12); if (alt < 40 || W < 24) return 0;
+      var a = AB; if (!a || !a.pronto || (leve() && FORCA !== 'novo')) return 0; var m = o.meio, agora = performance.now(), alt = m.height * 0.98, W = Math.round(Math.min(m.width * 1.1, alt * 0.8)), h = Math.round(alt * 1.12); if (alt < 40 || W < 24) return 0;
       if (a.cv.parentNode !== o.bg || a.cv.previousSibling !== o.antes) o.bg.insertBefore(a.cv, o.antes.nextSibling);
       if (!a.t0) a.t0 = agora; var nasce = o.mov ? Math.min(1, (agora - a.t0) / 900) : 1, pos = Math.round(m.left + m.width / 2 - W / 2) + 'px,' + Math.round(m.top + m.height / 2 - h / 2) + 'px';
       if (pos !== a.pos) { a.pos = pos; a.cv.style.transform = 'translate(' + pos + ')'; } if (a.W !== W || a.H !== h) { a.W = W; a.H = h; a.cv.style.width = W + 'px'; a.cv.style.height = h + 'px'; a.q = 0; }
