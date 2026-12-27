@@ -257,7 +257,7 @@
     return '';
   }
   function quandoParado(f, ms) { setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 2500 }); else f(); }, ms); }
-  function motor() { return window.SL_PONTOS ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'mapa-pontos.js?v=1'; s.onload = function () { window.SL_PONTOS ? ok() : no(new Error('motor')); }; s.onerror = function () { s.remove(); no(new Error('motor')); }; document.head.appendChild(s); }); }
+  function motor() { return window.SL_PONTOS ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'mapa-pontos.js?v=2'; s.onload = function () { window.SL_PONTOS ? ok() : no(new Error('motor')); }; s.onerror = function () { s.remove(); no(new Error('motor')); }; document.head.appendChild(s); }); }
   function escolherCorpo() {
     var nota = lerNota(); if (escolhendo || !ST || impede() || (nota && nota.n === 'atual' && FORCA !== 'novo')) return; escolhendo = true;
     quandoParado(function () {
@@ -271,8 +271,36 @@
   function prepararNovo(n) {
     soltarNovo(); if (FORCA === 'novo') window.SL_PONTOS_TESTE = true; var sx = sexoDe(), cv = document.createElement('canvas'), eu = { cv: cv, px: null, sexo: sx, nivel: n, corpo: null, vivo: true }; cv.className = 'mpx-3d';
     eu.px = SL_PONTOS(cv, function () { if (eu.vivo) voltar('video', 7); }); if (!eu.px) throw new Error('sem webgl2'); NOVO = eu;
-    return eu.px.carregar(ARQ[sx], G).then(function (c) { if (NOVO !== eu) return; eu.corpo = { meta: c.meta, chao: sx === 'f' ? -0.83 : -0.9, alt: sx === 'f' ? 1.66 : 1.8 }; escolhendo = false; esperarVez(); });
+    return eu.px.carregar(ARQ[sx], G).then(function (c) { if (NOVO !== eu) return; eu.corpo = { meta: c.meta, chao: sx === 'f' ? -0.83 : -0.9, alt: sx === 'f' ? 1.66 : 1.8 }; escolhendo = false; esperarVez(); quandoParado(function () { if (NOVO === eu) abertura(sx, n); }, 300); });
   }
+  /* ---------- boneco da abertura do treino ----------
+     Mesmo corpo, em outro quadro, no lugar do boneco de pontos do imersivo.js (que chama IM_CORPO.pinta a cada quadro e segue com o dele se receber 0).
+     Só existe depois que o aparelho passou na medida; dá uma volta lenta e acende os músculos do dia. */
+  var AB = null;
+  function fecharAbertura() { var a = AB; AB = null; if (!a) return; a.cv.remove(); try { a.px && a.px.fim(); } catch (e) {} if (window.IM) IM.atualizar(); }
+  function abertura(sx, n) {
+    if (AB && AB.sexo === sx) return; fecharAbertura(); var cv = document.createElement('canvas'), a = { cv: cv, sexo: sx, nivel: n, px: null, pronto: false, t0: 0, q: 0, niv: new Float32Array(64), tn: 0, chave: '', cor: null, pos: '' }; cv.id = 'imCorpo'; cv.setAttribute('aria-hidden', 'true');
+    a.px = SL_PONTOS(cv, function () { if (AB === a) fecharAbertura(); }); if (!a.px) return; AB = a;
+    a.px.carregar(ARQ[sx], G).then(function () { if (AB !== a) return; a.pronto = true; if (window.IM) IM.atualizar(); }).catch(function () { if (AB === a) fecharAbertura(); });
+  }
+  window.IM_CORPO = {
+    /* o: { bg, antes, meio (caixa da cena, em px da tela), al (0 a 1), mov }. Devolve quanto do corpo já apareceu: 0 = desenhe o boneco antigo */
+    pinta: function (o) {
+      var a = AB; if (!a || !a.pronto || leve()) return 0; var m = o.meio, agora = performance.now(), alt = m.height * 0.98, W = Math.round(Math.min(m.width * 1.1, alt * 0.8)), H = Math.round(alt * 1.12);
+      if (a.cv.parentNode !== o.bg || a.cv.previousSibling !== o.antes) o.bg.insertBefore(a.cv, o.antes.nextSibling);
+      if (!a.t0) a.t0 = agora; var nasce = o.mov ? Math.min(1, (agora - a.t0) / 900) : 1, pos = Math.round(m.left + m.width / 2 - W / 2) + 'px,' + Math.round(m.top + m.height / 2 - H / 2) + 'px';
+      if (pos !== a.pos) { a.pos = pos; a.cv.style.transform = 'translate(' + pos + ')'; } if (a.W !== W || a.H !== H) { a.W = W; a.H = H; a.cv.style.width = W + 'px'; a.cv.style.height = H + 'px'; a.q = 0; }
+      var op = 'calc(var(--sx-cena-op, 1) * ' + o.al.toFixed(3) + ')'; if (op !== a.op) { a.op = op; a.cv.style.opacity = op; } a.cv.style.display = '';
+      if (o.mov && nasce >= 1 && (a.q++ % (a.nivel === 'alto' ? 2 : 3))) return 1; /* gira devagar: metade dos quadros basta */
+      var chave = document.documentElement.className; if (chave !== a.chave) { a.chave = chave; a.cor = corTema(); }
+      var hj = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][new Date().getDay()]; if (a.dia !== hj) { a.dia = hj; a.S = sessao(hj); } /* o treino de hoje, como o texto ao lado, e não o dia aberto embaixo */ var S = a.S, k = o.mov && a.tn ? 1 - Math.exp(-Math.min(200, agora - a.tn) / 260) : 1; a.tn = agora;
+      G.forEach(function (mm, gi) { var v = S && S.musc.length ? [0, 0.34, 0.67, 1][nivel(S, mm)] : 0; for (var l = 0; l < 2; l++) { var i = (gi + 1) * 2 + l; a.niv[i] += (v - a.niv[i]) * k; } });
+      var t = o.mov ? (agora - a.t0) / 1000 : 0, dpr = Math.min(a.nivel === 'alto' ? 3 : 2, window.devicePixelRatio || 1);
+      a.px.pinta({ yaw: 0.35 + t * 0.36, c: [0, a.sexo === 'f' ? -0.03 : 0, 0], D: D0, F: alt * D0 / 1.8, W: W, H: H, dpr: dpr, niv: a.niv, t: t, mov: o.mov, foco: 0, nasce: nasce, celula: 0.67, cores: a.cor.pts, onda: null, chao: null });
+      return nasce;
+    },
+    esconde: function () { if (AB && AB.cv.style.display !== 'none') AB.cv.style.display = 'none'; }
+  };
   /* troca só quando ninguém está mexendo no mapa */
   function esperarVez() { if (!NOVO || !NOVO.corpo || !ST || ST.modo === 'novo') return; if (NOVO.sexo !== sexoDe()) { soltarNovo(); escolherCorpo(); return; } if (ST.sel || ST.prev || ST.voo || ST.arr) { setTimeout(esperarVez, 900); return; } ligarNovo(false); }
   /* uma foto do desenho que sai fica por cima e some aos poucos */
@@ -282,6 +310,7 @@
     ST.el.querySelector('.mpx-cap').textContent = ''; if (ST.S) { medir(); if (!ST.sel) resumo(); pintar(); rodar(); }
   }
   function voltar(motivo, dias) {
+    fecharAbertura();
     if (FORCA !== 'novo') anotar('atual', motivo, Math.round(ST && ST.med || 0), dias); var era = ST && ST.modo === 'novo'; soltarNovo(); escolhendo = false; if (!era) return;
     ST.modo = 'atual'; CORPO = FIBRAS[sexoDe()] || null; ST.el.classList.remove('novo'); ST.cv.style.filter = ST.eco ? 'none' : ''; ST.lento = 0;
     carregarCorpo().then(function (C) { if (!ST) return; CORPO = C; medir(); if (!ST.sel) resumo(); pintar(); rodar(); }).catch(function () {});
@@ -324,5 +353,5 @@
     '.mpx-b{margin-top:14px}.mpx-b p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#e6ebf5}.mpx-b ol{list-style:none;margin:6px 0 0;padding:0}.mpx-b li{display:grid;grid-template-columns:minmax(0,1fr) 64px 30px;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.1)}.mpx-b li b{display:block;font-size:14.5px;font-weight:600}.mpx-b li span{display:block;font-size:12px;color:#b4bfd4}.mpx-b li em{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;font-style:normal;text-align:right}';
   document.head.appendChild(css);
   seguro();
-  window.SL_MAPA = { pintar: function () { pintar(); }, sessao: sessao, estado: function () { return ST; }, corpo: function () { return CORPO; }, proj: proj, novo: function () { return NOVO; }, medida: function () { return MEDIDA; }, voltar: voltar };
+  window.SL_MAPA = { pintar: function () { pintar(); }, sessao: sessao, estado: function () { return ST; }, corpo: function () { return CORPO; }, proj: proj, novo: function () { return NOVO; }, abertura: function () { return AB; }, medida: function () { return MEDIDA; }, voltar: voltar };
 })();

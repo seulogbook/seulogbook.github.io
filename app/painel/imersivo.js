@@ -101,7 +101,7 @@
     } else if (meu) meu.remove();
     if (!bg) { if (cv) { cv.remove(); cv = null; } return false; }
     if (!cv) { cv = D.createElement('canvas'); cv.id = 'imCena'; cv.setAttribute('aria-hidden', 'true'); g = cv.getContext('2d'); }
-    if (cv.parentNode !== bg || cv.nextSibling) bg.appendChild(cv);
+    if (cv.parentNode !== bg || (cv.nextSibling && cv.nextSibling.id !== 'imCorpo')) bg.appendChild(cv);
     return true;
   }
   function tamanho() {
@@ -154,7 +154,7 @@
     if (A.meio) {
       if (A.meio.bottom < -200 || A.meio.top > innerHeight + 200) return;
       var esc0 = Math.max(0.9 * dpr, A.meio.height * dpr * 1.05 / 175);
-      atletaEm(t, al, A.cx, A.cy, esc0); return;
+      atletaEm(t, al, A.cx, A.cy, esc0, A.meio); return;
     }
     var topo = 64, base = innerHeight * 0.3;
     try {
@@ -165,8 +165,10 @@
     var alto = Math.max(base - topo, innerHeight * 0.4) * dpr, esc = Math.max(0.9 * dpr, alto / 180), fy = topo * dpr + 90 * esc, cx = A.cx;
     atletaEm(t, al, cx, fy, esc);
   }
-  function atletaEm(t, al, cx, fy, esc) {
+  function atletaEm(t, al, cx, fy, esc, meio) {
     halo(cx, fy - 30 * esc, 130 * esc, 0.3 * al);
+    /* app do aluno, em aparelho que aguenta: o corpo anatômico entra no lugar deste boneco (mapa-aluno.js) */
+    if (meio && !claro && window.IM_CORPO) { var n = IM_CORPO.pinta({ bg: cv.parentNode, antes: cv, meio: meio, al: al, mov: !parado() }); if (n) { temCorpo = true; if (n >= 1) return; al *= 1 - n; } }
     var ang = Math.sin(t * 0.3) * 0.75 + 0.3, ca = Math.cos(ang), sa = Math.sin(ang), scanY = ((t * 30) % 176) - 86;
     g.globalCompositeOperation = luz(); g.fillStyle = 'rgb(' + base + ')';
     var sz = Math.max(0.55 * dpr, esc / 4.2), r0 = 2.6 * sz;
@@ -232,12 +234,13 @@
       g.fillStyle = bg; g.fillRect(0, 0, W, Hh);
     } else g.clearRect(0, 0, W, Hh);
     var rol = Math.max(0, window.scrollY || 0), vis = Math.max(0.1, 1 - rol / 600);
-    mix = Math.min(1, mix + 0.06);
+    mix = Math.min(1, mix + 0.06); temCorpo = false;
     var fa = DRAW[atual], fb = ant && DRAW[ant];
     if (fb && fb !== fa && mix < 1) fb(t, (1 - mix) * vis);
     fa(t, (fb && fb !== fa ? mix : 1) * vis);
+    if (window.IM_CORPO && !temCorpo) IM_CORPO.esconde();
   }
-  var nq = 0;
+  var nq = 0, temCorpo = false;
   function laco() {
     raf = 0;
     if (D.hidden || !cv) return;
@@ -272,7 +275,7 @@
     var view = D.getElementById('view') || D.getElementById('app') || D.body;
     vigia.observe(view, { childList: true });
     var cls = H.className; new MutationObserver(function () { if (H.className === cls) return; cls = H.className; clearTimeout(vigia.t); vigia.t = setTimeout(atualizar, 60); }).observe(H, { attributes: true, attributeFilter: ['class'] });
-    var bg = D.getElementById('glbg'); if (bg) new MutationObserver(function (m) { if (m.every(function (r) { return [].every.call(r.addedNodes, function (n) { return n.id === 'imCena'; }) && [].every.call(r.removedNodes, function (n) { return n.id === 'imCena'; }); })) return; clearTimeout(vigia.t); vigia.t = setTimeout(atualizar, 60); }).observe(bg, { childList: true });
+    var bg = D.getElementById('glbg'); if (bg) new MutationObserver(function (m) { if (m.every(function (r) { return [].every.call(r.addedNodes, function (n) { return /^im(Cena|Corpo)$/.test(n.id); }) && [].every.call(r.removedNodes, function (n) { return /^im(Cena|Corpo)$/.test(n.id); }); })) return; clearTimeout(vigia.t); vigia.t = setTimeout(atualizar, 60); }).observe(bg, { childList: true });
     addEventListener('resize', function () { if (parado()) quadro(); });
     addEventListener('scroll', function () { if (parado()) return; ligar(); }, { passive: true });
     D.addEventListener('visibilitychange', function () { if (!D.hidden) { if (parado()) quadro(); else ligar(); } });

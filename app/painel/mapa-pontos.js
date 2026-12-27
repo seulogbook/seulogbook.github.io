@@ -55,6 +55,19 @@
 var cx = null; try { cx = window.caches || null; } catch (e) {} if (!cx) return rede();
     return cx.open(CAIXA).then(function (c) { return c.match(url).then(function (g) { return g || rede(c); }); }).catch(function (e) { if (e && /^corpo /.test(e.message)) throw e; return rede(); });
   };
+  /* lê o arquivo uma vez só: o mapa e o boneco da abertura usam os mesmos dados */
+  var LIDOS = {};
+  function ler(url, G) {
+      return buscar(url).then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(function (b) {
+        var H = new Uint32Array(b, 0, 2), n = H[0], t = H[1], o = 8, soma = function (a) { for (var i = 1; i < a.length; i++) a[i] += a[i - 1]; return a; }, I16 = function () { var a = new Int16Array(b, o, n); o += n * 2; return soma(a); }, I8 = function (T) { var a = new T(b, o, n); o += n; return a; };
+        var x = I16(), y = I16(), z = I16(), f1 = I16(), f2 = I16(), nx = I8(Int8Array), ny = I8(Int8Array), nz = I8(Int8Array), ao = I8(Uint8Array), g = I8(Uint8Array); o += (4 - o % 4) % 4; var ix = soma(new Int32Array(b, o, t * 3));
+        var P = new Int16Array(n * 4), F = new Int16Array(n * 2), N = new Int8Array(n * 4), E = new Uint8Array(n * 4), i; for (i = 0; i < n; i++) { P[i * 4] = x[i]; P[i * 4 + 1] = y[i]; P[i * 4 + 2] = z[i]; F[i * 2] = f1[i]; F[i * 2 + 1] = f2[i]; N[i * 4] = nx[i]; N[i * 4 + 1] = ny[i]; N[i * 4 + 2] = nz[i]; E[i * 4] = ao[i]; E[i * 4 + 1] = g[i]; }
+        /* centro, frente e raio de cada músculo, para a câmera saber aonde ir */
+        var k = 32767 / 32767 / 32767, S = {}; for (i = 0; i < n; i++) { var c = g[i]; if (c < 2 || c > 33 || ao[i] < 60) continue; var s = S[c] || (S[c] = { c: [0, 0, 0], nm: [0, 0, 0], n: 0, r: 0 }); s.c[0] += x[i] * k; s.c[1] += y[i] * k; s.c[2] += z[i] * k; s.nm[0] += nx[i] / 127; s.nm[2] += nz[i] / 127; s.n++; }
+        Object.keys(S).forEach(function (c) { var s = S[c]; s.c = s.c.map(function (v) { return v / s.n; }); }); for (i = 0; i < n; i++) { var s2 = S[g[i]]; if (!s2 || ao[i] < 60) continue; var d = Math.hypot(x[i] * k - s2.c[0], y[i] * k - s2.c[1], z[i] * k - s2.c[2]); if (d > s2.r) s2.r = d; }
+        var meta = {}; G.forEach(function (m, gi) { var a = S[(gi + 1) * 2], q = S[(gi + 1) * 2 + 1]; if (!a || !q) return; var T = { c: a.c.map(function (v, j) { return (v + q.c[j]) / 2; }), nm: [a.nm[0] + q.nm[0], 0, a.nm[2] + q.nm[2]], n: a.n + q.n }; T.r = Math.max(a.r, q.r) + Math.hypot(a.c[0] - T.c[0], a.c[1] - T.c[1], a.c[2] - T.c[2]) * .6; meta[m] = { lados: [a, q], tudo: T }; });
+        return { P: P, N: N, F: F, E: E, IX: new Uint32Array(ix.buffer, ix.byteOffset, ix.length), meta: meta }; });
+  };
   window.SL_PONTOS = function (cv, aoPerder) {
     var gl = cv.getContext('webgl2', window.SL_PONTOS_TESTE ? Object.assign({}, CTX, { failIfMajorPerformanceCaveat: false }) : CTX); if (!gl) return null;
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (aoPerder) aoPerder(); });
@@ -67,16 +80,7 @@ var cx = null; try { cx = window.caches || null; } catch (e) {} if (!cx) return 
       var bf = function (a, alv) { var q = gl.createBuffer(); gl.bindBuffer(alv || gl.ARRAY_BUFFER, q); gl.bufferData(alv || gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); }, at = function (i, n, t, nm, st, of) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, nm, st || 0, of || 0); };
         bf(P); at(0, 3, gl.SHORT, true, 8); bf(N); at(1, 3, gl.BYTE, true, 4); bf(F); at(2, 2, gl.SHORT, true); bf(E); at(3, 1, gl.UNSIGNED_BYTE, true, 4, 0); at(4, 1, gl.UNSIGNED_BYTE, false, 4, 1); bf(IX, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null); nt = IX.length; };
     api.carregar = function (url, G) {
-      return buscar(url).then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(function (b) {
-        var H = new Uint32Array(b, 0, 2), n = H[0], t = H[1], o = 8, soma = function (a) { for (var i = 1; i < a.length; i++) a[i] += a[i - 1]; return a; }, I16 = function () { var a = new Int16Array(b, o, n); o += n * 2; return soma(a); }, I8 = function (T) { var a = new T(b, o, n); o += n; return a; };
-        var x = I16(), y = I16(), z = I16(), f1 = I16(), f2 = I16(), nx = I8(Int8Array), ny = I8(Int8Array), nz = I8(Int8Array), ao = I8(Uint8Array), g = I8(Uint8Array); o += (4 - o % 4) % 4; var ix = soma(new Int32Array(b, o, t * 3));
-        var P = new Int16Array(n * 4), F = new Int16Array(n * 2), N = new Int8Array(n * 4), E = new Uint8Array(n * 4), i; for (i = 0; i < n; i++) { P[i * 4] = x[i]; P[i * 4 + 1] = y[i]; P[i * 4 + 2] = z[i]; F[i * 2] = f1[i]; F[i * 2 + 1] = f2[i]; N[i * 4] = nx[i]; N[i * 4 + 1] = ny[i]; N[i * 4 + 2] = nz[i]; E[i * 4] = ao[i]; E[i * 4 + 1] = g[i]; }
-        montarMalha(P, N, F, E, new Uint32Array(ix.buffer, ix.byteOffset, ix.length));
-        /* centro, frente e raio de cada músculo, para a câmera saber aonde ir */
-        var k = 32767 / 32767 / 32767, S = {}; for (i = 0; i < n; i++) { var c = g[i]; if (c < 2 || c > 33 || ao[i] < 60) continue; var s = S[c] || (S[c] = { c: [0, 0, 0], nm: [0, 0, 0], n: 0, r: 0 }); s.c[0] += x[i] * k; s.c[1] += y[i] * k; s.c[2] += z[i] * k; s.nm[0] += nx[i] / 127; s.nm[2] += nz[i] / 127; s.n++; }
-        Object.keys(S).forEach(function (c) { var s = S[c]; s.c = s.c.map(function (v) { return v / s.n; }); }); for (i = 0; i < n; i++) { var s2 = S[g[i]]; if (!s2 || ao[i] < 60) continue; var d = Math.hypot(x[i] * k - s2.c[0], y[i] * k - s2.c[1], z[i] * k - s2.c[2]); if (d > s2.r) s2.r = d; }
-        api.meta = {}; G.forEach(function (m, gi) { var a = S[(gi + 1) * 2], q = S[(gi + 1) * 2 + 1]; if (!a || !q) return; var T = { c: a.c.map(function (v, j) { return (v + q.c[j]) / 2; }), nm: [a.nm[0] + q.nm[0], 0, a.nm[2] + q.nm[2]], n: a.n + q.n }; T.r = Math.max(a.r, q.r) + Math.hypot(a.c[0] - T.c[0], a.c[1] - T.c[1], a.c[2] - T.c[2]) * .6; api.meta[m] = { lados: [a, q], tudo: T }; });
-        return api; });
+      return (LIDOS[url] || (LIDOS[url] = ler(url, G).catch(function (e) { delete LIDOS[url]; throw e; }))).then(function (K) { montarMalha(K.P, K.N, K.F, K.E, K.IX); api.meta = K.meta; return api; });
     };
     var ult = null;
     api.pinta = function (e) {
