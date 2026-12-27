@@ -69,7 +69,7 @@
   function criar() {
     var pg = document.querySelector('#app .pg-t'), ref = pg && pg.querySelector('.sesss'); if (!pg || !ref || pg.querySelector('.mpx')) return;
     var c = document.createElement('section'); c.className = 'mpx'; c.setAttribute('aria-label', 'Mapa muscular do treino');
-    c.innerHTML = '<div class="mpx-h"><div><small>MAPA DO TREINO</small><h2></h2></div><div class="mpx-l" role="group" aria-label="Lado do corpo"><button type="button" data-l="f">Frente</button><button type="button" data-l="c">Costas</button></div></div>' +
+    c.innerHTML = '<div class="mpx-h"><div><small>Mapa do treino</small><h2></h2></div><div class="mpx-l" role="group" aria-label="Lado do corpo"><button type="button" data-l="f">Frente</button><button type="button" data-l="c">Costas</button></div></div>' +
       '<div class="mpx-p"><canvas class="mpx-2d"></canvas><div class="mpx-ch"></div><p class="mpx-cap" role="status"></p><button type="button" class="mpx-v" hidden>‹ Voltar ao corpo</button></div>' +
       '<div class="mpx-r"></div><div class="mpx-d" hidden></div>';
     ref.parentElement.insertBefore(c, ref);

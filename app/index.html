@@ -13,187 +13,139 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="conta.css?v=1">
 <style>
-@font-face{font-family:'Inter Tight';src:url(../fonts/inter-tight-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:'JetBrains Mono';src:url(../fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap}
-:root{--luz:#8fa6ff;--ink:#f2f4f8;--mut:rgba(242,244,248,.74);--glass:rgba(16,19,30,.72);--fill:rgba(255,255,255,.07);--edge:rgba(255,255,255,.13);--edge2:rgba(255,255,255,.28);--erro:#ff8f9c;--ok:#7fe3b0;color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;min-height:100%;background:#04060b;color:var(--ink);font:16px/1.45 'Inter Tight',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 18px calc(max(8px,env(safe-area-inset-bottom),var(--sl-inf,0px)) + 16px)}
-.marca{display:flex;align-items:center;gap:14px;margin-bottom:26px}
-.marca img{width:52px;height:52px;border-radius:13px;box-shadow:0 0 40px -6px rgba(91,99,255,.55)}
-.marca span{font-size:26px;letter-spacing:-.04em;color:#8a8d97;font-weight:500}.marca b{color:#fff;font-weight:600}
-.cartao{width:100%;max-width:420px;border-radius:30px;padding:24px 22px 22px;background:var(--glass);box-shadow:inset 0 1px 0 var(--edge),inset 0 0 0 1px var(--edge),0 40px 80px -30px rgba(0,0,0,.8);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3)}
-h1{margin:0;font-size:30px;line-height:1.08;font-weight:300;letter-spacing:-.04em}h1 b{font-weight:600}
-.sub{margin:8px 0 0;color:var(--mut);font-size:15px}
-.abas{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);margin:0 0 20px}
-.abas button{flex:1;height:40px;border-radius:999px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}
-.abas button[aria-selected=true]{background:var(--ink);color:#05060a;font-weight:600}
-form{display:flex;flex-direction:column;gap:14px;margin-top:20px}
-label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
-.campo{position:relative}
-input[type=email],input[type=password],input[type=text]{width:100%;height:52px;border:0;border-radius:16px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);padding:0 16px;font:inherit;font-size:16px;color:var(--ink);outline:none}
-input:focus,select:focus{box-shadow:inset 0 0 0 2px var(--luz)}
-select{width:100%;height:52px;border:0;border-radius:16px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);padding:0 14px;font:inherit;font-size:15px;color:var(--ink);outline:none;appearance:none}
-select option{background:#10131d;color:#f2f4f8}
-input::placeholder{color:rgba(242,244,248,.5)}
-.olho{position:absolute;right:6px;top:6px;height:40px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:13px;cursor:pointer}
-.dica{font-size:12.5px;color:var(--mut);margin-top:6px}
-.aceite{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--mut);cursor:pointer}
-.aceite input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--luz)}
-.cta{height:54px;border-radius:27px;border:0;background:var(--ink);color:#05060a;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin-top:4px;transition:transform .12s,opacity .2s}
-.cta:active{transform:scale(.98)}.cta[disabled]{opacity:.55;cursor:wait}
-.link{background:none;border:0;color:var(--luz);font:inherit;font-size:14px;cursor:pointer;padding:8px 0;align-self:center;text-decoration:underline;text-underline-offset:3px}
-.msg{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;display:none}
-.msg.on{display:block}.msg.erro{background:rgba(255,120,140,.12);box-shadow:inset 0 0 0 1px rgba(255,143,156,.5);color:#ffd2d8}.msg.ok{background:rgba(110,220,170,.1);box-shadow:inset 0 0 0 1px rgba(127,227,176,.45);color:#d4f7e5}
-.mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--luz)}
-.dados{list-style:none;margin:18px 0 0;padding:0}
-.dados li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:baseline;padding:12px 0;border-top:1px solid var(--edge);font-size:15px}
-.dados li span{color:var(--mut);white-space:nowrap;margin-right:4px}.dados li b{text-align:right;font-weight:600;overflow-wrap:anywhere;justify-self:end}
-.dados li.eq{grid-template-columns:minmax(0,1fr) auto}.dados li.eq span{white-space:normal}
-@media (min-width:700px){.cartao{max-width:560px;padding:30px 30px 26px}h1{font-size:34px}}
-#assBt{width:100%}#assCancelar{display:block;margin:8px auto 0}
-.rodape a,.aceite a{color:var(--luz);text-underline-offset:3px}
-.rodape{margin-top:22px;font-size:12.5px;color:rgba(242,244,248,.55);text-align:center}
-[hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--luz);outline-offset:2px}
-h1:focus,h1:focus-visible{outline:none}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-#abrirPainel[aria-disabled]{opacity:.45;pointer-events:none}
-.cta.lin{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)}
-.novo{margin-top:10px;border-radius:16px;padding:12px 14px;background:rgba(143,166,255,.1);box-shadow:inset 0 0 0 1px rgba(143,166,255,.4)}
-.novo code{display:block;margin-top:4px;font-family:'JetBrains Mono',monospace;font-size:12.5px;overflow-wrap:anywhere}
-.mini{height:38px;padding:0 14px;border-radius:19px;border:0;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2);font:inherit;font-size:14px;cursor:pointer;flex:none}
-.mini.perigo{color:var(--erro);box-shadow:inset 0 0 0 1px rgba(255,143,156,.45)}
-.dados li.eq{align-items:center}.dados li.eq span{color:var(--ink);overflow-wrap:anywhere}
-.convite{margin:16px 0 0}
 /* apps das lojas (iPhone e Android): as lojas não aceitam botão, link nem chamada de compra fora do sistema delas dentro do app */
-html.nativo #contaAss>:not(.mono):not(#assIos){display:none!important}html.nativo #assIos{display:block!important}html.nativo #contaEscolha .dica{display:none}
+html.nativo #contaAss>:not(h2):not(#assIos){display:none!important}html.nativo #assIos{display:block!important}html.nativo #contaEscolha .dica{display:none}
+#abrirPainel[aria-disabled]{opacity:.45;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="cena" aria-hidden="true"></canvas>
-<main>
- <div class="marca"><img src="icone.png" alt=""><span><b>Seu</b>Logbook</span></div>
+<main class="so">
+ <div class="topo"><div class="marca"><img src="icone.png" alt=""><span><b>Seu</b>Logbook</span></div></div>
 
- <section class="cartao" id="vEntrar" aria-labelledby="tEntrar">
-  <div class="abas" role="tablist" aria-label="Acesso">
+ <section id="vEntrar" aria-labelledby="tEntrar">
+  <div class="palco">
+  <div data-orbe></div>
+  <h1 id="tEntrar">Bem-vindo<br><b>de volta.</b></h1>
+  <p class="sub" id="subEntrar">Entre para acompanhar os seus alunos.</p>
+  <p class="msg ok convite" id="mConvite" role="status" style="margin-top:16px"></p>
+  </div>
+  <div>
+  <div class="abas" role="tablist" aria-label="Acesso" style="margin-top:26px;margin-bottom:0">
    <button role="tab" id="abaEntrar" aria-selected="true" aria-controls="fEntrar">Entrar</button>
    <button role="tab" id="abaCriar" aria-selected="false" aria-controls="fCriar">Criar conta</button>
   </div>
-  <h1 id="tEntrar">Bem-vindo<br><b>de volta.</b></h1>
-  <p class="sub" id="subEntrar">Entre para acompanhar os seus alunos.</p>
-  <div class="msg ok convite" id="mConvite" role="status"></div>
 
   <form id="fEntrar" novalidate>
    <div><label for="eEmail">E-mail</label><input type="email" id="eEmail" autocomplete="username" inputmode="email" required></div>
    <div><label for="eSenha">Senha</label><div class="campo"><input type="password" id="eSenha" autocomplete="current-password" required><button type="button" class="olho" data-olho="eSenha" aria-label="Mostrar senha">Mostrar</button></div></div>
-   <div class="msg" id="mEntrar" role="alert"></div>
+   <p class="msg" id="mEntrar" role="alert"></p>
    <button class="cta" type="submit">Entrar</button>
-   <button class="link" type="button" id="irEsqueci">Esqueci a senha</button>
+   <button class="acao sai" type="button" id="irEsqueci">Esqueci a senha</button>
   </form>
 
   <form id="fCriar" novalidate hidden>
    <div><label for="cNome">Seu nome</label><input type="text" id="cNome" autocomplete="name" required></div>
    <div><label for="cMarca">Nome da sua consultoria</label><input type="text" id="cMarca" autocomplete="organization" placeholder="É o nome que seus alunos vão ver"></div>
-   <div><label for="cPlano">Plano que pretende usar</label><select id="cPlano"><option value="">Ainda não sei</option><option value="completa-25">Consultoria completa · até 25 alunos · R$ 40/mês</option><option value="completa-50">Consultoria completa · até 50 alunos · R$ 70/mês</option><option value="completa-ilimitado">Consultoria completa · ilimitado · R$ 100/mês</option><option value="treino-7">Só treino · até 7 alunos · R$ 15/mês</option><option value="treino-20">Só treino · até 20 alunos · R$ 30/mês</option><option value="treino-ilimitado">Só treino · ilimitado · R$ 55/mês</option><option value="nutricao-7">Só nutrição · até 7 alunos · R$ 15/mês</option><option value="nutricao-20">Só nutrição · até 20 alunos · R$ 30/mês</option><option value="nutricao-ilimitado">Só nutrição · ilimitado · R$ 55/mês</option></select><div class="dica">Nos 14 dias de teste não há limite de alunos. O painel já mostra o formato escolhido, e dá para trocar até o fim do teste. Em “Ainda não sei”, tudo fica liberado.</div></div>
+   <div><label for="cPlano">Plano que pretende usar</label><select id="cPlano"><option value="">Ainda não sei</option><option value="completa-25">Consultoria completa, até 25 alunos, R$ 40 por mês</option><option value="completa-50">Consultoria completa, até 50 alunos, R$ 70 por mês</option><option value="completa-ilimitado">Consultoria completa, ilimitado, R$ 100 por mês</option><option value="treino-7">Só treino, até 7 alunos, R$ 15 por mês</option><option value="treino-20">Só treino, até 20 alunos, R$ 30 por mês</option><option value="treino-ilimitado">Só treino, ilimitado, R$ 55 por mês</option><option value="nutricao-7">Só nutrição, até 7 alunos, R$ 15 por mês</option><option value="nutricao-20">Só nutrição, até 20 alunos, R$ 30 por mês</option><option value="nutricao-ilimitado">Só nutrição, ilimitado, R$ 55 por mês</option></select><p class="dica">Nos 14 dias de teste não há limite de alunos. O painel já mostra o formato escolhido, e dá para trocar até o fim do teste. Em “Ainda não sei”, tudo fica liberado.</p></div>
    <div><label for="cEmail">E-mail</label><input type="email" id="cEmail" autocomplete="email" inputmode="email" required></div>
-   <div><label for="cSenha">Senha</label><div class="campo"><input type="password" id="cSenha" autocomplete="new-password" required aria-describedby="cDica"><button type="button" class="olho" data-olho="cSenha" aria-label="Mostrar senha">Mostrar</button></div><div class="dica" id="cDica">Pelo menos 8 caracteres, com letras e números.</div></div>
+   <div><label for="cSenha">Senha</label><div class="campo"><input type="password" id="cSenha" autocomplete="new-password" required aria-describedby="cDica"><button type="button" class="olho" data-olho="cSenha" aria-label="Mostrar senha">Mostrar</button></div><p class="dica" id="cDica">Pelo menos 8 caracteres, com letras e números.</p></div>
    <label class="aceite"><input type="checkbox" id="cAceite" required><span>Li e aceito os <a href="https://seulogbook.com.br/termos/" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="https://seulogbook.com.br/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
-   <div class="msg" id="mCriar" role="alert"></div>
-   <button class="cta" type="submit">Criar conta · 14 dias grátis</button>
+   <p class="msg" id="mCriar" role="alert"></p>
+   <button class="cta" type="submit">Criar conta</button>
   </form>
+  </div>
  </section>
 
- <section class="cartao" id="vEsqueci" hidden aria-labelledby="tEsqueci">
-  <h1 id="tEsqueci">Esqueceu<br><b>a senha?</b></h1>
-  <p class="sub">Mandamos um link para você criar uma nova.</p>
+ <section id="vEsqueci" hidden aria-labelledby="tEsqueci">
+  <div class="palco"><div data-orbe></div><h1 id="tEsqueci">Esqueceu<br><b>a senha?</b></h1>
+  <p class="sub">Mandamos um link para você criar uma nova.</p></div>
   <form id="fEsqueci" novalidate>
    <div><label for="rEmail">E-mail da conta</label><input type="email" id="rEmail" autocomplete="email" inputmode="email" required></div>
-   <div class="msg" id="mEsqueci" role="alert"></div>
+   <p class="msg" id="mEsqueci" role="alert"></p>
    <button class="cta" type="submit">Mandar o link</button>
-   <button class="link" type="button" data-voltar>Voltar para entrar</button>
+   <button class="acao sai" type="button" data-voltar>Voltar para entrar</button>
   </form>
  </section>
 
- <section class="cartao" id="vNova" hidden aria-labelledby="tNova">
-  <h1 id="tNova">Crie uma<br><b>senha nova.</b></h1>
+ <section id="vNova" hidden aria-labelledby="tNova">
+  <div class="palco"><div data-orbe></div><h1 id="tNova">Crie uma<br><b>senha nova.</b></h1></div>
   <form id="fNova" novalidate>
-   <div><label for="nSenha">Senha nova</label><div class="campo"><input type="password" id="nSenha" autocomplete="new-password" required aria-describedby="nDica"><button type="button" class="olho" data-olho="nSenha" aria-label="Mostrar senha">Mostrar</button></div><div class="dica" id="nDica">Pelo menos 8 caracteres, com letras e números.</div></div>
-   <div class="msg" id="mNova" role="alert"></div>
+   <div><label for="nSenha">Senha nova</label><div class="campo"><input type="password" id="nSenha" autocomplete="new-password" required aria-describedby="nDica"><button type="button" class="olho" data-olho="nSenha" aria-label="Mostrar senha">Mostrar</button></div><p class="dica" id="nDica">Pelo menos 8 caracteres, com letras e números.</p></div>
+   <p class="msg" id="mNova" role="alert"></p>
    <button class="cta" type="submit">Salvar senha</button>
   </form>
  </section>
 
- <section class="cartao" id="vConta" hidden aria-labelledby="tConta">
-  <div class="mono" id="contaFase">Conta ativa</div>
-  <h1 id="tConta" style="margin-top:8px">Olá, <b id="contaNome">profissional</b>.</h1>
-  <p class="sub">Seus alunos, treinos e dietas ficam guardados na sua conta e aparecem em qualquer aparelho em que você entrar.</p>
+ <section id="vConta" hidden aria-labelledby="tConta">
+  <h1 id="tConta" style="margin-top:30px">Olá, <span id="contaNome">profissional</span>.<br><b id="contaFase">Sua conta está ativa.</b></h1>
+  <p class="msg" id="mConta" role="alert" style="margin-top:18px"></p>
+  <a class="cta" id="abrirPainel" href="painel/" style="margin-top:28px" aria-disabled="true">Abrir o painel</a>
   <ul class="dados">
    <li><span>Consultoria</span><b id="contaMarca">—</b></li>
    <li><span>E-mail</span><b id="contaEmail">—</b></li>
    <li><span>Plano</span><b id="contaPlano">—</b></li>
   </ul>
-  <div id="contaTroca" hidden style="margin-top:14px">
+  <div id="contaTroca" class="dir" hidden>
    <label for="contaSel">Consultoria aberta no painel</label>
    <select id="contaSel"></select>
-   <div class="dica">Você tem acesso a mais de uma consultoria. O painel abre a que estiver escolhida aqui.</div>
+   <p class="dica">Você tem acesso a mais de uma consultoria. O painel abre a que estiver escolhida aqui.</p>
   </div>
   <p class="sub" id="contaEquipeTxt" hidden></p>
-  <div id="contaEscolha" hidden style="margin-top:14px">
-   <label for="contaPlanoSel">Formato do seu plano</label>
-   <select id="contaPlanoSel"><option value="">Ainda não sei</option><option value="completa-25">Consultoria completa · até 25 alunos · R$ 40/mês</option><option value="completa-50">Consultoria completa · até 50 alunos · R$ 70/mês</option><option value="completa-ilimitado">Consultoria completa · ilimitado · R$ 100/mês</option><option value="treino-7">Só treino · até 7 alunos · R$ 15/mês</option><option value="treino-20">Só treino · até 20 alunos · R$ 30/mês</option><option value="treino-ilimitado">Só treino · ilimitado · R$ 55/mês</option><option value="nutricao-7">Só nutrição · até 7 alunos · R$ 15/mês</option><option value="nutricao-20">Só nutrição · até 20 alunos · R$ 30/mês</option><option value="nutricao-ilimitado">Só nutrição · ilimitado · R$ 55/mês</option></select>
-   <div class="dica">O painel mostra só o que o plano cobre: só treino esconde a dieta; só nutrição esconde treino e periodização. Durante o teste dá para trocar quantas vezes quiser, sem limite de alunos. Nos planos ilimitados com dieta, o custo da dieta usa os preços dos mercados da cidade do aluno (4 pesquisas de cidade nova a cada 2 meses; no teste vale a média do estado).</div>
-   <button class="cta" type="button" id="salvarPlano" style="width:100%;margin-top:10px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)">Salvar formato</button>
+  <div id="contaEscolha" class="dir" hidden><h2>Seu plano</h2>
+   <label for="contaPlanoSel" style="margin-top:16px">Formato</label>
+   <select id="contaPlanoSel"><option value="">Ainda não sei</option><option value="completa-25">Consultoria completa, até 25 alunos, R$ 40 por mês</option><option value="completa-50">Consultoria completa, até 50 alunos, R$ 70 por mês</option><option value="completa-ilimitado">Consultoria completa, ilimitado, R$ 100 por mês</option><option value="treino-7">Só treino, até 7 alunos, R$ 15 por mês</option><option value="treino-20">Só treino, até 20 alunos, R$ 30 por mês</option><option value="treino-ilimitado">Só treino, ilimitado, R$ 55 por mês</option><option value="nutricao-7">Só nutrição, até 7 alunos, R$ 15 por mês</option><option value="nutricao-20">Só nutrição, até 20 alunos, R$ 30 por mês</option><option value="nutricao-ilimitado">Só nutrição, ilimitado, R$ 55 por mês</option></select>
+   <p class="dica">O painel mostra só o que o plano cobre: só treino esconde a dieta; só nutrição esconde treino e periodização. Durante o teste dá para trocar quantas vezes quiser, sem limite de alunos. Nos planos ilimitados com dieta, o custo da dieta usa os preços dos mercados da cidade do aluno (4 pesquisas de cidade nova a cada 2 meses; no teste vale a média do estado).</p>
+   <button class="acao" type="button" id="salvarPlano">Salvar formato</button>
   </div>
-  <div id="contaAss" hidden style="margin-top:18px">
-   <div class="mono">Assinatura</div>
+  <div id="contaAss" class="dir" hidden>
+   <h2>Assinatura</h2>
    <p class="sub" id="assTxt" style="margin-top:6px"></p>
-   <div id="assDocW"><label for="assDoc">CPF ou CNPJ de quem paga</label><input type="text" id="assDoc" inputmode="numeric" autocomplete="off" maxlength="18" aria-describedby="assDocD"><div class="dica" id="assDocD">Vai só para o Asaas, que emite a cobrança. O pagamento é por Pix, boleto ou cartão.</div></div>
-   <button class="cta" type="button" id="assBt" style="margin-top:10px">Assinar e pagar</button>
-   <a class="cta" id="assPagar" hidden target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Pagar a mensalidade</a>
-   <button class="link" type="button" id="assCancelar" hidden>Cancelar assinatura</button>
+   <div id="assDocW"><label for="assDoc">CPF ou CNPJ de quem paga</label><input type="text" id="assDoc" inputmode="numeric" autocomplete="off" maxlength="18" aria-describedby="assDocD"><p class="dica" id="assDocD">Vai só para o Asaas, que emite a cobrança. O pagamento é por Pix, boleto ou cartão.</p></div>
+   <button class="cta" type="button" id="assBt" style="margin-top:24px">Assinar e pagar</button>
+   <a class="cta" id="assPagar" hidden target="_blank" rel="noopener" style="margin-top:12px">Pagar a mensalidade</a>
+   <button class="acao sai" type="button" id="assCancelar" hidden style="margin-top:6px">Cancelar assinatura</button>
    <div class="sub" id="assIos" hidden style="margin-top:6px">A assinatura não pode ser contratada nem alterada por este app.</div>
   </div>
-  <div id="contaEquipe" hidden style="margin-top:20px">
-   <div class="mono">Sua equipe</div>
+  <div id="contaEquipe" class="dir" hidden>
+   <h2>Sua equipe</h2>
    <p class="sub" style="margin-top:6px">Chame alguém para ajudar na sua consultoria. A pessoa entra com a conta dela e vê e edita os seus alunos, sem acesso à sua assinatura.</p>
    <ul class="dados" id="equipeLista"></ul>
-   <button class="cta lin" type="button" id="equipeConvidar" style="width:100%;margin-top:10px">Convidar para a equipe</button>
-   <div class="novo" id="equipeLink" hidden><div class="mono">Link do convite · vale 7 dias, para 1 pessoa</div><code id="equipeLinkTxt"></code><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="mini" type="button" id="equipeCopiar">Copiar link</button><button class="mini" type="button" id="equipeEnviar" hidden>Enviar…</button></div></div>
+   <button class="acao" type="button" id="equipeConvidar">Convidar para a equipe</button>
+   <div id="equipeLink" hidden style="padding:6px 0 10px"><code class="linkt" id="equipeLinkTxt" style="font-family:inherit"></code><p class="dica">Vale 7 dias, para 1 pessoa.</p><div class="acoes"><button class="acao" type="button" id="equipeCopiar">Copiar link</button><button class="acao" type="button" id="equipeEnviar" hidden>Enviar para alguém</button></div></div>
   </div>
-  <div class="msg" id="mConta" role="alert"></div>
-  <a class="cta" id="abrirPainel" href="painel/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:18px" aria-disabled="true">Abrir o painel</a>
-  <a class="cta lin" id="irAdmin" href="admin/" hidden style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px">Administração</a>
-  <button class="link" type="button" id="sairEquipe" hidden style="display:block;margin:10px auto 0">Sair desta equipe</button>
-  <form id="fSair" style="margin-top:18px"><button class="cta" type="submit" style="background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)">Sair</button></form>
-  <div id="contaExcluir" hidden style="margin-top:22px;padding-top:16px;border-top:1px solid var(--edge2)">
+  <nav class="irs" aria-label="Mais da conta"><a class="ln" id="irAdmin" href="admin/" hidden><span>Administração</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></nav>
+  <button class="acao sai" type="button" id="sairEquipe" hidden>Sair desta equipe</button>
+  <form id="fSair" style="margin-top:8px;justify-items:start"><button class="acao cta0" type="submit">Sair desta conta</button></form>
+  <div id="contaExcluir" hidden style="margin-top:4px">
    <div id="exMarcada" hidden>
-    <div class="mono" style="color:#ffb4a8">Exclusão pedida</div>
+    <h2 style="color:var(--erro)">Exclusão pedida</h2>
     <p class="sub" id="exMarcadaTxt" style="margin-top:6px"></p>
-    <button class="cta lin" type="button" id="exDesistir" style="width:100%;margin-top:10px">Desistir e manter a conta</button>
+    <button class="cta" type="button" id="exDesistir" style="margin-top:18px">Desistir e manter a conta</button>
    </div>
    <div id="exLivre">
-    <button class="link" type="button" id="exAbrir" aria-expanded="false" aria-controls="exForm" style="display:block;margin:0 auto;color:var(--mut)">Excluir minha conta</button>
+    <button class="acao sai" type="button" id="exAbrir" aria-expanded="false" aria-controls="exForm">Excluir minha conta</button>
     <div id="exForm" hidden>
-     <div class="mono" style="color:#ffb4a8">Excluir minha conta</div>
+     <h2 style="color:var(--erro)">Excluir minha conta</h2>
      <p class="sub" style="margin-top:6px">Apaga a sua consultoria inteira: alunos, treinos, dietas, registros, fotos, vídeos e o seu login. Os seus alunos perdem o acesso ao app.</p>
      <p class="sub" style="margin-top:8px">Você tem <b>30 dias</b> para desistir. Nesse prazo a conta continua funcionando e dá para baixar uma cópia no painel, em Mais › Backup. Depois disso, não tem como recuperar. Se houver assinatura, ela é cancelada agora.</p>
      <label for="exTxt" style="margin-top:12px;display:block">Para confirmar, digite EXCLUIR</label>
      <input type="text" id="exTxt" autocomplete="off" autocapitalize="characters" spellcheck="false">
-     <button class="cta" type="button" id="exPedir" style="width:100%;margin-top:10px;background:#ff8e7d;color:#1b0703">Pedir a exclusão da conta</button>
-     <button class="link" type="button" id="exFechar" style="display:block;margin:6px auto 0">Voltar</button>
+     <button class="cta" type="button" id="exPedir" style="margin-top:24px;background:#ff9ba6;color:#1b0703">Pedir a exclusão da conta</button>
+     <button class="acao sai" type="button" id="exFechar">Voltar</button>
     </div>
    </div>
   </div>
  </section>
 
- <p class="rodape">Seu Logbook · <a href="https://seulogbook.com.br/privacidade/" target="_blank" rel="noopener">Privacidade</a> · <a href="https://seulogbook.com.br/termos/" target="_blank" rel="noopener">Termos</a></p>
+ <p class="rodape"><a href="https://seulogbook.com.br/privacidade/" target="_blank" rel="noopener">Privacidade</a> e <a href="https://seulogbook.com.br/termos/" target="_blank" rel="noopener">termos de uso</a></p>
 </main>
 
 <script src="supabase.js"></script>
-<script src="assinatura-loja.js?v=1"></script>
+<script src="cena.js?v=1"></script>
+<script src="assinatura-loja.js?v=2"></script>
 <script>
 {
 const URL_SB = 'https://qhtewuqonbqzbuwbgxgz.supabase.co';
@@ -278,7 +230,7 @@ let CORTESIA = null;
 (async () => {
   const cv = pendente('sl.convite'), eq = pendente('sl.equipe');
   if (cv) { const { data } = await sb.rpc('ver_convite', { p_codigo: cv }); const c = Array.isArray(data) ? data[0] : data;
-    if (c && c.valido) { CORTESIA = c; msg('mConvite', `Você recebeu um convite: use o Seu Logbook de graça até ${dataBR(c.ate)}. Crie sua conta ou entre na que já tem.`, 'ok'); if (!$('vEntrar').hidden) { aba('criar'); } $('fCriar').querySelector('.cta').textContent = `Criar conta · grátis até ${dataBR(c.ate)}`; }
+    if (c && c.valido) { CORTESIA = c; msg('mConvite', `Você recebeu um convite: use o Seu Logbook de graça até ${dataBR(c.ate)}. Crie sua conta ou entre na que já tem.`, 'ok'); if (!$('vEntrar').hidden) { aba('criar'); } $('fCriar').querySelector('.cta').textContent = `Criar conta, grátis até ${dataBR(c.ate)}`; }
     else { esquece('sl.convite'); msg('mConvite', 'Esse convite não vale mais. Você ainda pode criar a conta com 14 dias grátis.', 'erro'); } }
   else if (eq) msg('mConvite', 'Você foi chamado para a equipe de uma consultoria. Entre com a sua conta (ou crie uma) para aceitar.', 'ok');
 })();
@@ -312,7 +264,7 @@ async function mostraConta_(user) {
   const quer = pend.equipe ? CONS.find(c => c.marca === pend.equipe && c.papel === 'equipe') : null;
   ATUAL = quer || CONS.find(c => antes && c.prof === antes.id) || CONS[0];
   $('contaNome').textContent = (dono && dono.nome) || (user.user_metadata && user.user_metadata.nome) || 'profissional';
-  $('contaSel').innerHTML = CONS.map(c => `<option value="${c.prof}">${c.papel === 'dono' ? 'Minha · ' : 'Equipe · '}${String(c.marca || c.nome).replace(/[<>&]/g, '')}</option>`).join('');
+  $('contaSel').innerHTML = CONS.map(c => `<option value="${c.prof}">${c.papel === 'dono' ? 'Minha: ' : 'Equipe: '}${String(c.marca || c.nome).replace(/[<>&]/g, '')}</option>`).join('');
   $('contaSel').value = ATUAL.prof; $('contaTroca').hidden = CONS.length < 2;
   await pintarAtual(user, antes);
   if (pend.avisos.length) msg('mConta', pend.avisos.join(' '), /não|expirou/.test(pend.avisos.join(' ')) && !pend.equipe ? 'erro' : 'ok');
@@ -329,7 +281,7 @@ async function pintarAtual(user, antes) {
   $('contaEquipe').hidden = !meu; if (meu) carregarEquipe();
   const { data: ass } = await comPrazo(sb.from('assinaturas').select('status, vence_em, plano_id, convite, planos(tipo, limite_alunos, preco_centavos)').eq('profissional_id', ATUAL.prof).maybeSingle());
   if (ass) { const cort = ass.convite && ass.status === 'teste';
-    const fase = { teste: cort ? `Cortesia até ${dataBR(ass.vence_em)}` : `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; const pl = ass.planos, nomeTipo = pl ? { completa: 'Consultoria completa', treino: 'Só treino', nutricao: 'Só nutrição' }[pl.tipo] + ' · ' + (pl.limite_alunos ? 'até ' + pl.limite_alunos + ' alunos' : 'ilimitado') : ''; $('contaPlano').textContent = fase + (nomeTipo ? (ass.status === 'teste' && !cort ? ' · depois: ' : ' · ') + nomeTipo : ''); $('contaFase').textContent = !meu ? 'Equipe' : cort ? 'Cortesia' : ass.status === 'teste' ? 'Período de teste' : 'Conta ativa';
+    const fase = { teste: cort ? `Cortesia até ${dataBR(ass.vence_em)}` : `Teste grátis até ${dataBR(ass.vence_em)}`, ativa: 'Assinatura ativa', atrasada: 'Pagamento pendente', cancelada: 'Assinatura cancelada' }[ass.status] || ass.status; const pl = ass.planos, nomeTipo = pl ? { completa: 'Consultoria completa', treino: 'Só treino', nutricao: 'Só nutrição' }[pl.tipo] + ', ' + (pl.limite_alunos ? 'até ' + pl.limite_alunos + ' alunos' : 'ilimitado') : ''; $('contaPlano').textContent = fase + (nomeTipo ? (ass.status === 'teste' && !cort ? ', depois ' : ', ') + nomeTipo : ''); $('contaFase').textContent = !meu ? 'Você está numa equipe.' : ass.status === 'teste' ? (() => { const n = Math.round((new Date(ass.vence_em + 'T12:00:00') - new Date().setHours(12, 0, 0, 0)) / 864e5); return !(n >= 0) ? 'Seu período grátis acabou.' : cort ? `Tudo liberado até ${dataBR(ass.vence_em)}.` : n === 0 ? 'Seu teste acaba hoje.' : n === 1 ? 'Seu teste acaba amanhã.' : `Faltam ${n} dias de teste.`; })() : ({ ativa: 'Sua assinatura está em dia.', atrasada: 'Tem uma mensalidade em aberto.', cancelada: 'Sua assinatura foi cancelada.' }[ass.status] || 'Sua conta está ativa.');
     $('contaEscolha').hidden = !meu; $('salvarPlano').hidden = ass.status !== 'teste'; $('contaPlanoSel').value = ass.plano_id || '';
     if (meu) carregarAss(); else $('contaAss').hidden = true;
     carregarExclusao(meu);
@@ -348,7 +300,7 @@ $('contaSel').onchange = async () => {
 async function carregarEquipe() {
   const { data } = await sb.rpc('equipe_listar');
   const L = (data || []).filter(m => m.papel !== 'dono');
-  $('equipeLista').innerHTML = L.length ? L.map(m => `<li class="eq"><span>${String(m.email).replace(/[<>&]/g, '')}</span><button class="mini perigo" type="button" data-tirar="${m.user_id}">Remover</button></li>`).join('') : '<li><span>Ninguém na equipe ainda.</span></li>';
+  $('equipeLista').innerHTML = L.length ? L.map(m => `<li class="eq"><span>${String(m.email).replace(/[<>&]/g, '')}</span><button class="acao sai" type="button" data-tirar="${m.user_id}">Remover</button></li>`).join('') : '<li><span>Ninguém na equipe ainda.</span></li>';
 }
 $('equipeLista').onclick = async e => { const b = e.target.closest('[data-tirar]'); if (!b) return; if (!confirm('Tirar esta pessoa da equipe? Ela deixa de ver os seus alunos na hora.')) return; const { error } = await sb.rpc('equipe_remover', { p_user: b.dataset.tirar }); if (error) msg('mConta', 'Não deu para remover agora. Tente de novo.'); else { msg('mConta', 'Removido da equipe.', 'ok'); carregarEquipe(); } };
 $('equipeConvidar').onclick = async () => {
@@ -373,7 +325,7 @@ $('salvarPlano').onclick = async () => {
   const { data: { session } } = await sb.auth.getSession(); if (session) await mostraConta(session.user);
   msg('mConta', 'Formato salvo. O painel já abre assim.', 'ok');
 };
-if (document.documentElement.classList.contains('nativo')) { try { [...document.querySelectorAll('#contaPlanoSel option, #cPlano option')].forEach(o => { o.textContent = o.textContent.replace(/ · R\$ .*$/, ''); }); } catch (e) {} }
+if (document.documentElement.classList.contains('nativo')) { try { [...document.querySelectorAll('#contaPlanoSel option, #cPlano option')].forEach(o => { o.textContent = o.textContent.replace(/, R\$ .*$/, ''); }); } catch (e) {} }
 /* ---------- assinatura (Asaas) ---------- */
 const URL_COB = URL_SB + '/functions/v1/cobranca';
 async function cob(metodo, corpo) {
@@ -471,25 +423,5 @@ if (erroUrl) msg('mEntrar', /expired|invalid/i.test(erroUrl) ? 'Esse link expiro
 }
 </script>
 
-<script>
-{
-// cenário calmo de partículas (pausa sozinho em segundo plano e com "menos movimento")
-const cv = document.getElementById('cena'), g = cv.getContext('2d', { alpha: false });
-const reduz = matchMedia('(prefers-reduced-motion: reduce)');
-let W, H, dpr, P = [];
-function tam() { dpr = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; P = Array.from({ length: Math.round(Math.min(220, W * H / 9000)) }, () => [Math.random(), Math.random(), Math.random() * .3 + .1, Math.random()]); }
-function quadro(t) {
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#03050a'); bg.addColorStop(.6, '#070b16'); bg.addColorStop(1, '#05070d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  const h = g.createRadialGradient(W * .7, H * .2, 0, W * .7, H * .2, Math.max(W, H) * .7); h.addColorStop(0, 'rgba(143,166,255,.22)'); h.addColorStop(1, 'rgba(143,166,255,0)'); g.fillStyle = h; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgb(143,166,255)';
-  for (const p of P) { const y = ((p[1] - t * p[2] * .00005) % 1 + 1) % 1, x = p[0] * W + Math.sin(t * .0004 + p[3] * 9) * 12 * dpr; g.globalAlpha = .15 + .4 * p[3]; const r = (1 + p[3] * 2) * dpr; g.fillRect(x, y * H, r, r); }
-  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-}
-let raf; const loop = t => { quadro(t); raf = requestAnimationFrame(loop); };
-addEventListener('resize', () => { tam(); if (reduz.matches) quadro(0); });
-document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden && !reduz.matches) raf = requestAnimationFrame(loop); });
-tam(); if (reduz.matches) quadro(0); else raf = requestAnimationFrame(loop);
-}
-</script>
 </body>
 </html>

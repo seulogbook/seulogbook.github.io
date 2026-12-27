@@ -7,84 +7,9 @@
 <meta name="robots" content="noindex">
 <title>Administração · Seu Logbook</title>
 <link rel="icon" href="../icone.png">
+<link rel="stylesheet" href="../conta.css?v=1">
 <style>
-@font-face{font-family:'Inter Tight';src:url(../../fonts/inter-tight-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:'JetBrains Mono';src:url(../../fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap}
-:root{--luz:#8fa6ff;--ink:#f2f4f8;--mut:rgba(242,244,248,.74);--glass:rgba(16,19,30,.72);--fill:rgba(255,255,255,.07);--edge:rgba(255,255,255,.13);--edge2:rgba(255,255,255,.28);--erro:#ff8f9c;--ok:#7fe3b0;--am:#ffd58a;color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;min-height:100%;background:#04060b;color:var(--ink);font:16px/1.45 'Inter Tight',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 16px calc(max(8px,env(safe-area-inset-bottom),var(--sl-inf,0px)) + 28px)}
-.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.marca{display:flex;align-items:center;gap:12px;text-decoration:none}
-.marca img{width:40px;height:40px;border-radius:11px;box-shadow:0 0 34px -6px rgba(91,99,255,.55)}
-.marca span{font-size:21px;letter-spacing:-.04em;color:#8a8d97;font-weight:500}.marca b{color:#fff;font-weight:600}
-.voltar{color:var(--mut);font-size:14px;text-decoration:none;padding:10px 4px}.voltar:hover{color:var(--ink)}
-.cartao{border-radius:28px;padding:22px 20px;background:var(--glass);box-shadow:inset 0 1px 0 var(--edge),inset 0 0 0 1px var(--edge),0 40px 80px -30px rgba(0,0,0,.8);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3)}
-.cartao+.cartao{margin-top:14px}
-.mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--luz)}
-h1{margin:6px 0 0;font-size:32px;line-height:1.05;font-weight:300;letter-spacing:-.04em}h1 b{font-weight:600}
-h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.02em}
-.sub{margin:8px 0 0;color:var(--mut);font-size:15px}
-.abas{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);margin:18px 0 0}
-.abas button{flex:1;height:42px;border-radius:999px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}
-.abas button[aria-selected=true]{background:var(--ink);color:#05060a;font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
-.kpi{border-radius:18px;padding:12px 12px 10px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);text-align:left;font:inherit;color:inherit;cursor:pointer}
-.kpi b{display:block;font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
-.kpi span{font-size:12.5px;color:var(--mut)}
-.kpi[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--luz)}
-.busca{margin-top:14px}
-label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
-input[type=email],input[type=text],input[type=search],input[type=date],input[type=number],select{width:100%;height:50px;border:0;border-radius:16px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);padding:0 14px;font:inherit;font-size:16px;color:var(--ink);outline:none;appearance:none}
-select option{background:#10131d;color:#f2f4f8}
-input:focus,select:focus{box-shadow:inset 0 0 0 2px var(--luz)}
-input::placeholder{color:rgba(242,244,248,.5)}
-.lista{list-style:none;margin:12px 0 0;padding:0}
-.cli{padding:14px 0;border-top:1px solid var(--edge)}
-.cli-a{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.cli-n{font-weight:600;font-size:16px;letter-spacing:-.01em}
-.cli-e{font-size:13.5px;color:var(--mut);overflow-wrap:anywhere}
-.pill{flex:none;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);white-space:nowrap}
-.pill.ok{color:var(--ok);box-shadow:inset 0 0 0 1px rgba(127,227,176,.45)}
-.pill.te{color:var(--luz);box-shadow:inset 0 0 0 1px rgba(143,166,255,.5)}
-.pill.co{color:var(--am);box-shadow:inset 0 0 0 1px rgba(255,213,138,.45)}
-.pill.in{color:var(--erro);box-shadow:inset 0 0 0 1px rgba(255,143,156,.45)}
-.cli-d{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13.5px;color:var(--mut)}
-.cli-d b{color:var(--ink);font-weight:600}
-.vazio{padding:18px 0 4px;color:var(--mut);font-size:14.5px;border-top:1px solid var(--edge);margin-top:12px}
-form{display:grid;gap:12px;margin-top:14px}
-.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.dica{font-size:12.5px;color:var(--mut);margin-top:6px}
-.cta{height:52px;border-radius:26px;border:0;background:var(--ink);color:#05060a;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:transform .12s,opacity .2s}
-.cta:active{transform:scale(.98)}.cta[disabled]{opacity:.55;cursor:wait}
-.sec{height:40px;padding:0 14px;border-radius:20px;border:0;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2);font:inherit;font-size:14px;cursor:pointer}
-.sec.perigo{color:var(--erro);box-shadow:inset 0 0 0 1px rgba(255,143,156,.45)}
-.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.novo{margin-top:14px;border-radius:18px;padding:14px;background:rgba(143,166,255,.1);box-shadow:inset 0 0 0 1px rgba(143,166,255,.4)}
-.novo code{display:block;margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:13px;overflow-wrap:anywhere;color:var(--ink)}
-.msg{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;display:none;margin-top:12px}
-.msg.on{display:block}.msg.erro{background:rgba(255,120,140,.12);box-shadow:inset 0 0 0 1px rgba(255,143,156,.5);color:#ffd2d8}.msg.ok{background:rgba(110,220,170,.1);box-shadow:inset 0 0 0 1px rgba(127,227,176,.45);color:#d4f7e5}
-.carregando{color:var(--mut);font-size:14.5px;padding:14px 0}
-.row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);margin-top:14px;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
-.seg button{flex:1 0 auto;height:38px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
-.seg button[aria-pressed=true]{background:var(--ink);color:#05060a;font-weight:600}
-.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.big>div{border-radius:20px;padding:14px 14px 12px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge)}
-.big b{display:block;font-size:30px;font-weight:300;letter-spacing:-.04em;line-height:1.1;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.graf{display:block;width:100%;height:auto;margin:14px 0 4px}.graf text{font:11px 'JetBrains Mono',monospace;fill:rgba(242,244,248,.6)}.graf .v{fill:#fff;font-size:10.5px}
-.nk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.nk>div{border-radius:16px;padding:11px 12px 9px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge)}
-.nk b{display:block;font-size:22px;font-weight:600;letter-spacing:-.03em;line-height:1.15}.nk span{font-size:12px;color:var(--mut)}
-.nk .ok{color:var(--ok)}.nk .in{color:var(--erro)}.nk .co{color:var(--am)}.nk .te{color:var(--luz)}
-.h3{margin:20px 0 0;font-size:15px;font-weight:600;letter-spacing:-.01em}
-.barras{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.barras li{display:grid;grid-template-columns:150px 1fr 34px;align-items:center;gap:10px;font-size:13.5px}.barras i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#dfe5ff,#a9b8ff 40%,#d7c6ff 70%,#9ff0ff)}.barras s{text-decoration:none;text-align:right;font-weight:600}
-@media (max-width:520px){.nk{grid-template-columns:repeat(2,1fr)}.big b{font-size:24px}.barras li{grid-template-columns:110px 1fr 30px}}
-[hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--luz);outline-offset:2px}
-h1:focus,h2:focus{outline:none}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}.duas{grid-template-columns:1fr}h1{font-size:28px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:900px){main{max-width:1080px}#pNum:not([hidden]),#pCli:not([hidden]),#pSeg:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 72px;align-items:start}.lado{position:sticky;top:24px}#pNum .lado+div h2:first-child,#pCli .lado+div h2:first-child,#pSeg .lado+div h2:first-child{margin-top:0}}
 </style>
 </head>
 <body>
@@ -92,118 +17,95 @@ h1:focus,h2:focus{outline:none}
 <main>
  <div class="topo">
   <a class="marca" href="../" aria-label="Seu Logbook, voltar para a conta"><img src="../icone.png" alt=""><span><b>Seu</b>Logbook</span></a>
-  <a class="voltar" href="../">← Minha conta</a>
+  <a class="voltar" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Minha conta</a>
  </div>
 
- <section class="cartao" id="vNega" hidden>
-  <div class="mono">Administração</div>
-  <h1>Área <b>restrita.</b></h1>
-  <p class="sub" id="negaTxt">Esta área é só para administradores do Seu Logbook.</p>
- </section>
+ <p class="carregando" id="vEspera">Conferindo o seu acesso…</p>
+ <section id="vNega" hidden style="margin-top:40px"><h1>Esta área é só<br><b>da administração.</b></h1><p class="sub" id="negaTxt">Entre com uma conta de administrador do Seu Logbook.</p></section>
 
  <div id="vAdm" hidden>
- <section class="cartao">
-  <div class="mono">Administração</div>
-  <h1 id="tAdm" tabindex="-1">Painel do <b>Seu Logbook.</b></h1>
-  <p class="sub">Contas dos profissionais, convites de uso grátis e quem administra. Os dados dos alunos de cada consultoria não aparecem aqui.</p>
-  <div class="abas" role="tablist" aria-label="Seções">
-   <button role="tab" id="aNum" aria-selected="true" aria-controls="pNum">Números</button>
-   <button role="tab" id="aCli" aria-selected="false" aria-controls="pCli" tabindex="-1">Clientes</button>
-   <button role="tab" id="aCon" aria-selected="false" aria-controls="pCon" tabindex="-1">Convites</button>
-   <button role="tab" id="aDen" aria-selected="false" aria-controls="pDen" tabindex="-1">Denúncias</button>
-   <button role="tab" id="aAdm" aria-selected="false" aria-controls="pAdm" tabindex="-1">Admins</button>
-  </div>
- </section>
+ <div class="abas" role="tablist" aria-label="Partes da administração">
+  <button role="tab" id="aNum" aria-selected="true" aria-controls="pNum">Números</button>
+  <button role="tab" id="aCli" aria-selected="false" aria-controls="pCli" tabindex="-1">Contas</button>
+  <button role="tab" id="aSeg" aria-selected="false" aria-controls="pSeg" tabindex="-1">Segurança</button>
+ </div>
 
-
- <section class="cartao" id="pNum" role="tabpanel" aria-labelledby="aNum">
-  <div class="row"><h2>Números do período</h2><span class="mono" id="nPer"></span></div>
-  <div class="seg" role="group" aria-label="Período">
-   <button type="button" data-p="mes" aria-pressed="true">Este mês</button><button type="button" data-p="3" aria-pressed="false">3 meses</button><button type="button" data-p="6" aria-pressed="false">6 meses</button><button type="button" data-p="12" aria-pressed="false">12 meses</button><button type="button" data-p="ano" aria-pressed="false">Este ano</button>
+ <section id="pNum" role="tabpanel" aria-labelledby="aNum">
+  <div class="lado">
+   <h1 id="nTit">Carregando<br><b>os números…</b></h1>
+   <div data-orbe></div>
+   <p class="dica" style="margin-top:0">Cada ponto aceso é uma conta. Os que pagam brilham mais.</p>
   </div>
-  <div class="carregando" id="nCarregando">Carregando…</div>
-  <div id="nCorpo" hidden>
-   <div class="big"><div><span class="mono">Recebido</span><b id="nRec">–</b><span class="dica" id="nLiq"></span></div><div><span class="mono">Recorrente por mês</span><b id="nMrr">–</b><span class="dica">soma dos planos pagos hoje</span></div></div>
-   <svg class="graf" id="nGraf" viewBox="0 0 600 180" role="img" aria-label="Recebido por mês"></svg>
-   <div class="nk">
-    <div><b id="nNovos">–</b><span>Contas novas</span></div>
-    <div><b id="nConv" class="ok">–</b><span>Primeiro pagamento</span></div>
-    <div><b id="nSai" class="in">–</b><span>Cancelaram</span></div>
-    <div><b id="nNao">–</b><span>Teste acabou sem pagar</span></div>
-    <div><b id="nPag">–</b><span>Pagamentos</span></div>
-    <div><b id="nTicket">–</b><span>Média por pagamento</span></div>
+  <div>
+   <div class="per" style="margin-top:0"><label for="per" class="vh">Período</label><select id="per"><option value="mes">Este mês</option><option value="3">Últimos 3 meses</option><option value="6">Últimos 6 meses</option><option value="12">Últimos 12 meses</option><option value="ano">Este ano</option></select><span id="nPer"></span></div>
+   <p class="msg" id="mNum" role="alert"></p>
+   <div id="nCorpo" hidden>
+    <div class="val"><div><span>Recebido</span><b id="nRec">–</b><small id="nLiq"></small></div><div><span>Todo mês</span><b id="nMrr">–</b><small>soma dos planos pagos hoje</small></div></div>
+    <div class="meses" id="nMeses" role="img" hidden></div>
+    <h2>Quem chegou</h2>
+    <ul class="lns" id="nFunil"></ul>
+    <h2>Contas hoje</h2>
+    <div class="lns" id="nHoje"></div>
+    <div id="nPlW" hidden><h2>Planos pagos</h2><ul class="lns" id="nPlanos"></ul></div>
+    <p class="dica" style="margin-top:26px">O recebido conta cada cobrança paga no Asaas uma vez, na data do pagamento. Cortesia e teste ficam de fora.</p>
    </div>
-   <h3 class="h3">Hoje</h3>
-   <div class="nk">
-    <div><b id="hAt" class="ok">–</b><span>Pagando</span></div>
-    <div><b id="hAtr" class="co">–</b><span>Em atraso</span></div>
-    <div><b id="hTe" class="te">–</b><span>Em teste</span></div>
-    <div><b id="hCo" class="co">–</b><span>Cortesia</span></div>
-    <div><b id="hCa" class="in">–</b><span>Saíram (total)</span></div>
-    <div><b id="hChurn">–</b><span>Saída no período</span></div>
-   </div>
-   <h3 class="h3">Planos pagos hoje</h3>
-   <ul class="barras" id="nPlanos"></ul>
-   <p class="dica">Recebido conta cada cobrança paga no Asaas uma vez, pela data do pagamento. Cortesias e testes não entram no recebido.</p>
   </div>
-  <div class="msg" id="mNum" role="alert"></div>
- </section>
- <section class="cartao" id="pCli" role="tabpanel" aria-labelledby="aCli" hidden>
-  <h2>Clientes</h2>
-  <div class="kpis" role="group" aria-label="Filtrar clientes">
-   <button class="kpi" data-f="todos" aria-pressed="true"><b id="kTodos">–</b><span>Todos</span></button>
-   <button class="kpi" data-f="ativos" aria-pressed="false"><b id="kAtivos">–</b><span>Ativos</span></button>
-   <button class="kpi" data-f="cortesia" aria-pressed="false"><b id="kCortesia">–</b><span>Teste e cortesia</span></button>
-   <button class="kpi" data-f="inativos" aria-pressed="false"><b id="kInativos">–</b><span>Inativos</span></button>
-  </div>
-  <div class="busca"><label for="busca" class="vh">Buscar cliente</label><input type="search" id="busca" placeholder="Buscar por nome, consultoria ou e-mail" autocomplete="off"></div>
-  <div class="carregando" id="cliCarregando">Carregando…</div>
-  <ul class="lista" id="cliLista" aria-live="polite"></ul>
-  <div class="msg" id="mCli" role="alert"></div>
  </section>
 
- <section class="cartao" id="pCon" role="tabpanel" aria-labelledby="aCon" hidden>
-  <h2>Convites de uso grátis</h2>
-  <p class="sub">Quem abrir o link cria a conta (ou entra na que já tem) e usa o app de graça até a data escolhida. Depois disso, a conta passa a pedir assinatura.</p>
-  <form id="fCon" novalidate>
-   <div class="duas">
-    <div><label for="cAte">Grátis até</label><input type="date" id="cAte" required></div>
-    <div><label for="cUsos">Quantas pessoas podem usar</label><input type="number" id="cUsos" min="1" max="1000" value="1" inputmode="numeric"></div>
-   </div>
-   <div><label for="cPlano">Formato liberado</label><select id="cPlano"><option value="">O que a pessoa escolher</option><option value="completa-25">Consultoria completa · até 25 alunos</option><option value="completa-50">Consultoria completa · até 50 alunos</option><option value="completa-ilimitado">Consultoria completa · ilimitado</option><option value="treino-7">Só treino · até 7 alunos</option><option value="treino-20">Só treino · até 20 alunos</option><option value="treino-ilimitado">Só treino · ilimitado</option><option value="nutricao-7">Só nutrição · até 7 alunos</option><option value="nutricao-20">Só nutrição · até 20 alunos</option><option value="nutricao-ilimitado">Só nutrição · ilimitado</option></select></div>
-   <div><label for="cNota">Para quem é (só você vê)</label><input type="text" id="cNota" maxlength="120" placeholder="Ex.: Lucas, parceria" autocomplete="off"></div>
-   <button class="cta" type="submit">Criar convite</button>
-  </form>
-  <div class="novo" id="novo" hidden>
-   <div class="mono">Link do convite</div>
-   <code id="novoLink"></code>
-   <div class="acoes"><button class="sec" type="button" id="novoCopiar">Copiar link</button><button class="sec" type="button" id="novoEnviar" hidden>Enviar…</button></div>
+ <section id="pCli" role="tabpanel" aria-labelledby="aCli" hidden>
+  <div class="lado">
+   <h1 id="cTit">Carregando<br><b>as contas…</b></h1>
+   <p class="sub">Aqui não aparecem os dados dos alunos de ninguém.</p>
+   <button class="cta" type="button" id="abreConv" style="margin-top:26px">Convidar para usar grátis</button>
   </div>
-  <div class="msg" id="mCon" role="alert"></div>
-  <ul class="lista" id="conLista"></ul>
+  <div>
+   <div style="margin-top:34px"><label for="busca" class="vh">Buscar conta</label><input type="search" id="busca" placeholder="Buscar por nome ou e-mail" autocomplete="off"></div>
+   <div class="abas menor" role="group" aria-label="Filtrar contas" id="filtros"></div>
+   <p class="msg" id="mCli" role="alert"></p>
+   <div id="cliLista" aria-live="polite"></div>
+   <h2>Convites</h2>
+   <div id="conLista"></div>
+  </div>
  </section>
 
- <section class="cartao" id="pDen" role="tabpanel" aria-labelledby="aDen" hidden>
-  <div class="row"><h2>Denúncias da conversa</h2><span class="mono" id="dQt"></span></div>
-  <p class="dica">Chegam quando um aluno ou um profissional usa "Denunciar esta conversa". Vêm com as últimas mensagens. Depois de analisar, marque como resolvida.</p>
-  <p class="msg" id="mDen" role="alert" hidden></p>
-  <div id="dLista"></div>
- </section>
-
- <section class="cartao" id="pAdm" role="tabpanel" aria-labelledby="aAdm" hidden>
-  <h2>Administradores</h2>
-  <p class="sub">Quem é administrador vê esta área. Cada um continua com a própria consultoria normalmente.</p>
-  <ul class="lista" id="admLista"></ul>
-  <form id="fAdm" novalidate>
-   <div><label for="admEmail">E-mail de quem vai ser administrador</label><input type="email" id="admEmail" autocomplete="off" inputmode="email" aria-describedby="admDica"><div class="dica" id="admDica">A pessoa precisa já ter uma conta no Seu Logbook com esse e-mail.</div></div>
-   <button class="cta" type="submit">Tornar administrador</button>
-  </form>
-  <div class="msg" id="mAdm" role="alert"></div>
+ <section id="pSeg" role="tabpanel" aria-labelledby="aSeg" hidden>
+  <div class="lado">
+   <h1 id="dTit">Carregando<br><b>as denúncias…</b></h1>
+   <p class="sub">Uma denúncia chega quando um aluno ou um profissional denuncia a conversa. Ela traz as últimas mensagens.</p>
+   <p class="msg" id="mDen" role="alert"></p>
+  </div>
+  <div>
+   <div id="dLista" style="margin-top:26px"></div>
+   <h2>Quem administra</h2>
+   <ul class="lns" id="admLista"></ul>
+   <button class="acao" type="button" id="admAbre" aria-expanded="false" aria-controls="fAdm">Adicionar administrador</button>
+   <form id="fAdm" novalidate hidden style="margin-top:10px">
+    <div><label for="admEmail">E-mail da pessoa</label><input type="email" id="admEmail" autocomplete="off" inputmode="email" aria-describedby="admDica"><p class="dica" id="admDica">Ela precisa já ter uma conta no Seu Logbook com esse e-mail.</p></div>
+    <p class="msg" id="mAdm" role="alert"></p>
+    <button class="cta" type="submit">Tornar administrador</button>
+   </form>
+  </div>
  </section>
  </div>
 </main>
 
+<dialog id="folha" aria-labelledby="fTit"><div class="fl">
+ <button class="x" type="button" id="fecha" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ <h1 id="fTit" tabindex="-1">Convide alguém<br><b>para usar grátis.</b></h1>
+ <form id="fCon" novalidate>
+  <p class="sub" style="margin:0">Quem abrir o link cria a conta, ou entra na que já tem, e usa sem pagar até a data escolhida.</p>
+  <div class="duas"><div><label for="cAte">Grátis até</label><input type="date" id="cAte" required></div><div><label for="cUsos">Para quantas pessoas</label><input type="number" id="cUsos" min="1" max="1000" value="1" inputmode="numeric"></div></div>
+  <div><label for="cPlano">Formato liberado</label><select id="cPlano"><option value="">O que a pessoa escolher</option><option value="completa-25">Consultoria completa, até 25 alunos</option><option value="completa-50">Consultoria completa, até 50 alunos</option><option value="completa-ilimitado">Consultoria completa, ilimitado</option><option value="treino-7">Só treino, até 7 alunos</option><option value="treino-20">Só treino, até 20 alunos</option><option value="treino-ilimitado">Só treino, ilimitado</option><option value="nutricao-7">Só nutrição, até 7 alunos</option><option value="nutricao-20">Só nutrição, até 20 alunos</option><option value="nutricao-ilimitado">Só nutrição, ilimitado</option></select></div>
+  <div><label for="cNota">Para quem é (só você vê)</label><input type="text" id="cNota" maxlength="120" placeholder="Ex.: Lucas, parceria" autocomplete="off"></div>
+  <p class="msg" id="mCon" role="alert"></p>
+  <button class="cta" type="submit">Criar convite</button>
+ </form>
+ <div id="novo" class="form" hidden><code class="linkt" id="novoLink" style="font-family:inherit"></code><button class="cta" type="button" id="novoCopiar">Copiar link</button><button class="acao" type="button" id="novoEnviar" hidden style="justify-self:center">Enviar para alguém</button></div>
+</div></dialog>
+<div id="aviso" role="status"></div>
+
 <script src="../supabase.js"></script>
+<script src="../cena.js?v=1"></script>
 <script>
 {
 const URL_SB = 'https://qhtewuqonbqzbuwbgxgz.supabase.co';
@@ -211,79 +113,82 @@ const CHAVE_PUBLICA = 'sb_publishable_0hY5tbdjpAtFvuPHhGOsuQ_ySBGCR-5';
 const sb = supabase.createClient(URL_SB, CHAVE_PUBLICA, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, lock: async (_n, _e, fn) => await fn() } });
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const msg = (id, txt, tipo = 'erro') => { const el = $(id); el.textContent = txt; el.className = `msg on ${tipo}`; };
+const msg = (id, txt) => { const el = $(id); el.textContent = txt; el.className = 'msg on erro'; };
 const limpa = id => { $(id).className = 'msg'; $(id).textContent = ''; };
+let _av; const avisa = t => { const a = $('aviso'); ($('folha').open ? $('folha') : document.body).appendChild(a); a.textContent = t; a.classList.add('on'); clearTimeout(_av); _av = setTimeout(() => a.classList.remove('on'), 3600); };
+const titulo = (id, a, b) => { $(id).innerHTML = `${esc(a)}<br><b>${esc(b)}</b>`; };
+const pl = (n, um, mais) => `${n} ${n === 1 ? um : mais}`;
+/* ação que não volta atrás: o primeiro toque pergunta, o segundo confirma */
+function confirma(b, pergunta, fn) { if (b._c) { clearTimeout(b._c); b._c = 0; b.disabled = true; fn(); return; } const t = b.textContent; b.textContent = pergunta; b.classList.add('conf'); b._c = setTimeout(() => { b._c = 0; b.textContent = t; b.classList.remove('conf'); }, 4500); }
 const hoje = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
 const iso = d => d.toISOString().slice(0, 10);
-const dataBR = d => d ? new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
-const quando = t => { if (!t) return 'nunca'; const dias = Math.floor((Date.now() - new Date(t).getTime()) / 864e5); return dias <= 0 ? 'hoje' : dias === 1 ? 'ontem' : dias < 30 ? `há ${dias} dias` : new Date(t).toLocaleDateString('pt-BR'); };
-const PLANOS = { 'completa-25': 'Completa · 25', 'completa-50': 'Completa · 50', 'completa-ilimitado': 'Completa · ilimitado', 'treino-7': 'Só treino · 7', 'treino-20': 'Só treino · 20', 'treino-ilimitado': 'Só treino · ilimitado', 'nutricao-7': 'Só nutrição · 7', 'nutricao-20': 'Só nutrição · 20', 'nutricao-ilimitado': 'Só nutrição · ilimitado' };
+const dia = d => new Date(String(d).slice(0, 10) + 'T12:00:00');
+const dataBR = d => d ? dia(d).toLocaleDateString('pt-BR') : 'sem data';
+const curta = d => dia(d).toLocaleDateString('pt-BR', dia(d).getFullYear() === hoje().getFullYear() || dia(d) - hoje() < 120 * 864e5 && dia(d) > hoje() ? { day: '2-digit', month: '2-digit' } : undefined);
+const faltam = d => Math.round((dia(d) - hoje()) / 864e5);
+const quando = t => { if (!t) return 'nunca usou'; const n = Math.round((hoje() - dia(new Date(new Date(t).getTime() - new Date(t).getTimezoneOffset() * 6e4).toISOString())) / 864e5); return n <= 0 ? 'usou hoje' : n === 1 ? 'usou ontem' : n < 30 ? `usou há ${n} dias` : 'usou em ' + new Date(t).toLocaleDateString('pt-BR'); };
+const PLANOS = { 'completa-25': 'Completa, até 25', 'completa-50': 'Completa, até 50', 'completa-ilimitado': 'Completa, ilimitado', 'treino-7': 'Só treino, até 7', 'treino-20': 'Só treino, até 20', 'treino-ilimitado': 'Só treino, ilimitado', 'nutricao-7': 'Só nutrição, até 7', 'nutricao-20': 'Só nutrição, até 20', 'nutricao-ilimitado': 'Só nutrição, ilimitado' };
 const ERROS = { sem_permissao: 'Você não é administrador.', sem_usuario: 'Não existe conta com esse e-mail. Peça para a pessoa criar a conta primeiro.', ultimo_admin: 'Precisa ficar pelo menos um administrador.', data_invalida: 'Escolha uma data entre hoje e daqui a 2 anos.' };
 const erroTxt = e => { const m = (e && e.message) || ''; for (const k in ERROS) if (m.includes(k)) return ERROS[k]; return /fetch|network/i.test(m) ? 'Sem conexão. Confira a internet e tente de novo.' : 'Não deu certo agora. Tente de novo em instantes.'; };
 
-/* situação de cada conta */
+/* situação de cada conta: k = grupo do filtro, t = o que está escrito, c = destaque (p = paga, f = pede atenção) */
 function situacao(c) {
-  const vencido = c.vence_em && c.vence_em < iso(hoje());
-  if (c.status === 'ativa') return { k: 'ativos', t: 'Ativa', cl: 'ok' };
-  if (c.status === 'teste' && !vencido) return c.convite ? { k: 'cortesia', t: 'Cortesia', cl: 'co', ativo: true } : { k: 'cortesia', t: 'Teste', cl: 'te', ativo: true };
-  if (c.status === 'atrasada') return { k: 'inativos', t: 'Pagamento pendente', cl: 'in' };
-  if (c.status === 'cancelada') return { k: 'inativos', t: 'Cancelada', cl: 'in' };
-  if (vencido) return { k: 'inativos', t: c.status === 'teste' ? (c.convite ? 'Cortesia acabou' : 'Teste acabou') : 'Vencida', cl: 'in' };
-  return { k: 'inativos', t: c.status || 'Sem assinatura', cl: 'in' };
+  const fim = c.vence_em ? faltam(c.vence_em) : null, teste = c.status === 'teste';
+  if (c.status === 'ativa') return { k: 'pagando', t: 'Em dia', c: 'p' };
+  if (c.status === 'atrasada') return { k: 'pagando', t: 'Pagamento pendente', c: 'f' };
+  if (teste && (fim === null || fim >= 0)) { const t = fim === null ? '' : fim === 0 ? ' acaba hoje' : fim === 1 ? ' acaba amanhã' : ' até ' + curta(c.vence_em); return { k: c.convite ? 'cortesia' : 'teste', t: (c.convite ? 'Cortesia' : 'Teste') + t, c: fim !== null && fim <= 3 ? 'f' : '', fim }; }
+  return { k: 'saiu', t: c.status === 'cancelada' ? 'Cancelada' : teste ? (c.convite ? 'Cortesia acabou' : 'Teste acabou') : c.status ? 'Vencida' : 'Sem plano', c: '' };
 }
-
-let CLI = [], filtro = 'todos';
-async function carregarClientes() {
+const FILTROS = [['todas', 'Todas'], ['pagando', 'Pagando'], ['teste', 'Em teste'], ['cortesia', 'Cortesia'], ['saiu', 'Saíram']];
+let CLI = [], filtro = 'todas';
+async function carregarContas() {
   const { data, error } = await sb.rpc('admin_clientes');
-  $('cliCarregando').hidden = true;
-  if (error) { msg('mCli', erroTxt(error)); return; }
+  if (error) { msg('mCli', erroTxt(error)); titulo('cTit', 'Não deu para', 'abrir as contas.'); return; }
   CLI = (data || []).map(c => Object.assign(c, { sit: situacao(c) }));
-  const n = k => CLI.filter(c => k === 'ativos' ? c.sit.k === 'ativos' || c.sit.ativo : c.sit.k === k).length;
-  $('kTodos').textContent = CLI.length; $('kAtivos').textContent = n('ativos'); $('kCortesia').textContent = n('cortesia'); $('kInativos').textContent = n('inativos');
-  pintarClientes();
+  const acabam = CLI.filter(c => c.sit.k === 'teste' && c.sit.fim <= 3).length, sem = CLI.filter(c => c.ultimo_uso && Date.now() - new Date(c.ultimo_uso) < 7 * 864e5).length;
+  titulo('cTit', CLI.length ? pl(CLI.length, 'conta criada.', 'contas criadas.') : 'Nenhuma conta ainda.', acabam ? pl(acabam, 'teste acaba em até 3 dias.', 'testes acabam em até 3 dias.') : sem ? pl(sem, 'usou nesta semana.', 'usaram nesta semana.') : 'Convide a primeira.');
+  pintarContas();
 }
-function pintarClientes() {
-  const q = $('busca').value.trim().toLowerCase();
-  const lista = CLI.filter(c => filtro === 'todos' || (filtro === 'ativos' ? c.sit.k === 'ativos' || c.sit.ativo : c.sit.k === filtro))
-    .filter(c => !q || [c.nome, c.marca, c.email].some(v => String(v || '').toLowerCase().includes(q)));
-  const ul = $('cliLista');
-  if (!lista.length) { ul.innerHTML = `<li class="vazio">${CLI.length ? 'Nenhum cliente nesse filtro.' : 'Ainda não há contas.'}</li>`; return; }
-  ul.innerHTML = lista.map(c => `<li class="cli">
-    <div class="cli-a"><div><div class="cli-n">${esc(c.marca || c.nome)}${c.admin ? ' <span class="pill te" title="Administrador">Admin</span>' : ''}</div><div class="cli-e">${esc(c.nome)} · ${esc(c.email)}</div></div><span class="pill ${c.sit.cl}">${esc(c.sit.t)}</span></div>
-    <div class="cli-d"><span>Plano <b>${esc(PLANOS[c.plano_id] || 'não escolhido')}</b></span><span>${c.status === 'ativa' ? 'Próxima cobrança' : 'Até'} <b>${dataBR(c.vence_em)}</b></span><span>Alunos <b>${c.alunos || 0}</b></span>${c.equipe ? `<span>Equipe <b>${c.equipe}</b></span>` : ''}<span>Último uso <b>${quando(c.ultimo_uso)}</b></span><span>Desde <b>${dataBR(c.criado_em)}</b></span></div>
-  </li>`).join('');
+function pintarContas() {
+  $('filtros').innerHTML = FILTROS.map(([k, t]) => { const n = k === 'todas' ? CLI.length : CLI.filter(c => c.sit.k === k).length; return n || k === 'todas' || k === filtro ? `<button type="button" data-f="${k}" aria-pressed="${k === filtro}">${t}<em>${n}</em></button>` : ''; }).join('');
+  const q = $('busca').value.trim().toLowerCase(), L = CLI.filter(c => (filtro === 'todas' || c.sit.k === filtro) && (!q || [c.nome, c.marca, c.email].some(v => String(v || '').toLowerCase().includes(q))));
+  $('cliLista').innerHTML = L.length ? L.map(c => `<details><summary><b>${esc(c.marca || c.nome)}</b><span class="${c.sit.c}">${esc(c.sit.t)}</span><small>${esc(quando(c.ultimo_uso).replace(/^u/, 'U').replace(/^n/, 'N'))}, ${c.alunos ? pl(c.alunos, 'aluno', 'alunos') : 'nenhum aluno'}</small></summary>
+    <dl class="dl"><div><dt>Responsável</dt><dd>${esc(c.nome || 'não informado')}${c.admin ? ', administra' : ''}</dd></div><div><dt>E-mail</dt><dd>${esc(c.email)}</dd></div><div><dt>Plano</dt><dd>${esc(PLANOS[c.plano_id] || 'ainda não escolheu')}</dd></div><div><dt>${c.status === 'ativa' ? 'Próxima cobrança' : 'Vale até'}</dt><dd>${dataBR(c.vence_em)}</dd></div>${c.equipe ? `<div><dt>Equipe</dt><dd>${pl(c.equipe, 'pessoa', 'pessoas')}</dd></div>` : ''}<div><dt>Conta criada</dt><dd>${dataBR(c.criado_em)}</dd></div></dl><button class="acao" type="button" data-mail="${esc(c.email)}">Copiar e-mail</button></details>`).join('') : `<p class="vazio">${CLI.length ? 'Nenhuma conta aqui.' : 'Quando alguém criar a conta, aparece aqui.'}</p>`;
 }
-document.querySelectorAll('.kpi').forEach(b => b.onclick = () => { filtro = b.dataset.f; document.querySelectorAll('.kpi').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarClientes(); });
-$('busca').oninput = pintarClientes;
+$('filtros').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; pintarContas(); const n = $('filtros').querySelector('[aria-pressed=true]'); n.focus({ preventScroll: true }); } };
+$('busca').oninput = pintarContas;
+async function copiar(txt, ok) { try { await navigator.clipboard.writeText(txt); avisa(ok); } catch (e) { avisa('Não deu para copiar. Segure o texto para copiar.'); } }
+$('cliLista').onclick = e => { const b = e.target.closest('[data-mail]'); if (b) copiar(b.dataset.mail, 'E-mail copiado.'); };
 
 /* convites */
 const linkConvite = c => `https://seulogbook.com.br/app/?convite=${c}`;
-async function copiar(txt, onde) { try { await navigator.clipboard.writeText(txt); msg(onde, 'Link copiado.', 'ok'); } catch (e) { msg(onde, 'Não deu para copiar. Segure o link para copiar.'); } }
+let velhos = false;
 async function carregarConvites() {
-  const { data, error } = await sb.rpc('admin_convites');
-  if (error) { msg('mCon', erroTxt(error)); return; }
-  const ul = $('conLista'), h = iso(hoje());
-  if (!data || !data.length) { ul.innerHTML = '<li class="vazio">Nenhum convite criado ainda.</li>'; return; }
-  ul.innerHTML = data.map(c => { const valido = c.ativo && c.ate >= h && c.usos < c.usos_max; const st = !c.ativo ? ['Desativado', 'in'] : c.ate < h ? ['Expirou', 'in'] : c.usos >= c.usos_max ? ['Usado', 'ok'] : ['Válido', 'te'];
-    return `<li class="cli"><div class="cli-a"><div><div class="cli-n">${esc(c.nota || 'Convite')}</div><div class="cli-e">Grátis até ${dataBR(c.ate)} · ${esc(PLANOS[c.plano_id] || 'formato livre')}</div></div><span class="pill ${st[1]}">${st[0]}</span></div>
-    <div class="cli-d"><span>Usos <b>${c.usos} de ${c.usos_max}</b></span>${c.usado_por ? `<span>Usado por <b>${esc(c.usado_por)}</b></span>` : ''}<span>Criado <b>${dataBR(c.criado_em)}</b></span></div>
-    ${valido ? `<div class="acoes"><button class="sec" type="button" data-copiar="${esc(c.codigo)}">Copiar link</button><button class="sec perigo" type="button" data-desativar="${esc(c.codigo)}">Desativar</button></div>` : ''}</li>`; }).join('');
+  const { data, error } = await sb.rpc('admin_convites'), box = $('conLista');
+  if (error) { box.innerHTML = `<p class="vazio">${esc(erroTxt(error))}</p>`; return; }
+  const h = iso(hoje()), L = (data || []).map(c => Object.assign(c, { vale: c.ativo && c.ate >= h && c.usos < c.usos_max })), V = L.filter(c => c.vale), F = L.filter(c => !c.vale);
+  const um = c => `<details><summary><b>${esc(c.nota || 'Convite sem nome')}</b><span>${c.vale ? 'até ' + curta(c.ate) : !c.ativo ? 'Desativado' : c.usos >= c.usos_max ? 'Usado' : 'Venceu'}</span><small>${c.usos} de ${c.usos_max} ${c.usos_max === 1 ? 'uso' : 'usos'}</small></summary>
+    <dl class="dl"><div><dt>Formato</dt><dd>${esc(PLANOS[c.plano_id] || 'a pessoa escolhe')}</dd></div><div><dt>Grátis até</dt><dd>${dataBR(c.ate)}</dd></div>${c.usado_por ? `<div><dt>Quem usou</dt><dd>${esc(c.usado_por)}</dd></div>` : ''}<div><dt>Criado</dt><dd>${dataBR(c.criado_em)}</dd></div></dl>${c.vale ? `<div class="acoes"><button class="acao" type="button" data-copiar="${esc(c.codigo)}">Copiar link</button><button class="acao sai" type="button" data-desativar="${esc(c.codigo)}">Desativar</button></div>` : ''}</details>`;
+  box.innerHTML = (V.length ? V.map(um).join('') : `<p class="vazio">${L.length ? 'Nenhum convite valendo agora.' : 'Nenhum convite criado ainda.'}</p>`) + (F.length ? (velhos ? F.map(um).join('') : `<button class="acao sai" type="button" data-velhos>Ver ${pl(F.length, 'convite encerrado', 'convites encerrados')}</button>`) : '');
 }
-$('conLista').onclick = async e => {
+$('conLista').onclick = e => {
   const cp = e.target.closest('[data-copiar]'), ds = e.target.closest('[data-desativar]');
-  if (cp) copiar(linkConvite(cp.dataset.copiar), 'mCon');
-  if (ds) { if (!confirm('Desativar este convite? Quem já usou continua com o período grátis.')) return; const { error } = await sb.rpc('admin_convite_desativar', { p_codigo: ds.dataset.desativar }); if (error) msg('mCon', erroTxt(error)); else { msg('mCon', 'Convite desativado.', 'ok'); carregarConvites(); } }
+  if (e.target.closest('[data-velhos]')) { velhos = true; carregarConvites(); }
+  if (cp) copiar(linkConvite(cp.dataset.copiar), 'Link copiado.');
+  if (ds) confirma(ds, 'Toque de novo para desativar', async () => { const { error } = await sb.rpc('admin_convite_desativar', { p_codigo: ds.dataset.desativar }); avisa(error ? erroTxt(error) : 'Convite desativado. Quem já usou continua com o período grátis.'); carregarConvites(); });
 };
 { const d = hoje(); d.setDate(d.getDate() + 30); $('cAte').value = iso(d); $('cAte').min = iso(hoje()); const m = hoje(); m.setDate(m.getDate() + 730); $('cAte').max = iso(m); }
+$('abreConv').onclick = () => { titulo('fTit', 'Convide alguém', 'para usar grátis.'); limpa('mCon'); $('fCon').hidden = false; $('novo').hidden = true; $('folha').showModal(); $('folha').scrollTop = 0; $('fTit').focus({ preventScroll: true }); };
+$('fecha').onclick = () => $('folha').close();
+$('folha').addEventListener('close', () => { document.body.appendChild($('aviso')); $('abreConv').focus({ preventScroll: true }); });
 $('fCon').onsubmit = async e => {
   e.preventDefault(); limpa('mCon');
   const ate = $('cAte').value; if (!ate) { msg('mCon', 'Escolha até quando o uso é grátis.'); $('cAte').focus(); return; }
   const b = e.target.querySelector('.cta'); b.disabled = true;
   const { data, error } = await sb.rpc('admin_convite_criar', { p_ate: ate, p_plano: $('cPlano').value, p_usos: Math.max(1, +$('cUsos').value || 1), p_nota: $('cNota').value });
-  b.disabled = false;
-  if (error) { msg('mCon', erroTxt(error)); return; }
-  const link = linkConvite(data); $('novoLink').textContent = link; $('novo').hidden = false; $('cNota').value = '';
-  $('novoCopiar').onclick = () => copiar(link, 'mCon');
+  b.disabled = false; if (error) { msg('mCon', erroTxt(error)); return; }
+  const link = linkConvite(data); $('novoLink').textContent = link; $('cNota').value = ''; $('fCon').hidden = true; $('novo').hidden = false; titulo('fTit', 'Convite pronto.', `Grátis até ${dataBR(ate)}.`); $('fTit').focus({ preventScroll: true });
+  $('novoCopiar').onclick = () => copiar(link, 'Link copiado.');
   $('novoEnviar').hidden = !navigator.share; $('novoEnviar').onclick = () => navigator.share({ title: 'Seu Logbook', text: `Convite para usar o Seu Logbook de graça até ${dataBR(ate)}:`, url: link }).catch(() => {});
   carregarConvites();
 };
@@ -291,102 +196,75 @@ $('fCon').onsubmit = async e => {
 /* administradores */
 async function carregarAdmins() {
   const { data, error } = await sb.rpc('admin_admins');
-  if (error) { msg('mAdm', erroTxt(error)); return; }
-  $('admLista').innerHTML = (data || []).map(a => `<li class="cli"><div class="cli-a"><div><div class="cli-n">${esc(a.email)}${a.eu ? ' <span class="pill te">Você</span>' : ''}</div><div class="cli-e">Administrador desde ${dataBR(a.criado_em)}</div></div>${a.eu ? '' : `<button class="sec perigo" type="button" data-tirar="${esc(a.user_id)}" data-email="${esc(a.email)}">Remover</button>`}</div></li>`).join('');
+  if (error) { $('admLista').innerHTML = `<li class="vazio">${esc(erroTxt(error))}</li>`; return; }
+  $('admLista').innerHTML = (data || []).map(a => `<li class="ln"><span style="overflow-wrap:anywhere">${esc(a.email)}</span>${a.eu ? '<span class="dica" style="margin:0;font-size:16px">Você</span>' : `<button class="acao sai" style="min-height:0" type="button" data-tirar="${esc(a.user_id)}">Remover</button>`}<small>desde ${dataBR(a.criado_em)}</small></li>`).join('');
 }
-$('admLista').onclick = async e => { const b = e.target.closest('[data-tirar]'); if (!b) return; if (!confirm(`Tirar ${b.dataset.email} dos administradores? A conta e a consultoria dessa pessoa continuam normais.`)) return; const { error } = await sb.rpc('admin_admin_remover', { p_user: b.dataset.tirar }); if (error) msg('mAdm', erroTxt(error)); else { msg('mAdm', 'Removido dos administradores.', 'ok'); carregarAdmins(); carregarClientes(); } };
+$('admLista').onclick = e => { const b = e.target.closest('[data-tirar]'); if (b) confirma(b, 'Toque de novo para remover', async () => { const { error } = await sb.rpc('admin_admin_remover', { p_user: b.dataset.tirar }); avisa(error ? erroTxt(error) : 'Removido. A conta da pessoa continua normal.'); carregarAdmins(); }); };
+$('admAbre').onclick = () => { const f = $('fAdm'); f.hidden = !f.hidden; $('admAbre').setAttribute('aria-expanded', !f.hidden); $('admAbre').textContent = f.hidden ? 'Adicionar administrador' : 'Cancelar'; if (!f.hidden) $('admEmail').focus(); };
 $('fAdm').onsubmit = async e => {
   e.preventDefault(); limpa('mAdm');
   const email = $('admEmail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('mAdm', 'Confira o e-mail digitado.'); $('admEmail').focus(); return; }
-  const b = e.target.querySelector('.cta'); b.disabled = true;
-  const { error } = await sb.rpc('admin_admin_adicionar', { p_email: email });
-  b.disabled = false;
+  const b = e.target.querySelector('.cta'); b.disabled = true; const { error } = await sb.rpc('admin_admin_adicionar', { p_email: email }); b.disabled = false;
   if (error) { msg('mAdm', erroTxt(error)); return; }
-  $('admEmail').value = ''; msg('mAdm', `${email} agora é administrador.`, 'ok'); carregarAdmins(); carregarClientes();
+  $('admEmail').value = ''; $('admAbre').click(); avisa(`${email} agora administra.`); carregarAdmins();
 };
 
-
 /* números do período */
-const brl = v => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const brl = v => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0, maximumFractionDigits: +v % 1 ? 2 : 0 });
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 let perNum = 'mes';
 function intervalo(p) { const h = hoje(), ate = iso(h); let de;
   if (p === 'mes') de = new Date(h.getFullYear(), h.getMonth(), 1, 12); else if (p === 'ano') de = new Date(h.getFullYear(), 0, 1, 12); else de = new Date(h.getFullYear(), h.getMonth() - (+p - 1), 1, 12);
   return [iso(de), ate]; }
-function grafico(M) {
-  const W = 600, H = 180, pb = 24, top = 22, n = M.length, max = Math.max(1, ...M.map(m => +m.recebido)), gap = W / n, bw = Math.min(46, gap * .6);
-  const y = v => top + (H - pb - top) * (1 - v / max);
-  $('nGraf').innerHTML = `<defs><linearGradient id="gF" x1="0" x2="1"><stop offset="0" stop-color="#dfe5ff"/><stop offset=".45" stop-color="#a9b8ff"/><stop offset=".75" stop-color="#d7c6ff"/><stop offset="1" stop-color="#9ff0ff"/></linearGradient></defs>
-    <line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="rgba(255,255,255,.14)"/>` + M.map((m, i) => { const cx = gap * i + gap / 2, v = +m.recebido, [a, mm] = m.mes.split('-');
-      return `<rect x="${cx - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(1, H - pb - y(v))}" rx="7" fill="url(#gF)" opacity="${v ? 1 : .25}"><title>${MES[+mm - 1]}/${a}: ${brl(v)}</title></rect>
-      ${v && n <= 12 ? `<text class="v" x="${cx}" y="${y(v) - 6}" text-anchor="middle">${v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + 'k' : Math.round(v)}</text>` : ''}
-      <text x="${cx}" y="${H - 6}" text-anchor="middle">${MES[+mm - 1]}${mm === '01' ? ' ' + a.slice(2) : ''}</text>`; }).join(''); }
+const linha = (t, n, v, ir) => `<${ir ? `button type="button" data-ir="${ir}"` : 'li'} class="ln${+n || typeof n === 'string' && !/^0/.test(n) ? '' : ' zero'}"><span>${esc(t)}</span><b>${esc(n)}</b><i style="--v:${Math.max(0, Math.min(1, v || 0)).toFixed(3)}"></i></${ir ? 'button' : 'li'}>`;
 async function carregarNumeros() {
-  const [de, ate] = intervalo(perNum); $('nPer').textContent = `${dataBR(de)} a ${dataBR(ate)}`; $('nCarregando').hidden = false; limpa('mNum');
+  const [de, ate] = intervalo(perNum), a = dia(de), b = dia(ate); limpa('mNum');
+  $('nPer').textContent = de.slice(0, 7) === ate.slice(0, 7) ? `${a.getDate()} a ${b.getDate()} de ${b.toLocaleDateString('pt-BR', { month: 'long' })}` : `${MES[a.getMonth()]} ${a.getFullYear() !== b.getFullYear() ? a.getFullYear() + ' ' : ''}a ${MES[b.getMonth()]} ${b.getFullYear()}`;
   const { data: r, error } = await sb.rpc('admin_metricas', { p_de: de, p_ate: ate });
-  $('nCarregando').hidden = true; if (error) { msg('mNum', erroTxt(error)); return; }
-  $('nCorpo').hidden = false; const A = r.agora || {};
-  $('nRec').textContent = brl(r.recebido); $('nLiq').textContent = `${brl(r.liquido)} líquido, já sem a taxa do Asaas`; $('nMrr').textContent = brl(A.mensal_recorrente);
-  $('nNovos').textContent = r.novos; $('nConv').textContent = r.convertidos; $('nSai').textContent = r.saidas; $('nNao').textContent = r.nao_converteram;
-  $('nPag').textContent = r.pagamentos; $('nTicket').textContent = r.pagamentos ? brl(r.recebido / r.pagamentos) : '—';
-  $('hAt').textContent = A.ativas; $('hAtr').textContent = A.atrasadas; $('hTe').textContent = A.teste; $('hCo').textContent = A.cortesia; $('hCa').textContent = A.canceladas;
-  const base = (A.ativas || 0) + (A.atrasadas || 0) + (r.saidas || 0); $('hChurn').textContent = base ? Math.round(r.saidas / base * 100) + '%' : '0%';
-  grafico(r.por_mes || []);
-  const P = Object.entries(r.por_plano || {}).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...P.map(x => x[1]));
-  $('nPlanos').innerHTML = P.length ? P.map(([k, n]) => `<li><span>${esc(PLANOS[k] || k)}</span><i style="width:${Math.max(6, n / mx * 100)}%"></i><s>${n}</s></li>`).join('') : '<li class="dica">Nenhum plano pago ainda.</li>'; }
-document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { perNum = b.dataset.p; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); carregarNumeros(); });
+  if (error || !r) { msg('mNum', erroTxt(error)); titulo('nTit', 'Não deu para', 'abrir os números.'); return; }
+  $('nCorpo').hidden = false; const A = r.agora || {}, em = perNum === 'mes' ? 'em ' + b.toLocaleDateString('pt-BR', { month: 'long' }) : perNum === 'ano' ? 'em ' + b.getFullYear() : `em ${perNum} meses`, pag = (A.ativas || 0) + (A.atrasadas || 0);
+  if (+r.recebido) titulo('nTit', `${brl(r.recebido)} ${em}.`, pag ? pl(pag, 'conta paga hoje.', 'contas pagam hoje.') : 'Ninguém paga hoje.'); else titulo('nTit', r.novos ? `${pl(r.novos, 'conta nova', 'contas novas')} ${em}.` : `Nenhuma conta nova ${em}.`, 'Nenhum pagamento ainda.');
+  $('nRec').textContent = brl(r.recebido); $('nLiq').textContent = r.pagamentos ? `${brl(r.liquido)} depois da taxa do Asaas. ${pl(r.pagamentos, 'pagamento', 'pagamentos')}, média de ${brl(r.recebido / r.pagamentos)}` : 'nenhuma cobrança paga'; $('nMrr').textContent = brl(A.mensal_recorrente);
+  const M = r.por_mes || [], mx = Math.max(1, ...M.map(m => +m.recebido)), tem = M.length > 1 && M.some(m => +m.recebido); $('nMeses').hidden = !tem;
+  if (tem) { $('nMeses').setAttribute('aria-label', 'Recebido por mês: ' + M.map(m => `${MES[+m.mes.slice(5) - 1]}, ${brl(m.recebido)}`).join('; ')); $('nMeses').innerHTML = M.map(m => { const v = +m.recebido; return `<div>${M.length <= 6 || v === mx ? `<b>${v ? v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + ' mil' : Math.round(v) : ''}</b>` : ''}<i style="--v:${v / mx}"></i><span>${MES[+m.mes.slice(5) - 1]}</span></div>`; }).join(''); }
+  const nv = Math.max(1, r.novos), base = pag + (r.saidas || 0);
+  $('nFunil').innerHTML = linha('Contas novas', r.novos, r.novos ? 1 : 0) + linha('Fizeram o primeiro pagamento', r.convertidos, r.convertidos / nv) + linha('Teste acabou sem pagar', r.nao_converteram, r.nao_converteram / nv) + linha('Cancelaram', r.saidas && base ? `${r.saidas} (${Math.round(r.saidas / base * 100)}%)` : r.saidas, base ? r.saidas / base : 0);
+  const tot = Math.max(1, pag + (A.teste || 0) + (A.cortesia || 0) + (A.canceladas || 0));
+  $('nHoje').innerHTML = linha('Pagando', A.ativas, A.ativas / tot, 'pagando') + (A.atrasadas ? linha('Com pagamento pendente', A.atrasadas, A.atrasadas / tot, 'pagando') : '') + linha('Em teste', A.teste, A.teste / tot, 'teste') + linha('Cortesia', A.cortesia, A.cortesia / tot, 'cortesia') + linha('Saíram ou não assinaram', A.canceladas, A.canceladas / tot, 'saiu');
+  const P = Object.entries(r.por_plano || {}).sort((x, y) => y[1] - x[1]); $('nPlW').hidden = !P.length; $('nPlanos').innerHTML = P.map(([k, n]) => linha(PLANOS[k] || k, n, n / Math.max(1, pag))).join('');
+  const rep = (n, v) => Array(Math.min(200, n || 0)).fill(v), O = [...rep(A.ativas, 1), ...rep(A.atrasadas, .75), ...rep(A.teste, .42), ...rep(A.cortesia, .55), ...rep(A.canceladas, .06)]; window.SL_ORBE && SL_ORBE(O.map((v, i) => [v, (i * 7919) % 997]).sort((x, y) => x[1] - y[1]).map(x => x[0]));
+}
+$('per').onchange = () => { perNum = $('per').value; carregarNumeros(); };
+$('nHoje').onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return; filtro = b.dataset.ir; abrir('aCli'); if (CLI.length) pintarContas(); scrollTo(0, 0); };
+
 /* denúncias da conversa (tabela denuncias; só administradores leem) */
 async function carregarDenuncias() {
-  const L = $('dLista'), m = $('mDen'); m.hidden = true;
+  const L = $('dLista'); limpa('mDen');
   const { data, error } = await sb.from('denuncias').select('id,criado_em,lado,motivo,detalhe,mensagens,consultoria,ref,situacao').order('criado_em', { ascending: false }).limit(100);
-  if (error) { m.textContent = 'Não deu para carregar as denúncias agora.'; m.hidden = false; return; }
-  const abertas = data.filter(d => d.situacao !== 'resolvida').length;
-  $('dQt').textContent = abertas ? abertas + (abertas === 1 ? ' em aberto' : ' em aberto') : 'nenhuma em aberto';
-  $('aDen').textContent = abertas ? 'Denúncias (' + abertas + ')' : 'Denúncias';
-  L.innerHTML = data.length ? data.map(d => `<details style="border-top:1px solid rgba(255,255,255,.12);padding:12px 0"${d.situacao === 'resolvida' ? '' : ' open'}>
-    <summary style="cursor:pointer;min-height:44px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${esc(d.motivo)}</b><span class="mono">${esc(new Date(d.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))} · ${d.lado === 'a' ? 'aluno denunciou' : 'profissional denunciou'}${d.consultoria ? ' · ' + esc(d.consultoria) : ''} · ${esc(d.situacao)}</span></summary>
-    ${d.detalhe ? `<p style="margin:8px 0;white-space:pre-wrap">${esc(d.detalhe)}</p>` : ''}
-    <ol style="margin:8px 0;padding-left:18px;display:grid;gap:4px;font-size:14px;opacity:.9">${(d.mensagens || []).map(x => `<li><b>${x.de === 'a' ? 'Aluno' : 'Profissional'}:</b> ${esc(String(x.txt || '').replace(/^\u2063/, ''))}</li>`).join('') || '<li>Sem mensagens anexadas.</li>'}</ol>
-    ${d.situacao === 'resolvida' ? '' : `<button class="sec" type="button" data-den="${esc(d.id)}">Marcar como resolvida</button>`}</details>`).join('') : '<p class="dica">Nenhuma denúncia recebida.</p>';
-  L.querySelectorAll('[data-den]').forEach(b => b.onclick = async () => { b.disabled = true; const { error: e2 } = await sb.from('denuncias').update({ situacao: 'resolvida' }).eq('id', b.dataset.den); if (e2) { b.disabled = false; m.textContent = 'Não deu para salvar agora.'; m.hidden = false; return; } carregarDenuncias(); });
+  if (error) { titulo('dTit', 'Não deu para', 'abrir as denúncias.'); return; }
+  const D = data || [], n = D.filter(d => d.situacao !== 'resolvida').length;
+  titulo('dTit', n ? pl(n, 'denúncia', 'denúncias') : 'Conversas em ordem.', n ? 'esperando você.' : 'Nenhuma denúncia aberta.'); $('aSeg').innerHTML = 'Segurança' + (n ? `<i class="pt"></i><span class="vh">, ${pl(n, 'denúncia aberta', 'denúncias abertas')}</span>` : '');
+  L.innerHTML = D.map(d => { const r = d.situacao === 'resolvida'; return `<details${r ? '' : ' open'}><summary><b>${esc(d.motivo)}</b><span class="${r ? '' : 'f'}">${r ? 'Resolvida' : 'Aberta'}</span><small>${d.lado === 'a' ? 'O aluno denunciou' : 'O profissional denunciou'} em ${esc(new Date(d.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às'))}${d.consultoria ? ', ' + esc(d.consultoria) : ''}</small></summary>
+    ${d.detalhe ? `<p style="margin:4px 0 12px;white-space:pre-wrap">${esc(d.detalhe)}</p>` : ''}
+    <dl class="dl">${(d.mensagens || []).map(x => `<div style="display:block"><dt>${x.de === 'a' ? 'Aluno' : 'Profissional'}</dt><dd style="text-align:left">${esc(String(x.txt || '').replace(/^\u2063/, ''))}</dd></div>`).join('') || '<div><dt>Sem mensagens anexadas.</dt></div>'}</dl>
+    ${r ? '' : `<button class="acao" type="button" data-den="${esc(d.id)}">Marcar como resolvida</button>`}</details>`; }).join('');
 }
-/* abas */
-const ABAS = [['aNum', 'pNum'], ['aCli', 'pCli'], ['aCon', 'pCon'], ['aDen', 'pDen'], ['aAdm', 'pAdm']];
-const carregado = {};
+$('dLista').onclick = async e => { const b = e.target.closest('[data-den]'); if (!b) return; b.disabled = true; const { error } = await sb.from('denuncias').update({ situacao: 'resolvida' }).eq('id', b.dataset.den); if (error) { b.disabled = false; msg('mDen', 'Não deu para salvar agora.'); return; } avisa('Denúncia resolvida.'); carregarDenuncias(); };
+
+/* partes */
+const ABAS = [['aNum', 'pNum'], ['aCli', 'pCli'], ['aSeg', 'pSeg']], carregado = {};
 function abrir(id) { for (const [a, p] of ABAS) { const sel = a === id; $(a).setAttribute('aria-selected', sel); $(a).tabIndex = sel ? 0 : -1; $(p).hidden = !sel; }
-  if (id === 'aCli' && !carregado.cli) { carregado.cli = 1; carregarClientes(); }
-  if (id === 'aCon' && !carregado.con) { carregado.con = 1; carregarConvites(); }
-  if (id === 'aDen') carregarDenuncias();
-  if (id === 'aAdm' && !carregado.adm) { carregado.adm = 1; carregarAdmins(); } }
+  if (id === 'aCli' && !carregado.cli) { carregado.cli = 1; carregarContas(); carregarConvites(); }
+  if (id === 'aSeg' && !carregado.seg) { carregado.seg = 1; carregarAdmins(); } }
 ABAS.forEach(([a], i) => { $(a).onclick = () => abrir(a); $(a).onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = ABAS[(i + d + ABAS.length) % ABAS.length][0]; abrir(n); $(n).focus(); }; });
 
 (async () => {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.replace('../?volta=admin'); return; }
-  const { data: eh, error } = await sb.rpc('eh_admin');
+  const { data: eh, error } = await sb.rpc('eh_admin'); $('vEspera').hidden = true;
   if (error || !eh) { $('vNega').hidden = false; if (error) $('negaTxt').textContent = 'Não deu para conferir o acesso agora. Atualize a página em instantes.'; return; }
-  $('vAdm').hidden = false; carregarNumeros();
+  $('vAdm').hidden = false; carregarNumeros(); carregarDenuncias();
 })();
-}
-</script>
-
-<script>
-{
-const cv = document.getElementById('cena'), g = cv.getContext('2d', { alpha: false });
-const reduz = matchMedia('(prefers-reduced-motion: reduce)');
-let W, H, dpr, P = [];
-function tam() { dpr = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; P = Array.from({ length: Math.round(Math.min(220, W * H / 9000)) }, () => [Math.random(), Math.random(), Math.random() * .3 + .1, Math.random()]); }
-function quadro(t) {
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#03050a'); bg.addColorStop(.6, '#070b16'); bg.addColorStop(1, '#05070d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  const h = g.createRadialGradient(W * .7, H * .2, 0, W * .7, H * .2, Math.max(W, H) * .7); h.addColorStop(0, 'rgba(143,166,255,.22)'); h.addColorStop(1, 'rgba(143,166,255,0)'); g.fillStyle = h; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgb(143,166,255)';
-  for (const p of P) { const y = ((p[1] - t * p[2] * .00005) % 1 + 1) % 1, x = p[0] * W + Math.sin(t * .0004 + p[3] * 9) * 12 * dpr; g.globalAlpha = .15 + .4 * p[3]; const r = (1 + p[3] * 2) * dpr; g.fillRect(x, y * H, r, r); }
-  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-}
-let raf; const loop = t => { quadro(t); raf = requestAnimationFrame(loop); };
-addEventListener('resize', () => { tam(); if (reduz.matches) quadro(0); });
-document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden && !reduz.matches) raf = requestAnimationFrame(loop); });
-tam(); if (reduz.matches) quadro(0); else raf = requestAnimationFrame(loop);
 }
 </script>
 </body>

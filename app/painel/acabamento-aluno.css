@@ -1,0 +1,55 @@
+/* Seu Logbook · acabamento do app do aluno (dez/2026). Carrega por último.
+   Sem paisagem atrás (cn-luz), as caixas viram seções abertas com uma linha fina; com paisagem, o vidro continua. Rótulos em caixa alta viram frase normal em qualquer tema. */
+html.sxa.sxa.sxa #app *{text-transform:none!important}
+html.sxa.sxa.sxa #app :is(.sx-mono,.mono,.kl,.ev-rec){font-family:inherit!important;letter-spacing:-.012em!important}
+/* ---------- entrada: código e consentimento ---------- */
+html.sxa.sxa .tela{display:flex;flex-direction:column;box-sizing:border-box;max-width:520px;min-height:100vh;min-height:100dvh;padding:max(22px,env(safe-area-inset-top)) 24px calc(max(16px,env(safe-area-inset-bottom)) + 14px);text-align:left}
+html.sxa.sxa .tela .mk{font-family:inherit;font-size:18px;font-weight:600;letter-spacing:-.035em}
+html.sxa.sxa .tela h1{margin:auto 0 0;font-size:clamp(34px,9.8vw,52px);line-height:1.04;font-weight:300!important;letter-spacing:-.05em}html.sxa.sxa .tela h1 b{font-weight:600}
+html.sxa.sxa .tela p{margin:14px 0 0;font-size:17.5px;line-height:1.45;letter-spacing:-.015em;color:var(--sx-mut,var(--ink-2))}
+html.sxa.sxa .tela form{display:flex;flex-direction:column}
+html.sxa.sxa .tela .pin{justify-content:flex-start;gap:16px;margin:34px 0 0}
+html.sxa.sxa .tela .pin input{flex:1;width:0;min-width:0;height:84px;border:0;border-bottom:1px solid var(--sx-edge2,var(--rule));border-radius:0;background:none!important;box-shadow:none!important;color:var(--sx-ink,var(--ink));font-size:58px;font-weight:200;letter-spacing:-.05em;transition:border-color .2s,box-shadow .2s}
+html.sxa.sxa .tela .pin input:is(:focus,:not(:placeholder-shown)){border-bottom-color:var(--im-luz,var(--accent));box-shadow:0 1px 0 var(--im-luz,var(--accent)),0 20px 22px -20px var(--im-luz,var(--accent))!important}
+html.sxa.sxa .tela .erro{min-height:25px;color:#ff9ba6;font-size:16.5px}html.sxa.sxa.gl-papel .tela .erro{color:#b3202f}
+html.sxa.sxa .tela .bt{width:100%;min-height:60px;margin-top:14px!important;border:0;border-radius:99px;font-size:18px;font-weight:600;letter-spacing:-.025em}
+html.sxa.sxa .tela.cns h1{margin-top:44px}
+html.sxa.sxa .tela .cns-l{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid var(--sx-edge2,var(--rule))}
+html.sxa.sxa .tela .cns-l li{margin:0;padding:15px 0;border-bottom:1px solid var(--sx-edge2,var(--rule));font-size:16.5px;line-height:1.42;color:var(--sx-mut,var(--ink-2))}html.sxa.sxa .tela .cns-l b{display:block;font-size:19px;font-weight:500;letter-spacing:-.03em;color:var(--sx-ink,var(--ink))}
+html.sxa.sxa .tela .cns-c{margin-top:24px;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;font-size:16.5px;line-height:1.42;gap:15px}
+html.sxa.sxa .tela .cns-c input{flex:none;position:relative;width:28px;height:28px;margin:0;border:1px solid var(--sx-edge2,var(--rule));border-radius:50%;background:none;-webkit-appearance:none;appearance:none}
+html.sxa.sxa .tela .cns-c input:checked{border-color:var(--im-luz,var(--accent));background:var(--im-luz,var(--accent));box-shadow:0 0 18px var(--im-luz,var(--accent))}html.sxa.sxa .tela .cns-c input:checked::after{content:"";position:absolute;left:10px;top:5px;width:6px;height:13px;border:solid var(--im-luz-ink,#06070a);border-width:0 2px 2px 0;transform:rotate(42deg)}
+html:has(#app>.tela) #imCena{opacity:.7!important}
+
+/* ---------- seções abertas ---------- */
+html.sxa.sxa.sxa.cn-luz #app :is(.dhoje,article.ref,.agua,.pesp,.dnota,.ev-b,.pg-c,.block,.pp,.gd-c,.atv-c,.hb,.dsx,.lemb,.sem,.sn-bl,.mes,details.og,.lv,.av,.hoje,.relc,.bv,.nv,.ts,.rev,.lcal){border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--sx-edge)!important;padding-left:0!important;padding-right:0!important;margin-top:0!important;margin-bottom:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.sxa.sxa.sxa.cn-luz #app :is(.dhoje,.agua,.pesp,.dnota,.ev-b,.pg-c,.pp,.gd-c,.atv-c,.hb,.dsx,.mes){padding-top:24px!important;padding-bottom:24px!important}
+html.sxa.sxa.sxa.cn-luz #app :is(.ev-b,.dhoje,.agua) :is(.lv,.av,.block):last-child{border-bottom:0!important}
+/* o exercício continua numa superfície própria, porque é onde o aluno digita entre as séries; só perde o contorno em volta */
+html.sxa.sxa.sxa.cn-luz #app :is(article.ex,.sess>.head,.lg-sess){box-shadow:none!important;border:0!important;border-radius:0!important;background:none!important;border-top:1px solid var(--sx-edge)!important;padding-left:0!important;padding-right:0!important}
+html.sxa.sxa.sxa.cn-luz #app article.ex .lg{border:0!important;box-shadow:none!important;background:none!important;padding-left:0!important;padding-right:0!important}
+html.sxa.sxa.sxa.cn-luz #app :is(.como.tec,.g-callout){border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-top:1px solid var(--sx-edge)!important;padding-left:0!important;padding-right:0!important}
+html.sxa.sxa.sxa.cn-luz #app .g-item{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-bottom:1px solid var(--sx-edge)!important}
+/* números: soltos, com uma linha em cima */
+html.sxa.sxa.sxa.cn-luz #app :is(.ev-k div,.kpis>div,.mpx-n>div){border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-top:1px solid var(--sx-edge)!important;padding:14px 0 16px!important}
+html.sxa.sxa.sxa.cn-luz #app .ev-k b{font-weight:200;font-size:36px;letter-spacing:-.055em}
+html.sxa.sxa.sxa.cn-luz #app .ev-x{border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--sx-edge)!important;padding-left:0!important;padding-right:0!important;margin:0!important}
+/* mapa do treino: a cena respira, sem moldura */
+html.sxa.sxa.sxa.cn-luz #app .mpx{border:0!important;box-shadow:none!important;background:none!important;padding-left:0!important;padding-right:0!important}
+/* escolhas: texto com um traço de luz */
+html.sxa.sxa.sxa.cn-luz #app .ref .opt{border-radius:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin-right:22px;min-height:46px;display:inline-flex;align-items:center;font-size:17px;color:var(--sx-mut)}
+/* campos: só a linha de baixo */
+html.sxa.sxa.sxa.cn-luz #app :is(.pesp-i,.dnota textarea,.lg-nota){border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 -1px 0 var(--sx-edge2)!important;padding-left:0!important;padding-right:0!important}
+html.sxa.sxa.sxa #app :is(.note,.dica,.gd-c span){font-size:15px}
+html.sxa.sxa .tela .pin input{border-bottom:1px solid var(--sx-edge2,var(--rule))!important;outline:none!important;border-radius:0!important}
+html.sxa.sxa .tela .pin input:is(:focus,:not(:placeholder-shown)){border-bottom-color:var(--im-luz,var(--accent))!important}
+html:has(#app>.tela.cns) #imCena{opacity:.16!important}
+html.sxa.sxa.sxa.cn-luz #app .ref .opts{gap:0 24px}
+#app .ref .opt{border-width:0 0 2px;border-style:solid;border-color:transparent;margin-right:0;color:var(--sx-ink)!important}
+html.sxa.sxa.sxa #app .ex-fmt span{background:none!important;padding:0!important;color:var(--sx-mut)!important;font-size:15px}
+html.sxa.sxa.sxa.cn-luz #app .g-hero{border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;padding:26px 0 18px!important}
+html.sxa.sxa.sxa #app .g-hero :is(h2,h2 b){color:var(--sx-ink)!important}
+html.sxa.sxa.sxa #app :is(.kpis .l,.mpx-h small,.mpx-k small){letter-spacing:-.012em!important;font-size:14.5px!important;font-weight:400}
+html.sxa.sxa.sxa #app .mpx-h small{color:var(--sx-mut)!important}
+html.sxa.sxa.sxa.cn-luz #app details.og>summary{padding-left:0;padding-right:0;min-height:64px}
+html.sxa.sxa.sxa.cn-luz #app .mpx-r>.mpx-k>div,html.sxa.sxa.sxa.cn-luz #app .mpx-k>div{border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-top:1px solid var(--sx-edge)!important;padding:12px 0!important}

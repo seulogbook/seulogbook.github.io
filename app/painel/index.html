@@ -698,6 +698,7 @@ html:not(.gl)[data-layout="pc"] .side-vis b{color:#fff}html:not(.gl)[data-layout
 <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="imersivo.css?v=7">
 <link rel="stylesheet" href="casca.css?v=20">
+<link rel="stylesheet" href="acabamento.css?v=1">
 <script src="cartao.js?v=5"></script>
 <script>(function(){var e='auto';try{e=localStorage.getItem('mgcons.vis')||'auto'}catch(x){}var w=innerWidth,h=innerHeight,m=e!=='auto'?e:(w>=1100&&h>=560?'pc':w>=700&&h>=500?'tablet':'celular');var d=document.documentElement;d.setAttribute('data-layout',m);if(m!=='celular')d.classList.add('lg')})();</script>
 </head>
@@ -1120,10 +1121,10 @@ function renderAluno() {
   if (!a._modelo) garantirAluno(a);
   setBarAct(isModelo ? '' : `<button class="pill-btn" type="button" data-act="enviar">Enviar protocolo</button>`);
   const d = a.dados; const idade = idadeDe(d);
-  const info = isModelo ? 'Modelo de treino. Aplique em um aluno para usar.' : [d.objetivo, isFinite(idade) ? idade + ' anos' : '', num(d.peso) ? fmt(num(d.peso)) + ' kg' : ''].filter(Boolean).join(' · ');
+  const info = isModelo ? 'Modelo de treino. Aplique em um aluno para usar.' : [d.objetivo, isFinite(idade) ? idade + ' anos' : '', num(d.peso) ? fmt(num(d.peso)) + ' kg' : ''].filter(Boolean).join(', ');
   v.innerHTML = `
     <button class="voltar" type="button" data-act="voltarLista">${isModelo ? 'Modelos' : 'Alunos'}</button>
-    <section class="head" style="padding-bottom:12px"><h1 id="alNome">${esc(d.nome || 'Sem nome')}</h1><p class="foco" id="alInfo">${esc(info)}</p></section>
+    <section class="head" style="padding-bottom:12px"><h1 id="alNome">${esc(d.nome || 'Sem nome')}</h1><p class="foco" id="alInfo">${esc(info)}</p>${isModelo ? '' : `<button class="ve-al" type="button" data-act="verAluno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Ver como o aluno vê</button>`}</section>
     ${isModelo ? '' : vivoHTML(a)}
     ${a.exemplo ? `<div class="aviso">Aluno de exemplo, com dados fictícios. Edite à vontade ou exclua na lista de alunos.</div>` : ''}
     ${isModelo ? '' : `<nav class="subnav" aria-label="Partes do aluno">${SECS.map(([k, t]) => `<button class="linkbtn${UI.sec === k ? ' on' : ''}" type="button" data-act="sec" data-v="${k}">${t}</button>`).join('')}</nav>`}
@@ -1138,7 +1139,7 @@ ACT.sec = el => { UI.sec = el.dataset.v; saveUI(); document.querySelectorAll('.s
 AFTER.cabecalho = () => {
   const a = cur(); const d = a.dados; const idade = idadeDe(d);
   const n = $('alNome'); if (n) n.textContent = d.nome || 'Sem nome';
-  const i = $('alInfo'); if (i) i.textContent = [d.objetivo, isFinite(idade) ? idade + ' anos' : '', num(d.peso) ? fmt(num(d.peso)) + ' kg' : ''].filter(Boolean).join(' · ');
+  const i = $('alInfo'); if (i) i.textContent = [d.objetivo, isFinite(idade) ? idade + ' anos' : '', num(d.peso) ? fmt(num(d.peso)) + ' kg' : ''].filter(Boolean).join(', ');
 };
 
 /* ================= ficha ================= */
@@ -3682,6 +3683,7 @@ function ouHTML(alt) {
 
 function previaAluno(a, inicio) { const h = gerarProtocoloHTML(a, { treino: true, dieta: true, protocolo: true }, inicio); openSheet({ title: 'Como o aluno vê', tall: true, nopad: true, body: `<iframe class="frame" title="Prévia do protocolo"></iframe>`, onMount: () => { document.querySelector('.frame').srcdoc = h; } }); }
 ACT.previaProto = () => previaAluno(cur(), 'p');
+ACT.verAluno = () => window.previaAluno(cur(), UI.sec === 'dieta' || UI.sec === 'exames' ? 'd' : 't');
 /* ---------- enviar ---------- */
 /* ---------- imagens dentro do arquivo do aluno ----------
    O visualizador do WhatsApp e do app Arquivos não busca imagens na internet, então o protocolo leva

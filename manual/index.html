@@ -162,8 +162,10 @@ main{min-width:0;padding-bottom:40px}
 @media (max-width:760px){.vars .vs{grid-template-columns:minmax(0,1fr)}}
 .fn-tx.larg > p,.fn-tx.larg > ul,.fn-tx.larg > ol{max-width:66ch}
 </style>
+<link rel="stylesheet" href="/app/painel/leitura.css?v=1">
 </head>
 <body>
+<canvas id="cena" aria-hidden="true"></canvas>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 <header class="topo"><a class="mk" href="/" aria-label="Seu Logbook, página inicial"><img src="/img/lb-128.png" alt="" width="34" height="34"><span><b>Seu</b> Logbook</span></a><nav aria-label="Atalhos"><a href="/app/">Entrar</a></nav></header>
 <section class="capa" aria-label="Apresentação">
@@ -599,5 +601,6 @@ main{min-width:0;padding-bottom:40px}
   } else { $$('.tel img').forEach(function (im) { im.style.cursor = 'default'; }); }
 })();
 </script>
+<script src="/app/cena.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,76 @@
+/* Seu Logbook · acabamento do painel do profissional (dez/2026). Carrega por último.
+   1) Rótulos em caixa alta e letra de máquina viram frase normal, em qualquer tema.
+   2) Sem paisagem atrás (cn-luz), as caixas com contorno viram seções abertas, separadas por uma linha fina. Com paisagem, o vidro continua, porque é ele que garante a leitura.
+   3) Barras de botões e opções viram texto com um traço de luz embaixo. */
+html.sx.sx.sx :is(.sub-t,.sx-painel>h3,.fin-sp>summary,.pl-k,.pl-fam h4,.ps-hd span,.como-pc b,.ap-tipo>span,.cd-g span,.cd-tt,.rl h2,.rl-al>div>b,.hj-n span,.li-r,.evo-t thead th,.bi-op b,.bi-h b,.lbl){font-family:inherit!important;text-transform:none!important;letter-spacing:-.012em!important}
+html.sx.sx.sx :is(.sub-t,.sx-painel>h3,.fin-sp>summary,.cd-tt,.rl h2){font-size:19px!important;font-weight:600!important;letter-spacing:-.03em!important;color:var(--sx-ink)!important;margin:30px 4px 8px}
+html.sx.sx.sx :is(.pl-k,.pl-fam h4,.ps-hd span,.como-pc b,.ap-tipo>span,.cd-g span,.hj-n span,.li-r,.bi-op b,.bi-h b,.lbl){font-size:14.5px!important;font-weight:400;color:var(--sx-mut)}
+html.sx.sx.sx .head :is(.sx-mono,.foco){font-family:inherit!important;text-transform:none!important;letter-spacing:-.015em!important;font-size:16px!important;color:var(--sx-mut)!important}
+html.sx.sx.sx .hj-k .kl{font-family:inherit;text-transform:none;letter-spacing:-.015em;font-size:15.5px;color:var(--sx-ink);margin-top:7px}
+html.sx.sx.sx .hj-k .ks{font-size:14px;margin-top:2px}
+html.sx.sx.sx :is(.tag,.rl-lb,.ou-tag,.ex-ou span){font-family:inherit;text-transform:none;letter-spacing:-.01em;font-size:13px}
+html.sx.sx.sx .tag{padding:0;border-radius:0;box-shadow:none;background:none;font-weight:600}
+html.sx.sx.sx .block h3,html.sx.sx.sx .card h3{font-size:20px;font-weight:600;letter-spacing:-.03em;line-height:1.2}
+html.sx.sx.sx :is(.note,.li-s,.li-sn,.td-s,.sx-painel .kvr span,.kvr span){font-size:15px;line-height:1.45}
+html.sx.sx.sx :is(.li-t,.td-t){font-size:17px;letter-spacing:-.02em}
+html.sx.sx.sx .block p{font-size:16px;line-height:1.5}
+html.sx.sx.sx #sxTopo .save-st{font-family:inherit;text-transform:none;letter-spacing:-.01em;font-size:14px}
+/* ver como o aluno vê */
+.ve-al{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0;border:0;background:none;color:var(--sx-ink,var(--ink));font:inherit;font-size:16.5px;font-weight:500;letter-spacing:-.02em;cursor:pointer}
+.ve-al svg{width:21px;height:21px;color:var(--im-luz,var(--accent))}.ve-al:focus-visible{outline:2px solid var(--im-luz,var(--accent));outline-offset:3px;border-radius:8px}
+
+/* ---------- 2) seções abertas ---------- */
+html.sx.sx.sx.cn-luz :is(#view,#pane) :is(.block,.empty,.aviso,.sx-painel,.hj-pr){border-radius:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-bottom:1px solid var(--sx-edge)!important;padding:24px 4px!important;margin:0!important;text-align:left}
+html.sx.sx.sx.cn-luz :is(#view,#pane) :is(.block,.sx-painel):last-child{border-bottom:0!important}
+html.sx.sx.sx.cn-luz :is(#view,#pane) .block .block{padding:16px 0!important}
+html.sx.sx.sx.cn-luz #view .aviso{color:var(--sx-mut);font-size:16px}
+html.sx.sx.sx.cn-luz #view .empty b{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--sx-ink)}
+html.sx.sx.sx.cn-luz #view .empty .btns{justify-content:flex-start}
+html.sx.sx.sx.cn-luz #view .sx-painel>:is(h3,p){margin-left:0;margin-right:0}html.sx.sx.sx.cn-luz #view .sx-painel>h3{margin-top:0}
+html.sx.sx.sx.cn-luz #view .sx-painel .kvr{border-radius:0;padding-left:24px!important}html.sx.sx.sx.cn-luz #view .sx-painel .kvr::before{left:2px;box-shadow:0 0 12px var(--im-luz)}
+/* listas */
+html.sx.sx.sx.cn-luz #view :is(.lst,.tds){border-radius:0;background:none;box-shadow:none;padding:0;overflow:visible}
+html.sx.sx.sx.cn-luz #view .lst .li{border-radius:0;padding:12px 4px;min-height:70px;border-bottom:1px solid var(--sx-edge)!important}html.sx.sx.sx.cn-luz #view .lst .li+.li{border-top:0}
+html.sx.sx.sx.cn-luz #view .td{border-radius:0;padding:12px 4px}
+html.sx.sx.sx.cn-luz #view .lst .av{width:42px;height:42px;background:none;font-size:14px;font-weight:500;box-shadow:inset 0 0 0 1px var(--sx-edge2)}
+/* números do Hoje: soltos, com uma linha em cima */
+html.sx.sx.sx.cn-luz .hj-k{gap:0 24px;padding:0 4px;margin-top:26px}
+html.sx.sx.sx.cn-luz .hj-k .kpi{padding:16px 0 18px;border-radius:0!important;background:none!important;box-shadow:none!important;border:0;border-top:1px solid var(--sx-edge);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.sx.sx.sx.cn-luz .hj-k .kv{font-size:40px;font-weight:200;line-height:1;letter-spacing:-.06em}
+/* ---------- 3) escolhas: texto com um traço de luz ---------- */
+html.sx.sx.sx.cn-luz #view :is(.pd-seg,.sx-seg){gap:24px;padding:0 4px;width:auto;border-radius:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0;border-bottom:1px solid var(--sx-edge);overflow-x:auto;scrollbar-width:none}
+html.sx.sx.sx.cn-luz #view :is(.pd-seg,.sx-seg) button{flex:none;height:auto;min-height:50px;padding:0;border-radius:0;font-size:17px;background:none!important;box-shadow:inset 0 0 0 transparent!important}
+html.sx.sx.sx.cn-luz #view :is(.pd-seg button.on,.pd-seg button[aria-selected=true],.pd-seg button[aria-pressed=true],.sx-seg button[aria-pressed=true]){background:none!important;color:var(--sx-ink)!important;font-weight:600;box-shadow:inset 0 -2px 0 var(--im-luz)!important}
+html.sx.sx.sx.cn-luz #view .opt{border-radius:0;padding:0;min-height:48px;margin-right:20px;background:none;box-shadow:none;font-size:16.5px;border:0}
+html.sx.sx.sx.cn-luz #view .opt:is(.on,[aria-pressed=true]){background:none;color:var(--sx-ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--im-luz)}
+/* campos: só a linha de baixo */
+html.sx.sx.sx.cn-luz #view :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea){border-radius:0;background-color:transparent!important;box-shadow:inset 0 -1px 0 var(--sx-edge2)!important;padding-left:0;padding-right:0;font-size:17px}
+html.sx.sx.sx.cn-luz #view select{padding-right:24px}
+html.sx.sx.sx.cn-luz #view :is(input,select,textarea):focus{outline:none;box-shadow:inset 0 -2px 0 var(--im-luz)!important}
+/* botões de apoio: texto; o cheio continua um só por bloco */
+html.sx.sx.sx.cn-luz #view .btn-line{box-shadow:inset 0 0 0 1px var(--sx-edge2)}
+html.sx.sx.sx.cn-luz #view .voltar{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;margin-left:4px;height:46px;font-size:16px;color:var(--sx-mut)}
+/* ---------- o que ainda era caixa ---------- */
+html.sx.sx.sx.cn-luz #view :is(.lst,.tds){border:0!important}
+html.sx.sx.sx.cn-luz #view :is(.pl-modo,.pl-abas,.pl-vista){display:flex;gap:24px;padding:0 4px;border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--sx-edge)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.sx.sx.sx.cn-luz #view :is(.pl-modo,.pl-abas,.pl-vista)>button{flex:none;min-height:52px;height:auto;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;color:var(--sx-mut);font-size:17px;font-weight:400;text-align:left}
+html.sx.sx.sx.cn-luz #view :is(.pl-modo,.pl-abas,.pl-vista)>button:is(.on,[aria-pressed=true],[aria-selected=true]){color:var(--sx-ink)!important;font-weight:600;box-shadow:inset 0 -2px 0 var(--im-luz)!important}
+html.sx.sx.sx.cn-luz #view .pl-abas>button{padding:10px 0 12px}html.sx.sx.sx.cn-luz #view .pl-abas>button :is(small,span){color:var(--sx-mut);font-weight:400;font-size:14px}
+html.sx.sx.sx.cn-luz #view .proto-b{border-radius:0;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--sx-edge)!important;margin:0!important;padding:14px 4px!important}
+html.sx.sx.sx.cn-luz #view .proto-b.off{opacity:.62}
+html.sx.sx.sx.cn-luz #view :is(article.ex,article.ref,.mgc){border-radius:0;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--sx-edge)!important;margin:0!important;padding-left:4px!important;padding-right:4px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.sx.sx.sx.cn-luz #view .day{border-radius:0;background:none!important;box-shadow:none!important;border:0!important;color:var(--sx-mut);border-bottom:2px solid var(--sx-edge)!important}
+html.sx.sx.sx.cn-luz #view .day.on{color:var(--sx-ink)!important;border-bottom-color:var(--im-luz)!important}html.sx.sx.sx.cn-luz #view .day.on *{color:inherit!important}
+html.sx.sx.sx.cn-luz #view .kpi:not(.hj-k .kpi){border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-top:1px solid var(--sx-edge)!important;padding:14px 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.sx.sx.sx .head :is(.sx-mono,.foco)::first-letter,html.sx.sx.sx .hj-k .kl::first-letter{text-transform:uppercase}
+html.sx.sx.sx .head .sx-mono{display:block}
+html.sx.sx.sx #view .tag{border:0!important;padding:0!important}
+html.sx.sx.sx.cn-luz #view .lst{box-shadow:none!important;background:none!important}
+html.sx.sx.sx.cn-luz #view input.busca{border-radius:0!important;height:52px;padding:0!important;background:none!important}
+html.sx.sx.sx.cn-luz #view .hoje{border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--sx-edge)!important;padding:18px 4px 22px!important;color:var(--sx-ink)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.sx.sx.sx.cn-luz #view .fp-seg{gap:22px;padding:0;border-radius:0;background:none!important;box-shadow:none!important;border:0;border-bottom:1px solid var(--sx-edge);overflow-x:auto;scrollbar-width:none}
+html.sx.sx.sx.cn-luz #view .fp-seg button{flex:none;min-height:50px;padding:0;border-radius:0;background:none!important;box-shadow:none!important;color:var(--sx-mut);font-size:16.5px}
+html.sx.sx.sx.cn-luz #view .fp-seg button:is(.on,[aria-pressed=true]){color:var(--sx-ink)!important;font-weight:600;box-shadow:inset 0 -2px 0 var(--im-luz)!important}
+html.sx.sx.sx.cn-luz #view .thumb{border:0;border-radius:12px}
+html.sx.sx.sx.cn-luz #view :is(.icon-btn,.zinfo){background:none!important;border:0!important}
+html.sx.sx.sx.cn-luz #view .lst .li{border-width:0 0 1px!important;border-style:solid!important;border-color:var(--sx-edge)!important;box-shadow:none!important;background:none!important}

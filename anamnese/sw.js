@@ -1,5 +1,5 @@
-// Anamnese AnabTech - Service Worker
-const CACHE_NAME = 'anabtech-anamnese-v12';
+// Anamnese - Service Worker
+const CACHE_NAME = 'sl-anamnese-v13';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -12,7 +12,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && /anamnese/.test(k)).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

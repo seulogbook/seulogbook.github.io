@@ -613,6 +613,7 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="imersivo.css?v=7">
 <link rel="stylesheet" href="casca-aluno.css?v=20">
+<link rel="stylesheet" href="acabamento-aluno.css?v=1">
 <script src="glass.js?v=8"></script>
 <script src="cartao.js?v=5"></script>
 <script src="postura/familias.js?v=1"></script>
@@ -725,17 +726,17 @@ async function buscar(pin) {
   return r.json();
 }
 function telaSemLink() {
-  $('app').innerHTML = `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Link incompleto</h1><p>Este app abre pelo link que o seu profissional envia, junto com um código de 4 números. Toque no link da mensagem que você recebeu.</p><p style="margin-top:22px"><a href="../" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px">É profissional? Entre por aqui</a></p></div>`;
+  $('app').innerHTML = `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Este link<br><b>está incompleto.</b></h1><p>Este app abre pelo link que o seu profissional envia, junto com um código de 4 números. Toque no link da mensagem que você recebeu.</p><p style="margin-top:22px"><a href="../" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px">É profissional? Entre por aqui</a></p></div>`;
 }
 function telaInativa() {
   ['pin', 'snap'].forEach(LS.del);
   /* link sem o profissional ("c"): o servidor não tem como achar a página. Não é página desativada: é link cortado ou copiado pela metade */
-  $('app').innerHTML = CT ? `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Página indisponível</h1><p>Esta página não está ativa no momento. Fale com o seu profissional.</p></div>`
-    : `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Link incompleto</h1><p>Este link veio cortado: falta a parte que identifica o seu profissional. Peça para ele enviar o link de novo e toque nele direto na mensagem, sem copiar.</p><p style="margin-top:22px"><a href="../" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px">É profissional? Entre por aqui</a></p></div>`;
+  $('app').innerHTML = CT ? `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Esta página<br><b>está pausada.</b></h1><p>Esta página não está ativa no momento. Fale com o seu profissional.</p></div>`
+    : `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Este link<br><b>está incompleto.</b></h1><p>Este link veio cortado: falta a parte que identifica o seu profissional. Peça para ele enviar o link de novo e toque nele direto na mensagem, sem copiar.</p><p style="margin-top:22px"><a href="../" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px">É profissional? Entre por aqui</a></p></div>`;
 }
 function telaPin(msg) {
-  $('app').innerHTML = `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Sua página</h1><p>Digite o código de 4 números que seu coach mandou junto com o link.</p>
-    <form id="pf"><div class="pin">${[0, 1, 2, 3].map(i => `<input inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Número ${i + 1}" data-i="${i}">`).join('')}</div>
+  $('app').innerHTML = `<div class="tela"><span class="mk">${mkHTML()}</span><h1>Seu app está pronto.<br><b>Digite o código.</b></h1><p>São os 4 números que o seu profissional mandou junto com o link.</p>
+    <form id="pf"><div class="pin">${[0, 1, 2, 3].map(i => `<input inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" placeholder=" " aria-label="Número ${i + 1}" data-i="${i}">`).join('')}</div>
     <p class="erro" id="pe">${esc(msg || '')}</p><button class="bt" id="pb" type="submit" style="margin-top:12px">Entrar</button></form></div>`;
   const ins = [...document.querySelectorAll('.pin input')];
   ins.forEach((el, i) => {
@@ -751,7 +752,7 @@ function telaPin(msg) {
       const r = await buscar(pin);
       if (r.ok) { PIN = pin; LS.set('pin', pin); SNAP = r.dados; LS.set('snap', SNAP); aplicarTecs(); montar(); enviarFila(); return; }
       if (r.erro === 'link') return telaInativa();
-      $('pe').textContent = r.erro === 'bloqueado' ? 'Muitas tentativas. Espere 15 minutos e tente de novo.' : 'Código errado. Confira a mensagem do seu coach.';
+      $('pe').textContent = r.erro === 'bloqueado' ? 'Muitas tentativas. Espere 15 minutos e tente de novo.' : 'Código errado. Confira a mensagem do seu profissional.';
     } catch (err) { $('pe').textContent = 'Não deu para conectar. Confira a internet e tente de novo.'; }
     ins.forEach(x => x.value = ''); ins[0].focus(); $('pb').disabled = false; $('pb').textContent = 'Entrar';
   };
@@ -812,14 +813,14 @@ async function enviarConsent() {
 }
 function telaConsent() {
   const quem = esc(marcaAl() || 'seu profissional'), URLP = 'https://seulogbook.com.br/privacidade/';
-  $('app').innerHTML = `<div class="tela cns"><span class="mk">${mkHTML()}</span><h1>Antes de começar</h1>
+  $('app').innerHTML = `<div class="tela cns"><span class="mk">${mkHTML()}</span><h1>Antes de começar,<br><b>os seus dados.</b></h1>
     <p>Para montar e acompanhar o seu treino e a sua dieta, este app guarda dados seus. Quem cuida deles é ${quem}.</p>
-    <ul class="cns-l"><li><b>Saúde e rotina:</b> o que você respondeu na anamnese, medidas, peso e exames.</li><li><b>Seus registros:</b> treinos, cargas, refeições, água e o feedback da semana.</li><li><b>Fotos e vídeos</b> que você mandar: postura, progresso, execução e refeições.</li></ul>
+    <ul class="cns-l"><li><b>Saúde e rotina</b>O que você respondeu na anamnese, medidas, peso e exames.</li><li><b>Seus registros</b>Treinos, cargas, refeições, água e o feedback da semana.</li><li><b>Fotos e vídeos</b>O que você mandar de postura, progresso, execução e refeições.</li></ul>
     <p class="cns-p">Só você e a equipe que te acompanha veem esses dados. Eles não são vendidos nem usados em propaganda. Você pode pedir para ver, corrigir ou apagar tudo quando quiser, falando com quem te acompanha. Quando você pede uma estimativa por inteligência artificial, o app pergunta antes de enviar a foto ou a descrição ao serviço que faz o cálculo.</p>
     <label class="cns-c"><input type="checkbox" id="cnsOk"><span>Li e autorizo o uso dos meus dados de saúde, fotos e vídeos para o meu acompanhamento, como explica a <a href="${URLP}" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
     <p class="cns-m">Se você tem menos de 18 anos, peça para um responsável ler e autorizar com você.</p>
     <p class="erro" id="cnsE" role="alert"></p>
-    <button class="bt" id="cnsBt" type="button">Concordo e continuar</button></div>`;
+    <button class="bt" id="cnsBt" type="button">Concordar e continuar</button></div>`;
   $('cnsBt').onclick = () => {
     if (!$('cnsOk').checked) { $('cnsE').textContent = 'Marque a caixa acima para continuar.'; $('cnsOk').focus(); return; }
     LS.set('consent', { v: CONSENT_V, em: new Date().toISOString() }); enviarConsent(); montar();
@@ -3160,7 +3161,7 @@ else telaPin();
 <script src="agenda-aluno.js?v=1"></script>
 <script src="desafios-aluno.js?v=1"></script>
 <script src="corpo-novo.js?v=5"></script>
-<script src="mapa-aluno.js?v=11"></script>
+<script src="mapa-aluno.js?v=12"></script>
 <script src="ia-aviso.js?v=1"></script>
 <script src="avaliacao-aluno.js?v=1"></script>
 <script src="mobilidade-aluno.js?v=1"></script>

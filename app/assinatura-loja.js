@@ -20,22 +20,21 @@
   var E = { tipo: 'completa', plano: 'completa-25', precos: null, ass: null, ocupado: false, aviso: '', avisoOk: false };
 
   var css = document.createElement('style');
-  css.textContent = '#assIos .lj-st{margin:6px 0 0;color:var(--mut);font-size:15px}' +
-    '#assIos .lj-abas{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);margin:14px 0 8px}' +
-    '#assIos .lj-abas button{flex:1;min-height:44px;border-radius:999px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer;padding:0 6px}' +
-    '#assIos .lj-abas button[aria-pressed=true]{background:var(--ink);color:#05060a;font-weight:600}' +
-    '#assIos .lj-inc{font-size:13px;color:var(--mut);margin:0 2px 10px}' +
-    '#assIos .lj-op{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:12px 16px;margin:0 0 8px;border-radius:18px;border:0;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);font:inherit;text-align:left;cursor:pointer}' +
-    '#assIos .lj-op[aria-pressed=true]{background:rgba(143,166,255,.14);box-shadow:inset 0 0 0 2px var(--luz)}' +
-    '#assIos .lj-op b{font-weight:600;font-size:15.5px}#assIos .lj-op span{display:block}' +
-    '#assIos .lj-pr{text-align:right;white-space:nowrap;font-weight:600;font-size:16px}#assIos .lj-pr small{display:block;font-weight:400;font-size:12px;color:var(--mut)}' +
-    '#assIos .lj-cta{width:100%;margin-top:8px}' +
-    '#assIos .lj-leg{font-size:12px;line-height:1.5;color:var(--mut);margin:12px 0 0}' +
-    '#assIos .lj-lk{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:2px 0 0;font-size:13px}#assIos .lj-lk a{display:inline-flex;align-items:center;min-height:44px;color:var(--luz);text-underline-offset:3px}' +
-    '#assIos .lj-ac{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}' +
-    '#assIos .lj-ac button{min-height:44px}' +
-    '#assIos .lj-av{border-radius:14px;padding:11px 14px;font-size:14px;margin-top:10px;background:rgba(255,120,140,.12);box-shadow:inset 0 0 0 1px rgba(255,143,156,.5);color:#ffd2d8}' +
-    '#assIos .lj-av.ok{background:rgba(110,220,170,.1);box-shadow:inset 0 0 0 1px rgba(127,227,176,.45);color:#d4f7e5}';
+  /* mesmo acabamento da página da conta: linhas finas, sem caixas */
+  css.textContent = '#assIos .lj-st{margin:6px 0 0;color:var(--mut);font-size:17px}' +
+    '#assIos .lj-abas{display:flex;gap:22px;overflow-x:auto;margin:18px 0 12px;border-bottom:1px solid var(--edge)}' +
+    '#assIos .lj-abas button{flex:none;min-height:50px;padding:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mut);font:inherit;font-size:17px;cursor:pointer}' +
+    '#assIos .lj-abas button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--luz);box-shadow:0 10px 12px -10px var(--luz)}' +
+    '#assIos .lj-inc{font-size:16px;color:var(--mut);margin:0 0 8px}' +
+    '#assIos .lj-op{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:70px;padding:12px 0;border:0;border-bottom:1px solid var(--edge);background:none;color:var(--mut);font:inherit;text-align:left;cursor:pointer}' +
+    '#assIos .lj-op[aria-pressed=true]{color:var(--ink);border-color:var(--luz);box-shadow:0 14px 16px -16px var(--luz)}' +
+    '#assIos .lj-op b{font-weight:500;font-size:18px}#assIos .lj-op[aria-pressed=true] b{font-weight:600}#assIos .lj-op span{display:block}' +
+    '#assIos .lj-pr{text-align:right;white-space:nowrap;font-weight:400;font-size:20px}#assIos .lj-pr small{display:block;font-size:15px;color:var(--mut)}' +
+    '#assIos .lj-cta{width:100%;margin-top:22px}' +
+    '#assIos .lj-leg{font-size:14.5px;line-height:1.5;color:var(--mut);margin:16px 0 0}' +
+    '#assIos .lj-lk{display:flex;gap:22px;flex-wrap:wrap;margin:6px 0 0;font-size:16px}#assIos .lj-lk a{display:inline-flex;align-items:center;min-height:48px;color:var(--ink);text-underline-offset:4px}' +
+    '#assIos .lj-ac{display:flex;gap:4px 24px;flex-wrap:wrap;margin-top:4px}' +
+    '#assIos .lj-av{font-size:16.5px;margin-top:14px;color:#ff9ba6}#assIos .lj-av.ok{color:var(--ink)}';
   document.head.appendChild(css);
 
   function g() { return !!(window.SL_LOJA && window.SL_LOJA.loja === 'google'); }
@@ -65,7 +64,7 @@
     h += FAIXAS[E.tipo].map(function (f) { var p = preco(f[0]);
       return '<button type="button" class="lj-op" data-plano="' + f[0] + '" aria-pressed="' + (E.plano === f[0]) + '"><span><b>' + f[1] + '</b></span><span class="lj-pr">' + (p ? esc(p) + '<small>por mês</small>' : '<small>preço indisponível</small>') + '</span></button>'; }).join('');
     var pS = preco(E.plano), mesmo = ativa && a.plano_id === E.plano;
-    h += '<button type="button" class="cta lj-cta" id="ljAssinar"' + (E.ocupado || !pS || mesmo ? ' disabled' : '') + '>' + (E.ocupado ? 'Aguarde…' : mesmo ? 'Este é o seu plano' : !pS ? 'Indisponível agora' : (ativa ? 'Trocar para este · ' : 'Assinar · ') + esc(pS) + ' por mês') + '</button>';
+    h += '<button type="button" class="cta lj-cta" id="ljAssinar"' + (E.ocupado || !pS || mesmo ? ' disabled' : '') + '>' + (E.ocupado ? 'Aguarde…' : mesmo ? 'Este é o seu plano' : !pS ? 'Indisponível agora' : (ativa ? 'Trocar para este, ' : 'Assinar por ') + esc(pS) + ' por mês') + '</button>';
     if (E.aviso) h += '<div class="lj-av' + (E.avisoOk ? ' ok' : '') + '" role="status">' + esc(E.aviso) + '</div>';
     h += '<p class="lj-leg">Assinatura mensal do Seu Logbook, com renovação automática. O valor é cobrado na sua conta ' + daLoja() + ' na confirmação e a cada mês, até você cancelar. Para não renovar, cancele até 24 horas antes do fim do período, nas assinaturas ' + daLoja() + '.</p>' +
       '<p class="lj-lk"><a href="https://seulogbook.com.br/termos/" target="_blank" rel="noopener">Termos de Uso</a><a href="https://seulogbook.com.br/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a></p>';

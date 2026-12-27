@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="MG Anamnese">
+<meta name="apple-mobile-web-app-title" content="Anamnese">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -686,8 +686,10 @@ html.gl .logo-mark svg *,html.gl .welcome .logo-big svg *{fill:#0b0c0e!important
 html.gl #btnEnviarWA,html.gl #btnSoPDF{background:rgba(255,255,255,.08)!important;color:#fff!important}
 html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7)!important}
 </style>
+<link rel="stylesheet" href="acabamento.css?v=1">
 </head>
 <body>
+<canvas id="cena" aria-hidden="true"></canvas>
 
 <div class="app">
   
@@ -716,42 +718,19 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
     <!-- ========== TELA 0: BOAS-VINDAS ========== -->
     <div class="step active" data-step="0">
       <div class="welcome">
-        <div class="logo-big">
-          <svg viewBox="0 0 100 100" fill="none"><polygon points="20.3,83.5 50,30.3 79.7,83.5 70.8,83.5 50,46.3 29.2,83.5" fill="#0b0c0e"/><circle cx="50" cy="21" r="6" fill="#0b0c0e"/></svg>
-        </div>
-        <h1>anab<span>tech</span></h1>
-        <div class="tagline">Fundamento · Tecnologia · Equipe</div>
-        
-        <h2>Vamos começar sua jornada</h2>
+        <div data-orbe></div>
+        <h1>&nbsp;</h1>
+        <h2>Antes do plano, <b>a sua rotina.</b></h2>
         <p id="mkEquipe">Com estas respostas, a nossa equipe (nutricionista e educador físico) monta o melhor plano de treino e dieta pra <strong>você</strong>.</p>
-        <p style="font-size: 0.85rem; color: var(--text-3);">Leva cerca de 8 a 10 minutos · Suas respostas ficam salvas se precisar parar</p>
-        
-        <div class="features">
-          <div class="feat">
-            <div class="feat-icon"></div>
-            <div class="feat-text">Treino personalizado pra sua realidade</div>
-          </div>
-          <div class="feat">
-            <div class="feat-icon"></div>
-            <div class="feat-text">Plano alimentar adaptado à sua rotina</div>
-          </div>
-          <div class="feat">
-            <div class="feat-icon"></div>
-            <div class="feat-text">Acompanhamento de evolução</div>
-          </div>
-          <div class="feat">
-            <div class="feat-icon"></div>
-            <div class="feat-text">Foco no seu objetivo</div>
-          </div>
-        </div>
+        <p class="tempo">Leva de 8 a 10 minutos. Se precisar parar, suas respostas ficam salvas.</p>
       </div>
     </div>
     
     <!-- ========== STEP 1: DADOS PESSOAIS ========== -->
     <div class="step" data-step="1">
-      <span class="section-label">1 · Sobre você</span>
-      <h2>Vamos nos conhecer</h2>
-      <p class="subtitle">Começamos pelo básico. Peso e altura ajudam a equipe a estimar quanta energia seu corpo gasta por dia — é o ponto de partida do plano.</p>
+      <span class="section-label">Sobre você</span>
+      <h2 data-s="Vamos nos conhecer">Para começar, <b>quem é você.</b></h2>
+      <p class="subtitle">Começamos pelo básico. Peso e altura ajudam a equipe a estimar quanta energia seu corpo gasta por dia. É daí que o plano parte.</p>
       
       <div class="field-group" data-required>
         <label>Nome completo <span class="req">*</span></label>
@@ -813,9 +792,9 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
     
     <!-- ========== STEP 2: OBJETIVO ========== -->
     <div class="step" data-step="2">
-      <span class="section-label">2 · Objetivo</span>
-      <h2>O que você quer alcançar?</h2>
-      <p class="subtitle">Escolha o que mais importa pra você agora. Se tiver mais de um, fique com o principal — o resto você conta logo abaixo.</p>
+      <span class="section-label">Objetivo</span>
+      <h2 data-s="O que você quer alcançar?">O que você quer <b>alcançar?</b></h2>
+      <p class="subtitle">Escolha o que mais importa pra você agora. Se tiver mais de um, fique com o principal. O resto você conta logo abaixo.</p>
       
       <div class="option-cards" data-single="q_objetivo">
         <div class="option-card" data-value="Emagrecimento">
@@ -867,7 +846,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
           <option>1-3 meses (curto prazo)</option>
           <option>3-6 meses (médio prazo)</option>
           <option>6-12 meses (longo prazo)</option>
-          <option>Mais de 1 ano (jornada contínua)</option>
+          <option value="Mais de 1 ano (jornada contínua)">Mais de 1 ano (sem data para acabar)</option>
         </select>
         <div class="hint">Mudanças que duram costumam levar alguns meses. Um prazo realista ajuda a gente a planejar sem pressa demais.</div>
       </div>
@@ -875,8 +854,8 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
     
     <!-- ========== STEP 3: DISPONIBILIDADE TREINO ========== -->
     <div class="step" data-step="3">
-      <span class="section-label">3 · Disponibilidade</span>
-      <h2>Quando você pode treinar?</h2>
+      <span class="section-label">Disponibilidade</span>
+      <h2 data-s="Quando você pode treinar?">Quando você <b>pode treinar?</b></h2>
       <p class="subtitle">Seja realista: um plano de 3 dias que você cumpre dá mais resultado do que um de 6 que você abandona na segunda semana.</p>
       
       <div class="field-group">
@@ -920,9 +899,9 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
     
     <!-- ========== STEP 4: ONDE TREINA ========== -->
     <div class="step" data-step="4">
-      <span class="section-label">4 · Local de treino</span>
-      <h2>Onde você treina?</h2>
-      <p class="subtitle">Cada lugar tem aparelhos diferentes. Sabendo onde você treina, o educador físico escolhe exercícios que você vai encontrar lá — sem improviso.</p>
+      <span class="section-label">Local de treino</span>
+      <h2 data-s="Onde você treina?">Onde <b>você treina?</b></h2>
+      <p class="subtitle">Cada lugar tem aparelhos diferentes. Sabendo onde você treina, o educador físico escolhe exercícios que você vai encontrar lá.</p>
       
       <div class="field-group">
         <label>Qual o local principal? <span class="req">*</span></label>
@@ -989,9 +968,9 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
     
     <!-- ========== STEP 5: HISTÓRICO DE TREINO ========== -->
     <div class="step" data-step="5">
-      <span class="section-label">5 · Experiência</span>
-      <h2>Sua experiência com treino</h2>
-      <p class="subtitle">Isso define a intensidade e a complexidade dos exercícios. Não existe resposta errada — começar no nível certo é o que evita lesão.</p>
+      <span class="section-label">Experiência</span>
+      <h2 data-s="Sua experiência com treino">Sua experiência <b>com treino.</b></h2>
+      <p class="subtitle">Isso define a intensidade e a complexidade dos exercícios. Não existe resposta errada: começar no nível certo evita lesão.</p>
       
       <div class="field-group">
         <label>Como você se classifica? <span class="req">*</span></label>
@@ -1042,22 +1021,22 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
       <div class="field-group">
         <label>Quais exercícios você não gosta ou não consegue executar?</label>
         <textarea id="q_exerciciosEvitar" rows="2" placeholder="Ex: Agachamento livre, supino com barra..."></textarea>
-        <div class="hint">Opcional. Pode ser por dor, desconforto ou simplesmente porque não gosta — tudo isso conta.</div>
+        <div class="hint">Opcional. Pode ser por dor, desconforto ou simplesmente porque não gosta. Tudo isso conta.</div>
       </div>
     </div>
     
     <!-- ========== STEP 6: CONTEXTO PRÉVIO ========== -->
     <div class="step" data-step="6">
-      <span class="section-label">6 · Contexto prévio</span>
-      <h2>O que você já tentou até aqui</h2>
-      <p class="subtitle">Saber o que funcionou e o que não funcionou pra você evita que a gente repita erros. Responda do jeito que é de verdade — não existe resposta certa.</p>
+      <span class="section-label">Contexto prévio</span>
+      <h2 data-s="O que você já tentou até aqui">O que você já tentou <b>até aqui.</b></h2>
+      <p class="subtitle">Saber o que funcionou e o que não funcionou pra você evita que a gente repita erros. Responda do jeito que é de verdade.</p>
 
       <div class="subsection-title">Alimentação</div>
 
       <div class="field-group">
         <label>Como você descreveria sua alimentação hoje?</label>
         <textarea id="q_contextAlim" rows="3" placeholder="Ex: Durante a semana como bem, marmita com arroz, feijão e frango. No fim de semana saio muito da linha, pizza e cerveja. Belisco doce à tarde no trabalho..."></textarea>
-        <div class="hint-box">Pense num dia comum: o que você come de manhã, no almoço, à tarde e à noite. Vale contar os deslizes também — é com eles que a equipe ajusta o plano.</div>
+        <div class="hint-box">Pense num dia comum: o que você come de manhã, no almoço, à tarde e à noite. Vale contar os deslizes também: é com eles que a equipe ajusta o plano.</div>
       </div>
 
       <div class="field-group">
@@ -1140,7 +1119,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
           <div class="hint-box">
             <strong>Como calcular:</strong> escolha um músculo, por exemplo o peito. Some todas as séries de exercícios de peito que você fazia na semana inteira.<br>
             Ex: supino 4 séries + crucifixo 3 séries, duas vezes por semana = <strong>14 séries de peito</strong>.<br>
-            Se ficar em dúvida, marque "Não sei calcular" — a gente descobre com você depois.
+            Se ficar em dúvida, marque "Não sei calcular": a gente descobre com você depois.
           </div>
         </div>
       </div>
@@ -1159,9 +1138,9 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
 
     <!-- ========== STEP 7: SAÚDE E IMPEDIMENTOS ========== -->
     <div class="step" data-step="7">
-      <span class="section-label">7 · Saúde</span>
-      <h2>Cuidando da sua segurança</h2>
-      <p class="subtitle">Essas respostas ficam só entre nós e servem pra equipe prescrever com segurança. Na dúvida, marque — é melhor sobrar informação do que faltar.</p>
+      <span class="section-label">Saúde</span>
+      <h2 data-s="Cuidando da sua segurança">Sua saúde, <b>para treinar com segurança.</b></h2>
+      <p class="subtitle">Essas respostas ficam só entre nós e servem pra equipe prescrever com segurança. Na dúvida, marque.</p>
       
       <div class="field-group">
         <label>Você tem alguma lesão atual ou em recuperação? <span class="req">*</span></label>
@@ -1217,8 +1196,8 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
     
     <!-- ========== STEP 8: ROTINA ALIMENTAR ========== -->
     <div class="step" data-step="8">
-      <span class="section-label">8 · Rotina alimentar</span>
-      <h2>Como é seu dia a dia com comida?</h2>
+      <span class="section-label">Rotina alimentar</span>
+      <h2 data-s="Como é seu dia a dia com comida?">Seu dia a dia <b>com a comida.</b></h2>
       <p class="subtitle">Vou montar um plano que se encaixa na sua rotina, não o contrário. Lanches rápidos contam como refeição.</p>
       
       <div class="field-group">
@@ -1281,8 +1260,8 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
     
     <!-- ========== STEP 9: PREFERÊNCIAS ALIMENTARES ========== -->
     <div class="step" data-step="9">
-      <span class="section-label">9 · Preferências</span>
-      <h2>Seu paladar e restrições</h2>
+      <span class="section-label">Preferências</span>
+      <h2 data-s="Seu paladar e restrições">Do que você gosta <b>e o que evita.</b></h2>
       <p class="subtitle">Não vou te mandar comer o que você odeia, prometo.</p>
       
       <div class="field-group" data-required>
@@ -1308,7 +1287,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
           <div class="chip" data-value="Diabético">Diabético</div>
           <div class="chip" data-value="Low-carb">Low-carb</div>
           <div class="chip" data-value="Cetogênica">Cetogênica</div>
-          <div class="chip" data-value="Jejum intermitente">⏰ Jejum interm.</div>
+          <div class="chip" data-value="Jejum intermitente">Jejum intermitente</div>
           <div class="chip" data-value="Nenhuma">Nenhuma</div>
         </div>
       </div>
@@ -1322,15 +1301,15 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
     
     <!-- ========== STEP 10: SUPLEMENTAÇÃO E BEBIDAS ========== -->
     <div class="step" data-step="10">
-      <span class="section-label">10 · Suplementação</span>
-      <h2>Suplementos e bebidas</h2>
+      <span class="section-label">Suplementação</span>
+      <h2 data-s="Suplementos e bebidas">Suplementos <b>e bebidas.</b></h2>
       <p class="subtitle">Conta o que você já usa, sem julgamento. Assim a equipe avalia o que vale manter, ajustar ou tirar.</p>
       
       <div class="field-group">
         <label>Usa algum suplemento atualmente?</label>
         <div class="chips" data-multi="q_suplementos">
           <div class="chip" data-value="Whey Protein">Whey</div>
-          <div class="chip" data-value="Creatina">⚡ Creatina</div>
+          <div class="chip" data-value="Creatina">Creatina</div>
           <div class="chip" data-value="BCAA">BCAA</div>
           <div class="chip" data-value="Glutamina">Glutamina</div>
           <div class="chip" data-value="Pré-treino">Pré-treino</div>
@@ -1338,7 +1317,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
           <div class="chip" data-value="Multivitamínico">Multivitamínico</div>
           <div class="chip" data-value="Ômega 3">Ômega 3</div>
           <div class="chip" data-value="Vitamina D">Vit D</div>
-          <div class="chip" data-value="Colágeno">✨ Colágeno</div>
+          <div class="chip" data-value="Colágeno">Colágeno</div>
           <div class="chip" data-value="Nenhum">Nenhum</div>
         </div>
       </div>
@@ -1376,8 +1355,8 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
     
     <!-- ========== STEP 11: SONO E ESTRESSE ========== -->
     <div class="step" data-step="11">
-      <span class="section-label">11 · Sono e estresse</span>
-      <h2>Recuperação e bem-estar</h2>
+      <span class="section-label">Sono e estresse</span>
+      <h2 data-s="Recuperação e bem-estar">Seu sono <b>e o seu estresse.</b></h2>
       <p class="subtitle">É dormindo que o músculo se recupera. Pouco sono e muito estresse aumentam a fome e travam o resultado.</p>
       
       <div class="field-group">
@@ -1427,18 +1406,18 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
         <div class="chips" data-single="q_rotina">
           <div class="chip" data-value="Muito sedentária (escritório o dia todo)">Sedentária</div>
           <div class="chip" data-value="Pouco ativa (algumas caminhadas)">Pouco ativa</div>
-          <div class="chip" data-value="Moderadamente ativa">‍♀️ Moderada</div>
+          <div class="chip" data-value="Moderadamente ativa">Moderada</div>
           <div class="chip" data-value="Muito ativa (trabalho físico, muitos passos)">Muito ativa</div>
         </div>
-        <div class="hint-box">É a energia que você gasta andando, trabalhando e subindo escada. Pesa muito no emagrecimento — às vezes mais do que o próprio treino.</div>
+        <div class="hint-box">É a energia que você gasta andando, trabalhando e subindo escada. Pesa muito no emagrecimento, às vezes mais do que o próprio treino.</div>
       </div>
     </div>
     
     <!-- ========== STEP 12: AVALIAÇÃO POSTURAL ========== -->
     <div class="step" data-step="12">
       <div id="pstPainel">
-      <span class="section-label">12 · Postura</span>
-      <h2>Avaliação postural</h2>
+      <span class="section-label">Postura</span>
+      <h2 data-s="Avaliação postural">Sua postura <b>em quatro fotos.</b></h2>
       <p class="subtitle">Quatro fotos de corpo inteiro mostram como você fica em pé. Com elas a equipe vê desvios de postura e ajusta os exercícios. Só a equipe vê essas fotos.</p>
 
       <div class="pst-guia"><svg viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Celular na vertical, na altura do umbigo, a cerca de 2,5 metros da pessoa"><line x1="20" y1="158" x2="320" y2="158" stroke="#AEB3BA" stroke-width="1.2"/><path d="M64 108 L56 158 M64 108 L72 158 M64 108 L64 158" stroke="#AEB3BA" stroke-width="1.6" stroke-linecap="round"/><g transform="translate(64,96)"><rect x="-6" y="-11" width="12" height="22" rx="2.5" fill="#1b1f26" stroke="#FFFFFF" stroke-width="1.6"/><rect x="-3.5" y="-8" width="7" height="14" rx="1" fill="#F4F4F1" opacity=".18"/><circle cx="0" cy="8.3" r=".9" fill="#FFFFFF"/></g><line x1="74" y1="96" x2="238" y2="96" stroke="#F4F4F1" stroke-width="1.6" stroke-dasharray="5 4"/><text x="156" y="88" text-anchor="middle" font-size="11.5" font-weight="600" fill="#F4F4F1">altura do umbigo</text><path d="M64 170 H260" stroke="#FFFFFF" stroke-width="1.2"/><path d="M64 166 v8 M260 166 v8" stroke="#FFFFFF" stroke-width="1.2"/><text x="162" y="167" text-anchor="middle" font-size="11" fill="#FFFFFF">cerca de 2,5 m</text><g transform="translate(260,46) scale(1.0)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="10" r="8" fill="#FFFFFF" stroke="none"/><path d="M-15 26 Q0 22 15 26 L12 62 Q0 66 -12 62 Z" fill="#FFFFFF" stroke="none"/><path d="M-16 28 L-19 58 M16 28 L19 58" stroke-width="6"/><path d="M-6.5 64 L-7 108 M6.5 64 L7 108" stroke-width="8"/><path d="M-7 110 h-5 M7 110 h5" stroke-width="4"/></g><circle cx="260" cy="96" r="2.6" fill="#F4F4F1"/><rect x="292" y="20" width="6" height="138" fill="#AEB3BA" opacity=".35"/></svg></div>
@@ -1469,8 +1448,8 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
 
       <!-- ========== STEP 12 (segunda parte): AVALIAÇÃO CARDIORRESPIRATÓRIA ========== -->
       <div id="crdPainel" hidden>
-        <span class="section-label">12 · Condicionamento</span>
-        <h2>Avaliação cardiorrespiratória</h2>
+        <span class="section-label">Condicionamento</span>
+        <h2 data-s="Avaliação cardiorrespiratória">Como está <b>o seu fôlego.</b></h2>
         <p class="subtitle">Um teste simples mostra como está o seu fôlego hoje (o VO₂máx). Com ele a equipe acerta o seu cardio e, daqui a algumas semanas, você vê o quanto evoluiu.</p>
         <div class="field-group">
           <label>Quer fazer o teste agora? <span class="req">*</span></label>
@@ -1497,8 +1476,8 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
 
     <!-- ========== STEP 13: OBSERVAÇÕES FINAIS ========== -->
     <div class="step" data-step="13">
-      <span class="section-label">13 · Observações</span>
-      <h2>Quase lá! </h2>
+      <span class="section-label">Observações</span>
+      <h2 data-s="Quase lá!">Falta pouco. <b>Algo mais?</b></h2>
       <p class="subtitle">Tem algo mais que a equipe deveria saber?</p>
       <div id="anExtra"></div>
       <div class="field-group">
@@ -1533,17 +1512,17 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
           <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
         </div>
         <h2 id="successTitle">Tudo pronto!</h2>
-        <p id="successText">Sua anamnese está completa. Clique no botão abaixo para enviar suas respostas direto para a equipe — funciona em qualquer navegador, inclusive no Instagram.</p>
+        <p id="successText">Sua anamnese está completa. Clique no botão abaixo para enviar suas respostas direto para a equipe.</p>
         
         <div class="summary-card" id="summaryCard"></div>
         
         <button class="btn btn-whatsapp" id="btnEnviarEmail" style="margin-top: 20px; background: var(--gold-deep); color: var(--gold-2); box-shadow: 0 4px 12px var(--gold-glow);">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-          Enviar Anamnese
+          Enviar anamnese
         </button>
 
         <p id="notaEnvioEmail" style="color:var(--text-3);font-size:0.78rem;margin-top:10px;line-height:1.4;">
-          Funciona em qualquer navegador — inclusive dentro do Instagram.
+          Funciona em qualquer navegador, inclusive dentro do Instagram.
         </p>
 
         <div id="blocoWhatsappSecundario" style="margin-top:20px;border-top:1px solid var(--border);padding-top:18px;">
@@ -1575,10 +1554,10 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
   <div class="nav-buttons" id="navButtons">
     <div class="inner">
       <button class="btn btn-secondary" id="btnVoltar" style="display:none;">
-        ← Voltar
+        Voltar
       </button>
       <button class="btn btn-primary" id="btnAvancar">
-        Começar →
+        Começar
       </button>
     </div>
   </div>
@@ -1589,6 +1568,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
 <div class="toast" id="toast"></div>
 
 <!-- jsPDF para geração de PDF -->
+<script src="../app/cena.js?v=1"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="../app/painel/cardio.js?v=1"></script>
 
@@ -1806,8 +1786,8 @@ function renderStep() {
   // Atualiza contador
   const counter = $('stepCounter');
   if (currentStep === 0) counter.textContent = 'Início';
-  else if (currentStep === 14) counter.textContent = '✓ Concluído';
-  else counter.textContent = `${anPos(currentStep)}/${anVisiveis()}`;
+  else if (currentStep === 14) counter.textContent = 'Concluído';
+  else counter.textContent = `${anPos(currentStep)} de ${anVisiveis()}`;
   
   // Atualiza botões
   const btnVoltar = $('btnVoltar');
@@ -1816,7 +1796,7 @@ function renderStep() {
   
   if (currentStep === 0) {
     btnVoltar.style.display = 'none';
-    btnAvancar.textContent = 'Começar →';
+    btnAvancar.textContent = 'Começar';
     btnAvancar.style.display = 'inline-flex';
     navBtns.style.display = 'block';
   } else if (currentStep === 14) {
@@ -1824,12 +1804,12 @@ function renderStep() {
     construirResumoFinal();
   } else if (currentStep === TOTAL_STEPS) {
     btnVoltar.style.display = 'inline-flex';
-    btnAvancar.textContent = 'Finalizar →';
+    btnAvancar.textContent = 'Finalizar';
     btnAvancar.style.display = 'inline-flex';
     navBtns.style.display = 'block';
   } else {
     btnVoltar.style.display = 'inline-flex';
-    btnAvancar.textContent = 'Próximo →';
+    btnAvancar.textContent = 'Continuar';
     btnAvancar.style.display = 'inline-flex';
     navBtns.style.display = 'block';
   }
@@ -2055,7 +2035,7 @@ function construirMensagemWA() {
 function construirResumoFinal() {
   const nome = (respostas.q_nome || '').split(' ')[0] || 'paciente';
   $('successTitle').textContent = `Pronto, ${nome}!`;
-  $('successText').textContent = 'Ao clicar no botão abaixo, sua anamnese é enviada direto pra equipe por e-mail — funciona em qualquer navegador, inclusive no Instagram. Em até 24h ' + (C_AN ? MK.quem.replace(/^A equipe$/, 'a equipe') : 'o Matheus') + ' retorna o contato.';
+  $('successText').textContent = 'Falta só tocar em Enviar: as respostas vão direto para o app da equipe. Em até 24 horas ' + (C_AN ? MK.quem.replace(/^A equipe$/, 'a equipe') : 'o Matheus') + ' retorna o contato.';
   
   // Resumo curto
   const r = respostas;
@@ -2638,7 +2618,7 @@ function mostrarModalInstrucoes(opts) {
         <div style="text-align:center;margin-bottom:16px;">
           <div style="font-size:3rem;"></div>
           <h3 style="color:var(--gold);margin:8px 0;font-size:1.2rem;">Você está no navegador do ${nomeApp}</h3>
-          <p style="color:var(--text-2);font-size:0.9rem;line-height:1.5;">O envio por WhatsApp aqui dentro é limitado. Se já usou o botão "Enviar Anamnese", a equipe já recebeu tudo — esse passo é só um extra. Pra mandar também por WhatsApp, abra esta página no navegador do seu celular:</p>
+          <p style="color:var(--text-2);font-size:0.9rem;line-height:1.5;">O envio por WhatsApp aqui dentro é limitado. Se já usou o botão "Enviar anamnese", a equipe já recebeu tudo: esse passo é só um extra. Pra mandar também por WhatsApp, abra esta página no navegador do seu celular:</p>
         </div>
         
         <div style="background:var(--bg-3);border-radius:10px;padding:14px;margin:16px 0;border:1px solid var(--border);">
@@ -2646,7 +2626,7 @@ function mostrarModalInstrucoes(opts) {
           <ol style="color:var(--text);font-size:0.9rem;line-height:1.7;padding-left:20px;margin:0;">
             <li>Toque nos <strong>3 pontinhos (⋯)</strong> no canto superior direito</li>
             <li>Escolha <strong>"Abrir no navegador"</strong> ou <strong>"Abrir no Chrome / Safari"</strong></li>
-            <li>Suas respostas serão preservadas — basta continuar de onde parou</li>
+            <li>Suas respostas serão preservadas: basta continuar de onde parou</li>
           </ol>
         </div>
         
@@ -2666,7 +2646,7 @@ function mostrarModalInstrucoes(opts) {
         <div style="text-align:center;margin-bottom:16px;">
           <div style="font-size:3rem;">✓</div>
           <h3 style="color:var(--gold);margin:8px 0;font-size:1.2rem;">PDF baixado!</h3>
-          <p style="color:var(--text-2);font-size:0.9rem;line-height:1.5;">Falta o último passo pra enviar pra equipe — atenção:</p>
+          <p style="color:var(--text-2);font-size:0.9rem;line-height:1.5;">Falta o último passo pra enviar pra equipe:</p>
         </div>
         
         <div style="background:var(--bg-3);border-radius:10px;padding:14px;margin:16px 0;border:1px solid var(--border);">
@@ -2674,7 +2654,7 @@ function mostrarModalInstrucoes(opts) {
           <div style="color:var(--text);font-size:0.9rem;line-height:1.6;">
             <div style="margin-bottom:10px;display:flex;gap:8px;">
               <span style="background:var(--gold);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">1</span>
-              <span>Toque em <strong style="color:#25D366">"Abrir WhatsApp"</strong> abaixo — vai abrir já com a mensagem pronta</span>
+              <span>Toque em <strong style="color:#25D366">"Abrir WhatsApp"</strong> abaixo: vai abrir já com a mensagem pronta</span>
             </div>
             <div style="margin-bottom:10px;display:flex;gap:8px;">
               <span style="background:var(--gold);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">2</span>
@@ -2682,7 +2662,7 @@ function mostrarModalInstrucoes(opts) {
             </div>
             <div style="margin-bottom:0;display:flex;gap:8px;">
               <span style="background:var(--gold);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">3</span>
-              <span><strong>Toque no botão de enviar ()</strong> e <strong style="color:var(--gold)">aguarde aparecer os ✓✓</strong> — só assim a mensagem chega pra equipe!</span>
+              <span><strong>Toque no botão de enviar ()</strong> e <strong style="color:var(--gold)">aguarde aparecer os ✓✓</strong>. Só assim a mensagem chega pra equipe!</span>
             </div>
           </div>
         </div>
@@ -2763,7 +2743,7 @@ function mostrarModalConfirmacao(opts) {
           </div>
           <div style="margin-bottom:0;display:flex;gap:10px;align-items:flex-start;">
             <span style="background:var(--gold);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0;margin-top:1px;">3</span>
-            <span><strong style="color:var(--gold)">Aguarde os ✓✓ aparecerem</strong> — significa que chegou pra equipe</span>
+            <span><strong style="color:var(--gold)">Aguarde os ✓✓ aparecerem</strong>: significa que chegou pra equipe</span>
           </div>
         </div>
       </div>
@@ -2923,7 +2903,7 @@ function anAplicar(cfg) {
   try { coletarRespostasParciais(); } catch (e) {}
   anExtraMontar();
   /* numeração das etapas que ficaram */
-  document.querySelectorAll('.step .section-label').forEach(l => { const n = +l.closest('.step').dataset.step; if (!l.dataset.t) l.dataset.t = l.textContent.replace(/^\s*\d+\s*·\s*/, ''); if (n >= 1 && n <= TOTAL_STEPS) l.textContent = anPos(n) + ' · ' + l.dataset.t; });
+  document.querySelectorAll('.step .section-label').forEach(l => { const n = +l.closest('.step').dataset.step; if (!l.dataset.t) l.dataset.t = l.textContent.replace(/^\s*\d+\s*·\s*/, ''); if (n >= 1 && n <= TOTAL_STEPS) l.textContent = l.dataset.t; });
   if (currentStep >= 1 && currentStep <= TOTAL_STEPS && anOff(currentStep)) currentStep = anPasso(currentStep, 1);
   if (currentStep < 14) try { renderStep(); } catch (e) {}
 }
@@ -2946,7 +2926,7 @@ function montarSecoesAnamnese() {
       if (el.querySelector && el.querySelector('.scale-item') && /^[1-5]$/.test(v)) v += ' de 5';
       itens.push([rotuloDoCampo(el) || k.replace(/^q_/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()), v]);
     });
-    if (itens.length) secoes.push({ t: h2 ? h2.textContent.replace(/\s+/g, ' ').trim() : 'Etapa ' + n, itens });
+    if (itens.length) secoes.push({ t: h2 ? (h2.dataset.s || h2.textContent).replace(/\s+/g, ' ').trim() : 'Etapa ' + n, itens });
   }
   { const C = crdItens(); if (C.length) secoes.push({ t: 'Avaliação cardiorrespiratória', itens: C }); }
   { const X = anExtraItens(); if (X.length) secoes.push({ t: 'Perguntas da equipe', itens: X }); }
@@ -3275,7 +3255,7 @@ function mostrarErroEnvio() {
   box.style.display = 'block';
   box.innerHTML = `
     <div style="color:var(--error);font-weight:700;font-size:0.85rem;margin-bottom:4px;">Não foi possível enviar agora</div>
-    <div style="color:var(--text-2);font-size:0.82rem;line-height:1.5;">Verifique sua internet e toque em "Enviar Anamnese" de novo. Se persistir, use a opção de WhatsApp abaixo.</div>
+    <div style="color:var(--text-2);font-size:0.82rem;line-height:1.5;">Verifique sua internet e toque em "Enviar anamnese" de novo. Se persistir, use a opção de WhatsApp abaixo.</div>
   `;
 }
 
@@ -3352,7 +3332,7 @@ async function enviarWhatsApp() {
     }
   } catch (e) {
     console.error('Erro ao gerar PDF:', e);
-    toast('Erro ao gerar PDF — vou abrir o WhatsApp só com texto', 4000);
+    toast('Erro ao gerar o PDF. Vou abrir o WhatsApp só com texto', 4000);
   }
   
   limparRascunho();
@@ -3487,7 +3467,7 @@ function mostrarBannerInApp(nomeApp) {
   `;
   banner.innerHTML = `
     <div style="flex:1;line-height:1.4;">
-      Você abriu pelo <strong>${nomeApp}</strong>. Sem problema — no final, o botão <strong>"Enviar Anamnese"</strong> funciona perfeitamente aqui dentro.
+      Você abriu pelo <strong>${nomeApp}</strong>. Sem problema: no final, o botão <strong>"Enviar anamnese"</strong> funciona perfeitamente aqui dentro.
     </div>
     <button onclick="document.getElementById('bannerInApp').remove()" style="background:#f4f4f1;color:#0b0c0e;border:none;padding:6px 12px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;flex-shrink:0;">OK</button>
   `;

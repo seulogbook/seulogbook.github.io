@@ -12,45 +12,48 @@
 <script src="/nativo.js"></script>
 <style>
 @font-face{font-family:'Inter Tight';src:url(/fonts/inter-tight-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:'JetBrains Mono';src:url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#06070a;color:#f2f4f8;font-family:'Inter Tight',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:max(28px,env(safe-area-inset-top)) 22px calc(max(8px,env(safe-area-inset-bottom),var(--sl-inf,0px)) + 16px);background:radial-gradient(120% 70% at 50% 18%,rgba(143,166,255,.16),transparent 60%),#06070a}
-.topo{display:flex;align-items:center;gap:12px}.topo img{width:44px;height:44px;border-radius:12px}.topo b{font-weight:600;font-size:17px}.topo span{color:rgba(242,244,248,.6);font-size:17px}
-.meio{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
-.m{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#a9b6ff;margin:0 0 10px}
-h1{font-size:clamp(34px,10vw,46px);line-height:1.03;font-weight:300;letter-spacing:-.045em;margin:0}h1 b{font-weight:600}
-p.s{color:rgba(242,244,248,.72);font-size:15.5px;line-height:1.5;margin:14px 0 0;max-width:30em}
-.bt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;border:0;border-radius:29px;padding:0 8px 0 22px;font:600 16px 'Inter Tight',system-ui,sans-serif;cursor:pointer;margin-top:12px;text-align:left}
-.bt i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px}
-.bt.a{background:#f2f4f8;color:#06070a}.bt.a i{background:#06070a;color:#f2f4f8}
-.bt.b{background:transparent;color:#f2f4f8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.26)}.bt.b i{background:rgba(255,255,255,.1)}
-.bt:focus-visible,input:focus-visible{outline:2px solid #a9b6ff;outline-offset:3px}
-#aluno{display:none;margin-top:18px;padding:18px;border-radius:22px;background:rgba(14,17,26,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-#aluno.on{display:block}#aluno label{display:block;font-weight:500;font-size:15px}#aluno small{display:block;color:rgba(242,244,248,.7);font-size:13px;margin:4px 0 10px;line-height:1.45}
-#aluno input{width:100%;min-height:50px;border-radius:16px;border:0;padding:0 14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#f2f4f8;font:15px 'Inter Tight',system-ui,sans-serif}
-#erro{color:#ffb4a8;font-size:13.5px;margin:8px 0 0;min-height:1em}
-.pe{font-size:12px;color:rgba(242,244,248,.5);text-align:center}
+*{box-sizing:border-box}html{background:#03050a}body{margin:0;min-height:100vh;min-height:100dvh;color:#f2f4f8;font:17px/1.45 'Inter Tight',system-ui,sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 22px calc(max(12px,env(safe-area-inset-bottom),var(--sl-inf,0px)) + 18px)}
+#cena{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.topo{font-size:19px;letter-spacing:-.04em}.topo b{font-weight:600}.topo span{color:rgba(242,244,248,.66)}
+.meio{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+[data-orbe]{position:relative;flex:1;min-height:190px;margin:0 -22px 10px}[data-orbe] canvas{position:absolute;inset:0;width:100%;height:100%}
+h1{font-size:clamp(36px,10.4vw,52px);line-height:1.03;font-weight:300;letter-spacing:-.05em;margin:0;text-wrap:balance}h1 b{font-weight:600}
+p.s{color:rgba(242,244,248,.76);font-size:17px;line-height:1.45;margin:14px 0 0;max-width:30em}
+.bts{margin-top:28px}
+.bt{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:0;border-radius:99px;padding:10px 26px;font:600 18px 'Inter Tight',system-ui,sans-serif;letter-spacing:-.025em;cursor:pointer;transition:transform .15s}.bt:active{transform:scale(.985)}
+.bt.a{background:#f2f4f8;color:#06070a}.bt.b{margin-top:6px;background:none;color:#f2f4f8;font-weight:500}
+.bt:focus-visible,input:focus-visible{outline:2px solid var(--luz,#8fa6ff);outline-offset:4px}
+#aluno{display:none;padding-top:8px}#aluno.on{display:block}.on-aluno [data-orbe],.on-aluno .bts,.on-aluno .ini{display:none}.on-aluno .meio{justify-content:flex-start;padding-top:12vh}
+#aluno small{display:block;color:rgba(242,244,248,.76);font-size:17px;margin:14px 0 30px;line-height:1.45}#aluno label{display:block;font-size:16px;color:rgba(242,244,248,.76)}
+#aluno input{width:100%;height:50px;border:0;border-bottom:1px solid rgba(255,255,255,.3);border-radius:0;padding:0;background:none;color:#f2f4f8;font:19px 'Inter Tight',system-ui,sans-serif;letter-spacing:-.025em;outline:none}#aluno input:focus{border-color:var(--luz,#8fa6ff);box-shadow:0 1px 0 var(--luz,#8fa6ff),0 14px 18px -16px rgba(var(--luz-rgb,143,166,255),.9)}#aluno input::placeholder{color:rgba(242,244,248,.46)}
+#erro{color:#ff9ba6;font-size:16px;margin:12px 0 22px;min-height:1.4em}
+@media (min-width:900px){body{max-width:620px}}
 </style>
 </head>
 <body>
-<header class="topo"><img src="icone.png" alt=""><div><b>Seu</b> <span>Logbook</span></div></header>
+<canvas id="cena" aria-hidden="true"></canvas>
+<header class="topo"><b>Seu</b> <span>Logbook</span></header>
 <main class="meio">
-  <p class="m">Bem-vindo</p>
-  <h1>Treino, dieta e evolução.<br><b>Num lugar só.</b></h1>
-  <p class="s">Profissional entra com e-mail e senha. Aluno entra com o link que recebeu do treinador ou da nutricionista.</p>
-  <div style="margin-top:22px">
-    <button class="bt a" type="button" id="prof">Sou profissional<i aria-hidden="true">→</i></button>
-    <button class="bt b" type="button" id="alu" aria-expanded="false" aria-controls="aluno">Sou aluno<i aria-hidden="true">→</i></button>
+  <div data-orbe></div>
+  <div class="ini">
+    <h1>Treino, dieta e evolução. <b>Num lugar só.</b></h1>
+    <p class="s">Profissional entra com e-mail e senha. Aluno entra com o link que recebeu.</p>
+  </div>
+  <div class="bts">
+    <button class="bt a" type="button" id="prof">Sou profissional</button>
+    <button class="bt b" type="button" id="alu" aria-expanded="false" aria-controls="aluno">Sou aluno</button>
   </div>
   <form id="aluno" novalidate>
-    <label for="lnk">Cole o link do seu acompanhamento</label>
-    <small>É o link que chegou pelo WhatsApp. Se você tocar no link com o app instalado, ele já abre aqui sozinho.</small>
-    <input id="lnk" type="url" inputmode="url" autocomplete="off" placeholder="https://seulogbook.com.br/app/painel/aluno.html#t=…">
+    <h1>Cole o link <b>que você recebeu.</b></h1>
+    <small>Ele chegou pelo WhatsApp. Se você tocar nele com o app instalado, o app já abre sozinho.</small>
+    <label for="lnk">Link do acompanhamento</label>
+    <input id="lnk" type="url" inputmode="url" autocomplete="off" placeholder="https://seulogbook.com.br/app/…">
     <p id="erro" role="alert"></p>
-    <button class="bt a" type="submit">Entrar<i aria-hidden="true">→</i></button>
+    <button class="bt a" type="submit">Entrar</button>
+    <button class="bt b" type="button" id="volta">Voltar</button>
   </form>
 </main>
-<p class="pe">Seu Logbook</p>
+<script src="/app/cena.js"></script>
 <script>
 (function () {
   if (location.pathname !== '/' && location.pathname !== '/index.html') return;
@@ -62,7 +65,8 @@ p.s{color:rgba(242,244,248,.72);font-size:15.5px;line-height:1.5;margin:14px 0 0
   if (g('mgal.t') && ini !== 'prof') { location.replace('/app/painel/aluno.html'); return; }
   document.getElementById('prof').onclick = function () { LS.setItem('sl.inicio', 'prof'); location.href = '/app/index.html'; };
   var bx = document.getElementById('aluno'), ba = document.getElementById('alu');
-  ba.onclick = function () { var on = bx.classList.toggle('on'); ba.setAttribute('aria-expanded', String(on)); if (on) document.getElementById('lnk').focus(); };
+  function lado(on) { bx.classList.toggle('on', on); document.body.classList.toggle('on-aluno', on); ba.setAttribute('aria-expanded', String(on)); if (on) document.getElementById('lnk').focus(); else ba.focus(); }
+  ba.onclick = function () { lado(true); }; document.getElementById('volta').onclick = function () { lado(false); };
   bx.onsubmit = function (e) {
     e.preventDefault(); var v = document.getElementById('lnk').value.trim(), er = document.getElementById('erro');
     var m = v.match(/aluno\.html#(\S+)/) || v.match(/#(t=\S+)/), h = m ? m[1] : '', q = new URLSearchParams(h);
