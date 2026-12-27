@@ -99,10 +99,21 @@
   /* tema claro: cartão claro, com o desenho em tinta. Tema escuro: como sempre foi */
   /* a cor do tema (--im-luz) é escrita pelo imersivo.js um instante depois da classe */
   var tomDe = function () { return H0.className + H0.style.getPropertyValue('--im-luz'); }, esperaTom = 0;
+  /* matiz da cor do tema (0 a 360), ou -1 quando é azul ou quase sem cor */
+  function matiz(P) {
+    if (!P) return -1; var c = [1, 3, 5].map(function (i) { return parseInt(P.n2.substr(i, 2), 16) / 255; }), mx = Math.max.apply(0, c), d = mx - Math.min.apply(0, c), h; if (d < 0.08) return -1;
+    h = mx === c[0] ? (c[1] - c[2]) / d % 6 : mx === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4; h = Math.round((h * 60 + 360) % 360); return h >= 205 && h <= 255 ? -1 : h;
+  }
   function tom() {
     var cl = K.claro(), e = ST.el; ST.claro = cl; ST.tomDe = tomDe(); ST.cor = cl ? K.corTinta() : corTema(); e.classList.toggle('clr', cl);
     e.style.background = cl ? 'radial-gradient(90% 46% at 50% 34%, ' + ST.cor.fundo + ' 0%, #fbfbf9 72%)' : 'radial-gradient(90% 46% at 50% 34%, #16264d 0%, #080a10 72%)';
     [['--ac', 'acento'], ['--m1', 'n1'], ['--m2', 'n2'], ['--m3', 'n3']].forEach(function (v) { if (cl) e.style.setProperty(v[0], ST.cor[v[1]] || ST.cor.pts[v[1]]); else e.style.removeProperty(v[0]); });
+    /* escuro com tema de outra cor (ouro, rubi, verde…): botão, barras, etiquetas e fundo acompanham o corpo. Azul e tons neutros ficam como sempre foram */
+    var h = cl ? -1 : matiz(ST.cor.pts); e.classList.toggle('cor', h >= 0);
+    if (h >= 0) { var hs = function (sa, l, a) { return 'hsla(' + h + ',' + sa + '%,' + l + '%,' + (a || 1) + ')'; };
+      [['--ac', hs(85, 80)], ['--on', hs(85, 80)], ['--m1', hs(38, 48)], ['--m2', hs(72, 68)], ['--m3', hs(85, 88)], ['--bdc', hs(60, 70, 0.24)], ['--lnc', hs(80, 80, 0.5)], ['--fdc', hs(80, 80, 0.1)], ['--g1', hs(80, 72, 0.4)], ['--g2', hs(80, 60, 0.28)]].forEach(function (v) { e.style.setProperty(v[0], v[1]); });
+      e.style.background = 'radial-gradient(90% 46% at 50% 34%,' + hs(38, 15) + ' 0%,' + hs(22, 4.5) + ' 72%)';
+    } else ['--on', '--bdc', '--lnc', '--fdc', '--g1', '--g2'].forEach(function (v) { e.style.removeProperty(v); });
   }
   new MutationObserver(function () { var ve = function () { if (ST && ST.tomDe !== tomDe()) { var era = ST.claro; tom(); if (era !== ST.claro && ST.S && !ST.sel) resumo(); pintar(); } }; ve(); clearTimeout(esperaTom); esperaTom = setTimeout(ve, 180); }).observe(H0, { attributes: true, attributeFilter: ['class'] });
   function medir() { var cv = ST.cv, w = cv.clientWidth || 340, h = cv.clientHeight || 430, d = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } ST.W = w; ST.H = h; ST.dpr = d; ST.F = 0.9 * h * D0 / 1.8; }
@@ -308,6 +319,7 @@
     /* o escuro acima é o de sempre; daqui para baixo, só o cartão claro (.clr) */
     '.mpx{--m0:rgba(255,255,255,.1);--m1:#4a69b8;--m2:#7da7ff;--m3:#cfe6ff;--on:#a9c4ff;--ot:#0a0d14;--tx:#f2f5fb}.mpx.clr{--tx:#10131c;--mt:#4a5367;--mt2:#566077;--t2:#333b4e;--t3:#262d3d;--bd:rgba(20,28,54,.13);--cx:rgba(255,255,255,.72);--sg:rgba(20,28,54,.07);--sgb:rgba(20,28,54,.12);--ln:rgba(20,28,54,.13);--tr:rgba(20,28,54,.11);--vb:rgba(20,28,54,.22);--cp:rgba(255,255,255,.9);--ch:rgba(20,28,54,.3);--pv:rgba(20,28,54,.35);--pvb:rgba(255,255,255,.72);--ts:none;--m0:rgba(20,28,54,.11);--on:#12151f;--ot:#fff}' +
     '.mpx.clr{border-radius:var(--r-card,22px);border-color:var(--bd);color:var(--tx)}.mpx.clr .mpx-h small,.mpx.clr .mpx-dt small,.mpx.clr .mpx-b small{color:var(--ac)}.mpx.clr .mpx-h h2{color:var(--tx)}.mpx.clr .mpx-l{background:var(--sg);border-color:var(--sgb)}.mpx.clr .mpx-l button{color:var(--tx)}.mpx.clr .mpx-cr{color:var(--mt2)}.mpx.clr .mpx-ch button{background:var(--cp);border-color:var(--ch);color:var(--tx)}.mpx.clr .mpx-ch button.n3{border-color:var(--m3)}.mpx.clr .mpx-ch span,.mpx.clr .mpx-ch small{color:var(--mt)}.mpx.clr .mpx-cap{color:var(--tx);text-shadow:var(--ts)}.mpx.clr .mpx-v{border-color:var(--vb);background:var(--cp);color:var(--tx)}.mpx.clr .mpx-k div{background:var(--cx);border-color:var(--ln)}.mpx.clr .mpx-k small{color:var(--mt)}.mpx.clr .mpx-m button{color:var(--tx)}.mpx.clr i{background:var(--tr)}.mpx.clr .mpx-n{color:var(--mt)}.mpx.clr .mpx-pv{border-color:var(--pv);background:var(--pvb);color:var(--tx)}.mpx.clr .mpx-dt h3{color:var(--tx)}.mpx.clr .mpx-g{background:var(--cx);border-color:var(--ln)}.mpx.clr .mpx-gn span{color:var(--mt)}.mpx.clr .mpx-gb{color:var(--t2)}.mpx.clr .mpx-gb b{color:var(--tx)}.mpx.clr .mpx-seg i{background:var(--ln)}.mpx.clr .mpx-b p{color:var(--t3)}.mpx.clr .mpx-b li{border-top-color:var(--tr)}.mpx.clr .mpx-b li span{color:var(--mt)}' +
+    '.mpx.cor{border-color:var(--bdc)}.mpx.cor .mpx-h small,.mpx.cor .mpx-dt small,.mpx.cor .mpx-b small{color:var(--ac)}.mpx.cor .mpx-pv{border-color:var(--lnc);background:var(--fdc)}.mpx.cor:not(.novo) .mpx-p canvas{filter:drop-shadow(0 0 3px var(--g1)) drop-shadow(0 0 16px var(--g2))}' +
     '.mpx.clr .mpx-p canvas{filter:none}.mpx.clr .mpx-cap:not(:empty){left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.94);border:1px solid var(--ln)}';
   document.head.appendChild(css);
   seguro();
