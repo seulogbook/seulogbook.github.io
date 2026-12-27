@@ -224,8 +224,39 @@ def t_duracao(p, srv):
     T = srv.de('treino'); u = T[-1] if T else {}
     return u.get('min') == 30 and bool(u.get('ult')), f'duração enviada {u.get("min")} min (início há 40, última série há 10); hora da última ação enviada {bool(u.get("ult"))}'
 
+# ---------- dor e recuperação (sinais.js) ----------
+JS_DOR = """([qual, l, s, n, t]) => new Promise(ok => { document.querySelectorAll('.sn-dor')[qual].click(); const q = x => document.querySelector('.fbp.sn ' + x), prox = () => q('.fbp-n .bt').click();
+  if (!q('[data-l="' + l + '"]')) q('[data-a=todos]').click(); q('[data-l="' + l + '"][data-s="' + s + '"]').click(); prox(); const i = q('input[type=range]'); i.value = n; i.dispatchEvent(new Event('input', { bubbles: true })); prox();
+  t.forEach(k => q('[data-t="' + k + '"]').click()); prox(); setTimeout(() => { const f = (q('h2') || {}).innerText || ''; document.querySelector('.fbp.sn').remove(); ok(f.replace(/\\n/g, ' ')); }, 800); })"""
+def dor(p, qual, l, s, n, t=None): r = p.evaluate(JS_DOR, [qual, l, s, n, t or []]); p.wait_for_timeout(400); return r
+def so_dor(L): return [x for x in L if x.get('tipo') == 'dor']
+def guardadas(p): return p.evaluate("JSON.parse(localStorage.getItem('mgal.dores') || '[]')")
+
+@teste('Dor forte sem internet: fica no celular, não diz que avisou, e chega uma vez quando a internet volta')
+def t_dor_offline(p, srv):
+    entrar(p); internet(p, srv, False); f = dor(p, 0, 'ombro', 'd', 8, ['pontada']); n1 = len(so_dor(fila(p)))
+    p.reload(); p.wait_for_timeout(1600); n2 = len(so_dor(fila(p))); internet(p, srv, True); p.wait_for_timeout(600); D = srv.de('dor')
+    ok = 'internet' in f and n1 == 1 and n2 == 1 and len(D) == 1 and D[0].get('urg') == 1 and D[0]['dores'][0]['n'] == 8 and not fila(p)
+    return ok, f'tela: "{f}"; na fila {n1}, depois de reabrir {n2}; chegou {len(D)}, urgente {bool(D and D[0].get("urg"))}'
+
+@teste('Dor leve depois da forte não apaga o aviso que estava esperando internet')
+def t_dor_duas(p, srv):
+    entrar(p); internet(p, srv, False); dor(p, 0, 'ombro', 'd', 9); dor(p, 1, 'cotovelo', 'e', 2); F = so_dor(fila(p)); internet(p, srv, True); p.wait_for_timeout(700); D = srv.de('dor')
+    return len(F) == 2 and len(D) == 2 and sum(1 for x in D if x.get('urg')) == 1 and len(D[-1]['dores']) == 2 and not fila(p), f'na fila {len(F)}; chegaram {len(D)}; urgentes {sum(1 for x in D if x.get("urg"))}; dores no último envio {len(D[-1]["dores"]) if D else 0}'
+
+@teste('Dor com internet: avisa a equipe, e mudar a nota no mesmo dia não abre outra dor')
+def t_dor_online(p, srv):
+    entrar(p); f = dor(p, 0, 'ombro', 'd', 8); dor(p, 0, 'ombro', 'd', 5); D = srv.de('dor'); L = guardadas(p)
+    return 'foi avisada' in f and len(L) == 1 and L[0]['n'] == 5 and len(L[0]['hist']) == 1 and len(D) == 2 and not D[-1].get('urg'), f'tela: "{f}"; dores guardadas {len(L)}, nota {L[0]["n"] if L else "-"}; envios {len(D)}'
+
+@teste('A mesma dor em outro dia continua o histórico; sinal de alerta é urgente com nota baixa')
+def t_dor_volta(p, srv):
+    entrar(p); p.evaluate("(() => { const d = new Date(Date.now() - 3 * 864e5), i = d.toISOString().slice(0, 10); localStorage.setItem('mgal.dores', JSON.stringify([{ id: 'd1', l: 'joelho', s: 'e', n: 4, t: [], o: '', d: i, em: d.toISOString(), k: 'seg', uid: 'x', ex: 'Leg Press', nv: 1, hist: [[i, 4]] }])); })()")
+    dor(p, 0, 'joelho', 'e', 3, ['formiga']); D = srv.de('dor'); L = guardadas(p)
+    return len(L) == 1 and [h[1] for h in L[0]['hist']] == [4, 3] and L[0].get('ex0') == 'Leg Press' and D and D[-1].get('urg') == 1, f'dores {len(L)}; histórico {[h[1] for h in L[0]["hist"]]}; começou em {L[0].get("ex0")}; urgente {bool(D and D[-1].get("urg"))}'
+
 TESTES = [t_offline, t_sem_duplicar, t_dieta, t_erro, t_recusado, t_auto_completo, t_auto_parcial, t_auto_mesmo_id, t_cronometro, t_dia_todo, t_situacao, t_rascunho_antigo,
-          t_parado, t_nao_parado, t_parado_ontem, t_corrige_depois, t_duracao]
+          t_parado, t_nao_parado, t_parado_ontem, t_corrige_depois, t_duracao, t_dor_offline, t_dor_duas, t_dor_online, t_dor_volta]
 
 def main():
     so = sys.argv[1:] ; V.servidor()
