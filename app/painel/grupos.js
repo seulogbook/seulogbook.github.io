@@ -72,7 +72,7 @@
 
   /* ---------- o que este aluno espera de você, e o próximo da fila ----------
      É a mesma lista do Hoje (pendencias), só com o aluno aberto: tocar abre o lugar certo; marcar resolve aqui e lá. */
-  var cacheP = { t: 0, L: [] };
+  var cacheP = { t: -1e9, L: [] };
   function pend() { if (typeof pendencias !== 'function') return []; if (performance.now() - cacheP.t > 1500) { try { cacheP.L = pendencias(); } catch (e) { cacheP.L = []; } cacheP.t = performance.now(); } return cacheP.L; }
   var donoDe = function (p) { var id = String(p.k).split(':')[1]; return ALUNOS.find(function (a) { return a.id === id; }); };
   var todas = false, aberta = true;
@@ -91,10 +91,10 @@
   ACT.filaAbre = function () { aberta = !aberta; fila(); var b = D.querySelector('#sgFila .sf-h'); if (b) b.focus({ preventScroll: true }); };
   ACT.filaTodas = function () { todas = true; fila(); };
   ACT.filaProx = function (el) { var p = achar(el.dataset.k); if (p) { todas = false; aberta = true; p.ir(); window.scrollTo(0, 0); } };
-  ACT.filaFeito = function (el) { var p = achar(el.dataset.k), r = el.closest('.sf-i'); if (!p) return; if (r) r.classList.add('ok'); CFG.dispensas[p.k] = todayISO(); if (p.feito) p.feito(); Promise.resolve(saveCfg()).then(function () { setTimeout(function () { cacheP.t = 0; fila(); pintar(); try { hojeBadge(); } catch (e) {} }, 380); }); };
+  ACT.filaFeito = function (el) { var p = achar(el.dataset.k), r = el.closest('.sf-i'); if (!p) return; if (r) r.classList.add('ok'); CFG.dispensas[p.k] = todayISO(); if (p.feito) p.feito(); Promise.resolve(saveCfg()).then(function () { setTimeout(function () { cacheP.t = -1e9; fila(); pintar(); try { hojeBadge(); } catch (e) {} }, 380); }); };
   /* marcar como visto por outro botão também tira da fila */
-  D.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#pane [data-act]')) setTimeout(function () { cacheP.t = 0; fila(); }, 500); });
-  var ra1 = window.renderAluno, donoTela = null; window.renderAluno = function () { var r = ra1.apply(this, arguments); try { var a = cur(); if (a !== donoTela) { donoTela = a; todas = false; aberta = true; } cacheP.t = 0; fila(); } catch (e) { console.error(e); } return r; };
+  D.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#pane [data-act]')) setTimeout(function () { cacheP.t = -1e9; fila(); }, 500); });
+  var ra1 = window.renderAluno, donoTela = null; window.renderAluno = function () { var r = ra1.apply(this, arguments); try { var a = cur(); if (a !== donoTela) { donoTela = a; todas = false; aberta = true; } cacheP.t = -1e9; fila(); } catch (e) { console.error(e); } return r; };
 
   /* ---------- Hoje: a mesma lista, em três faixas ---------- */
   if (typeof window.renderHoje === 'function') { var rh0 = window.renderHoje; window.renderHoje = function (v) { var r = rh0.apply(this, arguments); try { faixas(v); } catch (e) { console.error(e); } return r; }; }
