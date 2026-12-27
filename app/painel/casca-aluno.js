@@ -12,11 +12,14 @@
   window.IM_CENA = function () { return window.IM_CENA_FORCA || CENA[aba()] || 'calmo'; };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var SEM = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  /* na nova organização a abertura acompanha o dia que está sendo registrado */
+  function dataAb() { try { if (document.documentElement.classList.contains('sl-org') && dataReg() !== hojeISO()) return new Date(dataReg() + 'T12:00:00'); } catch (e) {} return new Date(); }
+  function outroDia() { try { return document.documentElement.classList.contains('sl-org') && dataReg() !== hojeISO() ? nomeDiaReg(dataReg()) : ''; } catch (e) { return ''; } }
   function hojeTxt() { var d = new Date(); if (document.documentElement.classList.contains('sl-org')) return d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); }); return SEM[d.getDay()] + ' · ' + d.getDate() + ' ' + MES[d.getMonth()]; }
   function snap() { try { return (typeof SNAP !== 'undefined' && SNAP) || null; } catch (e) { return null; } }
   function nome() { var s = snap(); return (s && s.nome) || ''; }
   function sessaoHoje() {
-    var k = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][new Date().getDay()];
+    var k = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][dataAb().getDay()];
     var h = D.querySelector('#app .sess.s-' + k + ' .head h1');
     return h ? h.textContent.trim() : '';
   }
@@ -24,6 +27,7 @@
   function abertura() {
     var a = aba(), n = nome(), s;
     if (window.SL_TITULO) { var T = SL_TITULO(a, hojeTxt()); if (T) return T; }
+    var od = outroDia(); if (od && a === 'treino') { s = sessaoHoje(); return { m: 'Hoje é ' + hojeTxt().toLowerCase(), t: 'Registrando<br><b>' + esc(od) + '.</b>' }; }
     if (a === 'treino') {
       s = sessaoHoje();
       var desc = !s || /descanso/i.test(s);
@@ -39,7 +43,7 @@
       }
       var k = txt('#app .pg-d .alvo h1');
       if (!D.querySelector('#app .pg-d article.ref') && !(parseFloat(String(k).replace(/\D+/g, '')) > 0)) return { m: 'Sua dieta', t: 'Sua dieta<br><b>chega em breve.</b>' };
-      return { m: 'Hoje · meta do dia', t: (k ? '<b>' + esc(k) + '</b> no plano.' : '<b>Seu plano</b> do dia.') + '<br>Uma refeição de cada vez.' };
+      return { m: od ? 'Meta do dia registrado' : 'Hoje · meta do dia', t: (k ? '<b>' + esc(k) + '</b> no plano.' : '<b>Seu plano</b> do dia.') + '<br>Uma refeição de cada vez.' };
     }
     if (a === 'evolucao') return evoHeroi() || { m: 'Sua evolução', t: 'Cada registro<br><b>vira resultado.</b>' };
     if (a === 'feedback') return { m: 'Feedback da semana', t: 'Como foi<br><b>a sua semana?</b>' };
@@ -47,7 +51,7 @@
     return { m: 'Novidades', t: 'O que há de novo<br><b>no seu app.</b>' };
   }
   function num(t) { var m = String(t || '').replace(',', '.').match(/-?\d+(\.\d+)?/g); return m ? m.map(Number) : []; }
-  var diaK = function () { return ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][new Date().getDay()]; };
+  var diaK = function () { return ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][dataAb().getDay()]; };
   function anel(v, n, f, a) {
     f = Math.max(0, Math.min(1, f || 0));
     return '<button type="button" class="sx-anel" data-sx="' + a + '"><svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="18" fill="none" stroke-width="4"/><circle pathLength="1" cx="22" cy="22" r="18" fill="none" stroke="var(--im-luz)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + f.toFixed(3) + ' 1" transform="rotate(-90 22 22)"/></svg><span><b>' + esc(v) + '</b> <small>' + esc(n) + '</small></span></button>';

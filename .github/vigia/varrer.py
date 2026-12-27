@@ -56,6 +56,18 @@ MEDIR = """(() => {
       o.largos.push((el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\\s+/).slice(0, 2).join('.') : '')) + ' passa ' + Math.round(r.right - W) + ' px'); if (o.largos.length >= 5) break; }
   }
   for (const im of document.images) { if (im.complete && im.naturalWidth === 0 && im.currentSrc && im.currentSrc.startsWith(location.origin)) o.imgs.push(im.currentSrc.replace(location.origin, '')); }
+  /* texto sobre texto, ou sobre um botão de outro bloco: só o miolo das letras conta, dentro da mesma camada (o que é fixo na tela passa por cima de propósito) */
+  o.sobre = []; const T = [], camada = new Map(), corte = new Map();
+  const cam = e => { if (!e || e === document.documentElement) return null; if (camada.has(e)) return camada.get(e); const v = /fixed|sticky/.test(getComputedStyle(e).position) ? e : cam(e.parentElement); camada.set(e, v); return v; };
+  const cl = e => { if (!e || e === document.body) return [-1e6, -1e6, 1e6, 1e6]; if (corte.has(e)) return corte.get(e); let v = cl(e.parentElement).slice(); const c = getComputedStyle(e); if (/(hidden|clip|auto|scroll)/.test(c.overflowX + c.overflowY)) { const r = e.getBoundingClientRect(); v = [Math.max(v[0], r.left), Math.max(v[1], r.top), Math.min(v[2], r.right), Math.min(v[3], r.bottom)]; } corte.set(e, v); return v; };
+  const ve = e => !e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true });
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), rg = document.createRange();
+  for (let n; (n = w.nextNode());) { const e = n.parentElement; if (!n.nodeValue.trim() || !e || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TITLE|TEXTAREA)$/.test(e.tagName) || !ve(e) || e.closest('svg,.sx-vh,[aria-hidden=true]')) continue; rg.selectNodeContents(n); const c = cl(e);
+    for (const r of rg.getClientRects()) { const m = r.height * 0.24, x0 = Math.max(r.left + 1, c[0]), y0 = Math.max(r.top + m, c[1]), x1 = Math.min(r.right - 1, c[2]), y1 = Math.min(r.bottom - m, c[3]); if (x1 - x0 > 2 && y1 - y0 > 2) T.push({ e, n, x0, y0, x1, y1, l: cam(e), t: n.nodeValue.trim().replace(/\\s+/g, ' ').slice(0, 40) }); } }
+  const B = [...document.querySelectorAll('button,select,input:not([type=radio]):not([type=checkbox]):not([type=file]):not([type=hidden]),textarea')].filter(ve).map(e => { const r = e.getBoundingClientRect(), c = cl(e); return { e, n: e, x0: Math.max(r.left, c[0]) + 3, y0: Math.max(r.top, c[1]) + 3, x1: Math.min(r.right, c[2]) - 3, y1: Math.min(r.bottom, c[3]) - 3, l: cam(e), t: 'botão ' + (e.textContent.trim().slice(0, 30) || e.getAttribute('aria-label') || e.id), b: 1 }; }).filter(r => (r.x1 - r.x0 < innerWidth * 0.95 || r.y1 - r.y0 < innerHeight * 0.6) && r.x1 - r.x0 > 4 && r.y1 - r.y0 > 4);
+  const Q = T.concat(B).sort((a, b) => a.y0 - b.y0), vistos = new Set();
+  for (let i = 0; i < Q.length && o.sobre.length < 6; i++) for (let j = i + 1; j < Q.length && Q[j].y0 < Q[i].y1; j++) { const a = Q[i], b = Q[j]; if (/^(INPUT|SELECT)$/.test(a.e.tagName) && b.e.closest('button') || /^(INPUT|SELECT)$/.test(b.e.tagName) && a.e.closest('button')) continue; /* botão dentro do campo, como Mostrar senha */
+    if (a.l !== b.l || a.n === b.n || (a.b && b.b) || a.e.contains(b.e) && a.b || b.e.contains(a.e) && b.b) continue; if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 3 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 2) { const k = a.t + ' × ' + b.t; if (!vistos.has(k)) { vistos.add(k); o.sobre.push(k); } } }
   o.links = [...new Set([...document.querySelectorAll('a[href]')].map(a => a.href).filter(h => h.startsWith(location.origin)).map(h => h.replace(location.origin, '').split('#')[0]).filter(Boolean))];
   return o; })()"""
 
@@ -74,6 +86,7 @@ def conferir(p, er, tela, tam, min_texto=40):
     er.clear()
     if m['texto'] < min_texto: anota('erro', tela, tam, f"tela quase vazia ({m['texto']} letras)")
     if m['rola'] > 3: anota('layout', tela, tam, f"a página rola {m['rola']} px para o lado" + (': ' + '; '.join(m['largos']) if m['largos'] else ''))
+    for i in m['sobre']: anota('layout', tela, tam, 'texto sobreposto: ' + i)
     for i in m['imgs'][:5]: anota('imagem', tela, tam, 'imagem quebrada: ' + i)
     return m.get('links', [])
 

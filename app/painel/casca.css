@@ -240,3 +240,5 @@ html.gl-vidro:not(.rl-imp) .rl .rl-map i.ok,html.gl-vidro:not(.rl-imp) .rl .rl-m
   html.sx main#view.al-mini>section.head h1 b::before{content:" "}
   html.sx main#view.al-mini>.sx-meio{position:absolute;right:4px;top:calc(var(--sx-top,62px) + env(safe-area-inset-top,0px) + 10px);width:96px;height:104px!important}
 }
+/* título com etiqueta e "Marcar como visto": quebra de linha sem um invadir o outro */
+html.sx.sx .sub-t:has(.nv-ok){display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}html.sx.sx .sub-t .nv-ok{margin:0}

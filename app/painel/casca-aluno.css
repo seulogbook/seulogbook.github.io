@@ -44,6 +44,10 @@ html.sxa:is(.gl-papel,:not(.gl)) .sx-heroi h1{text-shadow:none}
 .sx-meio.curto{height:clamp(120px,20vh,190px)}
 /* Registrando: Hoje, em pílula acima do título */
 html.sxa.sxa .sx-heroi .dreg{display:inline-flex!important;width:auto;margin:4px 0 0;padding:0 8px 0 14px;height:38px;gap:6px;border:0;border-radius:999px;background:var(--sx-glass);box-shadow:inset 0 0 0 1px var(--sx-edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:13.5px}
+html.sxa.sxa .sx-heroi .dreg.outro{display:flex!important;flex-wrap:wrap;height:auto;padding:0 14px 6px;border-radius:24px}
+html.sxa.sxa .sx-heroi .dreg.outro .dr-msg{flex:1 0 100%;margin:0;padding:10px 0 0;border-top:1px solid var(--sx-edge);font-size:14px;line-height:1.45;color:var(--sx-mut)!important}
+html.sxa.sxa .sx-heroi .dreg.outro .dr-msg b{color:var(--sx-ink)!important;font-weight:600}
+html.sxa.sxa .sx-heroi .dreg.outro .dr-hoje{display:block;min-height:44px;padding:0;font-size:14.5px;color:var(--im-luz)!important}
 html.sxa.sxa .sx-heroi .dreg label{color:var(--sx-mut)}
 html.sxa.sxa .sx-heroi .dreg select{background:transparent!important;border:0!important;box-shadow:none!important;font-weight:600;color:var(--sx-ink);min-height:0;padding:0 4px}
 html.sxa:not([data-aba=treino]):not([data-aba=dieta]) .sx-heroi .dreg{display:none!important}
@@ -313,3 +317,9 @@ html.sxa.sxa.sxa #app .pesp-i input{background:none!important;box-shadow:none!im
 .atv-int button{min-height:46px;border-radius:14px;border:1px solid var(--sx-edge,var(--rule));background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
 .atv-int button.on{background:var(--accent,var(--sx-cta,var(--ink)));color:var(--on-accent,var(--sx-cta-ink,var(--paper)));border-color:transparent}
 .atv-int button small{display:block;margin-top:3px;font-weight:400;font-size:11.5px;opacity:.75}.atv-int button{padding:6px 4px;line-height:1.1}
+/* guia "da preparação à série válida": barras na cor do tema e nomes que quebram em vez de invadir o vizinho */
+html.sxa.sxa #app .g-ladder i:is(.s0,.s1){background:var(--sx-edge2)}
+html.sxa.sxa #app .g-ladder i.s2{background:rgba(var(--im-luz-rgb,143,166,255),.5)}
+html.sxa.sxa #app .g-ladder i.s3{background:var(--im-luz)}
+html.sxa.sxa #app .g-ladder i.s4{background:var(--sx-ink)}
+html.sxa.sxa #app :is(.g-bl span,.g-ladder b){hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;text-align:center}
