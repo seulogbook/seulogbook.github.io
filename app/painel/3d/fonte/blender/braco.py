@@ -1,0 +1,67 @@
+# Braço anatômico: (1) escolhe, no vídeo inteiro, a posição do cotovelo que respeita os limites de giro do antebraço e do ombro, com a mão parada
+# no lugar; (2) o cotovelo dobra como dobradiça e o giro da mão se espalha pelo antebraço (e o do úmero pelo braço). Mão e dedos não mudam.
+import numpy as np
+LIM_P=np.radians(80); LIM_T=np.radians(105)      # antebraço: 80° para cada lado do neutro; úmero: 105° em relação à clavícula
+def dot(a,b): return (a*b).sum(-1)
+def nrm(v): return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-12)
+def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
+def gira(v,ax,t):   # v e ax (...,3), t (...)
+    c=np.cos(t)[...,None]; s=np.sin(t)[...,None]; return v*c+np.cross(ax,v)*s+ax*(dot(ax,v)[...,None])*(1-c)
+def ang(ax,a,b): a=a-ax*dot(a,ax)[...,None]; b=b-ax*dot(b,ax)[...,None]; return np.arctan2(dot(np.cross(a,b),ax),dot(a,b))
+def arco(v,de,pa):  # gira v pelo menor arco que leva de -> pa
+    c=np.cross(de,pa); s=np.linalg.norm(c,axis=-1); ax=c/np.maximum(s,1e-9)[...,None]; return gira(v,ax,np.arctan2(s,dot(de,pa)))
+def base(a,h): h=nrm(h-a*dot(h,a)[...,None]); return np.stack([a,h,np.cross(a,h)],-1)
+def ortog(M): u,_,w=np.linalg.svd(M); return u@w
+wrap=lambda x:(x+np.pi)%(2*np.pi)-np.pi
+class Braco:
+    def __init__(s,nomes,INV,V=None,J=None,W=None):
+        ix={n.replace('mixamorig',''):i for i,n in enumerate(nomes)}; s.L=[]; P=np.array([np.linalg.inv(m)[:3,3] for m in INV])
+        for l in ('Left','Right'):
+            iS,iA,iF,iH=(ix[l+k] for k in ('Shoulder','Arm','ForeArm','Hand')); S0,E0,W0=P[iA],P[iF],P[iH]; a0,f0=nrm(E0-S0),nrm(W0-E0); h0=nrm(np.cross(a0,f0))
+            g=dict(iS=iS,iA=iA,iF=iF,iH=iH,S0=S0,E0=E0,W0=W0,a0=a0,f0=f0,h0=h0,fi0=float(ang(h0,a0,f0)),A0=base(a0,h0),l=l)
+            if V is not None:
+                wa=(W*(J==iA)).sum(1); wf=(W*(J==iF)).sum(1); id_=np.where(wa+wf>1e-4)[0]; v=V[id_,:3]
+                g.update(id=id_,v=v,wt=(wa+wf)[id_],w=(wf/(wa+wf+1e-12))[id_],ua=(v-S0)@a0/np.linalg.norm(E0-S0),uf=(v-E0)@f0/np.linalg.norm(W0-E0))
+            s.L.append(g)
+    def _geo(s,g,K):   # K (N,ossos,4,4)
+        p=lambda i,x:np.einsum('nij,j->ni',K[:,i,:3,:3],x)+K[:,i,:3,3]
+        S,E,W=p(g['iA'],g['S0']),p(g['iF'],g['E0']),p(g['iH'],g['W0']); RA,RH,RS=(ortog(K[:,i,:3,:3]) for i in (g['iA'],g['iH'],g['iS']))
+        a,f=nrm(E-S),nrm(W-E); cr=np.cross(a,f); sn=np.linalg.norm(cr,axis=1); fl=np.arctan2(sn,dot(a,f)); ex=nrm(W-S)
+        hb=RA@g['h0']; hb=nrm(hb-a*dot(hb,a)[:,None]); hc=np.where(sn[:,None]>1e-5,cr/np.maximum(sn,1e-9)[:,None],hb)
+        d=ang(a,hb,hc); h=gira(hb,a,d*ss(np.radians(6),np.radians(22),fl))
+        return dict(S=S,E=E,W=W,a=a,f=f,h=h,fl=fl,ex=ex,hH=RH@g['h0'],fH=nrm(RH@g['f0']),hS=RS@g['h0'],aS=nrm(RS@g['a0']),esc=np.cbrt(np.abs(np.linalg.det(K[:,g['iA'],:3,:3]))))
+    @staticmethod
+    def _giros(G,th):  # th (N,M): giro do cotovelo em torno da linha ombro-punho -> psi, tau
+        u=lambda v:np.broadcast_to(v[:,None],(th.shape[0],th.shape[1],3)); ex=u(G['ex']); a,f,h=(gira(u(G[k]),ex,th) for k in 'afh')
+        psi=ang(f,h,arco(u(G['hH']),u(G['fH']),f)); tau=ang(a,arco(u(G['hS']),u(G['aS']),a),h); return a,f,h,psi,tau
+    def resolve(s,K,fps=30.,ligado=True):
+        """K de todos os quadros: devolve por lado a sequência de giros do cotovelo (programação dinâmica, depois alisada)."""
+        out=[]; N=len(K)
+        for g in s.L:
+            G=s._geo(g,K)
+            if ligado:
+                T=np.radians(np.arange(-150,151,5.)); th=np.broadcast_to(T,(N,len(T))); _,_,_,psi,tau=s._giros(G,th)
+                ref=np.median(np.unwrap(psi[:,len(T)//2])); exc=lambda x,L:np.maximum(np.abs(x)-L,0)
+                C=6*exc(psi,LIM_P)**2+3*exc(tau,LIM_T)**2+T**2*(.035+.065*ss(.15,.7,G['fl'])+1.1*ss(1.0,1.75,G['fl']))[:,None]   # braço bem dobrado quase não muda de lugar
+                D=C[0].copy(); V=np.zeros((N,len(T)),int); kt=1.2*(fps/30.)
+                for n in range(1,N):
+                    dp=wrap(psi[n][None]-psi[n-1][:,None]); dt=wrap(tau[n][None]-tau[n-1][:,None]); A=D[:,None]+kt*(dp**2+dt**2+.5*(T[None]-T[:,None])**2*4); V[n]=A.argmin(0); D=A.min(0)+C[n]
+                k=np.zeros(N,int); k[-1]=D.argmin()
+                for n in range(N-1,0,-1): k[n-1]=V[n][k[n]]
+                t=T[k]; m=max(1,int(round(fps*.18))); w=np.hanning(2*m+3)[1:-1]; t=np.convolve(np.pad(t,m,'edge'),w/w.sum(),'valid')
+            else: t=np.zeros(N)
+            a,f,h,psi,tau=(x[:,0] for x in s._giros(G,t[:,None])); q=G['S']+gira(G['E']-G['S'],G['ex'],t)
+            out.append(dict(S=G['S'],E=q,a=a,f=f,h=h,fl=G['fl'],psi=np.unwrap(psi) if N>1 else psi,tau=np.unwrap(tau) if N>1 else tau,th=t,esc=G['esc']))
+            o=out[-1]
+            for k_,x_ in (('psi',psi),('tau',tau)):   # dentro do possível, vale o ângulo direto; só desenrola quando a pose passa de meia volta
+                o[k_]=x_ if np.abs(x_).max()<np.radians(150) else o[k_]-2*np.pi*np.round(np.median(o[k_])/(2*np.pi))
+        return out
+    def aplica(s,R,n,X,Xsem):
+        for g,m in zip(s.L,R):
+            A=base(m['a'][n],m['h'][n])@g['A0'].T*m['esc'][n]; S,E=m['S'][n],m['E'][n]; v=(g['v']-g['S0'])@A.T+S; ua,uf,w=g['ua'],g['uf'],g['w']
+            r=lambda v,o,ax,t:o+gira(v-o,np.broadcast_to(ax,v.shape),np.broadcast_to(t,v.shape[:1]))
+            v=r(v,S,m['a'][n],-m['tau'][n]*(1-(.12+.88*ss(.05,.85,ua))))      # o ombro recebe só parte do giro do úmero
+            v=r(v,E,m['h'][n],w*(m['fl'][n]-g['fi0']))                          # dobradiça
+            v=r(v,E,m['f'][n],m['psi'][n]*ss(.10,1.05,uf)*w)                    # giro da mão ao longo do antebraço
+            X[g['id']]=Xsem(g['id'],(g['iA'],g['iF']))+v*g['wt'][:,None]
+        return X

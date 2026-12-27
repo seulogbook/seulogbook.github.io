@@ -126,17 +126,19 @@ const __maosEm = (slug, setupExtra, alcas) => {
 /* hack e pendular: alças horizontais ao lado das ombreiras, apontando para a frente */
 const __alcaHack = (n, grupo, lx, ly, lz) => {
   n._alcas = [1, -1].map(u => { const h = Xg(.016, .15, A0.frame()); h.rotation.x = Math.PI / 2; h.position.set(u * lx, ly, lz); grupo.add(h);
-    const g = Xg(.019, .1, A0.pad()); g.rotation.x = Math.PI / 2; g.position.set(u * lx, ly, lz + .025); grupo.add(g); g.userData.haste = h; return g; });
+    const g = Xg(.019, .1, A0.pad()); g.rotation.x = Math.PI / 2; g.position.set(u * lx, ly, lz + .025); grupo.add(g); g.userData.haste = h;
+    /* braço que prende a manopla ao encosto (antes ela ficava solta no ar) */
+    const b1 = Xg(.013, .3, A0.frame()), b2 = Xg(.013, .16, A0.frame()); b1.rotation.x = Math.PI / 2; b1.position.set(0, -.2, 0); b2.rotation.z = Math.PI / 2; b2.position.set(-u * .08, -.34, 0); g.add(b1); b1.rotation.set(0, 0, 0); g.add(b2); return g; });
 };
 const __segura = (rig, g, u, dirs) => { const w = g.getWorldPosition(p(0, 0, 0)); return { grip: rig.toLocal(w), fingers: dirs.f(u), palm: dirs.p(u), pole: dirs.e(u), gripReach: .055, curl: 1 }; };
-__maosEm('hack-squat', n => __alcaHack(n, n.sled, .3, .64, .15), (n, rig) => {
-  /* as alças ficam presas ao trenó, ao lado do ombro: 20 cm abaixo da articulação, 12 cm à frente do encosto, fora do braço */
-  const sh = n.sled.worldToLocal(rig.B.LeftArm.getWorldPosition(p(0, 0, 0)));
-  n._alcas.forEach((g, k) => { const u = k ? -1 : 1; g.position.set(u * (Math.abs(sh.x) + .1), sh.y - .2, sh.z + .14); g.userData.haste.position.copy(g.position).add(p(0, 0, -.025)); g.parent.updateMatrixWorld(true); });
-  /* a haste acompanha a manopla */
+const __maosHack = (n, rig) => {
+  /* as alças ficam presas ao trenó, à frente do ombro e fora do braço; as direções são do trenó (que é inclinado), não do mundo */
+  const sh = n.sled.worldToLocal(rig.B.LeftArm.getWorldPosition(p(0, 0, 0))), Q = n.sled.getWorldQuaternion(rig.B.LeftArm.quaternion.clone()), Y = (x, y, z) => rig.dirToLocal ? rig.dirToLocal(p(x, y, z).applyQuaternion(Q)) : p(x, y, z).applyQuaternion(Q);
+  n._alcas.forEach((g, k) => { const u = k ? -1 : 1; g.position.set(u * (Math.abs(sh.x) + .09), sh.y - .02, sh.z + .2); g.userData.haste.position.copy(g.position).add(p(0, 0, -.025)); g.parent.updateMatrixWorld(true); });
   const H = {};
-  for (const [h, u] of [['Left', 1], ['Right', -1]]) H[h] = __segura(rig, n._alcas[u > 0 ? 0 : 1], u, { f: u => p(-u * .25, -1, 0), p: u => p(-u, -.2, 0), e: u => p(u * .12, -1, -.25) });
-  return H; });
+  for (const [h, u] of [['Left', 1], ['Right', -1]]) H[h] = __segura(rig, n._alcas[u > 0 ? 0 : 1], u, { f: u => Y(-u * .06, 1, 0).normalize(), p: u => Y(-u, -.06, 0).normalize(), e: u => Y(u * .45, -1, -.1).normalize() });
+  return H; };
+__maosEm('hack-squat', n => __alcaHack(n, n.sled, .3, .64, .15), __maosHack);
 /* ---------- adução na polia: o pé que trabalha cruza À FRENTE do pé de apoio ----------
    Antes ele cruzava só 10 cm à frente e os tênis se atravessavam no fim do movimento. */
 { const ex = Object.values(CE).find(x => x && x.title === 'Adução de quadril na polia');
@@ -495,13 +497,7 @@ window.__BGW = window.__BGW || .34;
     { n: 'Subida', t: 'Empurre a plataforma com o <b>calcanhar e o pé inteiro</b> e suba sem travar os joelhos. Expire.' }];
   ex.labels = (n, e) => { const t = Q(e, 2); return t ? { op: t, items: [['gluteoMax2', 'Glúteo máximo', 'ênfase com os pés à frente', -80], ['vastoLateral', 'Quadríceps', 'também trabalha', 100]] } : null; };
   CE['hack-vertical'] = ex;
-  /* pegada neutra nas manoplas (que apontam para a frente): antebraço subindo, a manopla atravessa o punho fechado */
-  window.__HVF = [-.3, 1, 0]; window.__HVP = [-1, -.3, 0]; window.__HVE = [.4, -1, -.3]; window.__HVA = [.12, -.12, .12];
-  __maosEm('hack-vertical', n => __alcaHack(n, n.sled, .3, .64, .15), (n, rig) => {
-    const sh = n.sled.worldToLocal(rig.B.LeftArm.getWorldPosition(p(0, 0, 0)));
-    n._alcas.forEach((g, k) => { const u = k ? -1 : 1; g.position.set(u * (Math.abs(sh.x) + window.__HVA[0]), sh.y + window.__HVA[1], sh.z + window.__HVA[2]); g.userData.haste.position.copy(g.position).add(p(0, 0, -.025)); g.parent.updateMatrixWorld(true); });
-    const H = {}; for (const [h, u] of [['Left', 1], ['Right', -1]]) H[h] = __segura(rig, n._alcas[u > 0 ? 0 : 1], u, { f: u => p(...window.__HVF).multiply(p(u, 1, 1)).normalize(), p: u => p(...window.__HVP).multiply(p(u, 1, 1)).normalize(), e: u => p(...window.__HVE).multiply(p(u, 1, 1)).normalize() });
-    return H; });
+  __maosEm('hack-vertical', n => __alcaHack(n, n.sled, .3, .64, .15), __maosHack);
 }
 
 /* ---------- swing com kettlebell: na puxada para trás o kettlebell passa entre as coxas ----------

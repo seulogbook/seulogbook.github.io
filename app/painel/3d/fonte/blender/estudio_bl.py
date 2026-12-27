@@ -43,13 +43,17 @@ SPP=int(args.get('spp','48')); ESC=float(args.get('esc','1')); I0=int(args.get('
 SL=args.get('sl','0')=='1'   # estética Seu Logbook: roupa azul, bainhas limpas, pele acetinada, recorte azul e violeta
 CORPO=args.get('corpo',os.path.join(os.path.dirname(os.path.abspath(__file__)),'corpo.npz'))
 cena=json.load(open(DIR+'/cena.json')); Q=[json.loads(l) for l in open(DIR+'/quadros.jsonl')]
-Q=[q for q in Q if I0<=q['i']<=I1 and (q['i']-I0)%PASSO==0]
+QT=Q; LISTA=set(json.load(open(DIR+'/lista.json'))) if os.path.exists(DIR+'/lista.json') else None
+Q=[q for q in Q if I0<=q['i']<=I1 and (q['i']-I0)%PASSO==0 and (LISTA is None or q['i'] in LISTA)]
 M4=lambda e: np.array(e,dtype=np.float64).reshape(4,4).T
 C=np.array([[1,0,0,0],[0,0,-1,0],[0,1,0,0],[0,0,0,1]],dtype=np.float64)   # three (y para cima) -> blender (z para cima)
 # ---------- corpo ----------
 d=np.load(CORPO); V=d['V'].astype(np.float64); T=d['T']; R=d['R']; J=d['J'].astype(int); Wt=d['W'].astype(np.float64)
 MI=d['MI'].astype(int); MW=d['MW'].astype(np.float64)
 ESCU='CAV' in d.files; CAV=d['CAV'] if ESCU else None   # corpo esculpido: relevo fino por vértice
+if ESCU and args.get('pesos','1')=='1':
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from pesos import quadril
+    J,Wt=quadril(V,T.astype(int),J,Wt.astype(np.float32)); Wt=Wt.astype(np.float64)
 # tênis: casca lisa em volta de cada pé (fecho convexo dos vértices do pé, 1,9 mm para fora), com os pesos dos próprios vértices
 TEN=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tenis.npz')
 if os.path.exists(TEN) and len(V)==371103:
@@ -223,6 +227,46 @@ else:
     try: sc.cycles.denoiser='OPTIX'
     except Exception: pass
 def smooth(e0,e1,x): t=np.clip((x-e0)/(e1-e0),0,1); return t*t*(3-2*t)
+NC=max([len(q_.get('corpos') or [1]) for q_ in Q] or [1]); CORPOS=[(0,me,corpo)]
+for kc in range(1,NC):   # segundo boneco das comparações
+    m2_=me.copy(); o2_=bpy.data.objects.new('corpo%d'%kc,m2_); sc.collection.objects.link(o2_); CORPOS.append((kc,m2_,o2_))
+BRACO=None
+if args.get('braco','1')=='1' and ESCU:
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from braco import Braco
+    import pickle; AJ_=pickle.load(open(DIR+'/aj.pkl','rb')) if os.path.exists(DIR+'/aj.pkl') else {}
+    BRACO=Braco(cena['nomes'],INV,Vb,J,Wt); BR_N={q_['i']:n_ for n_,q_ in enumerate(QT)}
+    _fps=1/max(1e-3,(QT[1]['t']-QT[0]['t']) if len(QT)>1 else 1/30)
+    SOL=DIR+'/solucao.pkl'; _parte=int(args['parte'].split('/')[0]) if args.get('parte') else 0
+    if _parte:   # os outros processos esperam o primeiro terminar a conta
+        _t=time.time()
+        while not os.path.exists(SOL) and time.time()-_t<1800: time.sleep(2)
+    if os.path.exists(SOL):
+        with open(SOL,'rb') as f_: KTOD,BR_R,_aps=pickle.load(f_)
+        for i_,ap_ in zip(range(len(QT)),_aps):
+            for j_,v_ in ap_.items(): QT[i_]['ap'][j_]=v_
+    else:
+        _t=time.time(); _ap0=[list(q_['ap']) for q_ in QT]
+        BR_R=[]; KTOD=[]
+        for kc in range(NC):
+            C_=[(q_['corpos'][kc] if q_.get('corpos') else q_) for q_ in QT]
+            K_=np.array([np.array([M4(b_) for b_ in q_['ossos']])@INV for q_ in C_])
+            if args.get('maos','1')=='1':
+                from maos import Maos,cilindros
+                if kc==0: CY=cilindros(cena['meshes']); AP_=[[M4(a_) if a_ else None for a_ in q_['ap']] for q_ in QT]
+                K_,REL=Maos(cena['nomes'],INV,CY).resolve(K_,AP_,_fps,BRACO,meshes=cena['meshes'],geo=[q_.get('geo') for q_ in QT],aj={**AJ_,**AJ_.get('corpos',{}).get(kc,{})}); print('mãos',{l_:{a_:b_ for a_,b_ in r_.items() if a_!='pux'} for l_,r_ in REL.items()},flush=True)
+                # halter que a mão não alcança acompanha a mão
+                from ajusta import grupo
+                for r_ in REL.values():
+                    if 'pux' in r_ and sum(1 for w_ in REL.values() if w_.get('pux',[None])[0]==r_['pux'][0])==1:
+                        k_,d_=r_['pux']
+                        for j_ in grupo(AP_,k_):
+                            for q_,dd_ in zip(QT,d_):
+                                if q_['ap'][j_]: q_['ap'][j_]=list(q_['ap'][j_]); q_['ap'][j_][12]+=dd_[0]; q_['ap'][j_][13]+=dd_[1]; q_['ap'][j_][14]+=dd_[2]
+            KTOD.append(K_); BR_R.append(BRACO.resolve(K_,fps=_fps))
+        _aps=[{j_:v_ for j_,(v_,w_) in enumerate(zip(q_['ap'],p_)) if v_ is not w_} for q_,p_ in zip(QT,_ap0)]
+        with open(SOL+'.tmp','wb') as f_: pickle.dump((KTOD,BR_R,_aps),f_,4)
+        os.replace(SOL+'.tmp',SOL); print('braços e mãos resolvidos em',round(time.time()-_t),'s',flush=True)
+    del QT
 pts=[]; W32=Wt.astype(np.float32); V32=Vb.astype(np.float32); MW32=MW.astype(np.float32)
 # parte=k/N: este processo faz só os quadros de posição k (mod N) da lista; vários processos dividem a mesma placa (o gargalo é o processador)
 if args.get('parte'):
@@ -230,21 +274,37 @@ if args.get('parte'):
 if args.get('rev')=='1': Q=Q[::-1]
 for q in Q:
     if os.path.exists(f"{OUT}/{q['i']:05d}{EXT}"): continue   # retoma de onde parou
-    t0=time.time(); MW_=M4(q['mw']); S=np.array([M4(b) for b in q['ossos']])@INV; K=(MW_@Bi)[None]@S
-    # pele: mistura as matrizes dos ossos por vértice (12 números, precisão simples) e aplica de uma vez; era o gargalo do lote (3 a 5 s por quadro)
-    K12=(C@K)[:,:3,:].reshape(len(K),12).astype(np.float32); Mb=W32[:,0:1]*K12[J[:,0]]
-    for k in range(1,J.shape[1]): Mb+=W32[:,k:k+1]*K12[J[:,k]]
-    X=np.empty((len(Vb),3),np.float32)
-    for i_ in range(3): X[:,i_]=Mb[:,4*i_]*V32[:,0]+Mb[:,4*i_+1]*V32[:,1]+Mb[:,4*i_+2]*V32[:,2]+Mb[:,4*i_+3]*V32[:,3]
-    me.vertices.foreach_set('co',X.ravel()); me.update()
-    if q['act']:
-        A=np.array(q['act'],np.float32); a_=A[MI]; s1_=MW32*smooth(.27,.42,a_); tin=s1_.sum(1); qu=(s1_*smooth(.42,.85,a_)).sum(1)/np.maximum(tin,1e-4)
-        me.attributes['tinta'].data.foreach_set('value',np.clip(tin*.95,0,1).astype(np.float32)); me.attributes['quente'].data.foreach_set('value',qu.astype(np.float32))
+    t0=time.time()
+    for kc,(cb,mec,obc) in enumerate(CORPOS):
+      q_=(q['corpos'][kc] if q.get('corpos') else q); obc.hide_render=not q_.get('vis',1)
+      if obc.hide_render: continue
+      MW_=M4(q_['mw']); S=np.array([M4(b) for b in q_['ossos']])@INV; K=KTOD[kc][BR_N[q['i']]] if BRACO else S   # malha presa ao próprio objeto: o three desfaz a matriz dela em todo quadro (com dois bonecos, usar a do primeiro tirava o segundo de cena)
+      # pele: mistura as matrizes dos ossos por vértice (12 números, precisão simples) e aplica de uma vez; era o gargalo do lote (3 a 5 s por quadro)
+      K12=(C@K)[:,:3,:].reshape(len(K),12).astype(np.float32); Mb=W32[:,0:1]*K12[J[:,0]]
+      for k in range(1,J.shape[1]): Mb+=W32[:,k:k+1]*K12[J[:,k]]
+      X=np.empty((len(Vb),3),np.float32)
+      for i_ in range(3): X[:,i_]=Mb[:,4*i_]*V32[:,0]+Mb[:,4*i_+1]*V32[:,1]+Mb[:,4*i_+2]*V32[:,2]+Mb[:,4*i_+3]*V32[:,3]
+      if BRACO and BR_R[kc]:   # braço anatômico: cotovelo em dobradiça e giro da mão espalhado pelo antebraço
+          def _sem(id_,fora):
+              r=np.zeros((len(id_),3)); Jj,Ww=J[id_],W32[id_]; vv=V32[id_]
+              for k in range(J.shape[1]):
+                  w_=Ww[:,k]*~np.isin(Jj[:,k],fora); sel=w_>0
+                  if sel.any(): KK=K[Jj[sel,k]][:,:3,:]; r[sel]+=w_[sel,None]*np.einsum('nij,nj->ni',KK,vv[sel])
+              return r
+          Y=(X@C[:3,:3].astype(np.float32)).astype(np.float64); Y=BRACO.aplica(BR_R[kc],BR_N[q['i']],Y,_sem); X=(Y@C[:3,:3].T).astype(np.float32)
+      mec.vertices.foreach_set('co',X.ravel()); mec.update()
+      if q_['act']:
+          A=np.array(q_['act'],np.float32); a_=A[MI]; s1_=MW32*smooth(.27,.42,a_); tin=s1_.sum(1); qu=(s1_*smooth(.42,.85,a_)).sum(1)/np.maximum(tin,1e-4)
+          mec.attributes['tinta'].data.foreach_set('value',np.clip(tin*.95,0,1).astype(np.float32)); mec.attributes['quente'].data.foreach_set('value',qu.astype(np.float32))
     for k,o in obs.items():
         a=q['ap'][k]
+        if a and q.get('geo') and str(k) in q['geo']: P_=np.array(q['geo'][str(k)]['p'],np.float32); (len(P_)==3*len(o.data.vertices)) and (o.data.vertices.foreach_set('co',P_), o.data.update())
         if a: o.hide_render=False; o.matrix_world=Matrix((C@M4(a)).tolist())
         else: o.hide_render=True
     Mc=C@M4(q['cam']['m']); co.matrix_world=Matrix(Mc.tolist()); cam.angle_y=math.radians(q['cam']['fov']); cam.shift_y=-q['cam']['off']/H; cam.clip_start=.05; cam.clip_end=60
+    if args.get('foco'):
+        P_=(C@M4(q['mw'])@Bi@M4(cena['bind'])) if 0 else None; ib=cena['nomes'].index('mixamorig'+args['foco']); pb_=(C@M4(q['ossos'][ib]))[:3,3]; az_,el_,di_=(math.radians(float(args.get('az','40'))),math.radians(float(args.get('el','15'))),float(args.get('dist','.9')))
+        ol_=Vector(pb_)+Vector((math.sin(az_)*math.cos(el_)*di_,-math.cos(az_)*math.cos(el_)*di_,math.sin(el_)*di_)); co.matrix_world=Matrix.Translation(ol_)@(Vector(pb_)-ol_).to_track_quat('-Z','Y').to_matrix().to_4x4(); cam.shift_y=-.146; Mc=np.array(co.matrix_world)
     yaw=math.atan2(Mc[0,2],-Mc[1,2]); rig.rotation_euler=(0,0,yaw)   # luzes giram com a câmera (como no app)
     tp=time.time()-t0; sc.render.filepath=f"{OUT}/{q['i']:05d}{EXT}"; bpy.ops.render.render(write_still=True)
     print('quadro',q['i'],round(time.time()-t0,1),'s',flush=True)

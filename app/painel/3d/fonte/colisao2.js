@@ -208,12 +208,16 @@ window.__pos2 = (c, n, ee, M) => {
     if (D.on) { const K = c2corpo(r); let dv = null; const V = new Map(), LV = (D.livres || []).filter(L => L.on);
       const restaura = () => { for (const L of LV) if (L.g.userData._c2p) { L.g.position.copy(L.g.userData._c2p); L.g.userData._c2p = null; L.g.updateMatrixWorld(true); } };
       const aplica = () => { for (const L of LV) { const v = V.get(L); if (!v) continue; L.g.userData._c2p = L.g.position.clone(); const w = L.g.getWorldPosition(new T3.Vector3()).add(v); L.g.position.copy(L.g.parent.worldToLocal(w)); L.g.updateMatrixWorld(true); } };
-      for (let it = 0; it < 6; it++) { sc.updateMatrixWorld(true); c2skin(r); let mudou = false; const add = (h, v) => { dv = dv || {}; dv[h] = (dv[h] || p(0, 0, 0)).add(v); if (dv[h].length() > .14) dv[h].setLength(.14); mudou = true; };
+      /* exportação dos vídeos: o desvio de todos os quadros foi medido antes e alisado no tempo (medido quadro a quadro, a mão tremia) */
+      const SV = window.__dvSuave, iv = c.rigs.indexOf(r), sv = SV && SV[window.__dvK] && SV[window.__dvK][iv];
+      if (SV) { if (sv) { dv = {}; for (const h in sv.d) dv[h] = p(...sv.d[h]); LV.forEach((L, i) => { if (sv.v[i]) V.set(L, p(...sv.v[i])); }); for (const rr of c.rigs) rr._dv2 = rr === r ? dv : rr._dv2; c2pecasRestaura(c); n.pose(c, ee, M); c2pecasAplica(c); aplica(); } }
+      else for (let it = 0; it < 6; it++) { sc.updateMatrixWorld(true); c2skin(r); let mudou = false; const add = (h, v) => { dv = dv || {}; dv[h] = (dv[h] || p(0, 0, 0)).add(v); if (dv[h].length() > .14) dv[h].setLength(.14); mudou = true; };
         for (const L of LV) { const q = c2pen(K, L.ms, k => (K.R[k] === 'mao' || K.R[k] === 'antebraco') && L.lados.includes(K.S[k])); if (q.d > .003) { const v = q.dir.clone().multiplyScalar(q.d + .004 * Math.min(1, q.d / .01)); V.set(L, (V.get(L) || p(0, 0, 0)).add(v)); for (const h of L.lados) add(h, v); } }
         if (D.pesoOn) for (const P of D.pesos) { const q = c2pen(K, P.ms, k => (K.R[k] === 'mao' || K.R[k] === 'antebraco') && P.lados.includes(K.S[k])); if (q.d > .003) for (const h of P.lados) add(h, q.dir.clone().multiplyScalar(q.d + .004 * Math.min(1, q.d / .01))); }
         if (D.apoioOn) for (const h of C2L) { let yb = 9; for (let k = 0; k < K.n; k++) if (K.R[k] === 'mao' && K.S[k] === h && K.pos[3 * k + 1] < yb) yb = K.pos[3 * k + 1]; if (yb < -.002) add(h, p(0, -yb + .001, 0));
           if (D.fixas && D.fixas.length) { const q = c2pen(K, D.fixas, k => !(K.R[k] === 'mao' && K.S[k] === h), .003); if (q.d > .003) add(h, q.dir.clone().multiplyScalar(-(q.d + .001))); } }
-        if (!mudou) break; for (const rr of c.rigs) rr._dv2 = rr === r ? dv : rr._dv2; restaura(); c2pecasRestaura(c); n.pose(c, ee, M); c2pecasAplica(c); aplica(); } }
+        if (!mudou) break; for (const rr of c.rigs) rr._dv2 = rr === r ? dv : rr._dv2; restaura(); c2pecasRestaura(c); n.pose(c, ee, M); c2pecasAplica(c); aplica(); }
+      if (window.__dvRec) { const o = { d: {}, v: LV.map(L => V.has(L) ? V.get(L).toArray() : null) }; for (const h in dv || {}) o.d[h] = dv[h].toArray(); (window.__dvRec[window.__dvK] = window.__dvRec[window.__dvK] || {})[iv] = o; } }
     if (D.cabos) { const K = c2corpo(r); sc.updateMatrixWorld(true); c2skin(r);
       for (const q of D.cabos) { const h0 = q.geometry.parameters.height; let mud = false; q.userData._c3 = { p: q.position.clone(), s: q.scale.clone(), q: q.quaternion.clone() };
         for (let it = 0; it < 3; it++) { const pe = c2pen(K, [q], k => K.R[k] === 'mao', .002); if (pe.d < .002) break; const E = [q.localToWorld(p(0, -.5 * h0, 0)), q.localToWorld(p(0, .5 * h0, 0))];

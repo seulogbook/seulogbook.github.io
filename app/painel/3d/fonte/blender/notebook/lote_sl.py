@@ -45,28 +45,26 @@ def exporta(slug):
     if os.path.exists(os.path.join(d, 'exportado')): return
     shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     os.environ.update(BASE='/3d', SEMCAMADA='1', NODE_PATH=NM); run([NODE, os.path.join(F, 'exporta.js'), slug, str(FPS), d.replace('\\', '/')], os.path.join(d, 'exporta.log'), cwd=F)
-    # quadros únicos a 30 qps: corpo, câmera, músculos e aparelhos iguais (dentro de 2 mm) reaproveitam o mesmo render
-    L = open(os.path.join(d, 'quadros.jsonl'), encoding='utf-8').read().splitlines(); Q = [json.loads(l) for l in L]
-    def vec(q):
-        ap = np.array([x for m in q['ap'] for x in (m if m else [0] * 16)], float)
-        return (np.array(q['ossos'], float).ravel(), np.array(q['cam']['m'], float), np.array(q['act'] or [0], float), np.array(q['mw'], float), ap)
-    esc, V, mapa = [], [], []
-    for i in range(0, len(Q), PASSO):
-        o, c, a, m, ap = vec(Q[i]); hit = None
-        for k, (o2, c2, a2, m2, ap2) in enumerate(V):
-            if abs(o - o2).max() < 2e-3 and abs(c - c2).max() < 2e-3 and abs(a - a2).max() < .02 and abs(m - m2).max() < 2e-3 and (len(ap) != len(ap2) or (abs(ap - ap2).max() if len(ap) else 0) < 2e-3):
-                hit = esc[k]; break
-        if hit is None: esc.append(i); V.append((o, c, a, m, ap)); hit = i
-        mapa.append(hit)
-    os.makedirs(os.path.join(d, 'eco'), exist_ok=True); shutil.copy(os.path.join(d, 'cena.json'), os.path.join(d, 'eco', 'cena.json'))
-    open(os.path.join(d, 'eco', 'quadros.jsonl'), 'w', encoding='utf-8').write('\n'.join(L[i] for i in esc) + '\n'); json.dump(mapa, open(os.path.join(d, 'mapa.json'), 'w'))
-    open(os.path.join(d, 'exportado'), 'w').write(f'{len(Q)} {len(esc)}')
+    # correções de cena do exercício (peças, mãos, aparelho no lugar) e quadros que se repetem: a mesma posição é renderizada uma vez só
+    sys.path.insert(0, F); import ajusta; ajusta.arquivo(d, slug)
+    Q = [json.loads(l) for l in open(os.path.join(d, 'quadros.jsonl'), encoding='utf-8')]; esc, mapa = ajusta.iguais(Q, PASSO); n = len(Q); del Q
+    json.dump(esc, open(os.path.join(d, 'lista.json'), 'w')); json.dump(mapa, open(os.path.join(d, 'mapa.json'), 'w'))
+    open(os.path.join(d, 'exportado'), 'w').write(f'{n} {len(esc)}')
 
-def render(slug):
-    d = os.path.join(TRAB, slug); q = os.path.join(d, 'q')
-    args = [f'dir={os.path.join(d, "eco")}', f'out={q}', 'eng=CYCLES', 'dev=GPU', f'spp={SPP}', 'fmt=JPEG', f'corte={CORTE}', f'corpo={CORPO}', 'esc=1', 'sl=1']
-    run([BL, '--background', '--factory-startup', '--python', os.path.join(F, 'estudio_bl.py'), '--'] + args, os.path.join(d, 'render.log'))
-    n = len(glob.glob(os.path.join(q, '[0-9]*.jpg'))); esperado = int(open(os.path.join(d, 'exportado')).read().split()[1])
+try: NPROC = max(1, min(4, int(open(os.path.join(R, 'processos_sl.txt')).read().split()[0])))   # quantos processos dividem a placa
+except Exception: NPROC = 2
+def render(slug, nproc=None, extra=(), pasta='q', passo=1, esperado=None):
+    d = os.path.join(TRAB, slug); q = os.path.join(d, pasta); nproc = nproc or NPROC; PS = []
+    for k in range(nproc):
+        o = q if nproc == 1 else os.path.join(d, f'{pasta}{k}')
+        args = [f'dir={d}', f'out={o}', 'eng=CYCLES', 'dev=GPU', f'spp={SPP}', 'fmt=JPEG', f'corte={CORTE}', f'corpo={CORPO}', 'esc=1', 'sl=1'] + ([f'parte={k}/{nproc}'] if nproc > 1 else []) + list(extra)
+        PS.append(subprocess.Popen([BL, '--background', '--factory-startup', '--python', os.path.join(F, 'estudio_bl.py'), '--'] + args, stdout=open(os.path.join(d, f'render{k}.log'), 'a'), stderr=subprocess.STDOUT, creationflags=SEM_JANELA))
+    for p in PS: p.wait()
+    if nproc > 1:
+        os.makedirs(q, exist_ok=True)
+        for k in range(nproc):
+            for g in glob.glob(os.path.join(d, f'{pasta}{k}', '[0-9]*.jpg')): os.replace(g, os.path.join(q, os.path.basename(g)))
+    n = len(glob.glob(os.path.join(q, '[0-9]*.jpg'))); esperado = esperado or int(open(os.path.join(d, 'exportado')).read().split()[1])
     if n < esperado: raise RuntimeError(f'render incompleto: {n} de {esperado} quadros')
     return n
 
@@ -102,8 +100,21 @@ def lote():
         log(f'ETAPA: {len(slugs)} exercícios agora, {len(resto) - len(slugs)} ficam para depois · {QPS} qps · {os.path.basename(CORPO)} · Blender {bpy.app.version_string}')
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8766), functools.partial(type('H', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None}), directory=SITE))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
-        parar = lambda: os.path.exists(os.path.join(R, 'parar.txt'))
+        # ate_sl.txt: hora (ex.: 21) a partir da qual não começa vídeo novo; o notebook descansa à noite
+        try: ATE = float(open(os.path.join(R, 'ate_sl.txt')).read().split()[0])
+        except Exception: ATE = 24
+        hora = lambda: time.localtime().tm_hour + time.localtime().tm_min / 60
+        parar = lambda: os.path.exists(os.path.join(R, 'parar.txt')) or hora() >= ATE or hora() < 5
         qr, qc = queue.Queue(maxsize=1), queue.Queue()
+        if os.path.exists(os.path.join(R, 'medir_sl.txt')):   # mede a velocidade com 1, 2 e 3 processos, em poucos quadros, e termina
+            s = slugs[0]; t = time.time(); exporta(s); log('medir: exportado', s, f'{time.time() - t:.0f}s', open(os.path.join(TRAB, s, 'exportado')).read())
+            for linha in open(os.path.join(R, 'medir_sl.txt'), encoding='utf-8').read().splitlines():
+                w = linha.split()
+                if not w: continue
+                np_, i0, i1 = int(w[0]), int(w[1]), int(w[2]); nome = 'm' + '_'.join(w).replace('=', ''); t = time.time()
+                try: n = render(s, np_, [f'i0={i0}', f'i1={i1}'] + w[3:], nome, esperado=1); log('medir:', linha, '->', n, 'quadros', f'{time.time() - t:.0f}s', f'{(time.time() - t) / n:.2f}s/quadro com abertura')
+                except Exception as e: log('medir: ERRO', linha, e)
+            os.replace(os.path.join(R, 'medir_sl.txt'), os.path.join(R, 'medido_sl.txt')); srv.shutdown(); return
         def t_exporta():
             for s in slugs:
                 if parar(): break
@@ -118,6 +129,7 @@ def lote():
                 except Exception as e: log('ERRO montando', s, e); open(os.path.join(OUT, 'erros', s), 'w').write(str(e))
         te = threading.Thread(target=t_exporta); tm = threading.Thread(target=t_compor); te.start(); tm.start()
         while (s := qr.get()) is not None:
+            if parar(): log('fica para a próxima:', s); continue
             t = time.time()
             try: n = render(s); log('renderizado', s, f'{(time.time() - t) / 60:.0f} min', f'{(time.time() - t) / max(n, 1):.1f}s/quadro'); qc.put(s)
             except Exception as e: log('ERRO renderizando', s, e); open(os.path.join(OUT, 'erros', s), 'w').write(str(e))
