@@ -27,7 +27,7 @@
     return '';
   }
   function quandoParado(f, ms) { setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 2500 }); else f(); }, ms); }
-  function motor() { return window.SL_PONTOS ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'mapa-pontos.js?v=4'; s.onload = function () { window.SL_PONTOS ? ok() : no(new Error('motor')); }; s.onerror = function () { s.remove(); no(new Error('motor')); }; document.head.appendChild(s); }); }
+  function motor() { return window.SL_PONTOS ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'mapa-pontos.js?v=5'; s.onload = function () { window.SL_PONTOS ? ok() : no(new Error('motor')); }; s.onerror = function () { s.remove(); no(new Error('motor')); }; document.head.appendChild(s); }); }
   /* espera a tela parar, baixa o motor, mede (se ainda não mediu) e devolve o nível. Quem chama já conferiu impede() */
   function escolher() {
     var nota = lerNota(); if (nota && nota.n === 'atual' && FORCA !== 'novo') return Promise.resolve('atual');

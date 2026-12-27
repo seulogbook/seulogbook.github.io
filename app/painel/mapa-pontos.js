@@ -57,12 +57,23 @@
 var cx = null; try { cx = window.caches || null; } catch (e) {} if (!cx) return rede();
     return cx.open(CAIXA).then(function (c) { return c.match(url).then(function (g) { return g || rede(c); }); }).catch(function (e) { if (e && /^corpo /.test(e.message)) throw e; return rede(); });
   };
+  /* encaixe da cabeça: no modelo ela fica uns 3 mm para o lado e adiante dos ombros, com a pele do pescoço mais larga que os músculos.
+     Aqui, ao ler o arquivo, a cabeça vai para o centro, recua junto com o alto do pescoço, e a pele do pescoço acompanha os músculos. */
+  function encaixa(x, y, z, g, n, mulher) {
+    var U = 32767, by = mulher ? .64781 : .69993, bx = mulher ? -.002 : -.0035, dx = mulher ? .0029 : .0033, dz = mulher ? .024 : .026, lg = mulher ? .76 : .80;
+    var ss = function (a, b, v) { var t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    for (var i = 0; i < n; i++) { var Y = y[i] / U - by; if (Y < -.17) continue; var X = x[i] / U, Z = z[i] / U;
+      if (g[i] === 62) { var k = ss(.045, -.045, Y) * ss(.045, -.015, Z); X += (bx + (X - bx) * lg - X) * k + dx; Z += (-.03 + (Z + .03) * .86 - Z) * k - dz; }
+      else { Z -= dz * ss(-.17, -.02, Y); if (Y > -.01) X += dx; if (Y > .004 && Z > .02) Z -= .04; /* cartilagem do nariz: fica atrás da pele */ }
+      x[i] = Math.round(X * U); z[i] = Math.round(Z * U); }
+  }
   /* lê o arquivo uma vez só: o mapa e o boneco da abertura usam os mesmos dados */
   var LIDOS = {};
   function ler(url, G) {
       return buscar(url).then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(function (b) {
         var H = new Uint32Array(b, 0, 2), n = H[0], t = H[1], o = 8, soma = function (a) { for (var i = 1; i < a.length; i++) a[i] += a[i - 1]; return a; }, I16 = function () { var a = new Int16Array(b, o, n); o += n * 2; return soma(a); }, I8 = function (T) { var a = new T(b, o, n); o += n; return a; };
         var x = I16(), y = I16(), z = I16(), f1 = I16(), f2 = I16(), nx = I8(Int8Array), ny = I8(Int8Array), nz = I8(Int8Array), ao = I8(Uint8Array), g = I8(Uint8Array); o += (4 - o % 4) % 4; var ix = soma(new Int32Array(b, o, t * 3));
+        encaixa(x, y, z, g, n, /-f\.bin/.test(url));
         var P = new Int16Array(n * 4), F = new Int16Array(n * 2), N = new Int8Array(n * 4), E = new Uint8Array(n * 4), i; for (i = 0; i < n; i++) { P[i * 4] = x[i]; P[i * 4 + 1] = y[i]; P[i * 4 + 2] = z[i]; F[i * 2] = f1[i]; F[i * 2 + 1] = f2[i]; N[i * 4] = nx[i]; N[i * 4 + 1] = ny[i]; N[i * 4 + 2] = nz[i]; E[i * 4] = ao[i]; E[i * 4 + 1] = g[i]; }
         /* centro, frente e raio de cada músculo, para a câmera saber aonde ir */
         var k = 32767 / 32767 / 32767, S = {}; for (i = 0; i < n; i++) { var c = g[i]; if (c < 2 || c > 33 || ao[i] < 60) continue; var s = S[c] || (S[c] = { c: [0, 0, 0], nm: [0, 0, 0], n: 0, r: 0 }); s.c[0] += x[i] * k; s.c[1] += y[i] * k; s.c[2] += z[i] * k; s.nm[0] += nx[i] / 127; s.nm[2] += nz[i] / 127; s.n++; }
