@@ -9,10 +9,10 @@
   var ABA = { 'tb-t': 'treino', 'tb-d': 'dieta', 'tb-e': 'evolucao', 'tb-f': 'feedback', 'tb-p': 'protocolo', 'tb-n': 'novidades' };
   var CENA = { treino: 'atleta', dieta: 'nucleo', evolucao: 'trilha', feedback: 'calmo', protocolo: 'calmo', novidades: 'calmo' };
   function aba() { var r = D.querySelector('#app input[name="tab"]:checked'); return (r && ABA[r.id]) || 'treino'; }
-  window.IM_CENA = function () { return CENA[aba()] || 'calmo'; };
+  window.IM_CENA = function () { return window.IM_CENA_FORCA || CENA[aba()] || 'calmo'; };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var SEM = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-  function hojeTxt() { var d = new Date(); return SEM[d.getDay()] + ' · ' + d.getDate() + ' ' + MES[d.getMonth()]; }
+  function hojeTxt() { var d = new Date(); if (document.documentElement.classList.contains('sl-org')) return d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); }); return SEM[d.getDay()] + ' · ' + d.getDate() + ' ' + MES[d.getMonth()]; }
   function snap() { try { return (typeof SNAP !== 'undefined' && SNAP) || null; } catch (e) { return null; } }
   function nome() { var s = snap(); return (s && s.nome) || ''; }
   function sessaoHoje() {
@@ -23,6 +23,7 @@
   function txt(sel) { var e = D.querySelector(sel); return e ? e.textContent.trim() : ''; }
   function abertura() {
     var a = aba(), n = nome(), s;
+    if (window.SL_TITULO) { var T = SL_TITULO(a, hojeTxt()); if (T) return T; }
     if (a === 'treino') {
       s = sessaoHoje();
       var desc = !s || /descanso/i.test(s);
@@ -217,7 +218,7 @@
     if (tipoPlano() !== 'nutricao' && sess && s && !/descanso/i.test(s)) {
       var fo = txt('#app .sess.s-' + diaK() + ' .head .foco'), st = sess.querySelectorAll('.head .stat'), info = [];
       if (st[0]) info.push([].map.call(st[0].children, function (x) { return x.textContent.trim(); }).join(' ')); if (st[2]) info.push(st[2].querySelector('.n').textContent.trim());
-      if (fo || info.length) c.push('<div class="sx-k"><small>Foco</small><b>' + esc(fo || s) + '</b>' + (info.length ? '<span>' + esc(info.join(' · ')) + '</span>' : '') + '</div>');
+      if (fo || info.length) c.push('<div class="sx-k"><small>Foco</small><b>' + esc(fo || s) + '</b>' + (info.length ? '<span>' + esc(info.join(document.documentElement.classList.contains('sl-org') ? ', ' : ' · ')) + '</span>' : '') + '</div>');
     }
     var p = tipoPlano() !== 'treino' || true ? pesoTend() : null;
     if (p) c.push('<div class="sx-k"><small>Peso · tendência</small><b class="g">' + String(p.v).replace('.', ',') + (p.dif != null && Math.abs(p.dif) >= 0.05 ? ' <em>' + (p.dif > 0 ? '+' : '−') + Math.abs(p.dif).toFixed(1).replace('.', ',') + '</em>' : '') + '</b></div>');

@@ -120,7 +120,7 @@
   var luz = function () { return claro ? 'source-over' : 'lighter'; };
   /* área da cena: o alto da tela, ao lado do título (no celular, um pouco abaixo dele) */
   function area() {
-    var m = D.querySelector('#view .sx-meio, #sxHeroi .sx-meio');
+    var m = D.querySelector('.fbp .sx-meio') || D.querySelector('#view .sx-meio, #sxHeroi .sx-meio');
     if (m) {
       var r = m.getBoundingClientRect();
       return { cx: (r.left + r.width / 2) * dpr, cy: (r.top + r.height / 2) * dpr, R: Math.max(30, Math.min(r.height * 0.46, r.width * 0.4)) * dpr, meio: r };
@@ -233,20 +233,22 @@
       (claro ? ['#f6f6f3', '#efefeb', '#e7e8e4', '#f4f4f1'] : bgc).forEach(function (c, i) { bg.addColorStop([0, 0.55, 0.8, 1][i], c); });
       g.fillStyle = bg; g.fillRect(0, 0, W, Hh);
     } else g.clearRect(0, 0, W, Hh);
-    var rol = Math.max(0, window.scrollY || 0), vis = Math.max(0.1, 1 - rol / 600);
+    /* tela cheia (perguntas do feedback): a cena fica inteira e a força da luz acompanha a resposta (window.IM_FORCA, 0 a 1,4) */
+    var cheia = typeof window.IM_FORCA === 'number', rol = cheia ? 0 : Math.max(0, window.scrollY || 0), vis = Math.max(0.1, 1 - rol / 600);
+    forca += ((cheia ? window.IM_FORCA : 1) - forca) * (parado() ? 1 : 0.07); vis *= forca;
     mix = Math.min(1, mix + 0.06); temCorpo = false;
     var fa = DRAW[atual], fb = ant && DRAW[ant];
     if (fb && fb !== fa && mix < 1) fb(t, (1 - mix) * vis);
     fa(t, (fb && fb !== fa ? mix : 1) * vis);
     if (window.IM_CORPO && !temCorpo) IM_CORPO.esconde();
   }
-  var nq = 0, temCorpo = false;
+  var nq = 0, temCorpo = false, forca = 1;
   function laco() {
     raf = 0;
     if (D.hidden || !cv) return;
     if (parado()) { quadro(); return; }
     nq++;
-    var rol = window.scrollY || 0;
+    var rol = typeof window.IM_FORCA === 'number' ? 0 : window.scrollY || 0;
     if (!(rol > 900 && nq % 3)) quadro();
     raf = requestAnimationFrame(laco);
   }
@@ -277,7 +279,7 @@
     var cls = H.className; new MutationObserver(function () { if (H.className === cls) return; cls = H.className; clearTimeout(vigia.t); vigia.t = setTimeout(atualizar, 60); }).observe(H, { attributes: true, attributeFilter: ['class'] });
     var bg = D.getElementById('glbg'); if (bg) new MutationObserver(function (m) { if (m.every(function (r) { return [].every.call(r.addedNodes, function (n) { return /^im(Cena|Corpo)$/.test(n.id); }) && [].every.call(r.removedNodes, function (n) { return /^im(Cena|Corpo)$/.test(n.id); }); })) return; clearTimeout(vigia.t); vigia.t = setTimeout(atualizar, 60); }).observe(bg, { childList: true });
     addEventListener('resize', function () { if (parado()) quadro(); });
-    addEventListener('scroll', function () { if (parado()) return; ligar(); }, { passive: true });
+    var qr = 0; addEventListener('scroll', function () { if (parado()) { if (!qr) qr = requestAnimationFrame(function () { qr = 0; quadro(); }); return; } ligar(); }, { passive: true });
     D.addEventListener('visibilitychange', function () { if (!D.hidden) { if (parado()) quadro(); else ligar(); } });
     if (reduz.addEventListener) reduz.addEventListener('change', atualizar);
   }
