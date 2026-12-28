@@ -32,8 +32,9 @@
   function medir() {
     var l = $('cvL'), f = $('cvF') || document.querySelector('.cv.block .cv-bq'); if (!l || !f) return;
     var barra = document.getElementById('sxAbas'), rb = barra ? barra.getBoundingClientRect() : null, embaixo = rb && rb.top > innerHeight * 0.6 ? innerHeight - rb.top : 0;
+    var av = document.querySelector('.cv.block .cv-av');   /* aviso do filtro, acima do campo */
     var topo = l.getBoundingClientRect().top + (window.scrollY || 0);
-    l.style.height = Math.max(220, Math.min(680, innerHeight - topo - f.offsetHeight - embaixo - 22)) + 'px';
+    l.style.height = Math.max(220, Math.min(680, innerHeight - topo - f.offsetHeight - (av ? av.offsetHeight : 0) - embaixo - 22)) + 'px';
   }
   window.addEventListener('resize', function () { if (typeof UI !== 'undefined' && UI.sec === 'conversa') medir(); });
   function bloquear(a, sim) {
@@ -102,7 +103,7 @@
       PLUS.pend = function (L, at) {
         var r = pd0.apply(this, arguments);
         try { (at || []).forEach(function (a) { var n = naoLidas(a); if (!n.length) return; var u = n[n.length - 1];
-          L.push({ k: 'msg:' + a.id + ':' + u.id, tipo: 'reg', ord: 1, t: (n.length === 1 ? 'Responder a mensagem de ' : 'Responder ' + n.length + ' mensagens de ') + primeiro(a), s: '“' + u.txt.slice(0, 80) + (u.txt.length > 80 ? '…' : '') + '”', ir: function () { irAluno(a, 'conversa'); }, bt: 'Abrir' }); }); } catch (e) {}
+          L.push({ k: 'msg:' + a.id + ':' + u.id, tipo: 'reg', ord: 1, t: (n.length === 1 ? 'Responder a mensagem de ' : 'Responder ' + n.length + ' mensagens de ') + primeiro(a), s: '“' + C.limpo(u.txt).slice(0, 80) + (u.txt.length > 80 ? '…' : '') + '”', ir: function () { irAluno(a, 'conversa'); }, bt: 'Abrir' }); }); } catch (e) {}
         return r;
       };
     }

@@ -14,7 +14,7 @@
   var PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>';
   function est() {
     var v = SNAP && SNAP.vc; if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v.d || '')) return null;
-    var at = dias(v.d, hoje()), t = Math.max(0, +v.t || 0), inf = null; try { inf = LS.get('pgInf.' + v.d, null); } catch (e) {}
+    var at = dias(v.d, hoje()), t = Math.max(0, +v.t || 0), inf = null; try { inf = LS.get('pgInf.' + v.d, null); } catch (e) {} if (!inf && SNAP.pag && SNAP.pag.inf) inf = SNAP.pag.inf;
     var graca = !!(inf && inf.data && dias(inf.data, hoje()) <= 2);
     return { venc: v.d, atraso: at, vale: !!v.p, pausado: !!v.p && at > t && !graca, pausaEm: mais(v.d, t + 1), inf: inf, graca: graca };
   }

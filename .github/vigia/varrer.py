@@ -20,7 +20,7 @@ SAIDA = os.path.join(RAIZ, 'vigia-saida'); TELAS = os.path.join(SAIDA, 'telas')
 PORTA = int(os.environ.get('VIGIA_PORTA', '8377')); BASE = f'http://127.0.0.1:{PORTA}'
 CHROME = os.environ.get('VIGIA_CHROME') or None
 TAMANHOS = [('celular', 390, 844), ('tablet', 820, 1180), ('computador', 1440, 900)]
-SITE = ['/', '/termos/', '/privacidade/', '/excluir-conta/', '/manual/', '/app/', '/app/painel/guia.html']
+SITE = ['/', '/termos/', '/privacidade/', '/excluir-conta/', '/manual/', '/pagar/', '/app/', '/app/painel/guia.html']
 ABAS_ALUNO = [('treino', 'tb-t'), ('dieta', 'tb-d'), ('evolucao', 'tb-e'), ('feedback', 'tb-f'), ('protocolo', 'tb-p')]
 SNAP = json.load(open(os.path.join(AQUI, 'aluno-exemplo.json'), encoding='utf8')); SNAP.pop('pin', None)
 SNAP['chat'] = {'m': [{'i': 'p1', 'd': 'p', 't': 'Oi! Como foi o treino de ontem?', 'e': '2026-01-05T12:00:00.000Z'}, {'i': 'a1', 'd': 'a', 't': 'Foi bom, subi a carga.', 'e': '2026-01-05T12:05:00.000Z'}], 'v': '2026-01-05T12:06:00.000Z'}

@@ -5434,6 +5434,9 @@ async function sha256hex(t) { const b = await crypto.subtle.digest('SHA-256', ne
 function hexAleatorio(n) { const b = new Uint8Array(n); crypto.getRandomValues(b); return [...b].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function pinAleatorio() { const b = new Uint32Array(1); crypto.getRandomValues(b); return String(1000 + b[0] % 9000); }
 const linkPortal = a => `${PORTAL_URL}#t=${a.portal.t}${cQ()}`;
+/* página de pagamento do aluno: abre no navegador, fora do app (no iPhone não há pagamento dentro do app). Vazio se o aluno não tem página ou se o Pix não está configurado */
+const linkPagar = a => pagOn() && a.portal && a.portal.ativo && !a.proprio && finOn(a) && num(a.fin.valor) > 0 ? `https://seulogbook.com.br/pagar/#t=${a.portal.t}${cQ()}` : '';
+const pagarMsg = a => { const l = linkPagar(a); return l ? `\n\n💳 Pague por Pix${linkCartao(a.fin.valor) ? ' ou cartão' : ''} neste link. Depois, toque em *Já paguei*:\n👉 ${l}` : ''; };
 
 /* ---------- registros que chegam do aluno ---------- */
 const cortar = (v, n) => String(v ?? '').slice(0, n);
@@ -5656,7 +5659,7 @@ function montarPortal(a) {
     dieta: { tipos, refs, det, alvo, livre: livresPorSemana(a), ciclo: D.ciclo.ativa && !D.off ? D.ciclo.dias : null, agua: D.off ? 0 : aguaMeta(a), pesagem: !D.off && D.pesagem !== false, off: !!D.off },
     respostas: (a.respostas || []).slice(0, 20).map(r => Object.assign({ id: r.id, onde: r.onde, obs: r.obs, txt: r.txt, em: r.em }, r.img ? { img: r.img } : {})),
     pag: pagOn() && finOn(a) && num(a.fin.valor) > 0 ? { valor: num(a.fin.valor), per: nomePer(a.fin) || 'Mensal', venc: dOk(a.fin.venc) ? a.fin.venc : '', st: finStatus(a), aviso: scriptOk(6),
-      pix: { chave: pagCfg().chave, nome: pagCfg().nome || marcaNome(), cidade: pagCfg().cidade || 'Salvador' }, cartao: linkCartao(a.fin.valor) ? { valor: precoCartao(a.fin.valor), link: linkCartao(a.fin.valor), taxa: taxaCartao() } : null } : null,
+      pix: { chave: pagCfg().chave, nome: pagCfg().nome || marcaNome(), cidade: pagCfg().cidade || 'Salvador' }, cartao: linkCartao(a.fin.valor) ? { valor: precoCartao(a.fin.valor), link: linkCartao(a.fin.valor), taxa: taxaCartao() } : null, inf: a.pagInformado ? { forma: a.pagInformado.forma, data: a.pagInformado.data } : null } : null,
     proprio: !!a.proprio, pedidoFb: !a.proprio && CFG.pedidoFb && difDias(CFG.pedidoFb.data, todayISO()) <= 7 ? { id: CFG.pedidoFb.id, data: CFG.pedidoFb.data, msg: CFG.pedidoFb.msg || '' } : null, hist: histDe(a), ultFeedback: fb ? fb.data : '', fbq: { off: fbCfg().off.slice(), perg: pqLimpa(fbCfg().perg) },
     fotosOn: scriptOk(), fotos: (R.fotos || []).filter(ehFotoProg).slice(0, 60).map(f => ({ id: f.id, data: f.data, pos: f.pos })),
     prop: dopProp(a),
@@ -7205,13 +7208,13 @@ function valoresPlanos() { return [...new Set(ALUNOS.filter(a => !a.exemplo && f
 function blocoPagApp() {
   const c = pagCfg(), V = valoresPlanos(), comLink = V.filter(v => linkCartao(v)).length;
   const LK = Object.keys(c.links || {}).filter(v => (c.links[v] || '').trim()).sort((x, y) => num(x) - num(y));
-  return `<div class="block pga"><div class="row-sw"><div><h3 style="margin:0">Pagamento pelo app</h3><span class="note">${pagOn() ? `Pix na chave ${esc(c.chave)}${LK.length ? ` · cartão nos planos de ${LK.map(v => brl(v)).join(' e ')}. Os outros valores ficam só no Pix.` : ' · cartão ainda sem link'}` : 'O aluno paga por Pix ou cartão direto na página dele, e você só confirma.'}</span></div><span class="tag ${pagOn() ? 'up' : ''}">${pagOn() ? 'Ligado' : 'Desligado'}</span></div>
+  return `<div class="block pga"><div class="row-sw"><div><h3 style="margin:0">Pix e cartão dos alunos</h3><span class="note">${pagOn() ? `Pix na chave ${esc(c.chave)}${LK.length ? ` · cartão nos planos de ${LK.map(v => brl(v)).join(' e ')}. Os outros valores ficam só no Pix.` : ' · cartão ainda sem link'}` : 'A cobrança no WhatsApp vai com um link de pagamento já no valor do aluno, e você só confirma.'}</span></div><span class="tag ${pagOn() ? 'up' : ''}">${pagOn() ? 'Ligado' : 'Desligado'}</span></div>
     <div class="btns" style="margin-top:10px"><button class="btn ${pagOn() ? 'btn-line' : 'btn-ink'}" type="button" data-act="pagConfig">${pagOn() ? 'Ajustar Pix e cartão' : 'Configurar'}</button></div></div>`;
 }
 ACT.pagConfig = () => {
   const c = pagCfg(), V = valoresPlanos(), t = String(taxaCartao());
-  openSheet({ title: 'Pagamento pelo app', tall: true, body: `
-    <p class="note">Na página do aluno aparece <b>Pagar plano</b> com o QR Code e o Pix copia e cola já no valor dele, e o botão do cartão. Quando ele toca em <b>Já paguei</b>, você recebe o aviso e confirma aqui no Financeiro.</p>
+  openSheet({ title: 'Pix e cartão dos alunos', tall: true, body: `
+    <p class="note">A mensagem de cobrança no WhatsApp já vai com o link de pagamento: QR Code e Pix copia e cola no valor do aluno, e o botão do cartão. Quando ele toca em <b>Já paguei</b>, você recebe o aviso e confirma aqui no Financeiro.${document.documentElement.classList.contains('nativo-ios') ? '' : ' O aluno também encontra <b>Pagar plano</b> no app dele, menos no iPhone, onde o pagamento é só pelo link.'}</p>
     <h3 style="margin:16px 0 6px">Pix</h3>
     <div class="form"><label class="campo">Chave Pix<input id="pgcK" value="${esc(c.chave || '')}" autocomplete="off" placeholder="CPF, celular, e-mail ou chave aleatória"></label>
     <label class="campo">Nome do recebedor<input id="pgcN" value="${esc(c.nome || coachNome())}" maxlength="25" autocomplete="off"></label>
@@ -7236,7 +7239,7 @@ ACT.pagSalvar = async el => {
   CFG.pag = { chave: k.replace(/\s+/g, ''), nome: $('pgcN').value.trim().slice(0, 25) || marcaNome().slice(0, 25), cidade: $('pgcC').value.trim().slice(0, 15) || 'Salvador', taxa: $('pgcT').value, links };
   el.disabled = true; await saveCfg(); await republicarTodos('Pagamento ligado'); if (UI.tab === 'financeiro') render();
 };
-ACT.pagDesligar = async () => { delete CFG.pag.chave; await saveCfg(); await republicarTodos('Pagamento pelo app desligado'); if (UI.tab === 'financeiro') render(); };
+ACT.pagDesligar = async () => { delete CFG.pag.chave; await saveCfg(); await republicarTodos('Pix e cartão desligados'); if (UI.tab === 'financeiro') render(); };
 async function republicarTodos(msg) {
   const L = ALUNOS.filter(a => !a.exemplo && a.portal && a.portal.ativo); let ok = 0;
   for (const a of L) { try { await publicarPortal(a); ok++; } catch (e) {} }
@@ -7245,9 +7248,9 @@ async function republicarTodos(msg) {
 /* aluno tocou em "Já paguei" */
 function confirmarPagInformado(a) {
   const pi = a.pagInformado; abrirPagamento(a.id);
-  setTimeout(() => { if (!pi) return; const f = $('pgF'); if (f) f.value = pi.forma === 'cartao' ? 'Cartão de crédito' : 'PIX'; const v = $('pgV'); if (v && pi.forma === 'cartao') v.value = String(a.fin && a.fin.valor || '').replace('.', ','); const o = $('pgO'); if (o) o.value = `Informado pelo app em ${dataBR(pi.data)}`; }, 60);
+  setTimeout(() => { if (!pi) return; const f = $('pgF'); if (f) f.value = pi.forma === 'cartao' ? 'Cartão de crédito' : 'PIX'; const v = $('pgV'); if (v && pi.forma === 'cartao') v.value = String(a.fin && a.fin.valor || '').replace('.', ','); const o = $('pgO'); if (o) o.value = `Informado pelo aluno em ${dataBR(pi.data)}`; }, 60);
 }
-const btPagou = a => a.pagInformado ? `<button class="btn btn-ink btn-sm" type="button" data-act="finPagou" data-id="${esc(a.id)}" title="O aluno informou o pagamento pelo app">Confirmar ${a.pagInformado.forma === 'cartao' ? 'cartão' : 'Pix'}</button>` : `<button class="btn btn-ink btn-sm" type="button" data-act="finPagou" data-id="${esc(a.id)}">Pagou</button>`;
+const btPagou = a => a.pagInformado ? `<button class="btn btn-ink btn-sm" type="button" data-act="finPagou" data-id="${esc(a.id)}" title="O aluno informou o pagamento">Confirmar ${a.pagInformado.forma === 'cartao' ? 'cartão' : 'Pix'}</button>` : `<button class="btn btn-ink btn-sm" type="button" data-act="finPagou" data-id="${esc(a.id)}">Pagou</button>`;
 function renderFin(v) {
   const L = ALUNOS.filter(a => !a.exemplo && !a.meu), comPlano = L.filter(a => a.fin);
   setBarAct(L.length ? `<button class="pill-btn" type="button" data-act="finNovoPag">Registrar pagamento</button>` : '');
@@ -7328,7 +7331,7 @@ function panePlano(p, a) {
   const par = casalPar(a);
   const tel = digitos(a.dados.tel);
   p.innerHTML = `<div id="finTop">${finTopHTML(a)}</div>
-    <div class="btns" style="margin-bottom:10px"><button class="btn btn-ink" type="button" data-act="finPagou" data-id="${esc(a.id)}">Registrar pagamento</button><button class="btn btn-line" type="button" data-act="finMsg" data-id="${esc(a.id)}">Mensagem no WhatsApp</button>${dOk(f.venc) ? `<button class="btn btn-line" type="button" data-act="finAgenda" data-id="${esc(a.id)}">Lembrete na agenda</button>` : ''}</div>
+    <div class="btns" style="margin-bottom:10px"><button class="btn btn-ink" type="button" data-act="finPagou" data-id="${esc(a.id)}">Registrar pagamento</button><button class="btn btn-line" type="button" data-act="finMsg" data-id="${esc(a.id)}">Mensagem no WhatsApp</button>${linkPagar(a) ? `<button class="btn btn-line" type="button" data-act="finLink" data-id="${esc(a.id)}">Copiar link de pagamento</button>` : ''}${dOk(f.venc) ? `<button class="btn btn-line" type="button" data-act="finAgenda" data-id="${esc(a.id)}">Lembrete na agenda</button>` : ''}</div>
     ${tel.length < 10 ? `<div class="aviso">Sem WhatsApp na ficha. Preencha na aba Ficha para a mensagem abrir direto na conversa.</div>` : ''}
     <div class="block casal-b">${par ? `<div class="row-sw"><div><h3 style="margin:0">Plano casal com ${esc(primeiroNome(par.dados.nome))}</h3><span class="note">O valor abaixo vale para os dois. ${esc(primeiroNome(par.dados.nome))} segue este vencimento e não recebe cobrança separada.</span></div><button class="btn btn-line btn-sm" type="button" data-act="casalSeparar" data-id="${esc(a.id)}">Separar</button></div>`
       : `<div class="row-sw"><div><h3 style="margin:0">Plano casal</h3><span class="note">Junte com outro aluno para os dois ficarem num plano e num valor só.</span></div><button class="btn btn-line btn-sm" type="button" data-act="casalJuntar" data-id="${esc(a.id)}">Juntar casal</button></div>`}</div>
@@ -7437,14 +7440,15 @@ function abrirPagamento(id) {
     } });
 }
 ACT.finPagou = el => { const a0 = ALUNOS.find(x => x.id === el.dataset.id), a = a0 && finDe(a0); if (a && a.pagInformado) confirmarPagInformado(a); else abrirPagamento(a ? a.id : el.dataset.id); };
+ACT.finLink = async el => { const a = ALUNOS.find(x => x.id === el.dataset.id), l = a && linkPagar(a); if (!l) return; toast(await copiarTexto(l) ? 'Link de pagamento copiado' : 'Não deu para copiar'); };
 ACT.finNovoPag = () => abrirPagamento(finCobrar().concat(ALUNOS.filter(a => !a.exemplo && finOn(a)))[0]?.id);
 ACT.finDelPag = el => { const a = ALUNOS.find(x => x.id === el.dataset.id); if (!a || !a.fin) return; const p = (a.fin.pags || []).find(x => x.id === el.dataset.pid); if (!p) return;
   confirmar({ title: 'Excluir este pagamento?', text: `${esc(a.dados.nome)} · ${dataCheia(p.data)} · ${brl(p.valor)}. O vencimento do plano não muda.`, ok: 'Excluir', danger: true, onOk: async () => { a.fin.pags = a.fin.pags.filter(x => x.id !== p.id); touch(a); await flush(); finRedesenhar(); toast('Pagamento excluído'); } }); };
 
 /* ---------- mensagens prontas ---------- */
 const FIN_MSGS = [
-  ['renovacao', 'Renovação', a => `Olá, ${primeiroNome(a.dados.nome)}! 👋\n\nPassando pra avisar que seu plano${casalPar(a) ? ' casal' : ''}${nomeMod(a.fin) ? ' *' + nomeMod(a.fin) + '*' : ''} com a *${marcaNome()}* vence em breve (${dataCheia(a.fin.venc)}).\n\nPara garantir a continuidade do seu acompanhamento e não perder seu progresso, farei a renovação mediante pagamento de *${brl(a.fin.valor)}* via ${a.fin.forma || 'PIX'}.${pagOn() && a.portal && a.portal.ativo ? `\n\n💳 Você pode pagar direto pelo app, por Pix ou cartão: abra o app e toque em *Pagar plano*.\n👉 ${linkPortal(a)}` : ''}\n\nQualquer dúvida, pode falar comigo! 💪\n\n— ${assinaturaMsg()}`],
-  ['vencido', 'Plano vencido', a => `Olá, ${primeiroNome(a.dados.nome)}! Tudo bem?\n\nNotei que seu plano com a *${marcaNome()}* venceu em ${dataCheia(a.fin.venc)}. 😊\n\nSe quiser retomar o acompanhamento, fico à disposição! Estamos com ótimos resultados e adoraria continuar trabalhando contigo.\n\nValor para renovação: *${brl(a.fin.valor)}*\n\n— ${assinaturaMsg()}`],
+  ['renovacao', 'Renovação', a => `Olá, ${primeiroNome(a.dados.nome)}! 👋\n\nPassando pra avisar que seu plano${casalPar(a) ? ' casal' : ''}${nomeMod(a.fin) ? ' *' + nomeMod(a.fin) + '*' : ''} com a *${marcaNome()}* vence em breve (${dataCheia(a.fin.venc)}).\n\nPara garantir a continuidade do seu acompanhamento e não perder seu progresso, farei a renovação mediante pagamento de *${brl(a.fin.valor)}* via ${a.fin.forma || 'PIX'}.${pagarMsg(a)}\n\nQualquer dúvida, pode falar comigo! 💪\n\n— ${assinaturaMsg()}`],
+  ['vencido', 'Plano vencido', a => `Olá, ${primeiroNome(a.dados.nome)}! Tudo bem?\n\nNotei que seu plano com a *${marcaNome()}* venceu em ${dataCheia(a.fin.venc)}. 😊\n\nSe quiser retomar o acompanhamento, fico à disposição! Estamos com ótimos resultados e adoraria continuar trabalhando contigo.\n\nValor para renovação: *${brl(a.fin.valor)}*${pagarMsg(a)}\n\n— ${assinaturaMsg()}`],
   ['feedback', 'Feedback', a => `Oi, ${primeiroNome(a.dados.nome)}! 👊\n\nTá na hora do seu *feedback semanal*! ${a.portal && a.portal.ativo ? `Abra o seu app e toque em *Feedback*, leva menos de 2 minutinhos:\n\n👉 ${linkPortal(a)}` : 'Me responde por aqui mesmo, leva menos de 2 minutinhos: peso da semana, como foram os treinos e a dieta, sono e energia.'}\n\nÉ assim que consigo acompanhar de perto sua evolução e fazer os ajustes certeiros no seu treino/dieta. Seu progresso depende disso! 💥\n\n— ${assinaturaMsg()}`],
   ['registro', 'Registros', a => { const u = ultRegistro(a), sumiu = !u || difDias(u, todayISO()) >= 4;
     return `Oi, ${primeiroNome(a.dados.nome)}! 👊\n\n${sumiu ? 'Não vi seus registros nos últimos dias, então passando' : 'Passando'} para reforçar uma coisa que faz toda a diferença no seu resultado: *registrar no app*.\n\n🏋️ *Treino:* anote a carga e as repetições de cada série e toque em *Salvar treino*.\n🍽️ *Dieta:* marque as refeições que você fez (e as trocas que escolheu).\n📝 *Observações:* se algo não encaixou, escreve ali que eu te respondo.\n\nÉ com esses dados que eu sei a hora certa de subir a carga ou ajustar a dieta. Sem registro, eu ajusto no escuro. 😉\n\nEsqueceu algum dia? No topo da aba *Treino* ou *Dieta*, em *Registrando*, escolha o dia (dá para voltar até 7 dias).\n\n${a.portal && a.portal.ativo ? `👉 ${linkPortal(a)}\n\n` : ''}Leva 1 minuto por treino. Bora! 💪\n\n— ${assinaturaMsg()}`; }],
@@ -8966,8 +8970,9 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !IN_CLAUDE){ 
 <script src="agenda.js?v=1"></script>
 <script src="desafios.js?v=1"></script>
 <script src="fbcomp.js?v=1"></script>
-<script src="conversa-comum.js?v=2"></script>
-<script src="conversa.js?v=2"></script>
+<script src="filtro.js?v=1"></script>
+<script src="conversa-comum.js?v=3"></script>
+<script src="conversa.js?v=3"></script>
 <script src="atividades.js?v=1"></script>
 <script src="mobilidade.js?v=4"></script>
 <script src="premios.js?v=1"></script>

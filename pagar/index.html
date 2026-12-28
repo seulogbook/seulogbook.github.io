@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060b">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/app/painel/icon-neutro-192.png"><link rel="apple-touch-icon" href="/app/painel/icon-neutro-192.png">
+<title>Renovação do seu plano</title>
+<meta name="description" content="Pague por Pix ou cartão e avise a sua equipe.">
+<meta property="og:title" content="Renovação do seu plano">
+<meta property="og:description" content="Pague por Pix ou cartão e avise a sua equipe.">
+<meta property="og:image" content="https://seulogbook.com.br/app/painel/icon-neutro-192.png">
+<meta property="og:type" content="website">
+<style>
+@font-face{font-family:'Inter Tight';src:url(/fonts/inter-tight-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap}
+:root{--bg:#04060b;--ink:#f2f4f8;--mut:rgba(242,244,248,.76);--mut2:rgba(242,244,248,.62);--luz:#8fa6ff;--luz2:#a9c8ff;--edge:rgba(255,255,255,.12);--edge2:rgba(255,255,255,.22);--glass:rgba(15,19,32,.72);--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 16.5px/1.5 'Inter Tight',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(700px 460px at 86% -6%,rgba(143,166,255,.26),transparent 62%),radial-gradient(560px 420px at -10% 60%,rgba(185,162,255,.12),transparent 64%)}
+:focus-visible{outline:2px solid var(--luz2);outline-offset:3px}
+main{max-width:480px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.mk{display:flex;align-items:center;gap:11px;font-weight:600;font-size:18px;letter-spacing:-.02em}
+.mk i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--luz);color:#070a14;font-style:normal;font-weight:700}
+.mk span{min-width:0;overflow-wrap:anywhere;line-height:1.2}
+h1{margin:30px 0 0;font-weight:300;font-size:clamp(34px,10vw,44px);line-height:1.04;letter-spacing:-.045em;text-wrap:balance}h1 b{font-weight:650}
+.st{margin-top:12px;color:var(--mut)}
+.cx{margin-top:24px;padding:20px;border-radius:26px;background:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px var(--edge),0 40px 80px -50px rgba(143,166,255,.8)}
+.tb{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);margin-bottom:18px}
+.tb button{min-height:44px;border:0;border-radius:999px;background:none;color:var(--mut);font-family:inherit;font-weight:600;font-size:15px;line-height:1;cursor:pointer}
+.tb button[aria-selected=true]{background:var(--ink);color:#070a14}
+.vl{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vl b{font-size:40px;font-weight:650;letter-spacing:-.04em;line-height:1}.vl span{color:var(--mut2);font-size:14.5px}
+.bt{display:grid;place-items:center;width:100%;min-height:54px;margin-top:18px;padding:0 18px;border:0;border-radius:18px;background:var(--ink);color:#070a14;font-family:inherit;font-weight:650;font-size:16.5px;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer}
+.bt.vz{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)}.bt:disabled{opacity:.6;cursor:default}
+.ps{margin-top:14px;color:var(--mut);font-size:15px}.ps b{color:var(--ink);font-weight:600}
+.qr{display:grid;place-items:center;margin:18px auto 0;width:204px;height:204px;border-radius:20px;background:#fff;color:#333;font-size:13px;text-align:center;overflow:hidden}
+.qr svg{display:block;width:196px;height:196px}
+.rc{margin-top:16px;padding-top:14px;border-top:1px solid var(--edge);display:grid;gap:7px;font-size:14.5px}
+.rc div{display:flex;justify-content:space-between;gap:16px}.rc span{color:var(--mut2);flex:none}.rc b{font-weight:500;text-align:right;overflow-wrap:anywhere;min-width:0}
+.ok{margin-top:18px;padding:18px 20px;border-radius:22px;background:rgba(90,220,160,.12);box-shadow:inset 0 0 0 1px rgba(90,220,160,.4)}.ok b{display:block;font-size:18px;font-weight:600}.ok p{margin-top:4px;color:var(--mut);font-size:15px}
+.er{margin-top:12px;color:#ffb4b4;font-size:15px}
+.jp{margin-top:18px}.jp p{margin-top:10px;text-align:center;color:var(--mut2);font-size:14.5px}
+footer{margin-top:28px;color:var(--mut2);font-size:13.5px;line-height:1.5}
+.ld{margin-top:60px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main id="m" aria-live="polite"><p class="ld">Abrindo o pagamento…</p></main>
+<script>
+/* Página de pagamento do aluno, aberta pelo link que o profissional manda (fora do app). Endereço: /pagar/#t=<aluno>&c=<consultoria>
+   Mostra só valor, vencimento e dados do Pix e do cartão que o profissional cadastrou. O dinheiro vai direto para ele. */
+(function () {
+  'use strict';
+  var API = 'https://qhtewuqonbqzbuwbgxgz.supabase.co/functions/v1/aluno', m = document.getElementById('m'), $ = function (i) { return document.getElementById(i); };
+  var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var q = new URLSearchParams(location.hash.slice(1)), t = q.get('t') || '', c = q.get('c') || '';
+  var brl = function (v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  var br = function (d) { var p = String(d || '').split('-'); return p[2] + '/' + p[1]; };
+  var hoje = function () { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+  var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  function emv(id, v) { v = String(v); return id + String(v.length).padStart(2, '0') + v; }
+  function crc16(s) { var r = 0xFFFF; for (var i = 0; i < s.length; i++) { r ^= s.charCodeAt(i) << 8; for (var j = 0; j < 8; j++) r = r & 0x8000 ? ((r << 1) ^ 0x1021) & 0xFFFF : (r << 1) & 0xFFFF; } return r.toString(16).toUpperCase().padStart(4, '0'); }
+  var liso = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 .-]/g, '').toUpperCase().trim(); };
+  function pix(P) {
+    var p = emv('00', '01') + emv('26', emv('00', 'br.gov.bcb.pix') + emv('01', P.pix.chave)) + emv('52', '0000') + emv('53', '986') + (P.valor > 0 ? emv('54', Number(P.valor).toFixed(2)) : '') +
+      emv('58', 'BR') + emv('59', liso(P.pix.nome).slice(0, 25) || 'CONSULTORIA') + emv('60', liso(P.pix.cidade).slice(0, 15) || 'SALVADOR') + emv('62', emv('05', 'MG' + String(P.venc || '').replace(/-/g, ''))) + '6304';
+    return p + crc16(p);
+  }
+  function recado(a, b, bt) { m.innerHTML = '<h1>' + a + '</h1><p class="st">' + E(b) + '</p>' + (bt ? '<button class="bt" id="dn" type="button">Tentar de novo</button>' : ''); if (bt) $('dn').onclick = abrir; }
+  function copiar(txt) {
+    var velho = function () { var x = document.createElement('textarea'); x.value = txt; x.setAttribute('readonly', ''); x.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(x); x.select(); x.setSelectionRange(0, txt.length); var r = false; try { r = document.execCommand('copy'); } catch (e) {} x.remove(); return r; };
+    try { if (navigator.clipboard) return navigator.clipboard.writeText(txt).then(function () { return true; }, velho); } catch (e) {} return Promise.resolve(velho());
+  }
+  function mandar(corpo) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ c: c, t: t }, corpo)) }).then(function (r) { return r.json(); }); }
+
+  function tela(D) {
+    var P = D.pag, C = P.cartao, forma = 'pix', cod = pix(P), k = 'sl.pago.' + t.slice(0, 8) + '.' + (P.venc || 'x');
+    var d = P.venc ? Math.round((new Date(P.venc + 'T12:00:00') - new Date(hoje() + 'T12:00:00')) / 864e5) : null;
+    var sit = d === null ? '' : d < 0 ? 'Seu plano venceu em ' + br(P.venc) + '.' : d === 0 ? 'Seu plano vence hoje.' : 'Seu plano vence em ' + br(P.venc) + '.';
+    document.title = 'Renovação do plano · ' + D.marca;
+    m.innerHTML = '<div class="mk"><i aria-hidden="true">' + E((D.marca.trim()[0] || 'P').toUpperCase()) + '</i><span>' + E(D.marca) + '</span></div>' +
+      '<h1>' + (D.nome ? 'Oi, ' + E(D.nome) + '. ' : '') + '<b>Renove o seu plano.</b></h1>' + (sit ? '<p class="st">' + sit + '</p>' : '') +
+      '<section class="cx" aria-label="Pagamento">' + (C ? '<div class="tb" role="tablist"><button type="button" role="tab" data-f="pix" aria-selected="true">Pix</button><button type="button" role="tab" data-f="cartao" aria-selected="false">Cartão</button></div>' : '') +
+      '<div data-p="pix"><div class="vl"><b>' + brl(P.valor) + '</b><span>plano ' + E(String(P.per || 'mensal').toLowerCase()) + ', no Pix</span></div><button class="bt" id="cp" type="button">Copiar código Pix</button>' +
+      '<p class="ps">No app do seu banco, abra <b>Pix</b>, toque em <b>Pix copia e cola</b> e cole o código. O valor já vem preenchido.</p>' +
+      '<div class="qr" id="qr" role="img" aria-label="QR Code do Pix">Gerando o QR Code…</div>' +
+      '<div class="rc"><div><span>Quem recebe</span><b>' + E(P.pix.nome) + '</b></div><div><span>Chave Pix</span><b>' + E(P.pix.chave) + '</b></div></div></div>' +
+      (C ? '<div data-p="cartao" hidden><div class="vl"><b>' + brl(C.valor) + '</b><span>plano ' + E(String(P.per || 'mensal').toLowerCase()) + ', no cartão</span></div><a class="bt" href="' + E(C.link) + '" target="_blank" rel="noopener noreferrer">Pagar com cartão</a><p class="ps">O valor inclui a taxa da operadora' + (C.taxa ? ' (' + E(String(C.taxa).replace('.', ',')) + '%)' : '') + '. Se parcelar, os juros aparecem antes de você confirmar.</p></div>' : '') +
+      '</section><div id="fim"></div><footer>O pagamento vai direto para ' + E(P.pix.nome) + '. O Seu Logbook não recebe nem guarda esse dinheiro. Antes de pagar, confira no banco se o nome é o mesmo.</footer>';
+    $('cp').onclick = function () { copiar(cod).then(function (ok) { var b = $('cp'); b.textContent = ok ? 'Copiado. Agora cole no app do banco' : 'Não copiou. Use a chave Pix abaixo'; setTimeout(function () { b.textContent = 'Copiar código Pix'; }, 4000); }); };
+    [].forEach.call(m.querySelectorAll('[data-f]'), function (b) { b.onclick = function () { forma = b.dataset.f; [].forEach.call(m.querySelectorAll('[data-f]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); [].forEach.call(m.querySelectorAll('[data-p]'), function (x) { x.hidden = x.dataset.p !== forma; }); }; });
+    var s = document.createElement('script'); s.src = '/app/painel/qr.js';
+    s.onload = function () { var x = qrcode(0, 'M'); x.addData(cod); x.make(); $('qr').innerHTML = x.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); };
+    s.onerror = function () { $('qr').textContent = 'QR Code indisponível. Use o código Pix.'; }; document.head.appendChild(s);
+    var pronto = function (f) { $('fim').innerHTML = '<div class="ok" role="status"><b>Pagamento informado</b><p>A sua equipe recebeu o aviso' + (f ? ' de pagamento por ' + (f === 'cartao' ? 'cartão' : 'Pix') : '') + '. Quando ela confirmar, o plano renova no app.</p></div>'; };
+    if (LS.get(k) || D.informado) return pronto(LS.get(k) || D.informado);
+    $('fim').innerHTML = '<div class="jp"><button class="bt vz" id="ja" type="button">Já paguei</button><p id="jt">Toque só depois de pagar. A sua equipe confere e confirma.</p></div>';
+    $('ja').onclick = function () {
+      var b = $('ja'), f = forma; b.disabled = true; b.textContent = 'Avisando…';
+      mandar({ acao: 'pagou', forma: f }).then(function (r) { if (!r || !r.ok) throw 0; LS.set(k, f); pronto(f); })
+        .catch(function () { b.disabled = false; b.textContent = 'Já paguei'; $('jt').className = 'er'; $('jt').textContent = 'Não deu para avisar agora. Tente de novo ou mande o comprovante para a sua equipe.'; });
+    };
+  }
+  function abrir() {
+    if (!/^[a-f0-9]{32}$/.test(t) || !c) return recado('Link <b>incompleto.</b>', 'Abra de novo pela mensagem que a sua equipe mandou.');
+    m.innerHTML = '<p class="ld">Abrindo o pagamento…</p>';
+    mandar({ acao: 'cobranca' }).then(function (r) {
+      if (r && r.ok) return tela(r);
+      if (r && r.erro === 'limite') return recado('Muitas <b>tentativas.</b>', 'Espere alguns minutos e abra o link de novo.', true);
+      recado('Pagamento <b>indisponível.</b>', 'Este link não está mais valendo. Peça um novo para a sua equipe.');
+    }).catch(function () { recado('Sem <b>conexão.</b>', 'Não deu para abrir o pagamento. Confira a internet e tente de novo.', true); });
+  }
+  window.addEventListener('hashchange', function () { location.reload(); });
+  abrir();
+})();
+</script>
+</body>
+</html>

@@ -1287,7 +1287,8 @@ const brl = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',').replace(/\B
 /* no app do iPhone o pagamento é combinado com a equipe, fora do app: a loja da Apple pode ler o Pix e o link de cartão como venda por fora dela */
 const SEM_PAG = document.documentElement.classList.contains('nativo-ios');
 const diasAte = iso => Math.round((new Date(iso + 'T12:00:00') - new Date(hojeISO() + 'T12:00:00')) / 864e5);
-const pgInformado = () => { const P = SNAP.pag; return P && LS.get('pgInf.' + (P.venc || 'x'), null); };
+/* informado aqui no app ou na página de pagamento (seulogbook.com.br/pagar), que chega pelo painel em P.inf */
+const pgInformado = () => { const P = SNAP.pag; return P && (LS.get('pgInf.' + (P.venc || 'x'), null) || P.inf || null); };
 function emv(id, v) { v = String(v); return id + String(v.length).padStart(2, '0') + v; }
 function crc16(t) { let c = 0xFFFF; for (let i = 0; i < t.length; i++) { c ^= t.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, '0'); }
 const semAcento = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 .-]/g, '').toUpperCase().trim();
@@ -1302,7 +1303,7 @@ function cardPag() {
   if (d > 7) return ''; /* semana da renovação */
   if (inf) return `<div class="mgc pgok" role="status"><h3>Pagamento informado</h3><p>Você avisou que pagou por ${inf.forma === 'cartao' ? 'cartão' : 'Pix'}. Assim que a gente confirmar, o seu plano renova.</p></div>`;
   const t = d < 0 ? `Seu plano venceu em ${dataBR(P.venc)}` : d === 0 ? 'Seu plano vence hoje' : d === 1 ? 'Seu plano vence amanhã' : `Semana de renovação: seu plano vence em ${d} dias`;
-  if (SEM_PAG) return `<div class="mgc mpg" role="status"><h3>${esc(t)}</h3><p>Combine a renovação com a sua equipe.</p></div>`;
+  if (SEM_PAG) return `<div class="mgc mpg" role="status"><h3>${esc(t)}</h3><p>Combine a renovação com a sua equipe.</p>${window.SL_conversaAluno ? '<div class="lb"><button type="button" id="mgCv">Falar com a equipe</button></div>' : ''}</div>`;
   return `<div class="mgc mpg" role="status"><h3>${esc(t)}</h3><p>${d < 0 ? 'Faça o pagamento para retomar o acompanhamento' : `Faça o pagamento até ${dataBR(P.venc)} para seguir sem pausa no acompanhamento`}. É rápido: Pix ou cartão aqui mesmo no app.</p><div class="lb"><button type="button" id="mgPg">Pagar plano</button></div></div>`;
 }
 function irPagamento() { const tb = $('tb-f'); if (tb) { tb.checked = true; LS.set('aba', 'tb-f'); } const s = $('pagSec'); if (s) setTimeout(() => s.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
@@ -1492,6 +1493,7 @@ function cardsMG() {
     novas.map(r => `<div class="mgc rs" role="status"><h3>${/^Vídeo de execução/.test(r.onde || '') ? 'A equipe analisou o seu vídeo' : 'A equipe respondeu sua observação'}</h3><small>${esc(r.onde || '')}</small>${r.obs ? `<div class="q">Você: ${esc(r.obs)}</div>` : ''}<div class="r">${esc(r.txt)}</div>${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.img || '') ? `<img class="rs-img" src="${r.img}" alt="Quadro do seu vídeo com as marcações da equipe">` : ''}<div class="lb"><button type="button" data-lida="${esc(r.id)}">Entendi ✓</button></div></div>`).join('');
   { const d = $('fbDot'); if (d) d.hidden = !fb; }
   const bp = $('mgPg'); if (bp) bp.onclick = irPagamento;
+  const bcv = $('mgCv'); if (bcv) bcv.onclick = () => SL_conversaAluno.abrir();
   primeirosPassos();
   { const a1 = $('mgPush'), a2 = $('mgPushN'); if (a1) a1.onclick = abrirNotif; if (a2) a2.onclick = () => { LS.set('pushNao', hojeISO()); cardsMG(); }; }
   { const g = $('mgTs'), dp = $('mgTsD'); if (dp) dp.onclick = () => { LS.set('tstAdia', hojeISO()); cardsMG(); };
@@ -3168,10 +3170,11 @@ else telaPin();
 <script src="ia-aviso.js?v=1"></script>
 <script src="avaliacao-aluno.js?v=1"></script>
 <script src="mobilidade-aluno.js?v=1"></script>
-<script src="conversa-comum.js?v=2"></script>
-<script src="conversa-aluno.js?v=2"></script>
+<script src="filtro.js?v=1"></script>
+<script src="conversa-comum.js?v=3"></script>
+<script src="conversa-aluno.js?v=3"></script>
 <script src="premios-aluno.js?v=1"></script>
-<script src="vencimento-aluno.js?v=2"></script>
+<script src="vencimento-aluno.js?v=3"></script>
 <script src="casca-aluno.js?v=9"></script>
 <script src="organiza-aluno.js?v=2"></script>
 <script src="seu-dia.js?v=2"></script>

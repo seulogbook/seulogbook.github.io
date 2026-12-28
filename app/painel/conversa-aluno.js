@@ -68,7 +68,7 @@
       { t: 'Regras da conversa', s: 'O que pode e o que não pode ser enviado.', f: regras }
     ]);
   }
-  var REGRAS = '<p>Use a conversa para falar do seu acompanhamento.</p><p>Não é permitido enviar ofensas, ameaças, assédio, discriminação, conteúdo sexual, golpes, pedidos de dinheiro fora do combinado ou qualquer coisa ilegal.</p><p>No menu de três pontos você pode bloquear ou denunciar a conversa. As regras completas estão nos <a href="https://seulogbook.com.br/termos/" target="_blank" rel="noopener" style="color:inherit">Termos de Uso</a>.</p>';
+  var REGRAS = '<p>Use a conversa para falar do seu acompanhamento.</p><p>Não é permitido enviar ofensas, ameaças, assédio, discriminação, conteúdo sexual, golpes, pedidos de dinheiro fora do combinado ou qualquer coisa ilegal.</p><p>Um filtro automático cobre palavrões e não deixa sair mensagem com ofensa, ameaça ou conteúdo sexual.</p><p>No menu de três pontos você pode bloquear ou denunciar a conversa. As regras completas estão nos <a href="https://seulogbook.com.br/termos/" target="_blank" rel="noopener" style="color:inherit">Termos de Uso</a>.</p>';
   function regras(obrigar) {
     if (obrigar === true) C.folha({ titulo: 'Regras da conversa', html: REGRAS + '<p>Ao continuar, você concorda com essas regras e com os Termos de Uso.</p>', botoes: [{ t: 'Agora não', f: function () { setTimeout(fechar, 0); } }, { t: 'Concordo e continuar', cls: 'pri', f: function () { LS.set('cvRegras', new Date().toISOString()); } }] });
     else C.folha({ titulo: 'Regras da conversa', html: REGRAS, botoes: [{ t: 'Fechar', cls: 'pri' }] });
