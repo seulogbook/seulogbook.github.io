@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#04060b}canvas{display:block}</style><canvas id=c></canvas>
+<script>window.SL_PONTOS_TESTE=1</script><script src="/r/pontos-fala.js"></script>
+<script>const G=[];window.ini=(async()=>{const C=SL_PONTOS(document.getElementById('c'));await C.carregar('/app/painel/mapa-corpo3d.bin',G);window.C=C;return 1})();
+window.q=(o)=>{const cv=document.getElementById('c');cv.style.width=o.W+'px';cv.style.height=o.H+'px';const niv=new Float32Array(64);(o.lig||[]).forEach(i=>niv[i]=1);C.pinta(Object.assign({yaw:0,c:[0,.62,0],D:3,F:2600,dpr:1,niv,t:1,mov:false,celula:3},o));}</script>

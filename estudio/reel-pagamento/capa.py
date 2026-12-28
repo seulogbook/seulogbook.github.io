@@ -1,0 +1,6 @@
+import h1
+from h1 import *
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=ARGS); p=b.new_page(viewport={'width':1080,'height':1920}); p.goto('http://127.0.0.1:%d/r/cena.html'%h1.PORTA); p.evaluate('pronto'); p.evaluate('vai(3.7)')
+    p.evaluate("""(()=>{$('L').style.opacity=0;$('H').style.transform='translateY(40px) scale(1.04)';const d=document.createElement('div');d.style.cssText='position:absolute;left:0;right:0;top:1130px;height:560px;background:linear-gradient(transparent,#04060b 34%);text-align:center;padding-top:150px;font-family:IT;letter-spacing:-.05em;line-height:1';d.innerHTML='<div style="font-size:92px;font-weight:300">Seu aluno paga.</div><div style="font-size:112px;font-weight:650;margin-top:14px;background:linear-gradient(100deg,#fff,#dfe5ff 30%,#a9b8ff 60%,#d7c6ff);-webkit-background-clip:text;color:transparent;padding-bottom:16px">Direto para você.</div>';document.body.appendChild(d);const m=document.createElement('div');m.style.cssText='position:absolute;left:0;right:0;top:262px;text-align:center;font-family:IT;font-size:40px;letter-spacing:-.03em';m.innerHTML='<span style="font-weight:650">Seu</span><span style="font-weight:300"> Logbook</span>';document.body.appendChild(m)})()""")
+    p.wait_for_timeout(300); p.screenshot(path='Seu Logbook - reel pagamento dos alunos (capa).png')
