@@ -27,3 +27,5 @@ ligado · 13:52:31
 sossegou · 13:58:28
    13:58:28 carga  58.49 193.23 128.56  · System-wide memory free percentage: 40% · mais ocupados:  25.0 provjobd413505985; 22.6 diagnosticd; 20.8 STExtractionService.privileged;
 instalado · 13:58:52
+br.com.seulogbook.app: 22529
+   13:59:00 carga  101.11 189.82 129.51  · System-wide memory free percentage: 40% · mais ocupados:  48.3 SpringBoard; 39.3 App; 35.1 (managedappdistri);
