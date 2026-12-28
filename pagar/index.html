@@ -37,20 +37,26 @@ h1{margin:30px 0 0;font-weight:300;font-size:clamp(34px,10vw,44px);line-height:1
 .vl b{font-size:40px;font-weight:650;letter-spacing:-.04em;line-height:1}.vl span{color:var(--mut2);font-size:14.5px}
 .bt{display:grid;place-items:center;width:100%;min-height:54px;margin-top:18px;padding:0 18px;border:0;border-radius:18px;background:var(--ink);color:#070a14;font-family:inherit;font-weight:650;font-size:16.5px;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer}
 .bt.vz{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)}.bt:disabled{opacity:.6;cursor:default}
-.ps{margin-top:14px;color:var(--mut);font-size:15px}.ps b{color:var(--ink);font-weight:600}
+.ps3{list-style:none;margin-top:22px;display:grid;gap:20px}.ps3 li{display:flex;gap:14px;position:relative}.ps3 li:not(:last-child)::after{content:'';position:absolute;left:14.5px;top:36px;bottom:-14px;width:1px;background:linear-gradient(var(--luz),transparent)}
+.ps3 i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(143,166,255,.16);box-shadow:inset 0 0 0 1px rgba(143,166,255,.55);color:#dfe7ff;font-style:normal;font-weight:700;font-size:14.5px}
+.ps3 div{flex:1;min-width:0}.ps3 div>b{display:block;padding-top:3px;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.35}.ps3 span{display:block;margin-top:3px;color:var(--mut);font-size:15px;line-height:1.45}.ps3 span b{color:var(--ink);font-weight:600}.ps3 .bt{margin-top:10px}
+.bt.ft{background:rgba(90,220,160,.2);color:#d6ffe9;box-shadow:inset 0 0 0 1px rgba(90,220,160,.5)}.foi .av3 .bt.vz:only-of-type{background:var(--ink);color:#070a14;box-shadow:0 0 0 5px rgba(143,166,255,.28)}
+.pg{margin-top:6px;font-size:16px}.dd .bt{padding:0 8px;white-space:nowrap;font-size:15.5px}.dd{display:grid;grid-template-columns:1fr 1fr;gap:10px}.foi .dd .bt.vz{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge2)}
+.dq{margin-top:22px;padding-top:6px;border-top:1px solid var(--edge)}.dq summary{padding:12px 0 4px;cursor:pointer;color:var(--mut);font-size:15px;font-weight:500}.tx{margin-top:18px;color:var(--mut2);font-size:14px}
+.mk em{margin-left:auto;padding:6px 12px;border-radius:99px;font-style:normal;font-size:13px;font-weight:600;color:#dfe7ff;background:rgba(143,166,255,.16);box-shadow:inset 0 0 0 1px rgba(143,166,255,.5)}
 .qr{display:grid;place-items:center;margin:18px auto 0;width:204px;height:204px;border-radius:20px;background:#fff;color:#333;font-size:13px;text-align:center;overflow:hidden}
 .qr svg{display:block;width:196px;height:196px}
-.rc{margin-top:16px;padding-top:14px;border-top:1px solid var(--edge);display:grid;gap:7px;font-size:14.5px}
+.rc{margin-top:20px;padding:0 20px;display:grid;gap:7px;font-size:14.5px}
 .rc div{display:flex;justify-content:space-between;gap:16px}.rc span{color:var(--mut2);flex:none}.rc b{font-weight:500;text-align:right;overflow-wrap:anywhere;min-width:0}
-.ok{margin-top:18px;padding:18px 20px;border-radius:22px;background:rgba(90,220,160,.12);box-shadow:inset 0 0 0 1px rgba(90,220,160,.4)}.ok b{display:block;font-size:18px;font-weight:600}.ok p{margin-top:4px;color:var(--mut);font-size:15px}
+.ok{padding:14px 4px;text-align:center}.ok i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:rgba(90,220,160,.16);box-shadow:inset 0 0 0 1px rgba(90,220,160,.55),0 0 50px -8px rgba(90,220,160,.6);color:#8ff0c0;font-style:normal;font-size:28px}.ok b{display:block;font-size:24px;font-weight:650;letter-spacing:-.03em}.ok p{margin-top:8px;color:var(--mut);font-size:16px}
 .er{margin-top:12px;color:#ffb4b4;font-size:15px}
-.jp{margin-top:18px}.jp p{margin-top:10px;text-align:center;color:var(--mut2);font-size:14.5px}
 footer{margin-top:28px;color:var(--mut2);font-size:13.5px;line-height:1.5}
 .ld{margin-top:60px;color:var(--mut)}
 </style>
 </head>
 <body>
 <main id="m" aria-live="polite"><p class="ld">Abrindo o pagamento…</p></main>
+<script src="/app/painel/pix.js?v=1"></script>
 <script>
 /* Página de pagamento do aluno, aberta pelo link que o profissional manda (fora do app). Endereço: /pagar/#t=<aluno>&c=<consultoria>
    Mostra só valor, vencimento e dados do Pix e do cartão que o profissional cadastrou. O dinheiro vai direto para ele. */
@@ -79,34 +85,47 @@ footer{margin-top:28px;color:var(--mut2);font-size:13.5px;line-height:1.5}
   function mandar(corpo) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ c: c, t: t }, corpo)) }).then(function (r) { return r.json(); }); }
 
   function tela(D) {
+    var ch = window.SL_PIX ? SL_PIX.ler(D.pag.pix.chave) : { v: D.pag.pix.chave }, largo = matchMedia('(hover:hover) and (pointer:fine)').matches; D.pag.pix.chave = ch.v;
     var P = D.pag, C = P.cartao, aberto = !!(C && (C.ab || /^https:\/\/(www\.)?link\.mercadopago\.com\.br\//.test(C.link))), forma = 'pix', cod = pix(P), k = 'sl.pago.' + t.slice(0, 8) + '.' + (P.venc || 'x');
     var d = P.venc ? Math.round((new Date(P.venc + 'T12:00:00') - new Date(hoje() + 'T12:00:00')) / 864e5) : null;
     var sit = d === null ? '' : d < 0 ? 'Seu plano venceu em ' + br(P.venc) + '.' : d === 0 ? 'Seu plano vence hoje.' : 'Seu plano vence em ' + br(P.venc) + '.';
     document.title = 'Renovação do plano · ' + D.marca;
-    m.innerHTML = '<div class="mk"><i aria-hidden="true">' + E((D.marca.trim()[0] || 'P').toUpperCase()) + '</i><span>' + E(D.marca) + '</span></div>' +
+    var per = E(String(P.per || 'mensal').toLowerCase()), tab = !!C, ex = !!D.exemplo;
+    var passo = function (n, t, x) { return '<li><i aria-hidden="true">' + n + '</i><div><b>' + t + '</b>' + (x || '') + '</div></li>'; };
+    m.innerHTML = '<div class="mk"><i aria-hidden="true">' + E((D.marca.trim()[0] || 'P').toUpperCase()) + '</i><span>' + E(D.marca) + '</span>' + (ex ? '<em>Exemplo</em>' : '') + '</div>' +
       '<h1>' + (D.nome ? 'Oi, ' + E(D.nome) + '. ' : '') + '<b>Renove o seu plano.</b></h1>' + (sit ? '<p class="st">' + sit + '</p>' : '') +
-      '<section class="cx" aria-label="Pagamento">' + (C ? '<div class="tb" role="tablist"><button type="button" role="tab" data-f="pix" aria-selected="true">Pix</button><button type="button" role="tab" data-f="cartao" aria-selected="false">Cartão</button></div>' : '') +
-      '<div data-p="pix"><div class="vl"><b>' + brl(P.valor) + '</b><span>plano ' + E(String(P.per || 'mensal').toLowerCase()) + ', no Pix</span></div><button class="bt" id="cp" type="button">Copiar código Pix</button>' +
-      '<p class="ps">No app do seu banco, abra <b>Pix</b>, toque em <b>Pix copia e cola</b> e cole o código. O valor já vem preenchido.</p>' +
-      '<div class="qr" id="qr" role="img" aria-label="QR Code do Pix">Gerando o QR Code…</div>' +
-      '<div class="rc"><div><span>Quem recebe</span><b>' + E(P.pix.nome) + '</b></div><div><span>Chave Pix</span><b>' + E(P.pix.chave) + '</b></div></div></div>' +
-      (C ? '<div data-p="cartao" hidden><div class="vl"><b>' + brl(C.valor) + '</b><span>plano ' + E(String(P.per || 'mensal').toLowerCase()) + ', no cartão</span></div><a class="bt" href="' + E(C.link) + '" target="_blank" rel="noopener noreferrer">Pagar com cartão</a><p class="ps">' + (aberto ? 'Na página que abrir, digite o valor <b>' + brl(C.valor) + '</b>. ' : '') + (C.taxa ? 'O valor inclui a taxa do cartão (' + E(String(C.taxa).replace('.', ',')) + '%). ' : '') + 'Se parcelar, os juros aparecem antes de você confirmar.</p></div>' : '') +
-      '</section><div id="fim"></div><footer>O pagamento vai direto para ' + E(P.pix.nome) + '. O Seu Logbook não recebe nem guarda esse dinheiro. Antes de pagar, confira no banco se o nome é o mesmo.</footer>';
-    $('cp').onclick = function () { copiar(cod).then(function (ok) { var b = $('cp'); b.textContent = ok ? 'Copiado. Agora cole no app do banco' : 'Não copiou. Use a chave Pix abaixo'; setTimeout(function () { b.textContent = 'Copiar código Pix'; }, 4000); }); };
-    [].forEach.call(m.querySelectorAll('[data-f]'), function (b) { b.onclick = function () { forma = b.dataset.f; [].forEach.call(m.querySelectorAll('[data-f]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); [].forEach.call(m.querySelectorAll('[data-p]'), function (x) { x.hidden = x.dataset.p !== forma; }); }; });
+      '<section class="cx" aria-label="Pagamento">' + (tab ? '<div class="tb" role="tablist"><button type="button" role="tab" data-f="pix" aria-selected="true">Pix</button><button type="button" role="tab" data-f="cartao" aria-selected="false">Cartão</button></div>' : '') +
+      '<div data-p="pix"><div class="vl"><b>' + brl(P.valor) + '</b><span>plano ' + per + '</span></div><ol class="ps3">' +
+        passo(1, 'Copie o código', '<button class="bt" id="cp" type="button">Copiar código Pix</button>') +
+        passo(2, 'Cole no app do seu banco', '<span>Abra <b>Pix</b> e toque em <b>Pix copia e cola</b>. O valor já vem certo.</span>') +
+        passo(3, 'Volte aqui e avise', '<div class="av3" data-av="pix"></div>') + '</ol>' +
+        '<details class="dq"' + (largo ? ' open' : '') + '><summary>Pagar com outro celular (QR Code)</summary><div class="qr" id="qr" role="img" aria-label="QR Code do Pix">Gerando o QR Code…</div></details></div>' +
+      (C ? '<div data-p="cartao" hidden><div class="vl"><b>' + brl(C.valor) + '</b><span>plano ' + per + '</span></div><ol class="ps3">' +
+        passo(1, 'Abra o pagamento', '<a class="bt" id="ct" href="' + E(C.link) + '" target="_blank" rel="noopener noreferrer">Pagar com cartão</a>') +
+        passo(2, aberto ? 'Digite o valor ' + brl(C.valor) : 'Pague com o seu cartão', '<span>' + (aberto ? 'A página pede o valor. Depois, preencha os dados do cartão.' : 'O valor já vem certo.') + ' Se parcelar, os juros aparecem antes de você confirmar.</span>') +
+        passo(3, 'Volte aqui e avise', '<div class="av3" data-av="cartao"></div>') + '</ol>' + (C.taxa ? '<p class="tx">O valor inclui a taxa do cartão (' + E(String(C.taxa).replace('.', ',')) + '%).</p>' : '') + '</div>' : '') +
+      '</section><div class="rc"><div><span>Quem recebe</span><b>' + E(P.pix.nome) + '</b></div><div data-so="pix"><span>Chave Pix</span><b>' + E(ch.mostra || ch.v) + '</b></div></div>' +
+      '<footer>' + (ex ? 'Este é um exemplo da página que o aluno abre. Nada aqui é cobrado.' : 'O dinheiro vai direto para ' + E(P.pix.nome) + '. No banco, confira se o nome é o mesmo antes de confirmar.') + '</footer>';
+    $('cp').onclick = function () { copiar(ex ? 'Exemplo do Seu Logbook: este código não paga nada.' : cod).then(function (ok) { var b = $('cp'); b.textContent = ok ? 'Código copiado ✓' : 'Não copiou. Use a chave Pix no fim da página'; b.classList.add('ft'); proximo(ok); setTimeout(function () { b.textContent = 'Copiar de novo'; }, 5000); }); };
+    if ($('ct')) $('ct').onclick = function (e) { if (ex) e.preventDefault(); proximo(true); };
+    /* depois de copiar ou abrir o cartão, o passo 3 fica em destaque */
+    function proximo(ok) { if (ok) m.classList.add('foi'); }
+    [].forEach.call(m.querySelectorAll('[data-f]'), function (b) { b.onclick = function () { forma = b.dataset.f; m.classList.remove('foi'); [].forEach.call(m.querySelectorAll('[data-f]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); [].forEach.call(m.querySelectorAll('[data-p]'), function (x) { x.hidden = x.dataset.p !== forma; }); [].forEach.call(m.querySelectorAll('[data-so]'), function (x) { x.hidden = x.dataset.so !== forma; }); }; });
     var s = document.createElement('script'); s.src = '/app/painel/qr.js';
-    s.onload = function () { var x = qrcode(0, 'M'); x.addData(cod); x.make(); $('qr').innerHTML = x.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); };
-    s.onerror = function () { $('qr').textContent = 'QR Code indisponível. Use o código Pix.'; }; document.head.appendChild(s);
-    var pronto = function (f) { $('fim').innerHTML = '<div class="ok" role="status"><b>Pagamento informado</b><p>A sua equipe recebeu o aviso' + (f ? ' de pagamento por ' + (f === 'cartao' ? 'cartão' : 'Pix') : '') + '. Quando ela confirmar, o plano renova no app.</p></div>'; };
-    if (LS.get(k) || D.informado) return pronto(LS.get(k) || D.informado);
-    $('fim').innerHTML = '<div class="jp"><button class="bt vz" id="ja" type="button">Já paguei</button><p id="jt">Toque só depois de pagar. A sua equipe confere e confirma.</p></div>';
-    $('ja').onclick = function () {
-      var b = $('ja'), f = forma; b.disabled = true; b.textContent = 'Avisando…';
-      mandar({ acao: 'pagou', forma: f }).then(function (r) { if (!r || !r.ok) throw 0; LS.set(k, f); pronto(f); })
-        .catch(function () { b.disabled = false; b.textContent = 'Já paguei'; $('jt').className = 'er'; $('jt').textContent = 'Não deu para avisar agora. Tente de novo ou mande o comprovante para a sua equipe.'; });
-    };
+    s.onload = function () { var x = qrcode(0, 'M'); x.addData(ex ? 'https://seulogbook.com.br' : cod); x.make(); if ($('qr')) $('qr').innerHTML = x.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); };
+    s.onerror = function () { if ($('qr')) $('qr').textContent = 'QR Code indisponível. Use o código Pix.'; }; document.head.appendChild(s);
+    var pronto = function (f) { m.querySelector('h1').innerHTML = (D.nome ? E(D.nome) + ', ' : '') + '<b>' + (D.nome ? 'tudo certo.' : 'Tudo certo.') + '</b>'; if (m.querySelector('.st')) m.querySelector('.st').remove(); m.querySelector('.cx').innerHTML = '<div class="ok" role="status"><i aria-hidden="true">✓</i><b>Pagamento avisado</b><p>A sua equipe confere' + (f ? ' o ' + (f === 'cartao' ? 'cartão' : 'Pix') : '') + ' e confirma. Aí o seu plano renova no app, e você não precisa fazer mais nada.</p></div>'; try { m.querySelector('.ok').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} };
+    if (!ex && (LS.get(k) || D.informado)) return pronto(LS.get(k) || D.informado);
+    [].forEach.call(m.querySelectorAll('.av3'), function (x) { var f = x.dataset.av, v = f === 'cartao' ? C.valor : P.valor;
+      var ini = function (er) { x.innerHTML = '<button class="bt vz" type="button">Já paguei</button>' + (er ? '<p class="er" role="alert">' + er + '</p>' : ''); x.querySelector('button').onclick = pergunta; };
+      var pergunta = function () { x.innerHTML = '<p class="pg">Você pagou <b>' + brl(v) + '</b> ' + (f === 'cartao' ? 'no cartão' : 'por Pix') + '?</p><div class="dd"><button class="bt" type="button">Sim, paguei</button><button class="bt vz" type="button">Ainda não</button></div>'; var B = x.querySelectorAll('button'); B[1].onclick = function () { ini(); };
+        B[0].onclick = function () { if (ex) return pronto(f); B[0].disabled = B[1].disabled = true; B[0].textContent = 'Avisando…'; mandar({ acao: 'pagou', forma: f }).then(function (r) { if (!r || !r.ok) throw 0; LS.set(k, f); pronto(f); }).catch(function () { ini('Não deu para avisar agora. Tente de novo ou mande o comprovante para a sua equipe.'); }); }; B[0].focus({ preventScroll: true }); };
+      ini(); });
   }
+  /* #exemplo: a mesma página com dados inventados, para o profissional ver o que o aluno vê */
+  function exemplo() { var d = new Date(); d.setDate(d.getDate() + 3); tela({ exemplo: 1, marca: 'Sua consultoria', nome: 'Ana', pag: { valor: 200, per: 'Mensal', venc: d.toISOString().slice(0, 10), pix: { chave: 'voce@exemplo.com', nome: 'Seu nome', cidade: 'Salvador' }, cartao: { valor: 210.48, link: 'https://seulogbook.com.br', taxa: 4.98 } } }); }
   function abrir() {
+    if (/^#?exemplo\b/.test(location.hash.slice(1))) return exemplo();
     if (!/^[a-f0-9]{32}$/.test(t) || !c) return recado('Link <b>incompleto.</b>', 'Abra de novo pela mensagem que a sua equipe mandou.');
     m.innerHTML = '<p class="ld">Abrindo o pagamento…</p>';
     mandar({ acao: 'cobranca' }).then(function (r) {

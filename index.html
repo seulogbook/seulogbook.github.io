@@ -303,6 +303,15 @@ section{position:relative}
 .versoes strong{font-size:22px;color:var(--ink);font-weight:600}
 @media (max-width:760px){.versoes{grid-template-columns:1fr}.versoes button{padding:16px 18px}.versoes b{font-size:23px}}
 .pilula b{color:var(--ink);font-weight:600}a.pilula{transition:box-shadow .3s}a.pilula:hover{box-shadow:inset 0 0 0 1px var(--luz)}
+/* receber dos alunos: os quatro passos comandam a tela do celular; o vídeo do holograma toca no mesmo celular */
+.rcb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,6vw,96px);align-items:center}.rcb h2{font-size:clamp(38px,5.4vw,72px)}
+.rcb-p{list-style:none;margin-top:32px;display:grid;gap:6px}.rcb-p button{display:flex;gap:16px;width:100%;padding:15px 16px;text-align:left;border-radius:22px;transition:background .3s,box-shadow .3s}.rcb-p button[aria-pressed=true]{background:rgba(143,166,255,.12);box-shadow:inset 0 0 0 1px rgba(143,166,255,.42)}
+.rcb-p i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px var(--edge2);color:var(--mut);transition:background .3s,color .3s}.rcb-p [aria-pressed=true] i{background:var(--ink);color:#05070d;box-shadow:0 0 26px rgba(143,166,255,.7)}
+.rcb-p b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.3;padding-top:4px}.rcb-p small{display:block;margin-top:3px;font-size:15.5px;line-height:1.45;color:var(--mut)}
+.rcb-c{position:relative;display:grid;place-items:center}.rcb-c::before{content:'';position:absolute;inset:-6% -14%;background:radial-gradient(50% 50% at 50% 50%,rgba(110,136,255,.42),transparent 72%)}
+.rcb-f{position:relative;width:min(100%,336px);aspect-ratio:585/1266;border-radius:50px;overflow:hidden;background:#04060b;box-shadow:0 0 0 9px #12172a,0 0 0 11px rgba(255,255,255,.16),0 50px 100px -30px #000}.rcb-f img,.rcb-f video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.03);filter:blur(8px);transition:opacity .5s,transform .7s var(--ease),filter .5s}.rcb-f .on{opacity:1;transform:none;filter:none}.rcb-f video{object-fit:contain;background:#04060b}
+@media (max-width:860px){.rcb{grid-template-columns:1fr}.rcb-c{order:2}.rcb-f{width:min(76vw,300px)}.rcb .ctas .btn{width:100%}}
+@media (prefers-reduced-motion:reduce){.rcb-f img,.rcb-f video{transition:none}}
 /* teste grátis: um número só, com a luz vindo de trás */
 .tst{position:relative;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center;padding:clamp(28px,5vw,72px);border-radius:36px;background:radial-gradient(70% 90% at 22% 46%,rgba(143,166,255,.30),transparent 66%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px var(--edge);overflow:hidden}
 .tst-n{text-align:center}.tst-n b{display:block;font-size:clamp(190px,27vw,390px);font-weight:700;letter-spacing:-.09em;line-height:.8;padding-right:.09em;background:linear-gradient(176deg,#fff 6%,#c9d5ff 34%,#5a6cc4 52%,#eef1ff 60%,#8fa6ff 84%,#26305f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 46px rgba(143,166,255,.45))}
@@ -533,6 +542,26 @@ html{overflow-x:clip}
  </div>
 </section>
 
+<section id="receber" class="sec" style="padding-top:0" aria-labelledby="rT">
+ <div class="wrap">
+  <div class="rcb">
+   <div class="rcb-x">
+    <span class="eb" data-r>Novo · Receber dos alunos</span>
+    <h2 id="rT" data-r style="margin-top:20px">Seu aluno paga. <b>Cai direto na sua conta.</b></h2>
+    <p class="lead" data-r style="margin-top:20px">Por Pix ou cartão, sem você digitar valor nem mandar chave toda vez. O Seu Logbook não fica com nenhuma parte.</p>
+    <ol class="rcb-p" id="rcP">
+     <li><button type="button" aria-pressed="true"><i>1</i><span><b>Cadastre a sua chave Pix</b><small>Uma vez só. Se quiser, aceite cartão também.</small></span></button></li>
+     <li><button type="button" aria-pressed="false"><i>2</i><span><b>Mande a cobrança</b><small>Toque em Avisar. A mensagem do WhatsApp sai pronta, com o valor e o link.</small></span></button></li>
+     <li><button type="button" aria-pressed="false"><i>3</i><span><b>O aluno paga</b><small>Ele abre o link, copia o código, cola no banco e toca em Já paguei.</small></span></button></li>
+     <li><button type="button" aria-pressed="false"><i>4</i><span><b>Você confirma</b><small>Confira na sua conta e confirme. O vencimento anda sozinho.</small></span></button></li>
+    </ol>
+    <div class="ctas" data-r><button class="btn btn-w" type="button" id="rcV">Ouvir a explicação</button><a class="btn btn-g" href="/pagar/#exemplo" target="_blank" rel="noopener">Ver a página do aluno</a></div>
+   </div>
+   <div class="rcb-c"><div class="rcb-f" id="rcF"><img src="/img/n/pg-1.jpg" alt="Financeiro com os quatro passos para receber dos alunos" width="585" height="1266" loading="lazy"><img src="/img/n/pg-2.jpg" alt="Mensagem de cobrança pronta, com o link de pagamento" width="585" height="1266" loading="lazy"><img src="/img/n/pg-3.jpg" alt="Página de pagamento do aluno, em três passos" width="585" height="1266" loading="lazy"><img src="/img/n/pg-4.jpg" alt="Confirmação do pagamento, com o novo vencimento" width="585" height="1266" loading="lazy"></div></div>
+  </div>
+ </div>
+</section>
+
 <section id="teste" class="sec" style="padding-top:0" aria-labelledby="tT">
  <div class="wrap">
   <div class="tst">
@@ -592,7 +621,7 @@ html{overflow-x:clip}
    <details><summary>Como funciona o custo da dieta com preços da cidade?</summary><p>Toda dieta já sai com a lista de compras e uma estimativa de gasto por semana, 15 dias e mês, pela média de preços do estado. Nos planos sem limite de alunos (consultoria completa e só nutrição), o app também pesquisa os preços nos mercados da cidade do aluno. Cada pesquisa vale 15 dias e fica disponível para todos os profissionais daquela cidade, então cidade já pesquisada não gasta nada. Cada consultoria pode iniciar 4 pesquisas novas a cada 2 meses. No teste grátis vale a média do estado.</p></details>
    <details><summary>Dá para trabalhar em equipe?</summary><p>Dá. Você chama quem ajuda na consultoria por um link. A pessoa entra com a conta dela e vê e edita os seus alunos, sem acesso à sua assinatura.</p></details>
    <details><summary>Funciona para treino presencial?</summary><p>Sim. Você separa os alunos on-line dos presenciais e, no presencial, anota a carga proposta e a carga feita, com observações e relatório da sessão.</p></details>
-   <details><summary>Como o aluno me paga?</summary><p>Direto para você, pelo seu Pix. O app avisa os vencimentos e monta a mensagem de cobrança no WhatsApp. O Seu Logbook não fica com nenhuma parte.</p></details>
+   <details><summary>Como o aluno me paga?</summary><p>Direto para você, por Pix ou cartão. O app avisa os vencimentos e monta a mensagem do WhatsApp com um link de pagamento, já no valor do aluno. Ele paga, toca em Já paguei, e você confere e confirma. O Seu Logbook não fica com nenhuma parte.</p></details>
    <details><summary>E se o aluno não pagar a renovação?</summary><p>Você decide. No Financeiro, em Quando o plano vence, escolha entre só avisar ou pausar o app do aluno, e a tolerância: na hora, 3, 5, 7, 10 ou 15 dias depois do vencimento. Pausado, o aluno vê só o aviso, o pagamento e a conversa com você. Nada é apagado, e o app volta ao normal quando você registra o pagamento. Dá para deixar alunos de fora da regra.</p></details>
    <details><summary>A IA e as leituras automáticas são confiáveis?</summary><p>Elas estimam e você decide. Na refeição, o aluno confere e ajusta as quantidades antes de salvar. Na postura e no vídeo, você vê os pontos que o app encontrou, arrasta o que estiver fora do lugar e escreve a sua conclusão.</p></details>
   </div>
@@ -812,6 +841,16 @@ $('#d3b').addEventListener('click', abre3d);
   b.addEventListener('click', () => { const tocar = v.paused; if (tocar) v.play().catch(() => {}); else v.pause(); b.setAttribute('aria-pressed', String(tocar)); b.textContent = tocar ? 'Pausar' : 'Ver a demonstração'; b.parentElement.classList.toggle('on', true); }); })();
 
 $$('#d3c button').forEach(b => b.addEventListener('click', () => { d3 = b.dataset.ex; $$('#d3c button').forEach(x => x.classList.toggle('on', x === b)); abre3d(); }));
+
+/* receber dos alunos: troca a tela com o passo; anda sozinho enquanto está à vista, até a pessoa tocar */
+(() => { const B = $$('#rcP button'), F = $('#rcF'), I = [...F.querySelectorAll('img')], bv = $('#rcV'); let i = 0, vivo = !matchMedia('(prefers-reduced-motion:reduce)').matches, vendo = false, v = null;
+  const vai = n => { i = n; B.forEach((b, k) => b.setAttribute('aria-pressed', String(k === n))); I.forEach((m, k) => m.classList.toggle('on', k === n && !(v && v.classList.contains('on')))); };
+  const para = () => { if (!v) return; v.pause(); v.classList.remove('on'); bv.textContent = 'Ouvir a explicação'; vai(i); };
+  B.forEach((b, k) => b.addEventListener('click', () => { vivo = false; para(); vai(k); if (innerWidth < 861) F.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
+  new IntersectionObserver(e => { vendo = e[0].isIntersecting; if (!vendo) para(); }, { threshold: .35 }).observe(F); setInterval(() => { if (vivo && vendo && !document.hidden) vai((i + 1) % 4); }, 3400); vai(0);
+  bv.addEventListener('click', () => { vivo = false; if (v && v.classList.contains('on')) return para();
+    if (!v) { v = document.createElement('video'); v.playsInline = true; v.setAttribute('playsinline', ''); v.src = '/img/n/receber.mp4'; v.poster = '/img/n/receber.jpg'; v.setAttribute('aria-label', 'O holograma explica como o aluno paga: cadastre a chave Pix, mande a cobrança, o aluno paga e você confirma'); v.addEventListener('ended', para); v.addEventListener('error', para); F.appendChild(v); }
+    v.currentTime = 0; v.classList.add('on'); I.forEach(m => m.classList.remove('on')); bv.textContent = 'Parar'; v.play().catch(para); if (innerWidth < 861) F.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); })();
 
 /* planos */
 const PL = { completa: ['Consultoria completa', 'Treino, periodização, dieta e acompanhamento', [[25, 40], [50, 70], [0, 100]]], treino: ['Só treino · treinadores', 'Anamnese, avaliações, treino e periodização', [[7, 15], [20, 30], [0, 55]]], nutricao: ['Só nutrição · nutricionistas', 'Anamnese, dieta, antropometria e registro', [[7, 15], [20, 30], [0, 55]]] };

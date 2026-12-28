@@ -493,7 +493,7 @@ html[data-layout="pc"] .tab-ct{position:static;margin-left:auto}
 .sub-t{font-size:13px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;margin:20px 2px 8px}
 .fb-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.fb-g div{background:var(--paper);border-radius:10px;padding:8px 10px}.fb-g span{display:block;font-size:11.5px;color:var(--ink-2)}.fb-g b{font-size:15px}
 .fb-t{margin-top:10px;font-size:14px;white-space:pre-wrap}
-.pga{margin-top:16px;border-left:4px solid var(--accent)}.pgc-l{display:flex;flex-direction:column;gap:10px}.pgc-i{background:var(--paper);border-radius:12px;padding:10px 12px}.pgc-i .row-sw{font-size:14px;margin-bottom:6px}.pgc-i input{width:100%;height:42px;border:1px solid var(--rule);border-radius:10px;padding:0 12px;background:#fff;font:inherit;font-size:14px;outline:none}.pgc-i input:focus{border-color:var(--data)}
+.sx-vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.pga{margin-top:16px}.pg-ps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:16px}.pg-ps li{display:flex;align-items:flex-start;gap:12px}.pg-ps i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--rule);font-style:normal;font-weight:700;font-size:13.5px;color:var(--ink-2)}.pg-ps .ok i{background:var(--accent);border-color:transparent;color:var(--on-accent)}.pg-ps div{flex:1;min-width:0}.pg-ps b{display:block;font-size:15.5px;line-height:1.3;padding-top:3px;color:var(--ink)}.pg-ps span:not(.sx-vh){display:block;margin-top:2px;font-size:14px;line-height:1.42;color:var(--ink-2)}.pg-ps .btn{flex:none;min-height:40px}.pgk-t{display:block;margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}.pgc-l{display:flex;flex-direction:column;gap:10px}.pgc-i{background:var(--paper);border-radius:12px;padding:10px 12px}.pgc-i .row-sw{font-size:14px;margin-bottom:6px}.pgc-i input{width:100%;height:42px;border:1px solid var(--rule);border-radius:10px;padding:0 12px;background:#fff;font:inherit;font-size:14px;outline:none}.pgc-i input:focus{border-color:var(--data)}
 .pgc-h{margin-top:12px;font-size:13.5px}.pgc-h summary{cursor:pointer;font-weight:600;color:var(--data)}.pgc-h ol{margin:8px 0 0 18px;display:flex;flex-direction:column;gap:4px}
 .cobreg{display:flex;align-items:center;justify-content:space-between;gap:12px;border-left:4px solid var(--accent)}
 .iares-l{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px;line-height:1.45}.iares-a{margin:10px 0 0;font-size:13.5px;line-height:1.45;padding:8px 10px;border-radius:10px;background:var(--paper)}
@@ -5659,7 +5659,7 @@ function montarPortal(a) {
     dieta: { tipos, refs, det, alvo, livre: livresPorSemana(a), ciclo: D.ciclo.ativa && !D.off ? D.ciclo.dias : null, agua: D.off ? 0 : aguaMeta(a), pesagem: !D.off && D.pesagem !== false, off: !!D.off },
     respostas: (a.respostas || []).slice(0, 20).map(r => Object.assign({ id: r.id, onde: r.onde, obs: r.obs, txt: r.txt, em: r.em }, r.img ? { img: r.img } : {})),
     pag: pagOn() && finOn(a) && num(a.fin.valor) > 0 ? { valor: num(a.fin.valor), per: nomePer(a.fin) || 'Mensal', venc: dOk(a.fin.venc) ? a.fin.venc : '', st: finStatus(a), aviso: scriptOk(6),
-      pix: { chave: pagCfg().chave, nome: pagCfg().nome || marcaNome(), cidade: pagCfg().cidade || 'Salvador' }, cartao: linkCartao(a.fin.valor) ? { valor: precoCartao(a.fin.valor), link: linkCartao(a.fin.valor), taxa: taxaCartao(), ab: linkFixo(a.fin.valor) ? 0 : 1 } : null, inf: a.pagInformado ? { forma: a.pagInformado.forma, data: a.pagInformado.data } : null } : null,
+      pix: { chave: chavePix().v, nome: pagCfg().nome || marcaNome(), cidade: pagCfg().cidade || 'Salvador' }, cartao: linkCartao(a.fin.valor) ? { valor: precoCartao(a.fin.valor), link: linkCartao(a.fin.valor), taxa: taxaCartao(), ab: linkFixo(a.fin.valor) ? 0 : 1 } : null, inf: a.pagInformado ? { forma: a.pagInformado.forma, data: a.pagInformado.data } : null } : null,
     proprio: !!a.proprio, pedidoFb: !a.proprio && CFG.pedidoFb && difDias(CFG.pedidoFb.data, todayISO()) <= 7 ? { id: CFG.pedidoFb.id, data: CFG.pedidoFb.data, msg: CFG.pedidoFb.msg || '' } : null, hist: histDe(a), ultFeedback: fb ? fb.data : '', fbq: { off: fbCfg().off.slice(), perg: pqLimpa(fbCfg().perg) },
     fotosOn: scriptOk(), fotos: (R.fotos || []).filter(ehFotoProg).slice(0, 60).map(f => ({ id: f.id, data: f.data, pos: f.pos })),
     prop: dopProp(a),
@@ -7206,22 +7206,31 @@ const linkCartao = v => linkFixo(v) || (num(v) > 0 ? (pagCfg().unico || '').trim
 const PLANOS_OFICIAIS = [[130, 'Mensal'], [300, 'Trimestral'], [500, 'Semestral'], [220, 'Mensal casal'], [510, 'Trimestral casal'], [850, 'Semestral casal']];
 const PLANO_NOME = Object.fromEntries(PLANOS_OFICIAIS.map(([v, n]) => [String(v), n]));
 function valoresPlanos() { return [...new Set(ALUNOS.filter(a => !a.exemplo && finOn(a) && num(a.fin.valor) > 0).map(a => chaveValor(a.fin.valor)))].sort((x, y) => num(x) - num(y)); }
+const chavePix = () => window.SL_PIX ? SL_PIX.ler(pagCfg().chave, pagCfg().tipo) : { v: pagCfg().chave, mostra: pagCfg().chave, tipo: '' };
+/* como o profissional recebe dos alunos, em passos. O que já foi feito fica marcado e o próximo passo leva o botão */
 function blocoPagApp() {
-  const c = pagCfg();
-  const LK = Object.keys(c.links || {}).filter(v => (c.links[v] || '').trim()).sort((x, y) => num(x) - num(y));
-  return `<div class="block pga"><div class="row-sw"><div><h3 style="margin:0">Pix e cartão dos alunos</h3><span class="note">${pagOn() ? `Pix na chave ${esc(c.chave)}${c.unico ? ' · cartão para todos os valores' : LK.length ? ` · cartão nos planos de ${LK.map(v => brl(v)).join(' e ')}. Os outros valores ficam só no Pix.` : ' · cartão ainda sem link'}` : 'A cobrança no WhatsApp vai com um link de pagamento já no valor do aluno, e você só confirma.'}</span></div><span class="tag ${pagOn() ? 'up' : ''}">${pagOn() ? 'Ligado' : 'Desligado'}</span></div>
-    <div class="btns" style="margin-top:10px"><button class="btn ${pagOn() ? 'btn-line' : 'btn-ink'}" type="button" data-act="pagConfig">${pagOn() ? 'Ajustar Pix e cartão' : 'Configurar'}</button></div></div>`;
+  const c = pagCfg(), on = pagOn(), LK = Object.keys(c.links || {}).filter(v => (c.links[v] || '').trim()), cart = !!c.unico || LK.length > 0;
+  const semPg = ALUNOS.filter(a => !a.exemplo && !a.proprio && finOn(a) && num(a.fin.valor) > 0 && !casalTit(a) && !(a.portal && a.portal.ativo)), pago = ALUNOS.filter(a => !a.exemplo && a.pagInformado).length;
+  const P = [
+    [on, 'Cadastre a sua chave Pix', on ? `Pronto: ${esc(chavePix().mostra)}` : 'Uma vez só. Vale para todos os alunos.', on ? '<button class="btn btn-line btn-sm" type="button" data-act="pagConfig">Ajustar</button>' : '<button class="btn btn-ink btn-sm" type="button" data-act="pagConfig">Cadastrar</button>'],
+    [cart, 'Aceite cartão, se quiser', cart ? 'Pronto: o cartão já aparece para o aluno.' : 'Opcional. Você cola um link e o aluno escolhe entre Pix e cartão.', on && !cart ? '<button class="btn btn-line btn-sm" type="button" data-act="pagConfig" data-ir="cartao">Adicionar</button>' : ''],
+    [false, 'Mande a cobrança', semPg.length ? `${semPg.length === 1 ? 'Falta criar a página de ' + esc(primeiroNome(semPg[0].dados.nome)) : 'Falta criar a página de ' + semPg.length + ' alunos'} para o link de pagamento sair na mensagem.` : 'Toque em Avisar ou Cobrar ao lado do aluno. A mensagem do WhatsApp já vai com o valor e o link.', on && semPg.length ? '<button class="btn btn-line btn-sm" type="button" data-act="criarTodos">Criar</button>' : ''],
+    [false, 'Confirme quando ele pagar', pago ? `${plur(pago, 'aluno informou', 'alunos informaram')} o pagamento. Confira no banco e confirme.` : 'O aluno toca em Já paguei, você recebe o aviso e confirma. O vencimento anda sozinho.', '']];
+  return `<div class="block pga" id="pgaB"><div class="row-sw"><h3 style="margin:0">Receber dos alunos</h3>${document.documentElement.classList.contains('nativo-ios') ? '' : '<a class="link" href="https://seulogbook.com.br/pagar/#exemplo" target="_blank" rel="noopener">Ver como o aluno vê</a>'}</div>
+    <ol class="pg-ps">${P.map(([ok, t, d, bt], i) => `<li class="${ok ? 'ok' : ''}"><i aria-hidden="true">${ok ? '✓' : i + 1}</i><div><b>${t}${ok ? '<span class="sx-vh"> (feito)</span>' : ''}</b><span>${d}</span></div>${bt}</li>`).join('')}</ol></div>`;
 }
-ACT.pagConfig = () => {
-  const c = pagCfg(), V = valoresPlanos(), t = String(taxaCartao());
-  openSheet({ title: 'Pix e cartão dos alunos', tall: true, body: `
-    <p class="note">A mensagem de cobrança no WhatsApp já vai com o link de pagamento: QR Code e Pix copia e cola no valor do aluno, e o botão do cartão. Quando ele toca em <b>Já paguei</b>, você recebe o aviso e confirma aqui no Financeiro.${document.documentElement.classList.contains('nativo-ios') ? '' : ' O aluno também encontra <b>Pagar plano</b> no app dele, menos no iPhone, onde o pagamento é só pelo link.'}</p>
+ACT.pagConfig = el => {
+  const irCartao = !!(el && el.dataset && el.dataset.ir === 'cartao'), c = pagCfg(), V = valoresPlanos(), t = String(taxaCartao());
+  openSheet({ title: 'Receber dos alunos', tall: true, body: `
+    <p class="note">Preencha uma vez. Depois, cada cobrança já sai com o link de pagamento no valor do aluno, e o dinheiro cai direto na sua conta.${document.documentElement.classList.contains('nativo-ios') ? '' : ' O aluno também encontra <b>Pagar plano</b> no app dele, menos no iPhone, onde o pagamento é só pelo link.'}</p>
     <h3 style="margin:16px 0 6px">Pix</h3>
-    <div class="form"><label class="campo">Chave Pix<input id="pgcK" value="${esc(c.chave || '')}" autocomplete="off" placeholder="CPF, celular, e-mail ou chave aleatória"></label>
+    <label class="campo">Chave Pix<input id="pgcK" value="${esc(c.chave ? chavePix().mostra : '')}" autocomplete="off" autocapitalize="off" placeholder="CPF, celular, e-mail ou chave aleatória"><span class="pgk-t" id="pgcKt" role="status"></span></label>
+    <div class="opts" id="pgcTp" hidden style="margin:0 0 10px"><button class="opt" type="button" data-v="CPF">É o meu CPF</button><button class="opt" type="button" data-v="celular">É o meu celular</button></div>
+    <div class="form">
     <label class="campo">Nome do recebedor<input id="pgcN" value="${esc(c.nome || coachNome())}" maxlength="25" autocomplete="off"></label>
     <label class="campo">Cidade<input id="pgcC" value="${esc(c.cidade || 'Salvador')}" maxlength="15" autocomplete="off"></label></div>
-    <h3 style="margin:18px 0 6px">Cartão de crédito</h3>
-    <label class="campo">Link que vale para todos os alunos<input id="pgcU" value="${esc(c.unico || '')}" placeholder="https://link.mercadopago.com.br/suamarca" inputmode="url" autocomplete="off" autocapitalize="off"></label>
+    <details class="pgc-h" id="pgcCt"${irCartao || c.unico || Object.keys(c.links || {}).length ? ' open' : ''}><summary style="font-size:16px">Aceitar cartão também (opcional)</summary>
+    <div style="margin-top:12px">    <label class="campo">Link que vale para todos os alunos<input id="pgcU" value="${esc(c.unico || '')}" placeholder="https://link.mercadopago.com.br/suamarca" inputmode="url" autocomplete="off" autocapitalize="off"></label>
     <p class="note" style="margin:4px 0 0">Você cadastra uma vez só. O app mostra ao aluno o valor do cartão, e ele digita esse valor na página do Mercado Pago. <button class="link" type="button" id="pgcTs">Testar o link</button></p>
     <details class="pgc-h" style="margin:8px 0 12px"><summary>Como criar esse link no Mercado Pago</summary><ol><li>No app do Mercado Pago, procure por <b>Seu link</b>, nas opções de cobrar e vender.</li><li>Escolha o nome com cuidado: depois de criado, ele não muda.</li><li>Copie o endereço (link.mercadopago.com.br/…) e cole no campo acima.</li></ol><p class="note" style="margin:6px 0 0">Se você usa outra maquininha, pode colar o link de cobrança dela, desde que o valor fique em aberto.</p></details>
     <label class="campo">Taxa somada ao preço do cartão (%)<input id="pgcT" value="${esc(t.replace('.', ','))}" inputmode="decimal" autocomplete="off"></label>
@@ -7234,9 +7243,14 @@ ACT.pagConfig = () => {
       <p class="lbl" style="margin:12px 0 6px">Promoção casal</p><div class="pgc-l">${OF.slice(3).map(item).join('')}</div>` : ''}
       ${comO.length ? `<p class="lbl" style="margin:12px 0 6px">${ehDono() ? 'Valores antigos com cartão' : 'Valores com link próprio'}</p><p class="note" style="margin:0 0 8px">${ehDono() ? 'Alunos que ainda pagam o valor antigo. ' : ''}Apague o link quando ninguém mais usar.</p><div class="pgc-l">${comO.map(item).join('')}</div>` : ''}
       ${semO.length ? `<details class="pgc-h"><summary>Valores sem link próprio (${semO.length})</summary><p class="note" style="margin:6px 0 8px">Cole aqui o link de cobrança criado com o valor do cartão mostrado em cada um. Sem link próprio, vale o link de todos os alunos, se houver.</p><div class="pgc-l">${semO.map(item).join('')}</div></details>` : ''}
-    <details class="pgc-h"><summary>Como criar o link no Mercado Pago</summary><ol><li>No app do Mercado Pago, toque em <b>Cobrar</b> → <b>Link de pagamento</b>.</li><li>Coloque o nome (ex.: “Consultoria ${esc(marcaNome())} · mensal”) e o <b>valor do cartão</b> mostrado acima.</li><li>Em parcelamento, deixe <b>os juros por conta do comprador</b>.</li><li>Copie o link e cole no campo do plano.</li></ol></details></details>`; })()}`,
+    <details class="pgc-h"><summary>Como criar o link no Mercado Pago</summary><ol><li>No app do Mercado Pago, toque em <b>Cobrar</b> → <b>Link de pagamento</b>.</li><li>Coloque o nome (ex.: “Consultoria ${esc(marcaNome())} · mensal”) e o <b>valor do cartão</b> mostrado acima.</li><li>Em parcelamento, deixe <b>os juros por conta do comprador</b>.</li><li>Copie o link e cole no campo do plano.</li></ol></details></details>`; })()}</div></details>`,
     foot: `${pagOn() ? '<button class="btn btn-line" type="button" data-act="pagDesligar">Desligar</button>' : ''}<button class="btn btn-ink" type="button" data-act="pagSalvar">Salvar</button>`,
     onMount: () => {
+      let tipo = c.tipo || ''; const le = () => SL_PIX.ler($('pgcK').value, tipo);
+      const mostra = () => { const k = le(), t = $('pgcKt'); $('pgcTp').hidden = !k.duvida && !(tipo && SL_PIX.ler($('pgcK').value).duvida); $('pgcTp').querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b.dataset.v === (tipo || k.tipo)));
+        t.textContent = !k.v ? '' : k.tipo ? `${k.tipo === 'CPF' || k.tipo === 'CNPJ' ? k.tipo : k.tipo[0].toUpperCase() + k.tipo.slice(1)}: ${k.mostra}` : 'Confira a chave: ela não parece CPF, CNPJ, celular, e-mail nem chave aleatória.'; };
+      $('pgcK').oninput = () => { tipo = ''; mostra(); }; $('pgcTp').onclick = e => { const b = e.target.closest('.opt'); if (b) { tipo = b.dataset.v; mostra(); } }; $('pgcK')._tipo = () => le().tipo; mostra();
+      if (irCartao) setTimeout(() => { $('pgcCt').scrollIntoView({ block: 'start' }); $('pgcU').focus({ preventScroll: true }); }, 350);
       $('pgcTs').onclick = () => { const u = linkLimpo($('pgcU').value); if (!u) { toast('Cole o link primeiro'); return $('pgcU').focus(); } window.open(u, '_blank', 'noopener'); };
       $('pgcT').onchange = () => { const old = CFG.pag; CFG.pag = Object.assign({}, old, { taxa: taxaLida() }); document.querySelectorAll('.pgc-p').forEach(b => { b.textContent = brl(precoCartao(b.dataset.v)); }); document.querySelectorAll('.pgcL').forEach(i => { i.placeholder = 'Cole aqui o link do Mercado Pago de ' + brl(precoCartao(i.dataset.v)); }); CFG.pag = old; }; } });
 };
@@ -7247,9 +7261,10 @@ ACT.pagSalvar = async el => {
   const uTxt = $('pgcU').value.trim(), unico = linkLimpo(uTxt); if (uTxt && !unico) { toast('Confira o link do cartão'); return $('pgcU').focus(); }
   if (taxaLida() === '') { toast('Confira a taxa do cartão'); return $('pgcT').focus(); }
   const k = $('pgcK').value.trim(); if (!k) { toast('Coloque a chave Pix'); return $('pgcK').focus(); }
+  const tipo = $('pgcK')._tipo(); if (!tipo) { toast('Confira a chave Pix'); return $('pgcK').focus(); }
   const links = Object.assign({}, pagCfg().links || {}); document.querySelectorAll('.pgcL').forEach(i => { const u = i.value.trim(); if (u && !/^https:[/][/]/.test(u)) return; if (u) links[i.dataset.v] = u; else delete links[i.dataset.v]; });
-  CFG.pag = { chave: k.replace(/\s+/g, ''), nome: $('pgcN').value.trim().slice(0, 25) || marcaNome().slice(0, 25), cidade: $('pgcC').value.trim().slice(0, 15) || 'Salvador', taxa: taxaLida(), links, unico };
-  el.disabled = true; await saveCfg(); await republicarTodos('Pagamento ligado'); if (UI.tab === 'financeiro') render();
+  CFG.pag = { chave: SL_PIX.ler(k, tipo).v, tipo, nome: $('pgcN').value.trim().slice(0, 25) || marcaNome().slice(0, 25), cidade: $('pgcC').value.trim().slice(0, 15) || 'Salvador', taxa: taxaLida(), links, unico };
+  el.disabled = true; await saveCfg(); await republicarTodos('Tudo pronto para receber'); if (UI.tab === 'financeiro') render();
 };
 ACT.pagDesligar = async () => { delete CFG.pag.chave; await saveCfg(); await republicarTodos('Pix e cartão desligados'); if (UI.tab === 'financeiro') render(); };
 async function republicarTodos(msg) {
@@ -7289,6 +7304,7 @@ function renderFin(v) {
     <div class="hoje"><div class="hl"><span>Previsto em ${MESES_N[dh.getMonth()]}</span><span>${cap1(SEM_N[dh.getDay()])}, ${dh.getDate()} de ${MESES_N[dh.getMonth()]}</span></div><div class="hv">${brl(R.previsto)}</div>
       <div class="hm"><b>${brl(R.recebido)}</b> recebido · <b>${brl(R.aReceber)}</b> a receber de ${plur(R.vence.length, 'aluno')}</div></div>
     <div class="kpis"><div class="kpi"><span class="kv">${ativos.length}</span><span class="kl">Ativos</span></div><div class="kpi"><span class="kv${vencidos.length ? ' down' : ''}">${vencidos.length}</span><span class="kl">Vencidos</span></div><div class="kpi"><span class="kv">${aVencer.length}</span><span class="kl">A vencer em 5 dias</span></div></div>
+    ${pagOn() ? '' : blocoPagApp()}
     ${finPeriodoHTML()}
     ${cobrar.length ? `<h2 class="sub-t">Cobrar agora · ${plur(cobrar.length, 'aluno')}</h2><div class="lst">${cobrar.map(a => finLi(a, `<span class="down">${prazoTxt(a.fin)}</span> · ${dataBR(a.fin.venc)} · ${num(a.fin.valor) > 0 ? brl(a.fin.valor) : 'sem valor'}`, btMsg(a, a.fin.venc === hoje ? 'renovacao' : 'vencido', 'Cobrar') + btPagou(a))).join('')}</div>` : ''}
     <h2 class="sub-t">Próximos vencimentos · 14 dias</h2>
@@ -7302,7 +7318,7 @@ function renderFin(v) {
     ${semPlano.length ? `<details class="fin-sp"><summary>${plur(semPlano.length, 'aluno')} sem plano cadastrado</summary><p class="note" style="margin:6px 2px 8px">Estão no app com treino ou dieta, mas não estavam no Organizer. Toque no nome para cadastrar o plano. Se o aluno saiu, cadastre o plano e desligue a chave Aluno ativo.</p><div class="lst">${semPlano.map(a => finLi(a, esc(resumoAluno(a)), '')).join('')}</div></details>` : ''}
     <div class="block casal-b"><div class="row-sw"><div><h3 style="margin:0">Plano casal</h3><span class="note">Um plano e um valor só para as duas pessoas. Cada uma tem o próprio treino, dieta e app; a cobrança e os pagamentos ficam juntos.</span></div><button class="btn btn-ink btn-sm" type="button" data-act="casalJuntar">Juntar casal</button></div>
       ${casais.length ? `<div class="lst" style="margin-top:10px">${casais.map(a => finLi(a, `${esc(nomePer(a.fin) || 'Mensal')} · ${num(a.fin.valor) > 0 ? brl(a.fin.valor) : 'sem valor'} · ${dOk(a.fin.venc) ? 'vence ' + dataBR(a.fin.venc) : 'sem vencimento'}`, '')).join('')}</div>` : ''}</div>
-    ${blocoPagApp()}
+    ${pagOn() ? blocoPagApp() : ''}
     <div class="btns" style="margin-top:14px"><button class="btn btn-line" type="button" data-act="finAgenda">Vencimentos na agenda do celular</button></div>`;
   $('finMes').onchange = e => { UI.finMes = e.target.value; const y = scrollY; renderFin(v); scrollTo(0, y); };
 }
@@ -8993,6 +9009,7 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !IN_CLAUDE){ 
 <script src="desafios.js?v=1"></script>
 <script src="fbcomp.js?v=1"></script>
 <script src="filtro.js?v=1"></script>
+<script src="pix.js?v=1"></script>
 <script src="conversa-comum.js?v=3"></script>
 <script src="conversa.js?v=3"></script>
 <script src="atividades.js?v=1"></script>
