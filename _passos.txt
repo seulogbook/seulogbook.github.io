@@ -37,3 +37,6 @@ br.com.seulogbook.app: 25806
 14:01:09 iphone-01-inicio
 br.com.seulogbook.app: 26199
    14:01:53 carga  231.65 212.65 150.53  · System-wide memory free percentage: 35% · mais ocupados: 120.7 mediaanalysisd; 37.0 diagnosticd; 21.1 com.apple.WebKit.GPU;
+14:02:20 iphone-02-entrar
+br.com.seulogbook.app: 26888
+14:03:14 iphone-09-painel-hoje
