@@ -58,3 +58,5 @@ br.com.seulogbook.app: 33710
 14:07:01 iphone-07-guia
 br.com.seulogbook.app: 34514
 14:07:17 iphone-08-anamnese
+== ipad: 841ABD24-B6C9-421B-A1DA-AF75DFD7C874 iPad Pro 13-inch (M5) · iOS 26.5 · 14:07:23
+   14:07:52 carga  79.35 153.65 148.31  · System-wide memory free percentage: 69% · mais ocupados:  84.4 intelligenceplatformd; 63.7 lsd; 30.0 financed;
