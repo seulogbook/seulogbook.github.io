@@ -68,3 +68,6 @@ ligado · 14:09:26
    14:10:49 carga  216.44 184.07 162.03  · System-wide memory free percentage: 45% · mais ocupados:  55.8 NewsTag; 32.1 ContactsCoreSpotlightExtension; 31.2 launchd_sim;
    14:12:15 carga  336.15 235.51 184.20  · System-wide memory free percentage: 54% · mais ocupados:  69.1 BackgroundShortcutRunner; 56.6 diskimagesiod; 32.2 diagnosticd;
    14:13:34 carga  115.20 189.59 171.12  · System-wide memory free percentage: 51% · mais ocupados:  33.7 trustd; 26.1 donotdisturbd; 20.5 duetexpertd;
+sossegou · 14:14:33
+   14:14:33 carga  45.98 156.19 159.88  · System-wide memory free percentage: 50% · mais ocupados:  25.4 diagnosticd; 16.6 apsd; 14.8 diagnosticd;
+instalado · 14:14:49
