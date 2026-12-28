@@ -1,0 +1,5 @@
+macOS 26.7.3 · 3 núcleos · 7 GB · Xcode 26.6 Build version 17F113 
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+iOS 26.4 (26.4.1 - 23E254a) - com.apple.CoreSimulator.SimRuntime.iOS-26-4
+iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
+   13:49:39 carga  37.24 35.18 17.47  · System-wide memory free percentage: 71% · mais ocupados:  43.8 mds; 37.0 BackgroundShortcutRunner; 13.5 siriactionsd;
