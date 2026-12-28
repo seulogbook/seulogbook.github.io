@@ -3,3 +3,16 @@ iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
 iOS 26.4 (26.4.1 - 23E254a) - com.apple.CoreSimulator.SimRuntime.iOS-26-4
 iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
    13:49:39 carga  37.24 35.18 17.47  · System-wide memory free percentage: 71% · mais ocupados:  43.8 mds; 37.0 BackgroundShortcutRunner; 13.5 siriactionsd;
+  "CFBundleDevelopmentRegion" => "pt-BR"
+  "CFBundleDisplayName" => "Seu Logbook"
+  "ITSAppUsesNonExemptEncryption" => false
+  "NSCameraUsageDescription" => "A câmera é usada quando você escolhe fotografar uma refeição, tirar as fotos de avaliação e de progresso, gravar um vídeo de execução de exercício ou ler o código de barras de um alimento."
+  "NSMicrophoneUsageDescription" => "O microfone é usado só quando você grava um vídeo de execução de exercício ou dita o que comeu em vez de digitar."
+  "NSPhotoLibraryAddUsageDescription" => "Usado quando você escolhe salvar na galeria uma imagem criada no app, como o relatório da semana ou o cartão do treino."
+  "NSPhotoLibraryUsageDescription" => "O acesso às fotos é usado quando você escolhe uma foto ou um vídeo da galeria para enviar à equipe que te acompanha."
+  "NSSpeechRecognitionUsageDescription" => "O reconhecimento de fala é usado só quando você toca no microfone para ditar o que comeu em vez de digitar."
+Assets.car
+PrivacyInfo.xcprivacy
+public
+== iphone: 8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F iPhone 17 Pro · iOS 26.5 · 13:49:44
+   13:51:05 carga  160.11 71.91 33.08  · System-wide memory free percentage: 58% · mais ocupados: 166.8 STExtractionService; 37.0 PosterBoard; 26.7 ScreenTimeAgent;
