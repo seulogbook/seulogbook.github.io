@@ -206,6 +206,8 @@ html.gl-tx.sx body{zoom:1.18}
   html.sx .sx-col-a .hj-k{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   html.sx .sx-col-a .head h1{font-size:clamp(34px,3.4vw,46px)}
   html.sx .sx-col-b>.sx-painel:first-child,html.sx .sx-col-b>*:first-child{margin-top:0}
+  /* exercícios e refeições: duas colunas só quando cada uma tem espaço (no iPad em pé ficavam com 235 px e quebravam palavra) */
+  html.sx:not([data-layout="pc"]) .sx-col-b :is(#exList,#refs){grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
   /* biblioteca e outras telas de uma coluna: mais largas */
   html.sx main#view:not(:has(>.sx-col-a)) .lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px}
   /* janelas (folhas) no centro, como caixa */
