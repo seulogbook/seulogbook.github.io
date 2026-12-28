@@ -5205,7 +5205,7 @@ function registrar(d) {
     avisar(t + 'fb', nome + (com ? ' mandou o feedback com um comentário' : ' mandou o feedback'), 'Abra o app para ler o feedback da semana.', com ? 'Feedback com comentário' : 'Feedback recebido', nome, 'feedback', alvo);
   }
   else if (reg.tipo === 'propDieta') avisar(t + 'pd', nome + (reg.r === 'sim' ? ' quer mudar para a nova opção de dieta' : ' prefere continuar com a dieta atual'), 'Abra o app para ver a resposta e decidir.', 'Opção de dieta', nome, 'obs', alvo);
-  else if (reg.tipo === 'pagamento') avisar(t + 'pg', nome + ' informou um pagamento', 'Confira no ' + (reg.forma === 'cartao' ? 'Mercado Pago' : 'banco') + ' e confirme no app.', 'Pagamento informado', nome, 'pag', alvo);
+  else if (reg.tipo === 'pagamento') avisar(t + 'pg', nome + ' informou um pagamento', 'Confira no ' + (reg.forma === 'cartao' ? 'app da maquininha' : 'banco') + ' e confirme no app.', 'Pagamento informado', nome, 'pag', alvo);
   else if (reg.tipo === 'dieta') {
     const dia = String(reg.data || ''), nf = Array.isArray(reg.feitas) ? reg.feitas.length : 0, tot = Number(reg.total) || 0;
     if (reg.nota) {
@@ -5659,7 +5659,7 @@ function montarPortal(a) {
     dieta: { tipos, refs, det, alvo, livre: livresPorSemana(a), ciclo: D.ciclo.ativa && !D.off ? D.ciclo.dias : null, agua: D.off ? 0 : aguaMeta(a), pesagem: !D.off && D.pesagem !== false, off: !!D.off },
     respostas: (a.respostas || []).slice(0, 20).map(r => Object.assign({ id: r.id, onde: r.onde, obs: r.obs, txt: r.txt, em: r.em }, r.img ? { img: r.img } : {})),
     pag: pagOn() && finOn(a) && num(a.fin.valor) > 0 ? { valor: num(a.fin.valor), per: nomePer(a.fin) || 'Mensal', venc: dOk(a.fin.venc) ? a.fin.venc : '', st: finStatus(a), aviso: scriptOk(6),
-      pix: { chave: pagCfg().chave, nome: pagCfg().nome || marcaNome(), cidade: pagCfg().cidade || 'Salvador' }, cartao: linkCartao(a.fin.valor) ? { valor: precoCartao(a.fin.valor), link: linkCartao(a.fin.valor), taxa: taxaCartao() } : null, inf: a.pagInformado ? { forma: a.pagInformado.forma, data: a.pagInformado.data } : null } : null,
+      pix: { chave: pagCfg().chave, nome: pagCfg().nome || marcaNome(), cidade: pagCfg().cidade || 'Salvador' }, cartao: linkCartao(a.fin.valor) ? { valor: precoCartao(a.fin.valor), link: linkCartao(a.fin.valor), taxa: taxaCartao(), ab: linkFixo(a.fin.valor) ? 0 : 1 } : null, inf: a.pagInformado ? { forma: a.pagInformado.forma, data: a.pagInformado.data } : null } : null,
     proprio: !!a.proprio, pedidoFb: !a.proprio && CFG.pedidoFb && difDias(CFG.pedidoFb.data, todayISO()) <= 7 ? { id: CFG.pedidoFb.id, data: CFG.pedidoFb.data, msg: CFG.pedidoFb.msg || '' } : null, hist: histDe(a), ultFeedback: fb ? fb.data : '', fbq: { off: fbCfg().off.slice(), perg: pqLimpa(fbCfg().perg) },
     fotosOn: scriptOk(), fotos: (R.fotos || []).filter(ehFotoProg).slice(0, 60).map(f => ({ id: f.id, data: f.data, pos: f.pos })),
     prop: dopProp(a),
@@ -7194,21 +7194,22 @@ function finLi(a, sub, botoes) {
   return `<div class="li fli"><button class="li-m" type="button" data-act="abrirPlano" data-id="${esc(a.id)}"><span class="li-t">${nomeFin(a)}</span><span class="li-s">${a.fin && a.fin.casal && casalPar(a) ? 'Plano casal · ' : ''}${sub}</span></button>${botoes ? `<span class="fli-b">${botoes}</span>` : ''}</div>`;
 }
 const btMsg = (a, t, rot) => `<button class="btn btn-line btn-sm" type="button" data-act="finMsg" data-id="${esc(a.id)}" data-t="${t}">${rot}</button>`;
-/* ---------- pagamento pelo app: Pix (chave do Matheus) e cartão (link do Mercado Pago com a taxa somada) ---------- */
-const PAG_TAXAS = [['4.98', 'Na hora · 4,98%'], ['4.48', 'Em 14 dias · 4,48%'], ['3.99', 'Em 30 dias · 3,99%']];
+/* ---------- pagamento dos alunos: Pix (chave do profissional) e cartão. O cartão usa o link do valor (links[valor], já com o preço)
+   ou, na falta dele, um link só para todos (unico), em que o aluno digita o valor que o app mostra ---------- */
 const pagCfg = () => CFG.pag || {};
 const pagOn = () => !!(pagCfg().chave);
-const taxaCartao = () => { const t = num(pagCfg().taxa); return t > 0 && t < 30 ? t : 4.98; };
+const taxaCartao = () => { const t = num(pagCfg().taxa); return String(pagCfg().taxa ?? '') !== '' && t >= 0 && t < 30 ? t : 4.98; };
 const precoCartao = v => Math.ceil(num(v) / (1 - taxaCartao() / 100) * 100) / 100;
 const chaveValor = v => String(Math.round(num(v) * 100) / 100);
-const linkCartao = v => ((pagCfg().links || {})[chaveValor(v)] || '').trim();
+const linkFixo = v => ((pagCfg().links || {})[chaveValor(v)] || '').trim();
+const linkCartao = v => linkFixo(v) || (num(v) > 0 ? (pagCfg().unico || '').trim() : '');
 const PLANOS_OFICIAIS = [[130, 'Mensal'], [300, 'Trimestral'], [500, 'Semestral'], [220, 'Mensal casal'], [510, 'Trimestral casal'], [850, 'Semestral casal']];
 const PLANO_NOME = Object.fromEntries(PLANOS_OFICIAIS.map(([v, n]) => [String(v), n]));
 function valoresPlanos() { return [...new Set(ALUNOS.filter(a => !a.exemplo && finOn(a) && num(a.fin.valor) > 0).map(a => chaveValor(a.fin.valor)))].sort((x, y) => num(x) - num(y)); }
 function blocoPagApp() {
-  const c = pagCfg(), V = valoresPlanos(), comLink = V.filter(v => linkCartao(v)).length;
+  const c = pagCfg();
   const LK = Object.keys(c.links || {}).filter(v => (c.links[v] || '').trim()).sort((x, y) => num(x) - num(y));
-  return `<div class="block pga"><div class="row-sw"><div><h3 style="margin:0">Pix e cartão dos alunos</h3><span class="note">${pagOn() ? `Pix na chave ${esc(c.chave)}${LK.length ? ` · cartão nos planos de ${LK.map(v => brl(v)).join(' e ')}. Os outros valores ficam só no Pix.` : ' · cartão ainda sem link'}` : 'A cobrança no WhatsApp vai com um link de pagamento já no valor do aluno, e você só confirma.'}</span></div><span class="tag ${pagOn() ? 'up' : ''}">${pagOn() ? 'Ligado' : 'Desligado'}</span></div>
+  return `<div class="block pga"><div class="row-sw"><div><h3 style="margin:0">Pix e cartão dos alunos</h3><span class="note">${pagOn() ? `Pix na chave ${esc(c.chave)}${c.unico ? ' · cartão para todos os valores' : LK.length ? ` · cartão nos planos de ${LK.map(v => brl(v)).join(' e ')}. Os outros valores ficam só no Pix.` : ' · cartão ainda sem link'}` : 'A cobrança no WhatsApp vai com um link de pagamento já no valor do aluno, e você só confirma.'}</span></div><span class="tag ${pagOn() ? 'up' : ''}">${pagOn() ? 'Ligado' : 'Desligado'}</span></div>
     <div class="btns" style="margin-top:10px"><button class="btn ${pagOn() ? 'btn-line' : 'btn-ink'}" type="button" data-act="pagConfig">${pagOn() ? 'Ajustar Pix e cartão' : 'Configurar'}</button></div></div>`;
 }
 ACT.pagConfig = () => {
@@ -7219,24 +7220,35 @@ ACT.pagConfig = () => {
     <div class="form"><label class="campo">Chave Pix<input id="pgcK" value="${esc(c.chave || '')}" autocomplete="off" placeholder="CPF, celular, e-mail ou chave aleatória"></label>
     <label class="campo">Nome do recebedor<input id="pgcN" value="${esc(c.nome || coachNome())}" maxlength="25" autocomplete="off"></label>
     <label class="campo">Cidade<input id="pgcC" value="${esc(c.cidade || 'Salvador')}" maxlength="15" autocomplete="off"></label></div>
-    <h3 style="margin:18px 0 6px">Cartão (Mercado Pago)</h3>
-    <label class="campo">Quando você recebe o dinheiro do cartão<select id="pgcT">${PAG_TAXAS.map(([v, l]) => `<option value="${v}"${v === t ? ' selected' : ''}>${l}</option>`).join('')}${PAG_TAXAS.some(x => x[0] === t) ? '' : `<option value="${esc(t)}" selected>Outra · ${esc(t.replace('.', ','))}%</option>`}</select></label>
-    <p class="note" style="margin:4px 0 10px">A taxa entra no preço do cartão, então você recebe o mesmo valor do Pix. O parcelamento fica com os juros do cartão por conta do aluno (padrão do Mercado Pago).</p>
-    ${(() => { const item = v => `<div class="pgc-i"><div class="row-sw"><b>${PLANO_NOME[chaveValor(v)] ? PLANO_NOME[chaveValor(v)] + ' · ' + brl(v) : 'Plano de ' + brl(v)}</b><span>no cartão: <b class="pgc-p" data-v="${esc(v)}">${brl(precoCartao(v))}</b></span></div><input class="pgcL" data-v="${esc(v)}" value="${esc(linkCartao(v))}" placeholder="Cole aqui o link do Mercado Pago de ${brl(precoCartao(v))}" inputmode="url" autocomplete="off"></div>`;
+    <h3 style="margin:18px 0 6px">Cartão de crédito</h3>
+    <label class="campo">Link que vale para todos os alunos<input id="pgcU" value="${esc(c.unico || '')}" placeholder="https://link.mercadopago.com.br/suamarca" inputmode="url" autocomplete="off" autocapitalize="off"></label>
+    <p class="note" style="margin:4px 0 0">Você cadastra uma vez só. O app mostra ao aluno o valor do cartão, e ele digita esse valor na página do Mercado Pago. <button class="link" type="button" id="pgcTs">Testar o link</button></p>
+    <details class="pgc-h" style="margin:8px 0 12px"><summary>Como criar esse link no Mercado Pago</summary><ol><li>No app do Mercado Pago, procure por <b>Seu link</b>, nas opções de cobrar e vender.</li><li>Escolha o nome com cuidado: depois de criado, ele não muda.</li><li>Copie o endereço (link.mercadopago.com.br/…) e cole no campo acima.</li></ol><p class="note" style="margin:6px 0 0">Se você usa outra maquininha, pode colar o link de cobrança dela, desde que o valor fique em aberto.</p></details>
+    <label class="campo">Taxa somada ao preço do cartão (%)<input id="pgcT" value="${esc(t.replace('.', ','))}" inputmode="decimal" autocomplete="off"></label>
+    <p class="note" style="margin:4px 0 12px">Com a taxa somada, você recebe o mesmo valor do Pix. Veja no app da maquininha a sua taxa de crédito à vista. Use 0 para cobrar no cartão o mesmo preço do Pix.</p>
+    <details class="pgc-h"${Object.keys(c.links || {}).length ? ' open' : ''}><summary>Quer que o valor já venha preenchido? Um link para cada plano</summary>
+    ${(() => { const item = v => `<div class="pgc-i"><div class="row-sw"><b>${PLANO_NOME[chaveValor(v)] ? PLANO_NOME[chaveValor(v)] + ' · ' + brl(v) : 'Plano de ' + brl(v)}</b><span>no cartão: <b class="pgc-p" data-v="${esc(v)}">${brl(precoCartao(v))}</b></span></div><input class="pgcL" data-v="${esc(v)}" value="${esc(linkFixo(v))}" placeholder="Cole aqui o link do Mercado Pago de ${brl(precoCartao(v))}" inputmode="url" autocomplete="off"></div>`;
       const OF = planosOf().map(p => chaveValor(p[0])), outros = [...new Set([...V, ...Object.keys(c.links || {})])].filter(v => !OF.includes(v)).sort((x, y) => num(x) - num(y));
-      const comO = outros.filter(v => linkCartao(v)), semO = outros.filter(v => !linkCartao(v));
+      const comO = outros.filter(v => linkFixo(v)), semO = outros.filter(v => !linkFixo(v));
       return `${OF.length ? `<p class="lbl" style="margin-bottom:6px">Planos da AnabTech</p><div class="pgc-l">${OF.slice(0, 3).map(item).join('')}</div>
       <p class="lbl" style="margin:12px 0 6px">Promoção casal</p><div class="pgc-l">${OF.slice(3).map(item).join('')}</div>` : ''}
-      ${comO.length ? `<p class="lbl" style="margin:12px 0 6px">Valores antigos com cartão</p><p class="note" style="margin:0 0 8px">Alunos que ainda pagam o valor antigo. Apague o link quando ninguém mais usar.</p><div class="pgc-l">${comO.map(item).join('')}</div>` : ''}
-      ${semO.length ? `<details class="pgc-h"><summary>Outros valores · só Pix (${semO.length})</summary><p class="note" style="margin:6px 0 8px">Valores de acordos ficam só no Pix. Se quiser oferecer cartão para algum, cole o link aqui.</p><div class="pgc-l">${semO.map(item).join('')}</div></details>` : ''}
-    <details class="pgc-h"><summary>Como criar o link no Mercado Pago</summary><ol><li>No app do Mercado Pago, toque em <b>Cobrar</b> → <b>Link de pagamento</b>.</li><li>Coloque o nome (ex.: “Consultoria ${esc(marcaNome())} · mensal”) e o <b>valor do cartão</b> mostrado acima.</li><li>Em parcelamento, deixe <b>os juros por conta do comprador</b>.</li><li>Copie o link e cole no campo do plano.</li></ol></details>`; })()}`,
+      ${comO.length ? `<p class="lbl" style="margin:12px 0 6px">${ehDono() ? 'Valores antigos com cartão' : 'Valores com link próprio'}</p><p class="note" style="margin:0 0 8px">${ehDono() ? 'Alunos que ainda pagam o valor antigo. ' : ''}Apague o link quando ninguém mais usar.</p><div class="pgc-l">${comO.map(item).join('')}</div>` : ''}
+      ${semO.length ? `<details class="pgc-h"><summary>Valores sem link próprio (${semO.length})</summary><p class="note" style="margin:6px 0 8px">Cole aqui o link de cobrança criado com o valor do cartão mostrado em cada um. Sem link próprio, vale o link de todos os alunos, se houver.</p><div class="pgc-l">${semO.map(item).join('')}</div></details>` : ''}
+    <details class="pgc-h"><summary>Como criar o link no Mercado Pago</summary><ol><li>No app do Mercado Pago, toque em <b>Cobrar</b> → <b>Link de pagamento</b>.</li><li>Coloque o nome (ex.: “Consultoria ${esc(marcaNome())} · mensal”) e o <b>valor do cartão</b> mostrado acima.</li><li>Em parcelamento, deixe <b>os juros por conta do comprador</b>.</li><li>Copie o link e cole no campo do plano.</li></ol></details></details>`; })()}`,
     foot: `${pagOn() ? '<button class="btn btn-line" type="button" data-act="pagDesligar">Desligar</button>' : ''}<button class="btn btn-ink" type="button" data-act="pagSalvar">Salvar</button>`,
-    onMount: () => { $('pgcT').onchange = () => { const old = CFG.pag; CFG.pag = Object.assign({}, old, { taxa: $('pgcT').value }); document.querySelectorAll('.pgc-p').forEach(b => { b.textContent = brl(precoCartao(b.dataset.v)); }); document.querySelectorAll('.pgcL').forEach(i => { i.placeholder = 'Cole aqui o link do Mercado Pago de ' + brl(precoCartao(i.dataset.v)); }); CFG.pag = old; }; } });
+    onMount: () => {
+      $('pgcTs').onclick = () => { const u = linkLimpo($('pgcU').value); if (!u) { toast('Cole o link primeiro'); return $('pgcU').focus(); } window.open(u, '_blank', 'noopener'); };
+      $('pgcT').onchange = () => { const old = CFG.pag; CFG.pag = Object.assign({}, old, { taxa: taxaLida() }); document.querySelectorAll('.pgc-p').forEach(b => { b.textContent = brl(precoCartao(b.dataset.v)); }); document.querySelectorAll('.pgcL').forEach(i => { i.placeholder = 'Cole aqui o link do Mercado Pago de ' + brl(precoCartao(i.dataset.v)); }); CFG.pag = old; }; } });
 };
+/* link de cobrança: aceita colado sem https; vazio se não for um endereço */
+const linkLimpo = u => { u = String(u || '').trim(); if (u && !/^https?:/i.test(u) && /^[\w-]+(\.[\w-]+)+\//.test(u)) u = 'https://' + u; try { const x = new URL(u); return x.protocol === 'https:' && x.pathname.length > 1 ? x.href : ''; } catch (e) { return ''; } };
+const taxaLida = () => { const b = $('pgcT').value.replace('%', '').trim(), t = num(b); return b !== '' && t >= 0 && t < 30 ? String(t) : ''; };
 ACT.pagSalvar = async el => {
+  const uTxt = $('pgcU').value.trim(), unico = linkLimpo(uTxt); if (uTxt && !unico) { toast('Confira o link do cartão'); return $('pgcU').focus(); }
+  if (taxaLida() === '') { toast('Confira a taxa do cartão'); return $('pgcT').focus(); }
   const k = $('pgcK').value.trim(); if (!k) { toast('Coloque a chave Pix'); return $('pgcK').focus(); }
   const links = Object.assign({}, pagCfg().links || {}); document.querySelectorAll('.pgcL').forEach(i => { const u = i.value.trim(); if (u && !/^https:[/][/]/.test(u)) return; if (u) links[i.dataset.v] = u; else delete links[i.dataset.v]; });
-  CFG.pag = { chave: k.replace(/\s+/g, ''), nome: $('pgcN').value.trim().slice(0, 25) || marcaNome().slice(0, 25), cidade: $('pgcC').value.trim().slice(0, 15) || 'Salvador', taxa: $('pgcT').value, links };
+  CFG.pag = { chave: k.replace(/\s+/g, ''), nome: $('pgcN').value.trim().slice(0, 25) || marcaNome().slice(0, 25), cidade: $('pgcC').value.trim().slice(0, 15) || 'Salvador', taxa: taxaLida(), links, unico };
   el.disabled = true; await saveCfg(); await republicarTodos('Pagamento ligado'); if (UI.tab === 'financeiro') render();
 };
 ACT.pagDesligar = async () => { delete CFG.pag.chave; await saveCfg(); await republicarTodos('Pix e cartão desligados'); if (UI.tab === 'financeiro') render(); };

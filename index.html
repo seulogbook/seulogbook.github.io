@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Seu Logbook · O app da sua consultoria, com a sua marca</title>
 <link rel="canonical" href="https://seulogbook.com.br/">
-<meta name="description" content="Treino, dieta, evolução e o relatório da semana num app só, com a sua marca. Seu aluno registra cada série e cada refeição; você vê tudo, ajusta e responde.">
+<meta name="description" content="Teste 14 dias grátis, sem cartão. Treino, dieta, evolução e o relatório da semana num app só, com a sua marca, para consultorias, treinadores e nutricionistas.">
 <meta name="theme-color" content="#04060b">
 <meta property="og:title" content="Seu Logbook · O app da sua consultoria">
-<meta property="og:description" content="Treino, dieta e evolução num só app, com a sua marca.">
+<meta property="og:description" content="Treino, dieta e evolução num só app, com a sua marca. Teste 14 dias grátis, sem cartão.">
 <meta property="og:image" content="https://seulogbook.com.br/img/og.jpg">
 <link rel="icon" href="/img/lb-128.png" type="image/png">
 <link rel="apple-touch-icon" href="/img/lb-180.png">
@@ -302,6 +302,17 @@ section{position:relative}
 .versoes em{display:block;font-style:normal;font-size:14px;color:var(--mut2);margin-top:14px}
 .versoes strong{font-size:22px;color:var(--ink);font-weight:600}
 @media (max-width:760px){.versoes{grid-template-columns:1fr}.versoes button{padding:16px 18px}.versoes b{font-size:23px}}
+.pilula b{color:var(--ink);font-weight:600}a.pilula{transition:box-shadow .3s}a.pilula:hover{box-shadow:inset 0 0 0 1px var(--luz)}
+/* teste grátis: um número só, com a luz vindo de trás */
+.tst{position:relative;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center;padding:clamp(28px,5vw,72px);border-radius:36px;background:radial-gradient(70% 90% at 22% 46%,rgba(143,166,255,.30),transparent 66%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px var(--edge);overflow:hidden}
+.tst-n{text-align:center}.tst-n b{display:block;font-size:clamp(190px,27vw,390px);font-weight:700;letter-spacing:-.09em;line-height:.8;padding-right:.09em;background:linear-gradient(176deg,#fff 6%,#c9d5ff 34%,#5a6cc4 52%,#eef1ff 60%,#8fa6ff 84%,#26305f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 46px rgba(143,166,255,.45))}
+.tst-n span{display:block;margin-top:clamp(20px,3vw,40px);font-size:clamp(24px,2.6vw,36px);font-weight:300;letter-spacing:-.03em}
+.tst h2{font-size:clamp(34px,4.2vw,58px)}
+.tst-p{list-style:none;margin-top:30px;display:grid;gap:18px}.tst-p li{position:relative;padding-left:26px}.tst-p li::before{content:'';position:absolute;left:2px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--luz);box-shadow:0 0 14px var(--luz)}.tst-p li:not(:last-child)::after{content:'';position:absolute;left:6px;top:24px;bottom:-22px;width:1px;background:linear-gradient(var(--luz),transparent)}
+.tst-p b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em}.tst-p span{display:block;margin-top:3px;color:var(--mut);font-size:16.5px;line-height:1.45}
+.tst-o{margin-top:18px;font-size:14px;color:rgba(242,244,248,.62)}
+.pl .gr{margin-top:12px;font-size:15px;font-weight:600;color:var(--luz)}
+@media (max-width:860px){.tst{grid-template-columns:1fr;padding:34px 22px 30px;border-radius:30px;background:radial-gradient(90% 40% at 50% 16%,rgba(143,166,255,.34),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012))}.tst-n b{font-size:clamp(170px,54vw,260px)}.tst .ctas .btn{width:100%}}
 .planos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
 .pl{position:relative;padding:28px 26px 24px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px var(--edge);display:flex;flex-direction:column}
 .pl.dest{background:linear-gradient(180deg,rgba(143,166,255,.16),rgba(143,166,255,.03));box-shadow:inset 0 0 0 1px rgba(143,166,255,.5),0 40px 90px -40px rgba(143,166,255,.6)}
@@ -357,7 +368,7 @@ html{overflow-x:clip}
  <div class="in">
   <a class="logo" href="#abertura" aria-label="Seu Logbook, início"><img src="/img/lb-128.png" alt="" width="34" height="34"><span><b>Seu</b>Logbook</span></a>
   <nav aria-label="Seções"><a href="#painel">O app</a><a href="#destaques">Funções</a><a href="#aluno">Para o aluno</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a></nav>
-  <div class="dir"><a class="entrar" href="/app/">Entrar</a><a class="btn btn-w" href="#planos">Conhecer</a></div>
+  <div class="dir"><a class="entrar" href="/app/">Entrar</a><a class="btn btn-w" href="/app/?criar=1">Testar grátis</a></div>
  </div>
 </header>
 
@@ -367,10 +378,10 @@ html{overflow-x:clip}
  <div class="wrap h-in">
   <div class="sis" id="sis"><video muted loop playsinline preload="none" width="720" height="720" aria-label="O holograma do sistema fala: chega de planilhas e de vários aplicativos. O futuro chegou, e te entrega tudo em um sistema só."></video><p class="sis-l" id="sisL"><span>Chega de planilhas</span><b>e de vários aplicativos.</b></p><button class="sis-b" id="sisB" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h2.6L9.5 15.200V4.800L5.600 8z"/><path class="onda" d="M12.500 7.400a3.700 3.700 0 0 1 0 5.200M14.800 5.200a6.800 6.800 0 0 1 0 9.600"/></svg><span>Ouvir o sistema</span></button></div>
   <div class="h-tx">
-   <span class="pilula"><i></i>Para consultorias, treinadores e nutricionistas</span>
+   <a class="pilula" href="#teste"><i></i><span><b>14 dias grátis</b>, sem cartão de crédito</span></a>
    <h1>O app da sua consultoria. <b class="furta">Com a sua marca.</b></h1>
-   <p class="lead">Treino, dieta, evolução e o relatório da semana num app só. Seu aluno registra cada série e cada refeição. Você enxerga tudo, ajusta e responde, sem planilha, PDF ou print. Na versão completa, só treino ou só nutrição.</p>
-   <div class="ctas"><a class="btn btn-w" href="#planos">Ver planos e preços</a><a class="btn btn-g" href="#painel">Conhecer o app ↓</a></div>
+   <p class="lead">Para consultorias, treinadores e nutricionistas. Seu aluno registra cada série e cada refeição. Você enxerga tudo, ajusta e responde, sem planilha, PDF ou print.</p>
+   <div class="ctas"><a class="btn btn-w" href="/app/?criar=1">Testar 14 dias grátis</a><a class="btn btn-g" href="#planos">Ver planos e preços</a></div>
   </div>
   <div class="h-lado">
    <div class="aviso-vivo vidro" id="avisoVivo" role="status" aria-live="polite"><img src="/img/lb-128.png" alt=""><div><b id="avT">Lucas registrou o treino Push 1</b><small id="avS">agora · 14 séries · 2 recordes</small></div></div>
@@ -522,18 +533,37 @@ html{overflow-x:clip}
  </div>
 </section>
 
+<section id="teste" class="sec" style="padding-top:0" aria-labelledby="tT">
+ <div class="wrap">
+  <div class="tst">
+   <div class="tst-n" aria-hidden="true"><b>14</b><span>dias grátis</span></div>
+   <div class="tst-x">
+    <span class="eb" data-r>Teste grátis</span>
+    <h2 id="tT" data-r style="margin-top:20px">Use com os seus alunos. <b>Decida depois.</b></h2>
+    <ol class="tst-p">
+     <li data-r><b>Hoje</b><span>Crie a conta com nome, e-mail e senha. Não pedimos cartão.</span></li>
+     <li data-r><b>Nos 14 dias</b><span>Monte treino e dieta e chame quantos alunos quiser, já com a sua marca.</span></li>
+     <li data-r><b>No fim do teste</b><span>Gostou? Escolha um plano, a partir de R$ 15 por mês. Se não assinar, nada é cobrado.</span></li>
+    </ol>
+    <div class="ctas" data-r><a class="btn btn-w" href="/app/?criar=1">Criar minha conta grátis</a><a class="btn btn-g" href="https://wa.me/5571992241609?text=Ol%C3%A1!%20Quero%20tirar%20uma%20d%C3%BAvida%20sobre%20o%20teste%20gr%C3%A1tis%20do%20Seu%20Logbook." target="_blank" rel="noopener">Tirar uma dúvida</a></div>
+    <p class="tst-o">No teste, só a pesquisa de preços de alimentos por cidade fica de fora.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section id="planos" class="sec" style="padding-top:0">
  <div class="wrap" style="text-align:center">
   <span class="eb" data-r>Planos</span>
   <h2 data-r style="margin-top:22px">Três versões. <b>Escolha a sua.</b></h2>
-  <p class="lead" data-r style="margin:22px auto 0">Uma para a consultoria on-line completa, uma só para treinadores e uma só para nutricionistas. O app mostra só o que a sua versão cobre.</p>
+  <p class="lead" data-r style="margin:22px auto 0">Uma para a consultoria on-line completa, uma só para treinadores e uma só para nutricionistas. O app mostra só o que a sua versão cobre. Todas começam com 14 dias grátis.</p>
   <div class="versoes" role="group" aria-label="Versão do plano">
    <button type="button" aria-pressed="true" data-t="completa"><small>CONSULTORIA ON-LINE</small><b>Completa</b><span>Treino e dieta, para equipes e consultorias</span><em>a partir de <strong>R$ 40</strong>/mês</em></button>
    <button type="button" aria-pressed="false" data-t="treino"><small>PARA TREINADORES</small><b>Só treino</b><span>Treino, periodização e avaliações</span><em>a partir de <strong>R$ 15</strong>/mês</em></button>
    <button type="button" aria-pressed="false" data-t="nutricao"><small>PARA NUTRICIONISTAS</small><b>Só nutrição</b><span>Dieta, IA no prato e antropometria</span><em>a partir de <strong>R$ 15</strong>/mês</em></button>
   </div>
   <div class="planos" id="planosG" style="text-align:left"></div>
-  <p class="pl-rod">Valores mensais. Cobrança por Pix, boleto ou cartão. Seus alunos pagam você direto, pelo seu Pix.</p>
+  <p class="pl-rod">No teste não há limite de alunos nem cobrança. Depois, valores mensais. Cobrança por Pix, boleto ou cartão. Seus alunos pagam você direto, pelo seu Pix.</p>
  </div>
 </section>
 
@@ -550,6 +580,7 @@ html{overflow-x:clip}
  <div class="wrap">
   <div class="cab"><span class="eb" data-r>Dúvidas</span><h2 data-r style="margin-top:22px">Antes de <b>você decidir.</b></h2></div>
   <div class="faq">
+   <details><summary>Dá para testar antes de pagar?</summary><p>Dá. São 14 dias grátis, sem cartão e sem limite de alunos. Você cria a conta na hora e já usa com a sua marca. No fim, escolhe um plano se quiser continuar. Se não assinar, nada é cobrado: os seus dados continuam guardados, e a conta só deixa de aceitar alunos novos.</p></details>
    <details><summary>Meu aluno precisa baixar alguma coisa?</summary><p>Não. Ele abre o seu link no celular e coloca o app na tela inicial, como um aplicativo. Funciona sem internet na academia e sincroniza quando a conexão volta. As versões para App Store e Google Play estão a caminho.</p></details>
    <details><summary>Meus alunos vão ver o nome Seu Logbook?</summary><p>Não. O app do aluno abre com o nome da sua consultoria, e o ícone na tela inicial leva a sua inicial.</p></details>
    <details><summary>Serve para nutricionista?</summary><p>Sim. A parte de dieta tem refeições com substituições equilibradas (a troca fecha proteína e calorias juntas, e o app compensa na própria refeição quando precisa), ciclo de carboidrato, divisão de calorias, banco de alimentos e o registro do que o aluno comeu, inclusive o que saiu do plano, com a IA estimando calorias e macros por texto ou foto. O plano “Só nutrição” mostra só essa parte.</p></details>
@@ -572,8 +603,8 @@ html{overflow-x:clip}
  <canvas id="cenaFinal" aria-hidden="true"></canvas>
  <div class="wrap">
   <h2>Leve a sua consultoria <b class="furta">para outro nível.</b></h2>
-  <p class="lead">Estamos abrindo o Seu Logbook para os primeiros profissionais. Fale com a gente e conheça o app por dentro.</p>
-  <div class="ctas"><a class="btn btn-w" id="ctaZap" href="https://wa.me/5571992241609?text=Ol%C3%A1!%20Sou%20profissional%20e%20quero%20conhecer%20o%20Seu%20Logbook." target="_blank" rel="noopener">Quero conhecer o app</a><a class="btn btn-g" href="/app/">Já tenho conta</a></div>
+  <p class="lead">Teste 14 dias grátis, com os seus alunos e a sua marca. Sem cartão.</p>
+  <div class="ctas"><a class="btn btn-w" href="/app/?criar=1">Testar 14 dias grátis</a><a class="btn btn-g" id="ctaZap" href="https://wa.me/5571992241609?text=Ol%C3%A1!%20Sou%20profissional%20e%20quero%20conhecer%20o%20Seu%20Logbook." target="_blank" rel="noopener">Falar no WhatsApp</a></div>
  </div>
 </section>
 </main>
@@ -585,7 +616,6 @@ html{overflow-x:clip}
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ZAP = 'https://wa.me/5571992241609?text=';
 
 /* topo sólido ao rolar + seção ativa */
 const topo = $('#topo');
@@ -788,7 +818,7 @@ const PL = { completa: ['Consultoria completa', 'Treino, periodização, dieta e
 const ITENS = { completa: ['Tudo de treino e de dieta', 'App do aluno com a sua marca', 'Relatório da semana e avisos', 'Equipe e financeiro'], treino: ['Treino, métodos e 3D', 'Periodização de 24 semanas', 'Postura, mobilidade, execução e testes', 'Feedback e relatório'], nutricao: ['Dieta com trocas e ciclo de carbo', 'IA no prato para o aluno', 'Avaliação antropométrica', 'Feedback e relatório'] };
 const pintaPl = t => { const p = PL[t]; $$('.versoes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
   $('#planosG').innerHTML = p[2].map(([lim, preco], i) => { const faixa = lim ? `Até ${lim} alunos` : 'Alunos sem limite', dest = i === 1;
-    return `<div class="pl${dest ? ' dest' : ''}">${dest ? '<span class="top">MAIS ESCOLHIDO</span>' : ''}<span class="faixa">${faixa}</span><h3>${p[0]}</h3><div class="preco"><b>R$ ${preco}</b><span>/mês</span></div><ul>${ITENS[t].map(x => `<li>${x}</li>`).join('')}${!lim && t !== 'treino' ? '<li><b>Só neste plano:</b> custo da dieta com preços dos mercados da cidade do aluno</li>' : ''}<li>14 dias grátis</li></ul><a class="btn ${dest ? 'btn-w' : 'btn-g'}" target="_blank" rel="noopener" href="${ZAP + encodeURIComponent(`Olá! Sou profissional e quero o plano ${p[0]} · ${faixa} do Seu Logbook.`)}">Quero esse plano</a></div>`; }).join(''); };
+    return `<div class="pl${dest ? ' dest' : ''}">${dest ? '<span class="top">MAIS ESCOLHIDO</span>' : ''}<span class="faixa">${faixa}</span><h3>${p[0]}</h3><div class="preco"><b>R$ ${preco}</b><span>/mês</span></div><p class="gr">Primeiros 14 dias grátis</p><ul>${ITENS[t].map(x => `<li>${x}</li>`).join('')}${!lim && t !== 'treino' ? '<li><b>Só neste plano:</b> custo da dieta com preços dos mercados da cidade do aluno</li>' : ''}</ul><a class="btn ${dest ? 'btn-w' : 'btn-g'}" href="/app/?criar=1&plano=${t}-${lim || 'ilimitado'}">Testar grátis</a></div>`; }).join(''); };
 $$('.versoes button').forEach(b => b.onclick = () => pintaPl(b.dataset.t)); pintaPl('completa');
 
 /* números */

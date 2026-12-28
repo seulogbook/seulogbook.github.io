@@ -224,6 +224,8 @@ const CODIGO = /^[a-f0-9]{14}$/;
 if (CODIGO.test(Q.get('convite') || '')) try { localStorage.setItem('sl.convite', Q.get('convite')); } catch (e) {}
 if (CODIGO.test(Q.get('equipe') || '')) try { localStorage.setItem('sl.equipe', Q.get('equipe')); } catch (e) {}
 if (Q.has('convite') || Q.has('equipe')) history.replaceState(null, '', location.pathname + (Q.get('volta') ? '?volta=' + Q.get('volta') : ''));
+/* botão "Testar grátis" do site: /app/?criar=1&plano=completa-50 abre direto em Criar conta, com o plano marcado */
+if (Q.has('criar')) { aba('criar'); const pl = Q.get('plano') || ''; if ([...$('cPlano').options].some(o => o.value === pl)) $('cPlano').value = pl; $('fCriar').querySelector('.cta').textContent = 'Começar meus 14 dias grátis'; }
 const pendente = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const esquece = k => { try { localStorage.removeItem(k); } catch (e) {} };
 let CORTESIA = null;

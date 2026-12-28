@@ -79,7 +79,7 @@ footer{margin-top:28px;color:var(--mut2);font-size:13.5px;line-height:1.5}
   function mandar(corpo) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ c: c, t: t }, corpo)) }).then(function (r) { return r.json(); }); }
 
   function tela(D) {
-    var P = D.pag, C = P.cartao, forma = 'pix', cod = pix(P), k = 'sl.pago.' + t.slice(0, 8) + '.' + (P.venc || 'x');
+    var P = D.pag, C = P.cartao, aberto = !!(C && (C.ab || /^https:\/\/(www\.)?link\.mercadopago\.com\.br\//.test(C.link))), forma = 'pix', cod = pix(P), k = 'sl.pago.' + t.slice(0, 8) + '.' + (P.venc || 'x');
     var d = P.venc ? Math.round((new Date(P.venc + 'T12:00:00') - new Date(hoje() + 'T12:00:00')) / 864e5) : null;
     var sit = d === null ? '' : d < 0 ? 'Seu plano venceu em ' + br(P.venc) + '.' : d === 0 ? 'Seu plano vence hoje.' : 'Seu plano vence em ' + br(P.venc) + '.';
     document.title = 'Renovação do plano · ' + D.marca;
@@ -90,7 +90,7 @@ footer{margin-top:28px;color:var(--mut2);font-size:13.5px;line-height:1.5}
       '<p class="ps">No app do seu banco, abra <b>Pix</b>, toque em <b>Pix copia e cola</b> e cole o código. O valor já vem preenchido.</p>' +
       '<div class="qr" id="qr" role="img" aria-label="QR Code do Pix">Gerando o QR Code…</div>' +
       '<div class="rc"><div><span>Quem recebe</span><b>' + E(P.pix.nome) + '</b></div><div><span>Chave Pix</span><b>' + E(P.pix.chave) + '</b></div></div></div>' +
-      (C ? '<div data-p="cartao" hidden><div class="vl"><b>' + brl(C.valor) + '</b><span>plano ' + E(String(P.per || 'mensal').toLowerCase()) + ', no cartão</span></div><a class="bt" href="' + E(C.link) + '" target="_blank" rel="noopener noreferrer">Pagar com cartão</a><p class="ps">O valor inclui a taxa da operadora' + (C.taxa ? ' (' + E(String(C.taxa).replace('.', ',')) + '%)' : '') + '. Se parcelar, os juros aparecem antes de você confirmar.</p></div>' : '') +
+      (C ? '<div data-p="cartao" hidden><div class="vl"><b>' + brl(C.valor) + '</b><span>plano ' + E(String(P.per || 'mensal').toLowerCase()) + ', no cartão</span></div><a class="bt" href="' + E(C.link) + '" target="_blank" rel="noopener noreferrer">Pagar com cartão</a><p class="ps">' + (aberto ? 'Na página que abrir, digite o valor <b>' + brl(C.valor) + '</b>. ' : '') + (C.taxa ? 'O valor inclui a taxa do cartão (' + E(String(C.taxa).replace('.', ',')) + '%). ' : '') + 'Se parcelar, os juros aparecem antes de você confirmar.</p></div>' : '') +
       '</section><div id="fim"></div><footer>O pagamento vai direto para ' + E(P.pix.nome) + '. O Seu Logbook não recebe nem guarda esse dinheiro. Antes de pagar, confira no banco se o nome é o mesmo.</footer>';
     $('cp').onclick = function () { copiar(cod).then(function (ok) { var b = $('cp'); b.textContent = ok ? 'Copiado. Agora cole no app do banco' : 'Não copiou. Use a chave Pix abaixo'; setTimeout(function () { b.textContent = 'Copiar código Pix'; }, 4000); }); };
     [].forEach.call(m.querySelectorAll('[data-f]'), function (b) { b.onclick = function () { forma = b.dataset.f; [].forEach.call(m.querySelectorAll('[data-f]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); [].forEach.call(m.querySelectorAll('[data-p]'), function (x) { x.hidden = x.dataset.p !== forma; }); }; });

@@ -1318,7 +1318,7 @@ function blocoPag() {
       <p class="note">Abra o app do seu banco → <b>Pix</b> → <b>Pix copia e cola</b> e cole o código. O valor já vem preenchido. Pagando de outro aparelho, use o QR Code.</p>
       <p class="pg-k">Chave Pix: ${esc(P.pix.chave)} · ${esc(P.pix.nome)}</p></div>
     ${C ? `<div data-pp="cartao" hidden><div class="pg-c"><b>${brl(C.valor)}</b> <span style="font-size:13px;color:var(--ink-3)">no cartão</span></div>
-      <p class="note">O valor no cartão inclui a taxa da operadora (${String(C.taxa).replace('.', ',')}%), para a consultoria custar o mesmo que no Pix. Se parcelar, os juros do cartão aparecem no Mercado Pago antes de você confirmar.</p>
+      <p class="note">${C.ab ? `Na página que abrir, digite o valor <b>${brl(C.valor)}</b>. ` : ''}${C.taxa ? `O valor inclui a taxa do cartão (${String(C.taxa).replace('.', ',')}%). ` : ''}Se parcelar, os juros aparecem antes de você confirmar.</p>
       <a class="pg-bt pri" href="${esc(C.link)}" target="_blank" rel="noopener">Pagar com cartão</a></div>` : ''}
     ${inf ? `<div class="pg-inf">✓ Você informou o pagamento por ${inf.forma === 'cartao' ? 'cartão' : 'Pix'} em ${dataBR(inf.data)}. A gente confirma em breve.</div>`
       : P.aviso ? `<button class="pg-bt ok" type="button" id="pgJa">Já paguei</button><p class="note" style="text-align:center">Toque depois de pagar. A gente confere e confirma a renovação.</p>`
