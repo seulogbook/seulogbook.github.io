@@ -7256,7 +7256,7 @@ function renderFin(v) {
   setBarAct(L.length ? `<button class="pill-btn" type="button" data-act="finNovoPag">Registrar pagamento</button>` : '');
   if (!comPlano.length) {
     v.innerHTML = `<section class="head"><h1>Financeiro</h1><p class="foco">Planos, vencimentos e pagamentos dos alunos, no mesmo lugar do treino e da dieta.</p></section>
-      <div class="empty"><b>Nenhum plano cadastrado ainda</b>Abra um aluno e toque em Plano para cadastrar o valor e o vencimento.${ehDono() ? ' Para trazer tudo do Organizer de uma vez, exporte o backup lá e importe aqui.<div class="btns"><button class="btn btn-ink" type="button" data-act="importarArquivo">Importar backup do Organizer</button></div>' : ''}</div>`;
+      <div class="empty"><b>Nenhum plano cadastrado ainda</b>Abra um aluno e toque em Plano para cadastrar o valor e o vencimento.${ehDono() ? ' Para trazer tudo do Organizer de uma vez, exporte o backup lá e importe aqui.<div class="btns"><button class="btn btn-ink" type="button" data-act="importarArquivo">Importar backup do Organizer</button></div>' : ''}</div>${blocoPagApp()}`;
     return;
   }
   const hoje = todayISO(), mesAtual = hoje.slice(0, 7), mes = UI.finMes || mesAtual, dh = dObj(hoje);
@@ -7330,8 +7330,11 @@ function panePlano(p, a) {
     return; }
   const par = casalPar(a);
   const tel = digitos(a.dados.tel);
+  /* o que falta para este aluno ter o link de pagamento */
+  const falta = a.exemplo || a.proprio || f.ativo === false || linkPagar(a) ? '' : !(num(f.valor) > 0) ? ['preencha o valor do plano, logo abaixo.', ''] : !pagOn() ? ['configure a sua chave Pix.', '<button class="btn btn-line btn-sm" type="button" data-act="pagConfig">Configurar</button>'] : ['crie a página do aluno.', `<button class="btn btn-line btn-sm" type="button" data-act="sec" data-v="registros">Abrir</button>`];
   p.innerHTML = `<div id="finTop">${finTopHTML(a)}</div>
     <div class="btns" style="margin-bottom:10px"><button class="btn btn-ink" type="button" data-act="finPagou" data-id="${esc(a.id)}">Registrar pagamento</button><button class="btn btn-line" type="button" data-act="finMsg" data-id="${esc(a.id)}">Mensagem no WhatsApp</button>${linkPagar(a) ? `<button class="btn btn-line" type="button" data-act="finLink" data-id="${esc(a.id)}">Copiar link de pagamento</button>` : ''}${dOk(f.venc) ? `<button class="btn btn-line" type="button" data-act="finAgenda" data-id="${esc(a.id)}">Lembrete na agenda</button>` : ''}</div>
+    ${falta ? `<div class="block"><div class="row-sw"><div><h3 style="margin:0">Link de pagamento</h3><span class="note">Próximo passo: ${falta[0]}</span></div>${falta[1]}</div></div>` : ''}
     ${tel.length < 10 ? `<div class="aviso">Sem WhatsApp na ficha. Preencha na aba Ficha para a mensagem abrir direto na conversa.</div>` : ''}
     <div class="block casal-b">${par ? `<div class="row-sw"><div><h3 style="margin:0">Plano casal com ${esc(primeiroNome(par.dados.nome))}</h3><span class="note">O valor abaixo vale para os dois. ${esc(primeiroNome(par.dados.nome))} segue este vencimento e não recebe cobrança separada.</span></div><button class="btn btn-line btn-sm" type="button" data-act="casalSeparar" data-id="${esc(a.id)}">Separar</button></div>`
       : `<div class="row-sw"><div><h3 style="margin:0">Plano casal</h3><span class="note">Junte com outro aluno para os dois ficarem num plano e num valor só.</span></div><button class="btn btn-line btn-sm" type="button" data-act="casalJuntar" data-id="${esc(a.id)}">Juntar casal</button></div>`}</div>
@@ -7408,7 +7411,14 @@ ACT.finCriar = () => { const a = cur(); if (!a || a.fin) return; a.fin = novoFin
 ACT.finRecalc = () => { const a = cur(), f = a.fin; if (!dOk(f.inicio)) return toast('Preencha o início do plano'); f.venc = maisMeses(f.inicio, PER_MESES[f.per] || 1); touch(a); renderPane(); toast(`Vencimento: ${dataBR(f.venc)}`); };
 
 /* ---------- pagamentos ---------- */
+/* o aluno de exemplo não entra no Financeiro: em vez de um aviso solto, mostra o caminho para cadastrar um aluno de verdade */
+function avisoExemplo() {
+  openSheet({ title: 'Este é o aluno de exemplo', body: '<p>Ele só mostra como o app funciona e não entra no Financeiro. Para registrar pagamentos e mandar cobranças, cadastre um aluno.</p>',
+    foot: '<button class="btn btn-line" type="button" data-act="closeSheet">Agora não</button><button class="btn btn-ink" type="button" id="exNovo">Cadastrar aluno</button>',
+    onMount: () => { $('exNovo').onclick = () => { closeSheet(); setTimeout(() => ACT.novoAluno(), 320); }; } });
+}
 function abrirPagamento(id) {
+  if ((ALUNOS.find(y => y.id === id) || {}).exemplo) return avisoExemplo();
   { const x = ALUNOS.find(y => y.id === id); if (x) id = finDe(x).id; }
   const L = ALUNOS.filter(a => !a.exemplo && !a.meu && !casalTit(a)).sort((x, y) => (finOn(y) - finOn(x)) || String(x.dados.nome).localeCompare(String(y.dados.nome)));
   if (!L.length) return toast('Cadastre um aluno primeiro');
