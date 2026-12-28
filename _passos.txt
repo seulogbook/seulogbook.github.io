@@ -65,3 +65,4 @@ br.com.seulogbook.app: 34514
 ligado · 14:09:26
    14:09:26 carga  215.30 176.51 157.52  · System-wide memory free percentage: 56% · mais ocupados:  45.4 iconservicesagent; 25.4 diagnosticd; 24.5 FitnessWidget;
    14:09:27 carga  215.30 176.51 157.52  · System-wide memory free percentage: 56% · mais ocupados:  45.4 iconservicesagent; 25.4 diagnosticd; 24.5 FitnessWidget;
+   14:10:49 carga  216.44 184.07 162.03  · System-wide memory free percentage: 45% · mais ocupados:  55.8 NewsTag; 32.1 ContactsCoreSpotlightExtension; 31.2 launchd_sim;
