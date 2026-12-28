@@ -56,3 +56,5 @@ br.com.seulogbook.app: 32791
 14:06:46 iphone-06-aluno-evolucao
 br.com.seulogbook.app: 33710
 14:07:01 iphone-07-guia
+br.com.seulogbook.app: 34514
+14:07:17 iphone-08-anamnese
