@@ -30,7 +30,7 @@ body.lote #cv{height:46vh;margin-top:10px}body.lote #st{display:none}body.lote #
 <script>{ const q = new URLSearchParams(location.search); window.__FPS = +(q.get('fps') || 30); window.__MB = +(q.get('mb') || 1); }</script>
 <script src="mp4-muxer.js"></script>
 <script src="conteudo.js?v=9"></script>
-<script src="estudio.js?v=11"></script>
+<script src="estudio.js?v=13"></script>
 <script type="module">
 import './viewer-pro.js?v=9';
 const q = new URLSearchParams(location.search), st = document.getElementById('st'), cv = document.getElementById('cv');
@@ -39,7 +39,7 @@ const LOTE = q.get('lote') === '1';
 const ceder = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }); /* não sofre o freio que o setTimeout leva em aba de fundo */
 async function gravar(slug, pasta, log) {
   const K = window.CONTEUDO[slug], api = await window.__studio(slug, { ss: +(q.get('ss') || 2), shadow: +(q.get('sombra') || 4096) });
-  const Q = window.Estudio.criarQuadro(api, K, cv, q.get('tema') || 'claro'), N = Q.R.frames, fps = window.__FPS, br = +(q.get('br') || 12000) * 1000;
+  api.slug = slug; const Q = window.Estudio.criarQuadro(api, K, cv, q.get('tema') || 'claro'), N = Q.R.frames, fps = window.__FPS, br = +(q.get('br') || 12000) * 1000;
   let cfg = null; for (const codec of ['avc1.640032', 'avc1.64002A', 'avc1.4D0032', 'avc1.42E032']) { const c = { codec, width: 1080, height: 1920, bitrate: br, framerate: fps, latencyMode: 'quality', avc: { format: 'avc' } }; try { const r = await VideoEncoder.isConfigSupported(c); if (r.supported) { cfg = c; break; } } catch (e) {} }
   if (!cfg) throw new Error('Este navegador não codifica H.264. Use o Chrome ou o Edge.');
   const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: 1080, height: 1920, frameRate: fps }, fastStart: 'in-memory' });
@@ -75,7 +75,7 @@ window.__pronto = LOTE ? Promise.resolve({ lote: 1 }) : (async () => {
   await Promise.all(['700 40px "Space Grotesk"', '500 40px "Space Grotesk"', '500 40px Inter', '600 40px Inter', '700 40px Inter'].map(f => document.fonts.load(f)));
   const slug = q.get('ex') || 'supino-barra', K = window.CONTEUDO[slug] || {};
   const api = await window.__studio(slug, { ss: +(q.get('ss') || 1), shadow: +(q.get('sombra') || 2048) });
-  const Q = window.Estudio.criarQuadro(api, K, cv, q.get('tema') || 'claro');
+  api.slug = slug; const Q = window.Estudio.criarQuadro(api, K, cv, q.get('tema') || 'claro');
   window.__api = api; window.__Q = Q; window.__quadro = t => { Q.desenhar(t); return true; };
   window.__jpeg = (t, ql) => { Q.desenhar(t); return cv.toDataURL('image/jpeg', ql || .95); };
   st.textContent = `${slug} · ${Q.R.dur.toFixed(1)} s · ${Q.R.frames} quadros`;

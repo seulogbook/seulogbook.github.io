@@ -40,6 +40,7 @@ if args.get('modo')=='compor':
     sc.render.filepath=os.path.join(OUT,'video.mp4'); t0=time.time(); bpy.ops.render.render(animation=True)
     print('video pronto',round(time.time()-t0,1),'s'); sys.exit(0)
 SPP=int(args.get('spp','48')); ESC=float(args.get('esc','1')); I0=int(args.get('i0','0')); I1=int(args.get('i1','999999')); PASSO=int(args.get('passo','1'))
+VISTAS=json.load(open(DIR+'/vistas.json')) if args.get('vistas')=='1' else None
 SL=args.get('sl','0')=='1'   # estética Seu Logbook: roupa azul, bainhas limpas, pele acetinada, recorte azul e violeta
 CORPO=args.get('corpo',os.path.join(os.path.dirname(os.path.abspath(__file__)),'corpo.npz'))
 cena=json.load(open(DIR+'/cena.json')); Q=[json.loads(l) for l in open(DIR+'/quadros.jsonl')]
@@ -55,7 +56,7 @@ if ESCU and args.get('pesos','1')=='1':
     _aqui=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,_aqui); import pesos as PS_; _cp=os.path.splitext(CORPO)[0]+'_pesos.npz'      # conta uma vez e guarda ao lado do corpo
     if os.path.exists(_cp) and os.path.getmtime(_cp)>max(os.path.getmtime(CORPO),os.path.getmtime(os.path.join(_aqui,'pesos.py'))): _z=np.load(_cp); J,Wt=_z['J'],_z['W']
     else:
-        J,Wt=PS_.quadril(V,T.astype(int),J,Wt.astype(np.float32)); _i=np.array([M4(m) for m in cena['inv']]); _v=(np.c_[V,np.ones(len(V))]@M4(cena['bind']).T)[:,:3]; J,Wt=PS_.punhos(_v,J,Wt,cena['nomes'],_i)
+        J,Wt=PS_.quadril(V,T.astype(int),J,Wt.astype(np.float32)); J,Wt=PS_.ombros(V,T.astype(int),J,Wt); _i=np.array([M4(m) for m in cena['inv']]); _v=(np.c_[V,np.ones(len(V))]@M4(cena['bind']).T)[:,:3]; J,Wt=PS_.punhos(_v,J,Wt,cena['nomes'],_i); J,Wt=PS_.polegar(_v,T.astype(int),J.astype(int),np.asarray(Wt,np.float32),cena['nomes'],_i)
         try: np.savez(_cp+'.%d.npz'%os.getpid(),J=J,W=Wt); os.replace(_cp+'.%d.npz'%os.getpid(),_cp)
         except OSError: pass
     J=J.astype(int); Wt=Wt.astype(np.float64)
@@ -139,7 +140,7 @@ if SL:
 if SL and ESCU:
     # sulcos entre os músculos mais escuros e cristas mais claras (também sobre o laranja), como numa escultura polida
     cv=atr('cav'); som=nt.nodes.new('ShaderNodeMapRange'); som.inputs['From Min'].default_value=-1; som.inputs['From Max'].default_value=1; som.inputs['To Min'].default_value=.50; som.inputs['To Max'].default_value=1.22; L(cv,som.inputs['Value'])
-    ao=nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.samples=6; ao.inputs['Distance'].default_value=.05
+    ao=nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.samples=12; ao.inputs['Distance'].default_value=.05
     aom=nt.nodes.new('ShaderNodeMapRange'); aom.inputs['To Min'].default_value=.45; aom.inputs['To Max'].default_value=1; L(ao.outputs['AO'],aom.inputs['Value'])
     mu=nt.nodes.new('ShaderNodeVectorMath'); mu.operation='SCALE'; L(mix.outputs['Result'],mu.inputs[0]); L(op('MULTIPLY',som.outputs['Result'],aom.outputs['Result']),mu.inputs['Scale']); L(mu.outputs[0],bs.inputs['Base Color'])
     mr.inputs['To Min'].default_value=.36; mc.inputs['To Min'].default_value=.18
@@ -155,7 +156,6 @@ def mat_aparelho(M,idx):
     lum=.2126*c[0]+.7152*c[1]+.0722*c[2]
     if M['cor'] in ('c9cbcd','e3e7ea','b6bbc0','d0d4d8'):   # aço/cromo: brilho forte e reflexo
         b.inputs['Metallic'].default_value=1; b.inputs['Roughness'].default_value=.16 if M['cor']=='c9cbcd' else .24
-        nz=nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=900; bp=nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.08; nt.links.new(nz.outputs['Fac'],bp.inputs['Height']); nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
     elif M['cor']=='c8ff3d':                                  # verde da marca: acetinado com leve brilho próprio (no Seu Logbook, o azul do LB)
         if SL: c=lin('8fa6ff'); b.inputs['Base Color'].default_value=(*c,1)
         b.inputs['Roughness'].default_value=.32; b.inputs['Emission Color'].default_value=(*c,1); b.inputs['Emission Strength'].default_value=.35 if not SL else .6
@@ -229,8 +229,13 @@ else:
         if ds:
             for d_ in pr.devices: d_.use=(d_.type==tipo)
             print('placa:',tipo,[d_.name for d_ in ds],flush=True); break
-    try: sc.cycles.denoiser='OPTIX'
-    except Exception: pass
+    if args.get('den','oidn')=='optix':
+        try: sc.cycles.denoiser='OPTIX'
+        except Exception: pass
+    else:   # OIDN na placa: não deixa os pontinhos que o da OPTIX deixava em alguns quadros
+        for k_,v_ in (('denoiser','OPENIMAGEDENOISE'),('denoising_use_gpu',True),('denoising_input_passes','RGB_ALBEDO_NORMAL'),('denoising_prefilter','ACCURATE'),('denoising_quality','HIGH')):
+            try: setattr(sc.cycles,k_,v_)
+            except Exception as e_: print('denoiser',k_,e_)
 def smooth(e0,e1,x): t=np.clip((x-e0)/(e1-e0),0,1); return t*t*(3-2*t)
 NC=max([len(q_.get('corpos') or [1]) for q_ in Q] or [1]); CORPOS=[(0,me,corpo)]
 for kc in range(1,NC):   # segundo boneco das comparações
@@ -311,6 +316,14 @@ for q in Q:
         P_=(C@M4(q['mw'])@Bi@M4(cena['bind'])) if 0 else None; ib=cena['nomes'].index('mixamorig'+args['foco']); pb_=(C@M4(q['ossos'][ib]))[:3,3]; az_,el_,di_=(math.radians(float(args.get('az','40'))),math.radians(float(args.get('el','15'))),float(args.get('dist','.9')))
         ol_=Vector(pb_)+Vector((math.sin(az_)*math.cos(el_)*di_,-math.cos(az_)*math.cos(el_)*di_,math.sin(el_)*di_)); co.matrix_world=Matrix.Translation(ol_)@(Vector(pb_)-ol_).to_track_quat('-Z','Y').to_matrix().to_4x4(); cam.shift_y=-.146; Mc=np.array(co.matrix_world)
     yaw=math.atan2(Mc[0,2],-Mc[1,2]); rig.rotation_euler=(0,0,yaw)   # luzes giram com a câmera (como no app)
+    if VISTAS is not None:   # prova: vários closes por quadro, com a luz do vídeo; cada vista = [nome, alvo, olho, abertura] em coordenadas do app
+        for nome_,al_,ol_,fo_ in VISTAS.get(str(q['i']),[]):
+            fn_=f"{OUT}/{q['i']:05d}_{nome_}{EXT}"
+            if os.path.exists(fn_): continue
+            al_,ol_=(Vector((C[:3,:3]@np.array(p_)).tolist()) for p_ in (al_,ol_)); co.matrix_world=Matrix.Translation(ol_)@(al_-ol_).to_track_quat('-Z','Y').to_matrix().to_4x4(); cam.angle_y=math.radians(fo_); cam.shift_y=0; cam.clip_start=.01
+            sc.render.use_border=False; sc.render.resolution_x=sc.render.resolution_y=int(args.get('lado','420')); sc.render.resolution_percentage=100; sc.render.filepath=fn_; bpy.ops.render.render(write_still=True)
+        sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.resolution_percentage=int(100*ESC); sc.render.use_border=bool(CORTE); co.matrix_world=Matrix(Mc.tolist()); cam.angle_y=math.radians(q['cam']['fov']); cam.shift_y=-q['cam']['off']/H; cam.clip_start=.05
+        if args.get('so')=='vistas': continue
     tp=time.time()-t0; sc.render.filepath=f"{OUT}/{q['i']:05d}{EXT}"; bpy.ops.render.render(write_still=True)
     print('quadro',q['i'],round(time.time()-t0,1),'s',flush=True)
     open(OUT+'/progresso.txt','a').write(f"{q['i']} {time.time()-t0:.1f} prep {tp:.1f}\n")

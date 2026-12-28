@@ -98,7 +98,8 @@ class Maos:
     def resolve(s,K,AP,fps=30.,bra=None,quais=None,meshes=None,geo=None,aj=None):
         aj=aj or {}; quais=aj.get('maos',quais)      # ajustes por exercício (ajustes.json)
         """devolve K novo (mãos e dedos) e um relato por mão"""
-        K=K.copy(); N=len(K); T=np.arange(N); rel={}; s.eref={}; s.cortes=s._cortes(K,fps); s._cotovelo(K,fps,bra,s.cortes)
+        K=K.copy(); N=len(K); T=np.arange(N); rel={}; s.eref={}; bra.peso=aj.get('th',1.)      # th alto: o cotovelo fica no plano escolhido em ajusta.ik
+        s.cortes=s._cortes(K,fps); s._cotovelo(K,fps,bra,s.cortes)
         for g in bra.L:
             l=g['l']; h=s.H[l]
             if l in aj.get('poe',{}):
@@ -107,7 +108,7 @@ class Maos:
                 rel[l]=dict(pega=0. if bar is None else 1.,fech=0.,posta=1); continue
             if l in aj.get('solta',{}):
                 mx,cv=aj['solta'][l]; KH=K[:,g['iH']]; R=ortog(KH[:,:3,:3]); W0=np.einsum('nij,j->ni',KH[:,:3,:3],h['w'])+KH[:,:3,3]; E=np.einsum('nij,j->ni',K[:,g['iF'],:3,:3],g['E0'])+K[:,g['iF'],:3,3]; fo=nrm(W0-E); f=R@h['f']; an=np.arccos(np.clip(dot(fo,f),-1,1)); ex=nrm(np.cross(f,fo)); q=ss(.10,.26,W0[:,1]); al=np.maximum(0,an-np.radians(mx))*q
-                Q=np.stack([gira(np.broadcast_to(np.eye(3)[i],(N,3)),ex,al) for i in range(3)],-1); D=np.zeros((N,4,4)); D[:,3,3]=1; D[:,:3,:3]=Q; D[:,:3,3]=W0-np.einsum('nij,nj->ni',Q,W0)
+                Q=np.stack([gira(np.broadcast_to(np.eye(3)[i],(N,3)),ex,al) for i in range(3)],-1); Ra=Q@R; mj=max(1,int(round(fps*.10))); kj=np.hanning(2*mj+3)[1:-1]; kj/=kj.sum(); Rs=ortog(np.stack([np.stack([np.convolve(np.pad(Ra[:,i,j],mj,'edge'),kj,'valid') for j in range(3)],-1) for i in range(3)],1)); Q=Rs@np.swapaxes(R,1,2); D=np.zeros((N,4,4)); D[:,3,3]=1; D[:,:3,:3]=Q; D[:,:3,3]=W0-np.einsum('nij,nj->ni',Q,W0)
                 for i in h['ch']: K[:,i]=D@K[:,i]
                 rel[l]=dict(pega=0.,fech=0.,solta=float(np.degrees(al.max()))); continue
             if l in aj.get('abrir',{}): s._plano(l,K) if aj['abrir'][l]<0 and 'carne' in h else s._abre(l,K,aj['abrir'][l]); rel[l]=dict(pega=0.,fech=0.,aberta=1); continue
@@ -135,11 +136,18 @@ class Maos:
                 if n in s.cortes or (fps<8 and abs(z)>.6): ax[n]=ax[n]*(np.sign(z) or 1.)
                 elif ax[n]@ax[n-1]<0: ax[n]=-ax[n]
             q=dot(ax,lat); md=np.median(q[g_>.5]) if (g_>.5).any() else np.median(q); ax=ax if md>=0 else -ax; fechou=np.median(fech)>50; ax_=ax
+            vira=(dot(ax,lat)<0)&(g_>.2)
+            if fechou and vira.any() and vira.mean()<.95 and l not in aj.get('palma',{}) and np.median(dot(ax,lat)[vira])<-.8:      # em parte do vídeo o app vira a mão ao contrário na barra: nesses quadros ela dá meia volta em torno dos dedos antes de alinhar (sem isso o punho dava um tranco)
+                ff=nrm(R@h['f']); W_=np.einsum('nij,j->ni',KH[:,:3,:3],h['w'])+KH[:,:3,3]; Dv=np.tile(np.eye(4),(N,1,1)); Rv=2*ff[:,:,None]*ff[:,None,:]-np.eye(3); Dv[:,:3,:3]=Rv; Dv[:,:3,3]=W_-np.einsum('nij,nj->ni',Rv,W_); iv=np.where(vira)[0]
+                for i in h['ch']: K[iv,i]=Dv[iv]@K[iv,i]
+                KH=K[:,iH]; R=ortog(KH[:,:3,:3]); lat=R@h['lat']; rel[l]['virou']=int(len(iv))
             dist_=aj.get('dist',0.)
-            def tenta(ax):
+            def tenta(ax,ob=None):
                 # alinha a mão com a barra (até 25° de diagonal some; mais que isso, corrige só parte) e encosta a palma
                 an=np.arccos(np.clip(dot(ax,lat),-1,1)); eixo=nrm(np.cross(lat,ax)); al=an*(1. if fechou else np.where(an<np.radians(35),1.,.6))*g_
-                G=lambda v:gira(v,eixo,al); f1,m1,l1=G(R@h['f']),G(R@h['m']),G(lat); W0=np.einsum('nij,j->ni',KH[:,:3,:3],h['w'])+KH[:,:3,3]
+                G=lambda v:gira(v,eixo,al); f1,m1,l1=G(R@h['f']),G(R@h['m']),G(lat);
+                if ob is not None: f1,l1=gira(f1,m1,ob),gira(l1,m1,ob)      # pegada um pouco atravessada na barra
+                W0=np.einsum('nij,j->ni',KH[:,:3,:3],h['w'])+KH[:,:3,3]
                 pal=W0+f1*((h['HL']-.018+dist_)*e)[:,None]; tcen=dot(pal-c,ax); fol=np.maximum(0,comp/2-.052*e/.9); tcen=np.where(comp<.20,np.clip(tcen,-fol,fol),tcen); alvo=c+ax*tcen[:,None]      # ponto da barra na altura da mão
                 S=np.einsum('nij,j->ni',K[:,g['iA'],:3,:3],g['S0'])+K[:,g['iA'],:3,3]; E=np.einsum('nij,j->ni',K[:,g['iF'],:3,:3],g['E0'])+K[:,g['iF'],:3,3]; La=np.linalg.norm(E-S,axis=1); Lf=np.linalg.norm(W0-E,axis=1); Eref=s.eref.get(l,E)
                 RS=ortog(K[:,g['iS'],:3,:3]); hS=RS@g['h0']; aS=nrm(RS@g['a0']); Hp=K[:,s.ix['Hips'],:3,:3]@s.P[s.ix['Hips']]+K[:,s.ix['Hips'],:3,3]; Nk=K[:,s.ix['Neck'],:3,:3]@s.P[s.ix['Neck']]+K[:,s.ix['Neck'],:3,3]
@@ -162,7 +170,7 @@ class Maos:
                     if 'cot' in aj: tg=nrm(np.array(aj['cot'],float)*[1. if l=='Left' else -1.,1,1]); pq=1.6*(1-dot(nrm(E_-S[I][:,None]),np.broadcast_to(tg,E_.shape)))**2*9
                     else: pq=0.
                     pm=0. if l not in aj.get('palma',{}) else aj.get('ppalma',3.5)*(1-dot(m_,np.broadcast_to(np.asarray(aj['palma'][l],float),(N,3))[I][:,None]))**2
-                    return pq+pm+5*ex_(psi,LIM_P)**2+3*ex_(tau,LIM_T)**2+2.2*ex_(dob if 'punho' not in aj else dob*np.sign(dot(fo,m_))-np.radians(aj['punho']),np.radians(28 if 'punho' not in aj else 10))**2+260*col**2+9000*falta**2+.10*b**2+(1. if l not in aj.get('palma',{}) and 'cot' not in aj else .3)*th**2*(.05+.06*ss(.15,.7,fl)+.25*ss(1.0,1.75,fl)),(w,f,m_,E_,psi,tau,dob)
+                    return pq+pm+5*ex_(psi,LIM_P)**2+3*ex_(tau,LIM_T)**2+2.2*ex_(dob if 'punho' not in aj else dob*np.sign(dot(fo,m_))-np.radians(aj['punho']),np.radians(28 if 'punho' not in aj else 10))**2+260*col**2+9000*falta**2+.10*b**2+aj.get('th',1.)*(1. if l not in aj.get('palma',{}) and 'cot' not in aj else .3)*th**2*(.05+.06*ss(.15,.7,fl)+.25*ss(1.0,1.75,fl)),(w,f,m_,E_,psi,tau,dob)
                 bb=np.repeat(B,nt)[None].repeat(N,0); tt=np.tile(TH,nb)[None].repeat(N,0); C=np.concatenate([custo(bb[q:q+160],tt[q:q+160],slice(q,q+160))[0] for q in range(0,N,160)]).reshape(N,nb,nt)
                 def dp(C,x,k):
                     D=C[0].copy(); V=np.zeros(C.shape,int); t2=k*(x[None]-x[:,None])**2
@@ -171,17 +179,23 @@ class Maos:
                     for n in range(N-1,0,-1): o[n-1]=V[n][o[n]]
                     return o
                 q_=aj.get('rapido',1.); ib=dp(C.min(2),B,6*fps/3*q_); it=dp(C[T,ib],TH,3*fps/3*q_); mm=max(1,int(round(fps*.2))); ww=np.hanning(2*mm+3)[1:-1]; al_=lambda x:np.convolve(np.pad(x,mm,'edge'),ww/ww.sum(),'valid')
-                return C[T,ib].min(1).mean() if False else float(np.mean(C[T,ib,it])),dict(ax=ax,al=al,eixo=eixo,alvo=alvo,custo=custo,braco=braco,ib=ib,it=it,al_=al_,W0=W0,S=S,E=E,La=La,Lf=Lf,R=R,B=B,TH=TH)
+                return C[T,ib].min(1).mean() if False else float(np.mean(C[T,ib,it])),dict(ax=ax,al=al,eixo=eixo,alvo=alvo,custo=custo,braco=braco,ib=ib,it=it,al_=al_,W0=W0,S=S,E=E,La=La,Lf=Lf,R=R,B=B,TH=TH,l1=l1,m1=m1)
             op=[tenta(ax)]
             if (abs(md)<.5 or l in aj.get('palma',{})) and fechou: op.append(tenta(-ax)); 
             if len(op)>1: op[0]=(op[0][0]+(0 if md>.2 else -.0),op[0][1])
             Z=min(op,key=lambda o:o[0]) if 'lado' not in aj else op[min(aj['lado'],len(op)-1)]; ax,al,eixo,alvo,custo,braco,ib,it,al_,W0,S,E,La,Lf,R,B,TH=(Z[1][k] for k in ('ax','al','eixo','alvo','custo','braco','ib','it','al_','W0','S','E','La','Lf','R','B','TH')); rel[l]['lados']=[round(o[0],2) for o in op]
+            ob=None
+            if aj.get('obliqua',1):      # punho de lado demais (mais de 14 graus): a mão atravessa um pouco a barra, como na pegada de verdade
+                b_=(al_(B[ib])*g_)[:,None]; t_=(al_(TH[it])*g_)[:,None]; _,(w_,f_,m__,E__,*_x)=custo(b_,t_); fo=nrm(w_[:,0]-E__[:,0]); l_=gira(Z[1]['l1'],ax,b_[:,0]); mm_=m__[:,0]; dv=np.arcsin(np.clip(dot(fo,l_),-1,1)); mx_=np.where(comp<.20,np.radians(16),np.radians(28)); ob=-np.sign(dv)*np.sign(dot(np.cross(mm_,l_),fo))*np.clip(np.abs(dv)-np.radians(14),0,mx_); m2=max(1,int(round(fps*.35))); k2=np.hanning(2*m2+3)[1:-1]; ob=np.convolve(np.pad(ob,m2,'edge'),k2/k2.sum(),'valid')*g_
+                if np.abs(ob).max()>np.radians(3):
+                    Z2=tenta(ax,ob); eixo_m=Z[1]['m1']; Z=Z2; ax,al,eixo,alvo,custo,braco,ib,it,al_,W0,S,E,La,Lf,R,B,TH=(Z[1][k] for k in ('ax','al','eixo','alvo','custo','braco','ib','it','al_','W0','S','E','La','Lf','R','B','TH')); rel[l]['obliqua']=float(np.degrees(np.abs(ob).max()))
+                else: ob=None
             b,th=al_(B[ib]),al_(TH[it]); b0=b*g_; th0=th*g_
             _,(w,f,m_,E_,psi,tau,dob)=custo(b0[:,None],th0[:,None]); w,f,m_,E_=w[:,0],f[:,0],m_[:,0],E_[:,0]
             w=W0+(w-W0)*g_[:,None]; E2=braco(w[:,None],th0[:,None])[0][:,0]; v=w-S; d=np.linalg.norm(v,axis=1); Lm=(La+Lf)*.998; wq=w; w=S+v*np.minimum(1,Lm/d)[:,None]; pux=al_(np.minimum(1,1.)*0+w[:,0]-wq[:,0]),al_(w[:,1]-wq[:,1]),al_(w[:,2]-wq[:,2]); pux=np.stack(pux,1)
             if l not in aj.get('barra',{}) and np.linalg.norm(pux,axis=1).max()>.003 and jj.max()<len(s.cyl): rel[l]['pux']=(s.cyl[int(np.bincount(jj).argmax())]['k'],pux); c=c+pux
             # matriz nova da mão: gira (alinhamento + volta na barra) e leva o punho ao lugar
-            RT=lambda v:gira(gira(v,eixo,al),ax,b0); Q=np.stack([RT(np.broadcast_to(np.eye(3)[i],(N,3))) for i in range(3)],-1)     # (N,3,3)
+            RT=lambda v:gira(gira(v,eixo,al) if ob is None else gira(gira(v,eixo,al),Z[1]['m1'],ob),ax,b0); Q=np.stack([RT(np.broadcast_to(np.eye(3)[i],(N,3))) for i in range(3)],-1)     # (N,3,3)
             D=np.zeros((N,4,4)); D[:,3,3]=1; D[:,:3,:3]=Q; D[:,:3,3]=w-np.einsum('nij,nj->ni',Q,W0)
             for i in h['ch']: K[:,i]=D@K[:,i]
             # braço e antebraço só levam a posição do cotovelo e do punho; o giro sai de braco.py
@@ -242,10 +256,15 @@ class Maos:
         for i in h['pol']: K[:,i]=KH if g is None else KH*g[:,None,None]+K[:,i]*(1-g[:,None,None])
     def _poe(s,l,g,K,fps,P,f,m,curva=18.,peso=None,cot=None,fecha=None,fundo=0.):
         '''leva a palma ao ponto P (superfície), com os dedos em f e a palma virada para m; o cotovelo se ajeita dentro dos limites'''
-        h=s.H[l]; N=len(K); B3=lambda v:np.broadcast_to(np.asarray(v,float),(N,3)).copy(); P,f,m=B3(P),nrm(B3(f)),B3(m); m=nrm(m-f*dot(m,f)[:,None]); iH=g['iH']; KH=K[:,iH].copy(); e=np.cbrt(np.abs(np.linalg.det(KH[:,:3,:3])))
+        h=s.H[l]; N=len(K); B3=lambda v:np.broadcast_to(np.asarray(v,float),(N,3)).copy(); P,f,m=B3(P),nrm(B3(f)),B3(m); m=nrm(m-f*dot(m,f)[:,None]); iH=g['iH']
+        if peso is not None:      # fora do apoio a mão acompanha o antebraço (no burpee o app girava a mão meia volta em um quadro só, com o braço subindo)
+            KH=K[:,iH]; R=ortog(KH[:,:3,:3]); w0=np.einsum('nij,j->ni',KH[:,:3,:3],h['w'])+KH[:,:3,3]; e0=np.einsum('nij,j->ni',K[:,g['iF'],:3,:3],g['E0'])+K[:,g['iF'],:3,3]; fo=nrm(w0-e0); ff=nrm(R@h['f']); f1=ff; cx=np.cross(f1,fo); sx=np.linalg.norm(cx,axis=1); a2=np.maximum(0,np.arctan2(sx,dot(f1,fo))-np.radians(15)); r2=np.stack([gira(np.broadcast_to(np.eye(3)[i],(N,3)),cx/np.maximum(sx,1e-9)[:,None],a2) for i in range(3)],-1); Ra=r2@R; mj=max(1,int(round(fps*.10))); kj=np.hanning(2*mj+3)[1:-1]; kj/=kj.sum(); Rs=ortog(np.stack([np.stack([np.convolve(np.pad(Ra[:,i,j],mj,'edge'),kj,'valid') for j in range(3)],-1) for i in range(3)],1)); Q=Rs@np.swapaxes(R,1,2); D=np.tile(np.eye(4),(N,1,1)); D[:,:3,:3]=Q; D[:,:3,3]=w0-np.einsum('nij,nj->ni',Q,w0)
+            for i in h['ch']: K[:,i]=D@K[:,i]
+        KH=K[:,iH].copy(); e=np.cbrt(np.abs(np.linalg.det(KH[:,:3,:3])))
         sg=np.sign(np.cross(h['f'],h['m'])@h['lat']); lat=np.cross(f,m)*sg; R0=np.stack([h['lat'],h['f'],h['m']],-1); Rn=np.stack([lat,f,m],-1)@R0.T
         W0=np.einsum('nij,j->ni',KH[:,:3,:3],h['w'])+KH[:,:3,3]; w=P+m*fundo-m*(s.fundo(h)*e)[:,None]-f*((h['HL']-.018)*e)[:,None]
         if peso is not None: q=peso[:,None]; w=W0+(w-W0)*q; Rn=ortog(ortog(KH[:,:3,:3])*(1-q[...,None])+Rn*q[...,None])
+        if peso is not None and m[:,1].mean()<-.8: w=w+np.stack([np.zeros(N),np.maximum(0,.014-(w[:,1]+(Rn@h['f'])[:,1]*.185*e))*(peso<.999),np.zeros(N)],1)      # saindo do chão, a ponta dos dedos não afunda
         S=np.einsum('nij,j->ni',K[:,g['iA'],:3,:3],g['S0'])+K[:,g['iA'],:3,3]; E=np.einsum('nij,j->ni',K[:,g['iF'],:3,:3],g['E0'])+K[:,g['iF'],:3,3]; La=np.linalg.norm(E-S,axis=1); Lf=np.linalg.norm(W0-E,axis=1)
         RS=ortog(K[:,g['iS'],:3,:3]); hS=RS@g['h0']; aS=nrm(RS@g['a0']); v=w-S; d=np.linalg.norm(v,axis=1); Lm=(La+Lf)*.998; w=S+v*np.minimum(1,Lm/d)[:,None]; v=w-S; d=np.linalg.norm(v,axis=1); ex=v/d[:,None]
         x=(La**2-Lf**2+d**2)/(2*d); y=np.sqrt(np.maximum(La**2-x**2,0)); Er=s.eref.get(l,E)-S; q0=Er-ex*dot(Er,ex)[:,None]

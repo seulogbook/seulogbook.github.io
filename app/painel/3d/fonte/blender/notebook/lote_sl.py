@@ -46,7 +46,7 @@ def run(cmd, logf, cwd=None):
 def exporta(slug):
     d = os.path.join(TRAB, slug)
     # assinatura das correções: se elas mudaram desde a exportação, refaz do zero (não aproveita cena nem quadros antigos)
-    import hashlib; sig = hashlib.md5(b''.join(open(os.path.join(F, n), 'rb').read() for n in ('ajusta.py', 'maos.py', 'braco.py', 'pesos.py', 'ajustes.json', 'estudio_bl.py', 'exporta.js'))).hexdigest(); sg = os.path.join(d, 'assinatura.txt')
+    import hashlib; sig = hashlib.md5(b''.join(open(os.path.join(F, n), 'rb').read() for n in ('ajusta.py', 'maos.py', 'braco.py', 'pesos.py', 'maquinas.py', 'enquadra_cam.py', 'ajustes.json', 'estudio_bl.py', 'exporta.js'))).hexdigest(); sg = os.path.join(d, 'assinatura.txt')
     if os.path.exists(os.path.join(d, 'exportado')) and os.path.exists(sg) and open(sg).read() == sig: return
     shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     os.environ.update(BASE='/3d', SEMCAMADA='1', NODE_PATH=NM); run([NODE, os.path.join(F, 'exporta.js'), slug, str(FPS), d.replace('\\', '/')], os.path.join(d, 'exporta.log'), cwd=F)
@@ -72,6 +72,15 @@ def render(slug, nproc=None, extra=(), pasta='q', passo=1, esperado=None):
     n = len(glob.glob(os.path.join(q, '[0-9]*.jpg'))); esperado = esperado or int(open(os.path.join(d, 'exportado')).read().split()[1])
     if n < esperado: raise RuntimeError(f'render incompleto: {n} de {esperado} quadros')
     return n
+
+def chuvisco(slug):
+    """depois do render: quadros com pontinhos (falha do redutor de ruído) são renderizados de novo com o triplo de amostras"""
+    d = os.path.join(TRAB, slug); q = os.path.join(d, 'q'); sys.path.insert(0, F); import chuvisco as ch
+    N = sorted(glob.glob(os.path.join(q, '[0-9]*.jpg'))); l = os.path.join(d, 'lista_ch.txt'); open(l, 'w', encoding='utf-8').write(''.join("file '" + p.replace('\\', '/') + "'\n" for p in N))
+    r = ch.acha(['-f', 'concat', '-safe', '0', '-i', l, '-fps_mode', 'passthrough'], FF, creationflags=SEM_JANELA); r = sorted(r, key=lambda z: -z[2])[:max(8, len(N) // 8)]
+    if not r: return 0
+    for n, *_ in r: os.remove(N[n])
+    render(slug, 1, [f'spp={int(SPP) * 3}']); return len(r)
 
 def compor(slug):
     d = os.path.join(TRAB, slug); cena = json.load(open(os.path.join(d, 'cena.json'), encoding='utf-8')); mapa = json.load(open(os.path.join(d, 'mapa.json')))
@@ -101,6 +110,10 @@ def lote():
         rf = os.path.join(R, 'refazer_sl.txt'); refazer = set(x.strip() for x in open(rf, encoding='utf-8') if x.strip()) if os.path.exists(rf) else set()
         feito = lambda s: os.path.exists(os.path.join(OUT, 'feitos', s)) and not (s in refazer and os.path.getmtime(os.path.join(OUT, 'feitos', s)) < os.path.getmtime(rf))
         resto = [s for s in todos if not feito(s)]; slugs = resto[:n]
+        # aprovados_sl.txt: só entra no lote o exercício que passou na prova (fotos na qualidade final) e teve o ok do Matheus
+        ap = os.path.join(R, 'aprovados_sl.txt'); aprov = set(x.strip() for x in open(ap, encoding='utf-8') if x.strip()) if os.path.exists(ap) else set()
+        resto = [s for s in resto if s in aprov]; slugs = resto[:n]
+        if not slugs: log('NADA A FAZER: nenhum exercício aprovado esperando render'); return
         for e in os.listdir(os.path.join(OUT, 'erros')): os.remove(os.path.join(OUT, 'erros', e))
         log(f'ETAPA: {len(slugs)} exercícios agora, {len(resto) - len(slugs)} ficam para depois · {QPS} qps · {os.path.basename(CORPO)} · Blender {bpy.app.version_string}')
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8766), functools.partial(type('H', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None}), directory=SITE))
@@ -136,7 +149,12 @@ def lote():
         while (s := qr.get()) is not None:
             if parar(): log('fica para a próxima:', s); continue
             t = time.time()
-            try: n = render(s); log('renderizado', s, f'{(time.time() - t) / 60:.0f} min', f'{(time.time() - t) / max(n, 1):.1f}s/quadro'); qc.put(s)
+            try:
+                n = render(s); log('renderizado', s, f'{(time.time() - t) / 60:.0f} min', f'{(time.time() - t) / max(n, 1):.1f}s/quadro'); t = time.time()
+                try: log('quadros refeitos por pontinhos', s, chuvisco(s), f'{(time.time() - t) / 60:.0f} min')
+                except Exception as e:
+                    log('chuvisco: não conferido', s, repr(e)); render(s)
+                qc.put(s)
             except Exception as e: log('ERRO renderizando', s, e); open(os.path.join(OUT, 'erros', s), 'w').write(str(e))
         qc.put(None); te.join(); tm.join(); srv.shutdown()
         log('FIM DA ETAPA:', len(os.listdir(os.path.join(OUT, 'feitos'))), 'prontos no total,', len(os.listdir(os.path.join(OUT, 'erros'))), 'com erro nesta etapa')

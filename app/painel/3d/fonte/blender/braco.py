@@ -21,6 +21,7 @@ class Braco:
             g=dict(iS=iS,iA=iA,iF=iF,iH=iH,S0=S0,E0=E0,W0=W0,a0=a0,f0=f0,h0=h0,fi0=float(ang(h0,a0,f0)),A0=base(a0,h0),l=l)
             if V is not None:
                 wa=(W*(J==iA)).sum(1); wf=(W*(J==iF)).sum(1); id_=np.where(wa+wf>1e-4)[0]; v=V[id_,:3]
+                wh=(W*(J==iH)).sum(1)[id_]; pu=np.where((wh>1e-4)&(wf[id_]>1e-4))[0]; g.update(pu=pu,wh=wh[pu],xh=wh[pu]/(wh[pu]+wf[id_][pu]))
                 g.update(id=id_,v=v,wt=(wa+wf)[id_],w=(wf/(wa+wf+1e-12))[id_],ua=(v-S0)@a0/np.linalg.norm(E0-S0),uf=(v-E0)@f0/np.linalg.norm(W0-E0))
             s.L.append(g)
     def _geo(s,g,K):   # K (N,ossos,4,4)
@@ -42,7 +43,7 @@ class Braco:
             if ligado:
                 T=np.radians(np.arange(-150,151,5.)); th=np.broadcast_to(T,(N,len(T))); _,_,_,psi,tau=s._giros(G,th)
                 ref=np.median(np.unwrap(psi[:,len(T)//2])); exc=lambda x,L:np.maximum(np.abs(x)-L,0)
-                C=6*exc(psi,LIM_P)**2+3*exc(tau,LIM_T)**2+T**2*(.035+.065*ss(.15,.7,G['fl'])+1.1*ss(1.0,1.75,G['fl']))[:,None]   # braço bem dobrado quase não muda de lugar
+                C=6*exc(psi,LIM_P)**2+3*exc(tau,LIM_T)**2+getattr(s,'peso',1.)*T**2*(.035+.065*ss(.15,.7,G['fl'])+1.1*ss(1.0,1.75,G['fl']))[:,None]   # braço bem dobrado quase não muda de lugar
                 D=C[0].copy(); V=np.zeros((N,len(T)),int); kt=1.2*(fps/30.)
                 for n in range(1,N):
                     dp=wrap(psi[n][None]-psi[n-1][:,None]); dt=wrap(tau[n][None]-tau[n-1][:,None]); A=D[:,None]+kt*(dp**2+dt**2+.5*(T[None]-T[:,None])**2*4); V[n]=A.argmin(0); D=A.min(0)+C[n]
@@ -51,17 +52,24 @@ class Braco:
                 t=T[k]; m=max(1,int(round(fps*.18))); w=np.hanning(2*m+3)[1:-1]; t=np.convolve(np.pad(t,m,'edge'),w/w.sum(),'valid')
             else: t=np.zeros(N)
             a,f,h,psi,tau=(x[:,0] for x in s._giros(G,t[:,None])); q=G['S']+gira(G['E']-G['S'],G['ex'],t)
-            out.append(dict(S=G['S'],E=q,a=a,f=f,h=h,fl=G['fl'],psi=np.unwrap(psi) if N>1 else psi,tau=np.unwrap(tau) if N>1 else tau,th=t,esc=G['esc']))
+            out.append(dict(S=G['S'],E=q,a=a,f=f,h=h,fl=G['fl'],psi=np.unwrap(psi) if N>1 else psi,tau=np.unwrap(tau) if N>1 else tau,th=t,esc=G['esc'],W=G['W'],fH=G['fH'],KH=K[:,g['iH'],:3,:]))
             o=out[-1]
             for k_,x_ in (('psi',psi),('tau',tau)):   # dentro do possível, vale o ângulo direto; só desenrola quando a pose passa de meia volta
                 o[k_]=x_ if np.abs(x_).max()<np.radians(150) else o[k_]-2*np.pi*np.round(np.median(o[k_])/(2*np.pi))
         return out
     def aplica(s,R,n,X,Xsem):
+        X0=X.copy()      # cada braço troca só a sua parte: antes o segundo refazia do zero a pele perto da coluna e deixava um risco nas costas
         for g,m in zip(s.L,R):
             A=base(m['a'][n],m['h'][n])@g['A0'].T*m['esc'][n]; S,E=m['S'][n],m['E'][n]; v=(g['v']-g['S0'])@A.T+S; ua,uf,w=g['ua'],g['uf'],g['w']
             r=lambda v,o,ax,t:o+gira(v-o,np.broadcast_to(ax,v.shape),np.broadcast_to(t,v.shape[:1]))
             v=r(v,S,m['a'][n],-m['tau'][n]*(1-(.12+.88*ss(.05,.85,ua))))      # o ombro recebe só parte do giro do úmero
             v=r(v,E,m['h'][n],w*(m['fl'][n]-g['fi0']))                          # dobradiça
+            f1=gira(m['a'][n],m['h'][n],m['fl'][n]); cx=np.cross(f1,m['f'][n]); sx=np.linalg.norm(cx)      # braço quase esticado: a dobradiça não aponta bem para o punho e sobrava um degrau de até 4 cm na emenda; o que falta vai no cotovelo
+            if sx>1e-6: v=r(v,E,cx/sx,w*np.arctan2(sx,f1@m['f'][n]))
             v=r(v,E,m['f'][n],m['psi'][n]*ss(.10,1.05,uf)*w)                    # giro da mão ao longo do antebraço
-            X[g['id']]=Xsem(g['id'],(g['iA'],g['iF']))+v*g['wt'][:,None]
+            pu=g['pu']; W=m['W'][n]; cx=np.cross(m['f'][n],m['fH'][n]); sx=np.linalg.norm(cx); X_=None
+            if sx>.02 and len(pu):      # punho dobrado: a pele faz a curva por ângulo, como uma dobradiça larga; a média reta amassava a pele do dorso
+                be=np.arctan2(sx,m['f'][n]@m['fH'][n]); ax=cx/sx; x=g['xh']; h=g['v'][pu]@m['KH'][n][:,:3].T+m['KH'][n][:,3]; X_=(r(h,W,ax,-be*(1-x))-h)*g['wh'][:,None]; v=v.copy(); v[pu]=r(v[pu],W,ax,be*x)
+            X[g['id']]+=Xsem(g['id'],(g['iA'],g['iF']))-X0[g['id']]+v*g['wt'][:,None]
+            if X_ is not None: X[g['id'][pu]]+=X_
         return X

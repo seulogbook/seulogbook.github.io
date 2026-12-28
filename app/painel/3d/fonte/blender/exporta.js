@@ -22,7 +22,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
       window.__mx.push(o); });
     /* malha que muda de forma (corda, elástico): vai de novo em todo quadro em que mudou, senão fica parada no render */
     window.__geo = window.__mx.map(o => o.geometry.uuid + ':' + (o.geometry.attributes.position.version || 0)); window.__din = new Set();
-    return { n: meshes.length, meshes, dur: window.__Q.R.dur, frames: window.__Q.R.frames, S: window.__Q.R.S.map(s => [s.tipo, s.t0, s.t1]), nomes: body.skeleton.bones.map(b => b.name), inv: body.skeleton.boneInverses.map(m => Array.from(m.elements)), bind: Array.from(body.bindMatrix.elements), bindInv: Array.from(body.bindMatrixInverse.elements) }; });
+    return { enq: 1, n: meshes.length, meshes, dur: window.__Q.R.dur, frames: window.__Q.R.frames, S: window.__Q.R.S.map(s => [s.tipo, s.t0, s.t1]), nomes: body.skeleton.bones.map(b => b.name), inv: body.skeleton.boneInverses.map(m => Array.from(m.elements)), bind: Array.from(body.bindMatrix.elements), bindInv: Array.from(body.bindMatrixInverse.elements) }; });
   fs.writeFileSync(dir + '/cena.json', JSON.stringify(info)); console.log('aparelhos', info.n, 'duração', info.dur.toFixed(1), JSON.stringify(info.S));
   if (SEMCAM) await pg.evaluate(() => { window.__semCamada = true; });
   const t0 = a0 ? +a0 : 0, t1 = a1 ? +a1 : info.dur, N = Math.round((t1 - t0) * fps); const out = fs.openSync(dir + '/quadros.jsonl', 'w'); const T = Date.now();
