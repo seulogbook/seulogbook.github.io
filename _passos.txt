@@ -49,3 +49,5 @@ br.com.seulogbook.app: 29253
    14:05:21 carga  178.14 207.61 162.89  · System-wide memory free percentage: 36% · mais ocupados: 209.6 mediaanalysisd; 17.8 diagnosticd; 11.5 diagnosticd;
 br.com.seulogbook.app: 30199
 14:06:04 iphone-04-aluno-treino
+br.com.seulogbook.app: 32011
+14:06:25 iphone-05-aluno-dieta
