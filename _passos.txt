@@ -51,3 +51,5 @@ br.com.seulogbook.app: 30199
 14:06:04 iphone-04-aluno-treino
 br.com.seulogbook.app: 32011
 14:06:25 iphone-05-aluno-dieta
+br.com.seulogbook.app: 32791
+   14:06:32 carga  107.64 184.04 157.77  · System-wide memory free percentage: 38% · mais ocupados:  52.5 com.apple.WebKit.GPU; 38.6 com.apple.WebKit.WebContent; 37.2 App;
