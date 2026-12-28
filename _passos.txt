@@ -30,3 +30,5 @@ instalado · 13:58:52
 br.com.seulogbook.app: 22529
    13:59:00 carga  101.11 189.82 129.51  · System-wide memory free percentage: 40% · mais ocupados:  48.3 SpringBoard; 39.3 App; 35.1 (managedappdistri);
 13:59:38 iphone-00-aquecer
+br.com.seulogbook.app: 23860
+   14:00:19 carga  194.96 202.50 140.00  · System-wide memory free percentage: 38% · mais ocupados: 202.8 mediaanalysisd; 11.3 diagnosticd; 8.1 diagnosticd;
