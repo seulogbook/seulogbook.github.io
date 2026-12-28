@@ -26,6 +26,7 @@
     '#assIos .lj-abas{display:flex;gap:22px;overflow-x:auto;margin:18px 0 12px;border-bottom:1px solid var(--edge)}' +
     '#assIos .lj-abas button{flex:none;min-height:50px;padding:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mut);font:inherit;font-size:17px;cursor:pointer}' +
     '#assIos .lj-abas button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--luz);box-shadow:0 10px 12px -10px var(--luz)}' +
+    '#assIos .lj-abas button:focus-visible{outline-offset:-3px}' +
     '#assIos .lj-inc{font-size:16px;color:var(--mut);margin:0 0 8px}' +
     '#assIos .lj-op{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:70px;padding:12px 0;border:0;border-bottom:1px solid var(--edge);background:none;color:var(--mut);font:inherit;text-align:left;cursor:pointer}' +
     '#assIos .lj-op[aria-pressed=true]{color:var(--ink);border-color:var(--luz);box-shadow:0 14px 16px -16px var(--luz)}' +
