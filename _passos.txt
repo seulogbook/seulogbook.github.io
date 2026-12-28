@@ -22,3 +22,4 @@ ligado · 13:52:31
    13:52:32 carga  256.62 120.97 55.37  · System-wide memory free percentage: 50% · mais ocupados:  49.1 CalendarWidgetExtension; 44.3 diskimagesiod; 36.2 Spotlight;
    13:52:47 carga  288.03 134.56 61.37  · System-wide memory free percentage: 48% · mais ocupados:  42.1 MirroredWidgetExtension; 33.7 mobileassetd; 28.3 PassbookWidgetsExtension-iPhone;
    13:54:27 carga  473.60 240.70 110.68  · System-wide memory free percentage: 30% · mais ocupados:  81.6 diskimagesiod; 72.6 MercuryPosterExtension; 30.9 healthappd;
+   13:56:24 carga  282.68 275.17 142.95  · System-wide memory free percentage: 45% · mais ocupados:  50.2 amsengagementd; 38.6 diagnosticd; 20.7 diagnosticd;
