@@ -5,6 +5,7 @@
 (function () {
   'use strict';
   if (typeof SNAP === 'undefined' || typeof montar !== 'function') return;
+  var SEMPAG = document.documentElement.classList.contains('nativo-ios'); /* no iPhone não há pagamento dentro do app */
   var D = document, $ = function (id) { return D.getElementById(id); };
   var hoje = function () { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
   var dias = function (a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5); };
@@ -24,7 +25,7 @@
     x.innerHTML = '<div class="vc-in"><span class="vc-ic">' + PAUSA + '</span><span class="vc-k">Plano vencido em ' + br(s.venc) + '</span><h2 id="vcT" tabindex="-1">Seu acompanhamento está pausado.</h2>' +
       '<p>Seus treinos, registros e evolução continuam guardados. Tudo volta assim que a renovação for confirmada pela sua equipe.</p>' +
       (s.inf ? '<p class="vc-n">Você informou o pagamento em ' + br(s.inf.data) + ' e a equipe ainda não confirmou. Fale com ela pela conversa.</p>' : '') +
-      '<div id="vcPg"></div>' + (SNAP.pag ? '' : '<p class="vc-n">Combine a renovação com a sua equipe.</p>') +
+      '<div id="vcPg"></div>' + (SNAP.pag && !SEMPAG ? '' : '<p class="vc-n">Combine a renovação com a sua equipe.</p>') +
       (window.SL_conversaAluno ? '<button type="button" class="vc-bt" id="vcCv">Falar com a equipe</button>' : '') + '</div>';
     D.body.appendChild(x); var pg = $('pagSec'); if (pg) $('vcPg').appendChild(pg);
     var b = $('vcCv'); if (b) b.onclick = function () { try { window.SL_conversaAluno.abrir(); } catch (e) {} };

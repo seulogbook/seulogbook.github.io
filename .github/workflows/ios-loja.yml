@@ -2,10 +2,13 @@
 # Roda só quando pedido (Actions › App iPhone (loja) › Run workflow).
 # Segredos do repositório (Settings › Secrets and variables › Actions), criados depois que a conta Apple Developer existir:
 #   APPLE_TEAM_ID      identificador da equipe (10 letras e números; Membership details no site da Apple)
-#   ASC_KEY_ID         id da chave do App Store Connect (Usuários e Acesso › Integrações › Chaves de API, papel "App Manager")
+#   ASC_KEY_ID         id da chave do App Store Connect (Usuários e Acesso › Integrações › Chaves de API, papel "Admin": só ela pode criar o certificado de distribuição)
 #   ASC_ISSUER_ID      Issuer ID da mesma tela
 #   ASC_KEY_P8_B64     o arquivo .p8 da chave, em base64
-# Sem os segredos, só confere que a versão da loja monta (sem assinar e sem enviar).
+# O pacote é montado sem assinatura da Apple e assinado só na hora de exportar: assinar já na montagem pede um perfil de
+# desenvolvimento, que a Apple não cria para conta nova sem aparelho cadastrado ("Your team has no devices").
+# Antes de rodar com a conta: criar o identificador br.com.seulogbook.app com Push Notifications e Associated Domains ligados.
+# Sem os segredos, só confere que a versão da loja monta e que as permissões entram no pacote (sem enviar).
 name: App iPhone (loja)
 on:
   workflow_dispatch:
@@ -53,34 +56,53 @@ jobs:
         run: |
           V="${{ inputs.versao }}"; N="${{ inputs.montagem }}"
           ARQ="$RUNNER_TEMP/SeuLogbook.xcarchive"
+          EQUIPE="${APPLE_TEAM_ID:-0000000000}"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$ARQ" DEVELOPMENT_TEAM="$EQUIPE" MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION="$N" CODE_SIGNING_ALLOWED=NO archive \
+            > "$RUNNER_TEMP/loja.log" 2>&1 || { grep -n -E "error:|fatal" -B2 -A6 "$RUNNER_TEMP/loja.log" | head -150; tail -60 "$RUNNER_TEMP/loja.log"; exit 1; }
+          tail -3 "$RUNNER_TEMP/loja.log"
+          APP="$ARQ/Products/Applications/App.app"
+          du -sh "$APP"; plutil -p "$APP/Info.plist" | grep -E "ShortVersion|CFBundleVersion|Usage|Encryption|MinimumOS|DTSDKName"
+          test -f "$APP/PrivacyInfo.xcprivacy" || { echo "faltou o manifesto de privacidade"; exit 1; }
+          # as permissões (avisos e links do site) vão numa assinatura provisória, que a exportação troca pela da Apple
+          PERM="$RUNNER_TEMP/perm.plist"; cp App/App.entitlements "$PERM"
+          plutil -replace aps-environment -string production "$PERM"
+          plutil -insert application-identifier -string "$EQUIPE.br.com.seulogbook.app" "$PERM"
+          /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $EQUIPE" "$PERM"
+          find "$APP/Frameworks" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) -print0 2>/dev/null | xargs -0 -I{} codesign --force --sign - "{}"
+          codesign --force --sign - --entitlements "$PERM" --generate-entitlement-der "$APP"
+          codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -convert xml1 -o "$RUNNER_TEMP/tem.plist" -
+          cat "$RUNNER_TEMP/tem.plist"
+          grep -q "aps-environment" "$RUNNER_TEMP/tem.plist" && grep -q "applinks:seulogbook.com.br" "$RUNNER_TEMP/tem.plist" || { echo "as permissões não entraram no pacote"; exit 1; }
           if [ -z "$APPLE_TEAM_ID" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8_B64" ]; then
-            echo "SEM os segredos da Apple: só confere a montagem, sem assinar nem enviar"
-            xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
-              -archivePath "$ARQ" MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION="$N" CODE_SIGNING_ALLOWED=NO archive \
-              > "$RUNNER_TEMP/loja.log" 2>&1 || { grep -n -E "error:|fatal" -B2 -A6 "$RUNNER_TEMP/loja.log" | head -150; tail -60 "$RUNNER_TEMP/loja.log"; exit 1; }
-            tail -3 "$RUNNER_TEMP/loja.log"; du -sh "$ARQ/Products/Applications/App.app"
-            plutil -p "$ARQ/Products/Applications/App.app/Info.plist" | grep -E "ShortVersion|CFBundleVersion|Usage|Encryption"
-            exit 0
+            echo "SEM os segredos da Apple: montagem e permissões conferidas; nada foi enviado"; exit 0
           fi
-          mkdir -p "$RUNNER_TEMP/chave"; CH="$RUNNER_TEMP/chave/AuthKey_$ASC_KEY_ID.p8"
+          mkdir -p "$RUNNER_TEMP/chave"; CH="$RUNNER_TEMP/chave/AuthKey_$ASC_KEY_ID.p8"; trap 'rm -f "$CH"' EXIT
           echo "$ASC_KEY_P8_B64" | base64 -d > "$CH"
           AUT=(-allowProvisioningUpdates -authenticationKeyPath "$CH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath "$ARQ" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION="$N" "${AUT[@]}" archive \
-            > "$RUNNER_TEMP/loja.log" 2>&1 || { grep -n -E "error:|fatal" -B2 -A6 "$RUNNER_TEMP/loja.log" | head -150; tail -60 "$RUNNER_TEMP/loja.log"; rm -f "$CH"; exit 1; }
-          cat > "$RUNNER_TEMP/envio.plist" <<EOF
+          opcoes() { cat > "$RUNNER_TEMP/$1.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>$1</string>
             <key>signingStyle</key><string>automatic</string>
             <key>teamID</key><string>$APPLE_TEAM_ID</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
             <key>uploadSymbols</key><true/>
           </dict></plist>
           EOF
-          xcodebuild -exportArchive -archivePath "$ARQ" -exportOptionsPlist "$RUNNER_TEMP/envio.plist" -exportPath "$RUNNER_TEMP/saida" "${AUT[@]}" \
-            > "$RUNNER_TEMP/envio.log" 2>&1 || { grep -n -E "error|Error" -B2 -A6 "$RUNNER_TEMP/envio.log" | head -150; tail -60 "$RUNNER_TEMP/envio.log"; rm -f "$CH"; exit 1; }
-          tail -5 "$RUNNER_TEMP/envio.log"; rm -f "$CH"
+          }
+          exporta() { opcoes "$1"
+            xcodebuild -exportArchive -archivePath "$ARQ" -exportOptionsPlist "$RUNNER_TEMP/$1.plist" -exportPath "$RUNNER_TEMP/saida-$1" "${AUT[@]}" \
+              > "$RUNNER_TEMP/$1.log" 2>&1 || { grep -n -E "error|Error" -B2 -A6 "$RUNNER_TEMP/$1.log" | head -150; tail -60 "$RUNNER_TEMP/$1.log"; exit 1; }; }
+          # primeiro exporta para conferir a assinatura final; só depois envia
+          exporta export
+          mkdir -p "$RUNNER_TEMP/ipa" && unzip -q "$RUNNER_TEMP"/saida-export/*.ipa -d "$RUNNER_TEMP/ipa"
+          codesign -d --entitlements - --xml "$RUNNER_TEMP"/ipa/Payload/App.app 2>/dev/null | plutil -convert xml1 -o "$RUNNER_TEMP/final.plist" -
+          cat "$RUNNER_TEMP/final.plist"
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :aps-environment' "$RUNNER_TEMP/final.plist")" = "production" ] || { echo "o pacote assinado ficou sem a permissão de avisos: ligue Push Notifications no identificador"; exit 1; }
+          grep -q "applinks:seulogbook.com.br" "$RUNNER_TEMP/final.plist" || { echo "o pacote assinado ficou sem os links do site: ligue Associated Domains no identificador"; exit 1; }
+          exporta upload
+          tail -5 "$RUNNER_TEMP/upload.log"
           echo "Enviado: versão $V ($N). Em alguns minutos aparece no App Store Connect › TestFlight."

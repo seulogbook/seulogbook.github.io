@@ -132,6 +132,7 @@
     produtos: function () { return P.SLNativo.lojaProdutos({ ids: PLANOS_LOJA.map(idLoja) }).then(function (r) { return ((r && r.produtos) || []).map(function (x) { return { id: idPlano(x.id), preco: x.preco }; }); }); },
     comprar: function (plano, conta) { return P.SLNativo.lojaComprar({ id: idLoja(plano), conta: conta || '' }); },
     restaurar: function () { return P.SLNativo.lojaRestaurar({}); },
+    atuais: function () { return P.SLNativo.lojaAtuais({}); },
     gerenciar: function () { return P.SLNativo.lojaGerenciar({}); } };
   if (IOS) {
     /* imprimir / salvar PDF: a página não consegue chamar a impressão sozinha dentro do app; quem abre é o sistema */

@@ -130,7 +130,7 @@ html.nativo #contaAss>:not(h2):not(#assIos){display:none!important}html.nativo #
     <div id="exForm" hidden>
      <h2 style="color:var(--erro)">Excluir minha conta</h2>
      <p class="sub" style="margin-top:6px">Apaga a sua consultoria inteira: alunos, treinos, dietas, registros, fotos, vídeos e o seu login. Os seus alunos perdem o acesso ao app.</p>
-     <p class="sub" style="margin-top:8px">Você tem <b>30 dias</b> para desistir. Nesse prazo a conta continua funcionando e dá para baixar uma cópia no painel, em Mais › Backup. Depois disso, não tem como recuperar. Se houver assinatura, ela é cancelada agora.</p>
+     <p class="sub" style="margin-top:8px">Você tem <b>30 dias</b> para desistir. Nesse prazo a conta continua funcionando e dá para baixar uma cópia no painel, em Mais › Backup. Depois disso, não tem como recuperar. Se houver assinatura feita pelo site, ela é cancelada agora; a feita por uma loja de aplicativos você cancela nas assinaturas da loja.</p>
      <label for="exTxt" style="margin-top:12px;display:block">Para confirmar, digite EXCLUIR</label>
      <input type="text" id="exTxt" autocomplete="off" autocapitalize="characters" spellcheck="false">
      <button class="cta" type="button" id="exPedir" style="margin-top:24px;background:#ff9ba6;color:#1b0703">Pedir a exclusão da conta</button>
@@ -145,7 +145,7 @@ html.nativo #contaAss>:not(h2):not(#assIos){display:none!important}html.nativo #
 
 <script src="supabase.js"></script>
 <script src="cena.js?v=1"></script>
-<script src="assinatura-loja.js?v=2"></script>
+<script src="assinatura-loja.js?v=3"></script>
 <script>
 {
 const URL_SB = 'https://qhtewuqonbqzbuwbgxgz.supabase.co';
@@ -341,6 +341,7 @@ const docOk = d => {
   return false;
 };
 let ASS = null;
+const LOJAS = { apple: ['pela App Store', 'da App Store'], google: ['pelo Google Play', 'do Google Play'] };
 async function carregarAss() {
   let j = null; try { j = await cob('GET'); } catch (e) { return; }
   if (!j || !j.ok) return;
@@ -353,6 +354,10 @@ async function carregarAss() {
   $('assBt').hidden = !ligado; $('assBt').textContent = assinada ? 'Trocar plano' : 'Assinar e pagar';
   $('assPagar').hidden = !(ligado && j.link); if (j.link) $('assPagar').href = j.link;
   $('assCancelar').hidden = !(ligado && assinada);
+  /* quem assinou pela App Store ou pelo Google Play troca e cancela lá: aqui só aparece o aviso */
+  const loja = assinada && LOJAS[j.provedor];
+  if (loja) { $('assTxt').textContent = `Assinatura feita ${loja[0]}${j.status === 'atrasada' ? ', com pagamento em aberto' : ', em dia'}. Para trocar de plano ou cancelar, use as assinaturas ${loja[1]}.`;
+    ['assDocW', 'assBt', 'assPagar', 'assCancelar'].forEach(i => { $(i).hidden = true; }); }
   if (window.SL_lojaTela) window.SL_lojaTela(Object.assign({ conta: ATUAL && ATUAL.prof, plano_id: $('contaPlanoSel').value }, j));
 }
 /* apps das lojas: a compra é da loja; o servidor confere o recibo e libera a conta em qualquer aparelho */
@@ -401,11 +406,15 @@ $('exFechar').onclick = () => { pintarExclusao(null); $('exAbrir').focus(); };
 $('exPedir').onclick = async () => {
   if ($('exTxt').value.trim().toUpperCase() !== 'EXCLUIR') { msg('mConta', 'Digite EXCLUIR no campo para confirmar.'); $('exTxt').focus(); return; }
   const b = $('exPedir'); b.disabled = true; limpa('mConta');
-  if (ASS && ASS.ligado && ASS.assinada) { let j = null; try { j = await cob('POST', { acao: 'cancelar' }); } catch (e) {}
+  /* assinatura de loja só o dono da conta da loja cancela: avisa, e não prende a exclusão a isso */
+  const daLoja = ASS && ASS.assinada && LOJAS[ASS.provedor];
+  if (ASS && ASS.ligado && ASS.assinada && !daLoja) { let j = null; try { j = await cob('POST', { acao: 'cancelar' }); } catch (e) {}
     if (!j || !j.ok) { b.disabled = false; msg('mConta', 'Não deu para cancelar a assinatura agora, então a exclusão não foi pedida. Tente de novo em instantes.'); return; } }
   const { data, error } = await sb.rpc('conta_excluir_pedir'); b.disabled = false;
   if (error || !data) { msg('mConta', 'Não deu para pedir a exclusão agora. Tente de novo em instantes.'); return; }
-  pintarExclusao(data); carregarAss(); msg('mConta', `Exclusão pedida. A conta será apagada em ${dataEx(data)}. Se mudar de ideia, é só desistir aqui até essa data.`, 'ok');
+  pintarExclusao(data); carregarAss();
+  msg('mConta', `Exclusão pedida. A conta será apagada em ${dataEx(data)}. Se mudar de ideia, é só desistir aqui até essa data.${daLoja ? ` Falta uma coisa: a sua assinatura foi feita ${daLoja[0]} e continua sendo cobrada até você cancelar nas assinaturas ${daLoja[1]}.` : ''}`, 'ok');
+  if (daLoja && window.SL_LOJA && window.SL_LOJA.loja === ASS.provedor) { try { window.SL_LOJA.gerenciar(); } catch (e) {} }
 };
 $('exDesistir').onclick = async () => {
   const b = $('exDesistir'); b.disabled = true; const { error } = await sb.rpc('conta_excluir_cancelar'); b.disabled = false;

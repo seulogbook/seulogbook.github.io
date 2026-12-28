@@ -15,6 +15,7 @@ public class SLNativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "lojaProdutos", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "lojaComprar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "lojaRestaurar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lojaAtuais", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "lojaGerenciar", returnType: CAPPluginReturnPromise)
     ]
     private var ouvinteLoja: Task<Void, Never>?
@@ -80,6 +81,18 @@ public class SLNativoPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func lojaRestaurar(_ call: CAPPluginCall) {
         Task {
             try? await AppStore.sync()
+            var recibos: [String] = []
+            for await r in Transaction.currentEntitlements {
+                if case .verified = r { recibos.append(r.jwsRepresentation) }
+            }
+            call.resolve(["ok": true, "recibos": recibos])
+        }
+    }
+
+    /// Recibos das assinaturas em vigor que este aparelho já conhece, sem falar com a loja nem pedir senha. Serve para
+    /// liberar sozinho uma compra que foi paga e o servidor não conseguiu confirmar na hora.
+    @objc func lojaAtuais(_ call: CAPPluginCall) {
+        Task {
             var recibos: [String] = []
             for await r in Transaction.currentEntitlements {
                 if case .verified = r { recibos.append(r.jwsRepresentation) }

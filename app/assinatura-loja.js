@@ -5,6 +5,7 @@
      produtos()         -> [{ id: 'completa-25', preco: 'R$ 43,90' }, ...]   (preço já formatado pela loja)
      comprar(id, conta) -> { ok: true, recibo } | { ok: false, cancelado: true } | { ok: false, erro }
      restaurar()        -> { ok: true, recibos: [...] }
+     atuais()           -> o mesmo, só com o que o aparelho já sabe (opcional: confirma sozinho uma compra que ficou pendente)
      gerenciar()        -> abre a tela de assinaturas da loja
    Sem a ponte (versões antigas do app), fica só o aviso de que não dá para assinar por aqui. */
 (function () {
@@ -80,7 +81,7 @@
   async function assinar() {
     if (E.ocupado) return; E.ocupado = true; avisa('');
     var r = null; try { r = await window.SL_LOJA.comprar(E.plano, (E.ass && E.ass.conta) || ''); } catch (e) { r = { ok: false, erro: String(e && e.message || e) }; }
-    if (!r || !r.ok) { E.ocupado = false; avisa(r && r.cancelado ? '' : 'A compra não foi concluída. Nada foi cobrado. Tente de novo em instantes.'); return; }
+    if (!r || !r.ok) { E.ocupado = false; avisa(r && r.cancelado ? '' : r && r.pendente ? 'A compra está esperando aprovação. Assim que ela for aprovada, o plano é liberado sozinho.' : 'A compra não foi concluída. Nada foi cobrado. Tente de novo em instantes.'); return; }
     var v = await validar(r.recibo, E.plano); E.ocupado = false;
     if (!v || !v.ok) { avisa('A compra foi feita, mas ainda não conseguimos confirmar com ' + aLoja() + '. Toque em Restaurar compra em alguns instantes.'); return; }
     avisa('Assinatura confirmada. O painel já abre com o plano novo.', true);
@@ -95,6 +96,16 @@
     var v = await validar(rec, ''); E.ocupado = false;
     if (!v || !v.ok) { avisa(v && v.erro === 'outra-conta' ? 'Esta assinatura já está ligada a outra conta do Seu Logbook.' : 'Não deu para confirmar agora. Tente de novo em instantes.'); return; }
     avisa('Assinatura restaurada.', true); try { localStorage.removeItem('sl.plano'); } catch (e) {}
+    if (typeof window.SL_lojaDepois === 'function') window.SL_lojaDepois();
+  }
+  /* compra já paga que o servidor ainda não conhece (internet caiu na hora, aprovação que saiu depois): confirma sem pedir nada */
+  var tentou = false;
+  async function pendente() {
+    if (tentou || !window.SL_LOJA || !window.SL_LOJA.atuais || !E.ass || E.ass.assinada) return; tentou = true;
+    var r = null; try { r = await window.SL_LOJA.atuais(); } catch (e) {}
+    var rec = r && r.recibos && r.recibos[0]; if (!rec || E.ocupado) return;
+    var v = await validar(rec, ''); if (!v || !v.ok) return;
+    avisa('Assinatura confirmada.', true); try { localStorage.removeItem('sl.plano'); } catch (e) {}
     if (typeof window.SL_lojaDepois === 'function') window.SL_lojaDepois();
   }
   document.addEventListener('click', function (e) {
@@ -113,7 +124,7 @@
     E.ass = ass || {};
     var ini = (ass && ass.plano_id) || ($('contaPlanoSel') && $('contaPlanoSel').value) || E.plano;
     if (FAIXAS[String(ini).split('-')[0]]) { E.plano = ini; E.tipo = ini.split('-')[0]; }
-    desenha();
+    desenha(); pendente();
     if (!window.SL_LOJA || E.precos) return;
     try { var L = await window.SL_LOJA.produtos(); E.precos = {}; (L || []).forEach(function (p) { E.precos[p.id] = p.preco; }); } catch (e) { E.precos = {}; }
     desenha();
