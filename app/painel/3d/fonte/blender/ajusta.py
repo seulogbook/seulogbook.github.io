@@ -318,12 +318,13 @@ def _(x):
 def encurta(x,k,base,f):
     A=x.A(k); D=np.diag([1,f,1,1.]); D[1,3]=base*(1-f); x.poeA(k,D@A)
 X.encurta=encurta
+DESCE,FORA_=.020,.130      # a pegada da faixa fica por baixo da palma: sem isso o punho subia e o antebraço saía da linha do braço
 @para('elevacao-lateral-faixa')
 def _(x):
     x.aj['th']=20.; x.aj['punho']=-6
-    for l,s_ in LR: estica(x,l,9,(s_*.05,.10,-1.))
+    for l,s_ in LR: estica(x,l,7,'cam')
     for l,s_ in LR:      # a faixa chega até dentro da mão, com uma pegada
-        k=min((k for k in range(88,len(x.M)) if x.Q[0]['ap'][k] and x.M[k]['mat']['cor'] in('c8ff3d','9be22d') and np.sign(x.centro(k)[0,0])==s_),key=lambda k:-np.ptp(x.W(k)[:,1])); h=x.osso(l+'Hand'); fa=x.osso(l+'ForeArm'); pal=h+nrm(h-fa)*.082; p=x.pontas(k,h); q=x.pontas(k,h-[0,2,0]); u=nrm(q-pal); v=np.broadcast_to([0,0,1.],u.shape); v=nrm(v-u*(v*u).sum(1)[:,None]); mt=x.M[k]['mat']; r=float(np.sort(np.ptp(x.P(k),0))[:2].mean()/2)*np.linalg.norm(x.A(k)[0,:3,0])
+        k=min((k for k in range(88,len(x.M)) if x.Q[0]['ap'][k] and x.M[k]['mat']['cor'] in('c8ff3d','9be22d') and np.sign(x.centro(k)[0,0])==s_),key=lambda k:-np.ptp(x.W(k)[:,1])); h=x.osso(l+'Hand'); fa=x.osso(l+'ForeArm'); f_=nrm(h-fa); bx=np.cross(np.broadcast_to([0,0,1.],f_.shape),f_)*s_; bx=nrm(bx)*-1; pal=h+f_*FORA_+bx*DESCE; p=x.pontas(k,h); q=x.pontas(k,h-[0,2,0]); u=nrm(q-pal); v=np.broadcast_to([0,0,1.],u.shape); v=nrm(v-u*(v*u).sum(1)[:,None]); mt=x.M[k]['mat']; r=float(np.sort(np.ptp(x.P(k),0))[:2].mean()/2)*np.linalg.norm(x.A(k)[0,:3,0])
         x.some(k); d=q-pal; L=np.linalg.norm(d,axis=1); A=np.zeros((x.N,4,4)); A[:,3,3]=1; A[:,:3,0]=v; A[:,:3,1]=u*L[:,None]; A[:,:3,2]=np.cross(v,u); A[:,:3,3]=pal; A2=A.copy(); A2[:,:3,3]=pal+u*.19; A2[:,:3,1]=u*(L-.19)[:,None]; x.nova(cil([0,0,0],[0,1,0],max(.006,min(r,.012)),14),mt,A2)
         B=A.copy(); B[:,:3,1]=u; x.nova(junta(cil([-.06,0,0],[.06,0,0],.0155)),BORR,B); x.nova(junta(cil([-.062,0,0],[0,.13,0],.007),cil([.062,0,0],[0,.13,0],.007),cil([0,.12,0],[0,.2,0],.010)),mt,B); x.barra(l,pal,v,.0155)
 @para('abdutora-bem-reclinado','abdutora-frente','abdutora-reclinado','cadeira-adutora')
@@ -686,8 +687,12 @@ def _(x):      # quando a barra desce atrás, a cabeça vai um pouco à frente e
 def _(x):      # o banco acaba na altura das costelas: o ombro e o braço de baixo ficam livres e a mão apoia no chão (antes o braço atravessava o estofado)
     ks=paradas(x); m=x.W(88)[:,0].max(); x.move(ks,(.655-m,0,0)); x.poe('Left',P=(.86,.006,.17),f=(.35,0,.93),m=(0,-1,0),curva=12.,cot=(.75,.1,.35))
 # ---- técnica das elevações: braço quase esticado, cotovelo na altura da mão ou acima dela ----
+def para_longe(x,l):
+    """direção da câmera para o cotovelo: a dobra leve do cotovelo fica no sentido da profundidade e o braço aparece reto na tela durante o movimento inteiro"""
+    c=np.array([q['cam']['m'][12:15] for q in x.Q],float); v=nrm(x.osso(l+'Arm')-c); v[:,1]*=.8; return nrm(v)
 def estica(x,l,graus,polo,kc=None):
     """abre o cotovelo do lado l até 'graus' de dobra sem mudar a direção ombro-mão; o cotovelo aponta para polo. Devolve quanto a mão andou"""
+    if isinstance(polo,str): polo=para_longe(x,l)
     S,E,W=(x.osso(l+b,kc) for b in('Arm','ForeArm','Hand')); La,Lf=np.linalg.norm(E-S,axis=1),np.linalg.norm(W-E,axis=1); d=np.sqrt(La**2+Lf**2+2*La*Lf*np.cos(np.radians(graus))); v=W-S; return ik(x,l,S+nrm(v)*d[:,None],polo=polo,kc=kc)
 def segue_cabo(x,k,perto,dl):
     """a ponta do cabo que está na mão acompanha a mão"""
@@ -706,9 +711,9 @@ def _est(lados,graus,polo,dl_=None):
             for k in cb: A=x.A(k); ds[k]=min(np.linalg.norm(A[:,:3,3]+A[:,:3,1]*t-C,axis=1).max() for t in(-.5,.5))
             T.append((l,s_,W,g,C,min(ds,key=ds.get)))
         for l,s_,W,g,C,cb in T:
-            (ik(x,l,x.osso(l+'Hand')+dl_(x,l)) if dl_ else estica(x,l,graus,np.array(polo)*[s_,1,1])); W1=x.osso(l+'Hand'); C1=W1+nrm(W1-x.osso(l+'ForeArm'))*.108; dl=C1-C; x.move(g,dl); segue_cabo(x,cb,C,dl)
+            (ik(x,l,x.osso(l+'Hand')+dl_(x,l)) if dl_ else estica(x,l,graus,polo if isinstance(polo,str) else np.array(polo)*[s_,1,1])); W1=x.osso(l+'Hand'); C1=W1+nrm(W1-x.osso(l+'ForeArm'))*.108; dl=C1-C; x.move(g,dl); segue_cabo(x,cb,C,dl)
     return f
-def _elp(x,f=_est(('Left',),9,(.05,.10,-1.))):      # em cima: ombro, cotovelo e punho na mesma linha, mão na altura do ombro
+def _elp(x,f=_est(('Left',),7,'cam')):      # em cima: ombro, cotovelo e punho na mesma linha, mão na altura do ombro
     S,W=x.osso('LeftArm'),x.osso('LeftHand'); w=np.clip((W[:,1]-S[:,1]+.34)/.30,0,1); w=w*w*(3-2*w); b=np.clip((S[:,1]-.25-W[:,1])/.25,0,1); b=b*b*(3-2*b); ik(x,'Left',W+np.array([0,.055,0])*w[:,None]+np.array([.01,.02,.055])*b[:,None]); f(x)      # embaixo, a mão passa pela frente da coxa
 ANTES['elevacao-lateral-polia']=_elp
 ANTES['crossover-polia-baixa']=_est(('Left','Right'),28,(.9,-.15,-.4))
@@ -716,12 +721,12 @@ ANTES['crossover-polia-media']=ANTES['crossover-alturas']=_est(('Left','Right'),
 def _halt(graus,polo):
     def f(x):
         x.aj['th']=20.; g=halteres(x)
-        for l,s_ in LR: x.move(g[l],estica(x,l,graus,np.array(polo)*[s_,1,1]))
+        for l,s_ in LR: x.move(g[l],estica(x,l,graus,polo if isinstance(polo,str) else np.array(polo)*[s_,1,1]))
     return f
-para('elevacao-lateral')(_halt(9,(.05,.10,-1.))); para('elevacao-lateral-apoiada')(_halt(10,(.2,.75,-.6)))
+para('elevacao-lateral')(_halt(7,'cam')); para('elevacao-lateral-apoiada')(_halt(10,(.2,.75,-.6)))
 for s_ in('crucifixo-invertido','crucifixo-inverso-sentado'): para(s_)(_halt(11,(.4,.85,-.1)))
 para('elevacao-frontal-halteres')(_halt(12,(.9,.15,-.3)))
-def _ulat(x): x.aj['th']=20.; x.move(halteres(x)['Left'],estica(x,'Left',9,(.05,.10,-1.)))
+def _ulat(x): x.aj['th']=20.; x.move(halteres(x)['Left'],estica(x,'Left',7,'cam'))
 para('elevacao-lateral-unilateral')(_ulat)
 # ---- alcance: a palma encaixa na barra sem encurtar o braço. A correção das mãos leva o punho para trás (a barra do app ficava em cima do punho); sem isto o cotovelo dobrava de 20 a 70 graus a mais ----
 def _dist(La,Lf,g): return np.sqrt(La**2+Lf**2+2*La*Lf*np.cos(np.radians(g)))
@@ -1126,9 +1131,11 @@ def abre(x,extra,eixo=0,tau=.02):
     """halteres que entravam um no outro no alto (ou no chão embaixo): param um pouco antes, sem tranco"""
     g=halteres(x)
     for l,s_ in LR:
-        o=np.mean([x.centro(k) for k in g[l]],0)[:,eixo]*(s_ if eixo==0 else 1); m=o.min()+extra; v=m+tau*np.log1p(np.exp(np.clip((o-m)/tau,-40,40)))-o; d=np.zeros((x.N,3)); d[:,eixo]=v*(s_ if eixo==0 else 1); x.move(g[l],d)
+        o=np.mean([x.centro(k) for k in g[l]],0)[:,eixo]*(s_ if eixo==0 else 1); m=o.min()+extra; v=m+tau*np.log1p(np.exp(np.clip((o-m)/tau,-40,40)))-o; d=np.zeros((x.N,3)); d[:,eixo]=v*(s_ if eixo==0 else 1)
+        if eixo==1: S=x.osso(l+'Arm'); C=np.mean([x.centro(k) for k in g[l]],0); r0=C-S; r1=r0+d; d[:,0]=np.where(np.abs(v)>1e-4,s_*np.sqrt(np.maximum(0,(r0**2).sum(1)-r1[:,1]**2-r1[:,2]**2))-r0[:,0],0)      # sobe pelo arco, com o braço do mesmo comprimento
+        x.move(g[l],d)
 for s_,e_ in {'crucifixo-reto':.010,'crucifixo-inclinado':.014,'crucifixo-declinado':.012}.items(): para(s_)(lambda x,e=e_: abre(x,e))
-para('crucifixo-inverso-sentado')(lambda x: abre(x,.014,1))
+para('crucifixo-inverso-sentado')(lambda x: abre(x,.008,1,.012))
 para('rosca-spider')(lambda x: separa(x,.05))
 def leva_tudo(x,d):
     """corpo e o que está na mão andam d (N,3) juntos; aparelho parado e câmera ficam"""
