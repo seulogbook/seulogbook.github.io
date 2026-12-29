@@ -56,6 +56,8 @@ html.sx.sx.sx.cn-luz #view :is(.pl-modo,.pl-abas,.pl-vista){display:flex;gap:24p
 html.sx.sx.sx.cn-luz #view :is(.pl-modo,.pl-abas,.pl-vista)>button{flex:none;min-height:52px;height:auto;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;color:var(--sx-mut);font-size:17px;font-weight:400;text-align:left}
 html.sx.sx.sx.cn-luz #view :is(.pl-modo,.pl-abas,.pl-vista)>button:is(.on,[aria-pressed=true],[aria-selected=true]){color:var(--sx-ink)!important;font-weight:600;box-shadow:inset 0 -2px 0 var(--im-luz)!important}
 html.sx.sx.sx.cn-luz #view .pl-abas>button{padding:10px 0 12px}html.sx.sx.sx.cn-luz #view .pl-abas>button :is(small,span){color:var(--sx-mut);font-weight:400;font-size:14px}
+/* em tela estreita ou com letra grande, a fila Diária, Mesociclo e Macrociclo rola dentro dela e não empurra a página */
+html.sx.sx.sx.cn-luz #view :is(.pl-modo,.pl-abas,.pl-vista){max-width:100%;overflow-x:auto;scrollbar-width:none}
 html.sx.sx.sx.cn-luz #view .proto-b{border-radius:0;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--sx-edge)!important;margin:0!important;padding:14px 4px!important}
 html.sx.sx.sx.cn-luz #view .proto-b.off{opacity:.62}
 html.sx.sx.sx.cn-luz #view :is(article.ex,article.ref,.mgc){border-radius:0;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--sx-edge)!important;margin:0!important;padding-left:4px!important;padding-right:4px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
