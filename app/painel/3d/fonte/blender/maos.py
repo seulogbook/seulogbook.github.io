@@ -98,7 +98,7 @@ class Maos:
     def resolve(s,K,AP,fps=30.,bra=None,quais=None,meshes=None,geo=None,aj=None):
         aj=aj or {}; quais=aj.get('maos',quais)      # ajustes por exercício (ajustes.json)
         """devolve K novo (mãos e dedos) e um relato por mão"""
-        K=K.copy(); N=len(K); T=np.arange(N); rel={}; s.eref={}; bra.peso=aj.get('th',1.)      # th alto: o cotovelo fica no plano escolhido em ajusta.ik
+        s.fps_=fps; K=K.copy(); N=len(K); T=np.arange(N); rel={}; s.eref={}; bra.peso=aj.get('th',1.)      # th alto: o cotovelo fica no plano escolhido em ajusta.ik
         s.cortes=s._cortes(K,fps); s._cotovelo(K,fps,bra,s.cortes)
         for g in bra.L:
             l=g['l']; h=s.H[l]
@@ -127,6 +127,10 @@ class Maos:
                 q=j[max(0,n-m):n+m+1]; q=q[q>=0]; jj[n]=np.bincount(q).argmax() if len(q) else -1
             for n in range(1,N): jj[n]=jj[n] if jj[n]>=0 else jj[n-1]
             jj[jj<0]=jj[jj>=0][0]
+            if len(set(jj))>1:      # punho e barra são peças da mesma linha: a mão fica numa só do começo ao fim (trocar de peça fazia a mão escorregar 3 cm num quadro)
+                k0=int(np.bincount(jj).argmax()); c_,a_,L_=W[k0][0],W[k0][1],np.asarray(W[k0][2],float); KH_=K[:,g['iH']]; q0=np.einsum('nij,j->ni',KH_[:,:3,:3],h['w']+h['f']*(h['HL']-.018)+h['m']*.03)+KH_[:,:3,3]; t_=dot(q0-c_,a_); d_=np.linalg.norm(q0-c_-a_*t_[:,None],axis=1); outro=jj!=k0
+                junto=all(np.nanmax(np.linalg.norm(np.cross(W[k][0]-c_,a_),axis=1))<.02 for k in set(jj))      # todas na mesma linha
+                if not np.isnan(d_).any() and ((junto and (np.abs(t_[outro])-L_[outro]/2).max()<.12) or (d_[outro].max()<.075 and (np.abs(t_[outro])-L_[outro]/2).max()<.05)): jj[:]=k0
             if pega.mean()>.6: pega=np.ones(N,bool)      # segurou a maior parte do vídeo: segura sempre
             g_=np.convolve(np.pad(pega.astype(float),m,'edge'),np.ones(m)/m,'same')[m:-m]; g_=ss(.25,.75,g_)
             c,ax,r=(np.array([W[a][i][n] for n,a in enumerate(jj)]) for i in (0,1,3)); r=np.nan_to_num(r,nan=.015); comp=np.nan_to_num(np.array([np.asarray(W[a][2])[n] if not (a<len(s.cyl) and 'cf' in s.cyl[a]) else 9. for n,a in enumerate(jj)],float),nan=9.); c=np.where(np.isnan(c),0,c); ax=np.where(np.isnan(ax),1,ax); bom=~np.isnan(np.array([W[a][0][n,0] for n,a in enumerate(jj)])); g_=g_*bom
@@ -264,7 +268,7 @@ class Maos:
         sg=np.sign(np.cross(h['f'],h['m'])@h['lat']); lat=np.cross(f,m)*sg; R0=np.stack([h['lat'],h['f'],h['m']],-1); Rn=np.stack([lat,f,m],-1)@R0.T
         W0=np.einsum('nij,j->ni',KH[:,:3,:3],h['w'])+KH[:,:3,3]; w=P+m*fundo-m*(s.fundo(h)*e)[:,None]-f*((h['HL']-.018)*e)[:,None]
         if peso is not None: q=peso[:,None]; w=W0+(w-W0)*q; Rn=ortog(ortog(KH[:,:3,:3])*(1-q[...,None])+Rn*q[...,None])
-        if peso is not None and m[:,1].mean()<-.8: w=w+np.stack([np.zeros(N),np.maximum(0,.014-(w[:,1]+(Rn@h['f'])[:,1]*.185*e))*(peso<.999),np.zeros(N)],1)      # saindo do chão, a ponta dos dedos não afunda
+        if peso is not None and m[:,1].mean()<-.8: w=w+np.stack([np.zeros(N),np.maximum(0,.030-(w[:,1]+(Rn@h['f'])[:,1]*.215*e))*(peso<.999),np.zeros(N)],1)      # saindo do chão, a ponta dos dedos não afunda
         S=np.einsum('nij,j->ni',K[:,g['iA'],:3,:3],g['S0'])+K[:,g['iA'],:3,3]; E=np.einsum('nij,j->ni',K[:,g['iF'],:3,:3],g['E0'])+K[:,g['iF'],:3,3]; La=np.linalg.norm(E-S,axis=1); Lf=np.linalg.norm(W0-E,axis=1)
         RS=ortog(K[:,g['iS'],:3,:3]); hS=RS@g['h0']; aS=nrm(RS@g['a0']); v=w-S; d=np.linalg.norm(v,axis=1); Lm=(La+Lf)*.998; w=S+v*np.minimum(1,Lm/d)[:,None]; v=w-S; d=np.linalg.norm(v,axis=1); ex=v/d[:,None]
         x=(La**2-Lf**2+d**2)/(2*d); y=np.sqrt(np.maximum(La**2-x**2,0)); Er=s.eref.get(l,E)-S; q0=Er-ex*dot(Er,ex)[:,None]
@@ -286,6 +290,10 @@ class Maos:
             a_,b_=nrm(q1-q0),nrm(p1-p0); M=np.stack([arco(np.broadcast_to(np.eye(3)[z],(N,3)),a_,b_) for z in range(3)],-1); D=np.zeros((N,4,4)); D[:,3,3]=1; D[:,:3,:3]=M; D[:,:3,3]=p0-np.einsum('nij,nj->ni',M,q0); K[:,i]=D@K[:,i]
         leva(g['iA'],S,E2,S,E); leva(g['iF'],E2,w,E,W0)
         if curva is not None: s._plano(l,K,peso) if 'carne' in h and curva<25 else s._abre(l,K,curva,peso)
+    def _manso(s,t):
+        fps=getattr(s,'fps_',30.); m=int(round(.14*fps)); N=len(t)
+        if fps<8 or m<1 or N<5: return t
+        z=np.pad(t,m,'edge'); z=np.median(np.lib.stride_tricks.sliding_window_view(z,2*m+1),1); q=max(1,int(round(.09*fps))); w=np.hanning(2*q+3)[1:-1]; return np.convolve(np.pad(z,q,'edge'),w/w.sum(),'valid')
     def _dedos(s,l,K,c,ax,r,g_):
         """fecha cada dedo, falange por falange, até a carne tocar o cilindro; depois fecha o polegar pelo outro lado"""
         h=s.H[l]; N=len(K); KH=K[:,s.ix[l+'Hand']]; e=np.cbrt(np.abs(np.linalg.det(KH[:,:3,:3]))); I=np.linalg.inv(KH); cl=np.einsum('nij,nj->ni',I[:,:3,:3],c)+I[:,:3,3]; al=nrm(np.einsum('nij,nj->ni',I[:,:3,:3],ax)); rl=r/e
@@ -309,12 +317,14 @@ class Maos:
             for k in range(1,4): p[k]=mover(p[k],p[0],m,np.full(N,ab))
             tot=[]; lim=(92,112,75)
             for j in range(3):
-                t=np.zeros(N); viva=np.ones(N,bool)
+                t=np.zeros(N); viva=np.ones(N,bool); ini=[v.copy() for v in p]
                 for _ in range(int(lim[j]/2)):
                     n_=[mover(p[k],p[j],x,np.where(viva,pas,0.)) if k>j else p[k] for k in range(4)]; dd=dist(n_[j],n_[j+1]); antes=dist(p[j],p[j+1]); toca=(dd<rl+ra[j])&(dd<antes+1e-5); viva&=~toca
                     if not viva.any(): break
                     for k in range(j+1,4): p[k]=np.where(viva[:,None],n_[k],p[k])
                     t+=np.where(viva,pas,0.)
+                t=s._manso(t)      # a falange não treme: o ângulo de cada quadro segue o dos vizinhos
+                for k in range(j+1,4): p[k]=mover(ini[k],ini[j],x,t)
                 tot.append(t)
             L=[Rm(p[0],x,tot[0])@Rm(c0[0],m,np.full(N,ab))]
             for j in (1,2): L.append(Rm(p[j],x,tot[j])@L[-1])

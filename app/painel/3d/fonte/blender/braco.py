@@ -13,6 +13,15 @@ def arco(v,de,pa):  # gira v pelo menor arco que leva de -> pa
 def base(a,h): h=nrm(h-a*dot(h,a)[...,None]); return np.stack([a,h,np.cross(a,h)],-1)
 def ortog(M): u,_,w=np.linalg.svd(M); return u@w
 wrap=lambda x:(x+np.pi)%(2*np.pi)-np.pi
+def ramo(x,fps,lim=np.radians(205)):
+    """o giro acumulado nunca passa de pouco mais de meia volta: além disso a pele torce como um pano; volta para o lado mais curto em 0,2 s"""
+    if np.abs(x).max()<lim: return x
+    y=x.copy(); k=-2*np.pi*np.round(x[0]/(2*np.pi)); troca=[]
+    for n in range(len(x)):
+        if abs(x[n]+k)>lim: k=-2*np.pi*np.round(x[n]/(2*np.pi)); troca.append(n)
+        y[n]=x[n]+k
+    if troca and len(x)>3: m=max(1,int(round(fps*.1))); w=np.hanning(2*m+3)[1:-1]; z=np.convolve(np.pad(y,m,'edge'),w/w.sum(),'valid'); q=np.zeros(len(x)); [q.__setitem__(slice(max(0,n-2*m),n+2*m+1),1.) for n in troca]; q=np.convolve(np.pad(q,m,'edge'),w/w.sum(),'valid'); y=y*(1-q)+z*q
+    return y
 class Braco:
     def __init__(s,nomes,INV,V=None,J=None,W=None):
         ix={n.replace('mixamorig',''):i for i,n in enumerate(nomes)}; s.L=[]; P=np.array([np.linalg.inv(m)[:3,3] for m in INV])
@@ -29,7 +38,8 @@ class Braco:
         S,E,W=p(g['iA'],g['S0']),p(g['iF'],g['E0']),p(g['iH'],g['W0']); RA,RH,RS=(ortog(K[:,i,:3,:3]) for i in (g['iA'],g['iH'],g['iS']))
         a,f=nrm(E-S),nrm(W-E); cr=np.cross(a,f); sn=np.linalg.norm(cr,axis=1); fl=np.arctan2(sn,dot(a,f)); ex=nrm(W-S)
         hb=RA@g['h0']; hb=nrm(hb-a*dot(hb,a)[:,None]); hc=np.where(sn[:,None]>1e-5,cr/np.maximum(sn,1e-9)[:,None],hb)
-        d=ang(a,hb,hc); h=gira(hb,a,d*ss(np.radians(6),np.radians(22),fl))
+        d=ang(a,hb,hc); w=ss(np.radians(6),np.radians(22),fl); do=np.where(w>.6)[0]      # braço quase esticado: vale o plano em que ele dobra antes e depois; com o plano do osso a dobradiça às vezes virava ao contrário e torcia o antebraço inteiro
+        di=np.interp(np.arange(len(d)),do,np.unwrap(d[do])) if len(do) else np.zeros(len(d)); h=gira(hb,a,di+wrap(d-di)*w)
         return dict(S=S,E=E,W=W,a=a,f=f,h=h,fl=fl,ex=ex,hH=RH@g['h0'],fH=nrm(RH@g['f0']),hS=RS@g['h0'],aS=nrm(RS@g['a0']),esc=np.cbrt(np.abs(np.linalg.det(K[:,g['iA'],:3,:3]))))
     @staticmethod
     def _giros(G,th):  # th (N,M): giro do cotovelo em torno da linha ombro-punho -> psi, tau
@@ -56,6 +66,7 @@ class Braco:
             o=out[-1]
             for k_,x_ in (('psi',psi),('tau',tau)):   # dentro do possível, vale o ângulo direto; só desenrola quando a pose passa de meia volta
                 o[k_]=x_ if np.abs(x_).max()<np.radians(150) else o[k_]-2*np.pi*np.round(np.median(o[k_])/(2*np.pi))
+                o[k_]=ramo(o[k_],fps)
         return out
     def aplica(s,R,n,X,Xsem):
         X0=X.copy()      # cada braço troca só a sua parte: antes o segundo refazia do zero a pele perto da coluna e deixava um risco nas costas

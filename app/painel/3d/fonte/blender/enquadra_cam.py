@@ -23,3 +23,24 @@ def enquadra(x):
     for n in range(N):
         zn=1+(z-1)*w[n]; d=D[n]*zn; c=quad[n]+(C[n,:3,3]-quad[n]); fw=-R[n][:,2]; prof=(quad[n]-C[n,:3,3])@fw; M=C[n].copy(); M[:3,3]=C[n,:3,3]-fw*prof*(zn-1); k=prof*zn/F[n]*w[n]; M[:3,3]+=-R[n][:,0]*dx*k+R[n][:,1]*dy*k; x.Q[n]['cam']['m']=[float(u) for u in M.T.ravel()]
     x.aj['enq']=(round(float(z),3),round(float(dx)),round(float(dy)))
+def aberta(x,E=34,D=1046):
+    """abertura, atenção e final: a pessoa inteira na largura do quadro (deitado, a cabeça ou os pés ficavam de fora)"""
+    S=x.c.get('S') or []; t=np.array([q['t'] for q in x.Q]); G=[]
+    for tp,a,b in S:
+        if tp=='intro' or (tp=='exec' and x.slug in('v-up','maior-alongamento')): G.append([a,b])
+        elif tp in('erros','chave'):
+            if G and abs(G[-1][1]-a)<.6 and len(G)>1: G[-1][1]=b
+            else: G.append([a,b])
+    nc=max(len(q.get('corpos') or [1]) for q in x.Q)
+    for a,b in G:
+        ab=1.3 if x.slug=='v-up' and b-a>8 else 0.; i=np.where((t>=a+ab)&(t<=b))[0]
+        if len(i)<2: continue
+        C,off,F=quadro(x); P=[]
+        for k in range(nc):
+            o=lambda n:x.osso(n,k if nc>1 else None); h=o('Head'); T=o('HeadTop_End') if 'HeadTop_End' in x.nm else h+(h-o('Neck'))*2; P+=[h+(T-h)*1.1]
+            for l in('Left','Right'): f,tb=o(l+'Foot'),o(l+'ToeBase'); P+=[o(l+'HandMiddle3') if x.slug=='v-up' else o(l+'Hand'),o(l+'ForeArm'),tb+(tb-f)*.5,f+(f-tb)*.4]
+        P=np.array(P); R=C[:,:3,:3]; v=np.einsum('nji,pnj->pni',R,P-C[None,:,:3,3]); px=v[...,0]/-v[...,2]*F; X=px[:,i]; x0,x1=540+X.min(),540+X.max()
+        if x0>=8 and x1<=1072: continue
+        z=max(1.,(x1-x0)/(D-E)); a0,a1=540+(x0-540)/z,540+(x1-540)/z; dx=max(0,E-a0)-max(0,a1-D); quad=np.mean([x.osso('Hips',k if nc>1 else None) for k in range(nc)],0); d0=np.where(t<a,a-t,np.where(t>b,t-b,0)); w=np.clip(1-d0/.7,0,1); w=w*w*(3-2*w)
+        for n in np.where(w>0)[0]:
+            fw=-R[n][:,2]; prof=(quad[n]-C[n,:3,3])@fw; zn=1+(z-1)*w[n]; M=C[n].copy(); M[:3,3]=C[n,:3,3]-fw*prof*(zn-1)-R[n][:,0]*dx*w[n]*prof*zn/F[n]; x.Q[n]['cam']['m']=[float(u) for u in M.T.ravel()]
