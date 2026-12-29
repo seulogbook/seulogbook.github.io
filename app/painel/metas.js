@@ -3,10 +3,10 @@
    Aluno: em Evolução, quanto falta e a curva; a previsão só aparece se o profissional ligar (campo ver).
    a.metas = [{ id, tipo: 'ex' | 'peso' | 'teste', ref, n, v (marca), r (repetições, só em 'ex'), v0 (valor ao criar), ini, fim, ver, bat (dia em que bateu), enc (dia em que foi encerrada) }]
    A previsão é uma ESTIMATIVA nossa: ritmo das últimas 8 semanas, que vai diminuindo com o tempo (TAU), com faixa de cerca de 80%. TAU não foi validado com alunos.
-   Ligar para todos: LIBERADO = true. Antes disso só abre com metas=1 no endereço; metas=0 desliga neste aparelho até fechar a aba. */
+   Ligada para todos desde 29/12/2026. metas=0 no endereço desliga neste aparelho até fechar a aba. */
 (function () {
   'use strict';
-  var D = document, H = D.documentElement, PAINEL = !/aluno\.html/.test(location.pathname), LIBERADO = false;
+  var D = document, H = D.documentElement, PAINEL = !/aluno\.html/.test(location.pathname), LIBERADO = true;
   var F = (/[?&#]metas=([01])/.exec(location.search + location.hash) || [])[1] || ''; try { if (F) sessionStorage.setItem('sl-metas', F); else F = sessionStorage.getItem('sl-metas') || ''; } catch (e) {}
   if (F === '0' || (!LIBERADO && F !== '1')) return;
   var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };

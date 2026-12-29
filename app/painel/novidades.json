@@ -1,49 +1,57 @@
 {
-  "itens": [
-    {
-      "data": "2026-12-27",
-      "seq": "b",
-      "so": [
-        "completa",
-        "treino"
-      ],
-      "titulo": "Sentiu dor? Avise no exercício",
-      "resumo": "Cada exercício tem o botão Senti dor, e a tela Recuperação mostra quais músculos ainda estão cansados.",
-      "texto": "<b>Senti dor</b>: fica em cada exercício, logo acima da anotação. Marque o lugar, uma nota de 0 a 10 e como foi. Com nota 7 ou mais, ou com formigamento, perda de força ou estalo com inchaço, a sua equipe é avisada na hora.<br><br><b>Antes do treino</b>: se uma dor ficou aberta, o app pergunta como ela está. Ele também pergunta o quanto você se sente recuperado. Dá para pular.<br><br><b>Recuperação</b>: na aba Treino, logo acima do mapa. É uma estimativa feita com as suas séries, as horas de descanso e a sua resposta, não uma medida do músculo.<br><br>O app não substitui atendimento. Se a dor for forte, não passar ou piorar em repouso, procure um profissional de saúde."
-    },
-    {
-      "data": "2026-12-27",
-      "seq": "a",
-      "titulo": "Seu dia, num lugar só",
-      "resumo": "O app agora mostra o próximo passo, o feedback ficou mais rápido e as cinco abas viraram três. Nada do que você registrou mudou.",
-      "texto": "O app ficou mais fácil de usar.<br><br><b>Seu dia</b>: a primeira tela mostra o que falta hoje. O próximo passo fica em destaque e cada linha leva ao lugar certo.<br><br><b>Feedback da semana</b>: uma pergunta por vez, com um toque. Se sair no meio, você continua de onde parou. Ele fica no Seu dia e dentro da Evolução.<br><br><b>Três abas</b>: Treino, Dieta e Evolução. As orientações do seu plano, que ficavam em Protocolo, agora estão no assunto delas: Entenda o seu treino, Entenda a sua dieta e Sono e rotina.<br><br><b>Procurar no app</b>: digite o que você quer, como água ou recorde, e o app leva até lá.<br><br>Os seus registros continuam todos aí.",
-      "link": "guia.html#dia"
-    },
-    {
-      "data": "2026-12-26",
-      "seq": "a",
-      "titulo": "Um corpo novo no mapa do treino",
-      "resumo": "O mapa do treino ganhou um corpo com a musculatura detalhada, e os músculos de hoje aparecem na cor do seu tema.",
-      "texto": "O <b>mapa do treino</b> ganhou um corpo novo, com os músculos desenhados em detalhe. Ele também aparece na abertura do treino, com os músculos de hoje acesos.<br><br><b>Gire</b>: arraste para o lado ou use Frente e Costas.<br><br><b>Toque num músculo</b>: a câmera vai até ele e mostra as séries de hoje, como ele trabalha e em quais exercícios.<br><br><b>Tema claro</b>: o cartão do mapa agora fica claro também.<br><br>O app escolhe o desenho pelo seu aparelho. Nos mais simples continua o mapa de antes, com as mesmas funções, para não travar nem gastar bateria."
-    },
-    {
-      "data": "2026-12-24",
-      "seq": "a",
-      "titulo": "Seu treino é salvo sozinho",
-      "resumo": "Marcou a última série? O treino já foi salvo e enviado. Esqueceu de salvar? Depois de 30 minutos sem registro, o app salva para você.",
-      "texto": "Você não precisa mais lembrar de salvar o treino.<br><br><b>Última série marcada</b>: o app salva, envia para a sua equipe e abre o resumo.<br><br><b>Parou no meio?</b> Depois de 30 minutos sem registrar série, o treino é salvo sozinho, com a duração até a sua última série. Se faltou algo, é só anotar e tocar em Atualizar.<br><br><b>Saiu do app?</b> O cronômetro do descanso continua de onde parou quando você voltar.<br><br><b>Na Dieta</b>: o botão <b>Comi tudo como planejado</b> marca o dia inteiro com um toque.<br><br>No topo do app, uma faixa mostra se o seu registro está salvo no celular ou se já foi enviado."
-    },
-    {
-      "data": "2026-12-21",
-      "seq": "a",
-      "titulo": "Bem-vindo ao seu app",
-      "resumo": "Treino, dieta, evolução e feedback num lugar só, montados pela sua equipe. Tudo funciona mesmo sem internet e é enviado quando a conexão volta.",
-      "texto": "Este é o app do seu acompanhamento. Cada aba tem uma função:<br><br><b>Treino</b>: o treino do dia com vídeo e passo a passo de cada exercício. Anote as séries e o app mostra a meta da próxima vez.<br><br><b>Dieta</b>: suas refeições, uma de cada vez. Marque o que comeu, troque opções e registre o que saiu do plano.<br><br><b>Evolução</b>: peso, constância, recordes e séries por músculo.<br><br><b>Feedback da semana</b>: dentro da Evolução. Conte como foi, leva um minuto e ajuda a ajustar o seu plano.<br><br>Em <b>Aparência</b> (toque no nome no topo) você escolhe o fundo, a cor e as opções de acessibilidade.",
-      "link": "guia.html#novo",
-      "acao": {
-        "rotulo": "Escolher fundo e cor",
-        "ir": "glbt"
-      }
-    }
-  ]
+ "itens": [
+  {
+   "data": "2026-12-29",
+   "seq": "a",
+   "titulo": "Sua meta, com data e curva",
+   "resumo": "Quando a equipe combina uma meta com você, a Evolução mostra quanto falta e o caminho até ela.",
+   "texto": "A equipe agora pode combinar uma <b>meta</b> com você: uma carga, um teste ou o peso, com data para chegar lá.<br><br><b>Onde ver</b>: no topo da Evolução. Aparece onde você começou, onde está hoje e quanto falta.<br><br><b>A curva</b>: cada ponto é um registro seu. Toque para ver o dia e o número.<br><br><b>A previsão</b>: se a equipe ligar, você também vê a faixa em que deve chegar no ritmo de agora. É uma estimativa, e muda conforme você treina e registra.<br><br>Ainda não tem uma meta? Combine com a sua equipe.",
+   "link": "guia.html#meta"
+  },
+  {
+   "data": "2026-12-27",
+   "seq": "b",
+   "so": [
+    "completa",
+    "treino"
+   ],
+   "titulo": "Sentiu dor? Avise no exercício",
+   "resumo": "Cada exercício tem o botão Senti dor, e a tela Recuperação mostra quais músculos ainda estão cansados.",
+   "texto": "<b>Senti dor</b>: fica em cada exercício, logo acima da anotação. Marque o lugar, uma nota de 0 a 10 e como foi. Com nota 7 ou mais, ou com formigamento, perda de força ou estalo com inchaço, a sua equipe é avisada na hora.<br><br><b>Antes do treino</b>: se uma dor ficou aberta, o app pergunta como ela está. Ele também pergunta o quanto você se sente recuperado. Dá para pular.<br><br><b>Recuperação</b>: na aba Treino, logo acima do mapa. É uma estimativa feita com as suas séries, as horas de descanso e a sua resposta, não uma medida do músculo.<br><br>O app não substitui atendimento. Se a dor for forte, não passar ou piorar em repouso, procure um profissional de saúde."
+  },
+  {
+   "data": "2026-12-27",
+   "seq": "a",
+   "titulo": "Seu dia, num lugar só",
+   "resumo": "O app agora mostra o próximo passo, o feedback ficou mais rápido e as cinco abas viraram três. Nada do que você registrou mudou.",
+   "texto": "O app ficou mais fácil de usar.<br><br><b>Seu dia</b>: a primeira tela mostra o que falta hoje. O próximo passo fica em destaque e cada linha leva ao lugar certo.<br><br><b>Feedback da semana</b>: uma pergunta por vez, com um toque. Se sair no meio, você continua de onde parou. Ele fica no Seu dia e dentro da Evolução.<br><br><b>Três abas</b>: Treino, Dieta e Evolução. As orientações do seu plano, que ficavam em Protocolo, agora estão no assunto delas: Entenda o seu treino, Entenda a sua dieta e Sono e rotina.<br><br><b>Procurar no app</b>: digite o que você quer, como água ou recorde, e o app leva até lá.<br><br>Os seus registros continuam todos aí.",
+   "link": "guia.html#dia"
+  },
+  {
+   "data": "2026-12-26",
+   "seq": "a",
+   "titulo": "Um corpo novo no mapa do treino",
+   "resumo": "O mapa do treino ganhou um corpo com a musculatura detalhada, e os músculos de hoje aparecem na cor do seu tema.",
+   "texto": "O <b>mapa do treino</b> ganhou um corpo novo, com os músculos desenhados em detalhe. Ele também aparece na abertura do treino, com os músculos de hoje acesos.<br><br><b>Gire</b>: arraste para o lado ou use Frente e Costas.<br><br><b>Toque num músculo</b>: a câmera vai até ele e mostra as séries de hoje, como ele trabalha e em quais exercícios.<br><br><b>Tema claro</b>: o cartão do mapa agora fica claro também.<br><br>O app escolhe o desenho pelo seu aparelho. Nos mais simples continua o mapa de antes, com as mesmas funções, para não travar nem gastar bateria."
+  },
+  {
+   "data": "2026-12-24",
+   "seq": "a",
+   "titulo": "Seu treino é salvo sozinho",
+   "resumo": "Marcou a última série? O treino já foi salvo e enviado. Esqueceu de salvar? Depois de 30 minutos sem registro, o app salva para você.",
+   "texto": "Você não precisa mais lembrar de salvar o treino.<br><br><b>Última série marcada</b>: o app salva, envia para a sua equipe e abre o resumo.<br><br><b>Parou no meio?</b> Depois de 30 minutos sem registrar série, o treino é salvo sozinho, com a duração até a sua última série. Se faltou algo, é só anotar e tocar em Atualizar.<br><br><b>Saiu do app?</b> O cronômetro do descanso continua de onde parou quando você voltar.<br><br><b>Na Dieta</b>: o botão <b>Comi tudo como planejado</b> marca o dia inteiro com um toque.<br><br>No topo do app, uma faixa mostra se o seu registro está salvo no celular ou se já foi enviado."
+  },
+  {
+   "data": "2026-12-21",
+   "seq": "a",
+   "titulo": "Bem-vindo ao seu app",
+   "resumo": "Treino, dieta, evolução e feedback num lugar só, montados pela sua equipe. Tudo funciona mesmo sem internet e é enviado quando a conexão volta.",
+   "texto": "Este é o app do seu acompanhamento. Cada aba tem uma função:<br><br><b>Treino</b>: o treino do dia com vídeo e passo a passo de cada exercício. Anote as séries e o app mostra a meta da próxima vez.<br><br><b>Dieta</b>: suas refeições, uma de cada vez. Marque o que comeu, troque opções e registre o que saiu do plano.<br><br><b>Evolução</b>: peso, constância, recordes e séries por músculo.<br><br><b>Feedback da semana</b>: dentro da Evolução. Conte como foi, leva um minuto e ajuda a ajustar o seu plano.<br><br>Em <b>Aparência</b> (toque no nome no topo) você escolhe o fundo, a cor e as opções de acessibilidade.",
+   "link": "guia.html#novo",
+   "acao": {
+    "rotulo": "Escolher fundo e cor",
+    "ir": "glbt"
+   }
+  }
+ ]
 }
