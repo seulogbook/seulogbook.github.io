@@ -62,7 +62,7 @@ class Braco:
                 t=T[k]; m=max(1,int(round(fps*.18))); w=np.hanning(2*m+3)[1:-1]; t=np.convolve(np.pad(t,m,'edge'),w/w.sum(),'valid')
             else: t=np.zeros(N)
             a,f,h,psi,tau=(x[:,0] for x in s._giros(G,t[:,None])); q=G['S']+gira(G['E']-G['S'],G['ex'],t)
-            out.append(dict(S=G['S'],E=q,a=a,f=f,h=h,fl=G['fl'],psi=np.unwrap(psi) if N>1 else psi,tau=np.unwrap(tau) if N>1 else tau,th=t,esc=G['esc'],W=G['W'],fH=G['fH'],KH=K[:,g['iH'],:3,:]))
+            out.append(dict(S=G['S'],E=q,a=a,f=f,h=h,fl=G['fl'],psi=np.unwrap(psi) if N>1 else psi,tau=np.unwrap(tau) if N>1 else tau,th=t,esc=G['esc'],W=G['W'],fH=G['fH'],aS=G['aS'],KH=K[:,g['iH'],:3,:]))
             o=out[-1]
             for k_,x_ in (('psi',psi),('tau',tau)):   # dentro do possível, vale o ângulo direto; só desenrola quando a pose passa de meia volta
                 o[k_]=x_ if np.abs(x_).max()<np.radians(150) else o[k_]-2*np.pi*np.round(np.median(o[k_])/(2*np.pi))
@@ -81,6 +81,11 @@ class Braco:
             pu=g['pu']; W=m['W'][n]; cx=np.cross(m['f'][n],m['fH'][n]); sx=np.linalg.norm(cx); X_=None
             if sx>.02 and len(pu):      # punho dobrado: a pele faz a curva por ângulo, como uma dobradiça larga; a média reta amassava a pele do dorso
                 be=np.arctan2(sx,m['f'][n]@m['fH'][n]); ax=cx/sx; x=g['xh']; h=g['v'][pu]@m['KH'][n][:,:3].T+m['KH'][n][:,3]; X_=(r(h,W,ax,-be*(1-x))-h)*g['wh'][:,None]; v=v.copy(); v[pu]=r(v[pu],W,ax,be*x)
-            X[g['id']]+=Xsem(g['id'],(g['iA'],g['iF']))-X0[g['id']]+v*g['wt'][:,None]
+            base_=Xsem(g['id'],(g['iA'],g['iF'])); wt=g['wt']; aS=m.get('aS')
+            if aS is not None:      # braço acima do ombro: a média reta entre tronco e braço amassava o deltoide numa dobra; aqui a pele acompanha o giro em volta da articulação e mantém o volume
+                cx=np.cross(aS[n],m['a'][n]); sx=np.linalg.norm(cx); th=np.arctan2(sx,aS[n]@m['a'][n]); f_=float(ss(np.radians(82),np.radians(104),th)); q=np.where((wt>.004)&(wt<.996)&(g['ua']<.9)&(g['w']<.05))[0]
+                if f_>0 and sx>1e-3 and len(q):
+                    w_=wt[q]; r0=base_[q]/(1-w_)[:,None]-S; ax=cx/sx; p1=gira(r0,np.broadcast_to(ax,r0.shape),np.full(len(q),th)); pw=gira(r0,np.broadcast_to(ax,r0.shape),th*w_); alvo=S+pw+w_[:,None]*(v[q]-S-p1); reto=base_[q]+v[q]*w_[:,None]; lado=ss(-.03,.05,r0@np.cross(ax,aS[n])); base_=base_.copy(); base_[q]+=(f_*(.28+.72*lado))[:,None]*(alvo-reto)      # embaixo, na axila, a pele estica quase reta
+            X[g['id']]+=base_-X0[g['id']]+v*wt[:,None]
             if X_ is not None: X[g['id'][pu]]+=X_
         return X
