@@ -9,7 +9,7 @@
   var ABA = { 'tb-t': 'treino', 'tb-d': 'dieta', 'tb-e': 'evolucao', 'tb-f': 'feedback', 'tb-p': 'protocolo', 'tb-n': 'novidades' };
   var CENA = { treino: 'atleta', dieta: 'nucleo', evolucao: 'trilha', feedback: 'calmo', protocolo: 'calmo', novidades: 'calmo' };
   function aba() { var r = D.querySelector('#app input[name="tab"]:checked'); return (r && ABA[r.id]) || 'treino'; }
-  window.IM_CENA = function () { return window.IM_CENA_FORCA || CENA[aba()] || 'calmo'; };
+  window.IM_CENA = function () { return window.IM_CENA_FORCA || (aba() === 'evolucao' && H.classList.contains('jo-on') ? 'calmo' : CENA[aba()]) || 'calmo'; };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var SEM = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   /* na nova organização a abertura acompanha o dia que está sendo registrado */
@@ -274,6 +274,7 @@
     /* "Registrando: Hoje" fica logo acima do título, como no protótipo */
     var dr = dr0 || D.getElementById('dreg'); if (dr && dr.parentNode !== heroi) heroi.insertBefore(dr, heroi.firstChild);
     H.dataset.aba = ab;
+    if (window.SL_JORNADA) { try { if (ab !== 'evolucao' || !SL_JORNADA.por(heroi)) SL_JORNADA.sai(); } catch (e) { SL_JORNADA.sai(); } }
     try { arrumarAjuda(); sanfonaDieta(); sanfonaProt(); abrirExercicio(); } catch (e) {}
     if (window.IM) window.IM.atualizar();
   }

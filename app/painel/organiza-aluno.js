@@ -78,17 +78,18 @@
 
   /* ---------- evolução: a semana e o peso à vista; o detalhe em gavetas ---------- */
   function evolucao() {
-    var pg = $('#app section.pg.pg-e'); if (!pg) return; var F0 = [], M = [], C = [], A = [], Dk = [], onde = '';
+    var pg = $('#app section.pg.pg-e'); if (!pg) return; var F0 = [], Pz = [], M = [], C = [], A = [], Dk = [], onde = '';
     $$(':scope > *', pg).forEach(function (e) {
       if (e.classList.contains('og')) return; var t = e.matches('h3.ev-h') ? e.textContent.trim().toLowerCase() : '';
       if (t) onde = /for[çc]a/.test(t) ? 'f' : /cardio|teste/.test(t) ? 'c' : '';
       var tt = ($('h2,h3,b', e) || {}).textContent || '';
-      if (e.id === 'avAluno' || /^avalia[çc][ãa]o f/i.test(tt)) { A.push(e); onde = ''; } else if (e.classList.contains('ev-dicas')) { Dk.push(e); onde = ''; } else if (/^s[ée]ries por m/i.test(tt.trim())) M.push(e);
+      if (e.id === 'avAluno' || /^avalia[çc][ãa]o f/i.test(tt)) { A.push(e); onde = ''; } else if (e.classList.contains('ev-dicas')) { Dk.push(e); onde = ''; } else if (/^s[ée]ries por m/i.test(tt.trim())) M.push(e); else if (H.classList.contains('jo-on') && e.classList.contains('ev-c') && /^peso$/i.test(tt.trim())) Pz.push(e);   /* o peso já está no gráfico da abertura */
       else if (/zonas de freq/i.test(tt) || onde === 'c') C.push(e); else if (onde === 'f') F0.push(e);
     });
     var gs = [], faz = function (k, t, s, L) { var g = $(':scope > .og[data-og="' + k + '"]', pg); if (!L.length) { if (g) { if (dentro(g).children.length) gs.push(g); else g.remove(); } return; } g = gaveta(k, t, s); if (g.parentElement === pg && k !== 'prot-e') dentro(g).textContent = ''; guardar(g, L); gs.push(g); };
     var nx = F0.filter(function (e) { return e.classList.contains('ev-x'); }).length, nr = F0.filter(function (e) { return e.classList.contains('ev-x') && /recorde/i.test(e.textContent); }).length;
     faz('forca', 'Força', nr ? nr + (nr === 1 ? ' recorde' : ' recordes') : nx + (nx === 1 ? ' exercício' : ' exercícios'), F0);
+    faz('peso', 'Pesagens', Pz[0] ? (Pz[0].querySelector('.ts-d') || {}).textContent || '' : (($('summary small', $(':scope > .og[data-og="peso"]', pg) || D.createElement('i')) || {}).textContent || ''), Pz);
     faz('musc', 'Séries por músculo', 'esta semana', M);
     faz('cardio', 'Cardio e testes', '', C);
     faz('aval', 'Avaliação física', A[0] ? ((A[0].textContent.match(/\d\d\/\d\d/) || [''])[0]) : ($('summary small', $(':scope > .og[data-og="aval"]', pg) || D.createElement('i')) || {}).textContent || '', A);
