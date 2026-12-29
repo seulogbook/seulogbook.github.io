@@ -434,7 +434,11 @@ def planta(x,lados=('Left','Right'),gira_=True,y0=.005,alto=.04,tronco=False):
 def _(x): planta(x,alto=.22 if x.slug=='burpee' else .04)
 @para('maior-alongamento','postura-crianca')
 def _(x): planta(x,tronco=True)
-@para('gluteo-coice-solo')
+COT_PONTE=.25
+@para('ponte-gluteo','ponte-unilateral')
+def _(x):      # palmas no chão ao lado do quadril e cotovelo encostado, sem afundar
+    for l,s_ in LR: h=x.osso(l+'Hand'); f=nrm((x.osso(l+'HandMiddle1')-h)*[1,0,1]); x.poe(l,P=(h+f*.08)*[1,0,1]+[0,.005,0],f=f,m=(0,-1,0),curva=10.,cot=(s_*.85,COT_PONTE,0))
+@para('gluteo-coice-solo','abdominal-reverso')
 def _(x): planta(x,gira_=False)
 @para('prancha-lateral')
 def _(x): prancha_lado(x)
@@ -583,11 +587,30 @@ def olhos(x):
     for k in range(len(x.M)):
         m=x.M[k]
         if m['mat']['cor'] in('c9cbcd','55595e') and m['pos'] and len(m['pos']) in(945,561) and x.Q[0]['ap'][k] and np.ptp(x.P(k),0).max()<.03 and (k<8 or h is None or np.linalg.norm(np.array(x.Q[0]['ap'][k][12:15])-h)<.25): x.some(k)
+# corpo deitado ou sentado que ficava no ar: altura do osso do quadril -> quanto desce (m); quanto as costas descem a mais que o quadril; mãos no chão?
+ASSENTA={'abdominal-reverso':([0,1],[.065,.065],0,False),'russian-twist':([0,1],[.033,.033],0,False),'abdominal-crunch':([.130,.154],[.012,.035],.027,False),**{s:([.183,.187,.297,.324],[.066,.065,.036,.037],0,True) for s in('ponte-gluteo','ponte-unilateral')}}
+def assenta(x,h,d,costas,maos):
+    """o corpo desce até encostar no chão; os pés (e as mãos, quando apoiadas) continuam onde estavam"""
+    hy=x.osso('Hips')[:,1]; d=np.interp(hy,h,d); F={l:x.osso(l+'Foot').copy() for l,_ in LR if x.osso(l+'Foot')[:,1].max()<.12}; K0={l:x.osso(l+'Leg')-(x.osso(l+'UpLeg')+x.osso(l+'Foot'))/2 for l in F}; G={l:x.osso(l+'Hand').copy() for l,_ in LR}; H,S=x.osso('Hips'),x.osso('Spine2'); cam=float(d.max()+d.min())/2 if not F else 0.
+    P0=[{i:list(q['ossos'][i]) for i,n in enumerate(x.nm) if 'Foot' in n or 'Toe' in n} for q in x.Q]; v=nrm(np.median((S-H)*[1,0,1],0)); L_=float(np.linalg.norm(np.median((S-H)*[1,0,1],0))); th=-np.arcsin(costas/L_) if costas else 0.; ax=np.cross(v,[0,1.,0]); R=rot_(ax,th)
+    for n,q in enumerate(x.Q):
+        q['cam']['m'][13]-=cam; D=np.eye(4); D[:3,:3]=R; D[:3,3]=H[n]-R@H[n]-[0,d[n],0]; q['ossos']=[[float(t) for t in (D@np.array(o,float).reshape(4,4).T).T.ravel()] for o in q['ossos']]
+        for k in range(4):
+            if q['ap'][k]: q['ap'][k]=[round(float(t),6) for t in (D@np.array(q['ap'][k],float).reshape(4,4).T).T.ravel()]
+    for l,W in F.items():
+        ik_perna(x,l,W,K0[l])
+        for q,O in zip(x.Q,P0):
+            for i,o in O.items():
+                if x.nm[i].startswith((l+'Foot',l+'Toe')): q['ossos'][i]=o
+    if maos:      # cotovelo aberto para o lado, encostado no chão
+        la=nrm(x.osso('LeftArm')-x.osso('RightArm'))
+        for l,s_ in LR: ik(x,l,G[l]+nrm((x.osso(l+'Arm')-G[l])*[1,0,1])*-.068,polo=la*s_+np.array([0,1.,0])*np.interp(d,[.037,.065],[2.2,.1])[:,None])
 def ao_chao(x):
     """costas no chão: o app deixava o corpo de 2 a 7 cm no ar. Desce corpo e câmera juntos, para as marcas da tela continuarem no lugar"""
     if x.slug=='dead-bug': d=np.full(x.N,.067)
     elif x.slug=='bicicleta-solo': d=np.full(x.N,.013)
     elif x.slug=='v-up': d=np.interp(x.osso('Spine2')[:,1]-x.osso('Hips')[:,1],[-.061,-.050,-.031,-.012,.02],[.066,.061,.042,.022,.022])
+    elif x.slug in ASSENTA: return assenta(x,*ASSENTA[x.slug])
     else: return
     cam=(d.max()+d.min())/2
     for q,v in zip(x.Q,d):
@@ -697,12 +720,12 @@ def coluna(x,ang):
     for i,b in enumerate(('Spine','Spine1','Spine2')): dobra(x,b,lambda n,i=i:n in ns and n not in('Spine','Spine1')[:i],np.asarray(ang,float)/3)
 def prancha_lado(x):
     """o cotovelo de apoio fica plantado embaixo do ombro o tempo todo: quando o quadril desce, o ombro continua em cima do cotovelo e quem cede é a cintura (antes o corpo descia inteiro e o cotovelo escorregava 20 cm para fora)"""
-    A=x.osso('LeftArm').copy(); S1=x.osso('Spine1'); W=x.osso('RightHand').copy(); alto=float(np.percentile(A[:,1],98)); alto=max(alto,.318); r=np.linalg.norm((A-S1)[:,:2],axis=1); a0=np.arctan2(A[:,1]-S1[:,1],A[:,0]-S1[:,0]); f=np.arcsin(np.clip((alto-S1[:,1])/r,-.9,.9))-a0
+    A=x.osso('LeftArm').copy(); S1=x.osso('Spine1'); W=x.osso('RightHand').copy(); alto=float(np.percentile(A[:,1],98)); alto=max(alto,.318)-.009; r=np.linalg.norm((A-S1)[:,:2],axis=1); a0=np.arctan2(A[:,1]-S1[:,1],A[:,0]-S1[:,0]); f=np.arcsin(np.clip((alto-S1[:,1])/r,-.9,.9))-a0
     for _ in range(3):
         coluna(x,f); f=np.arcsin(np.clip((alto-x.osso('LeftArm')[:,1])/r,-.5,.5))
     ang=np.arctan2(*(x.osso('Neck')-x.osso('Spine2'))[:,[1,0]].T); fa=ang-np.median(ang[A[:,1]>alto-.02]) if (A[:,1]>alto-.02).any() else 0*ang
     dobra(x,'Neck',lambda n:n in('Neck','Head','HeadTop_End','LeftEye','RightEye'),-fa*.6)
-    A=x.osso('LeftArm'); E=np.array([float(np.median(A[:,0])),.050,float(np.median(A[:,2]))]); H=E+np.array([.0,-.010,.268]); ik(x,'Left',np.broadcast_to(H,(x.N,3)).copy(),E-A); u=np.clip(np.abs(fa)/.30,0,1); W[:,1]-=.034*u; W[:,2]+=.012*u; ik(x,'Right',W,R=np.tile(np.eye(3),(x.N,1,1)))
+    A=x.osso('LeftArm'); E=np.array([float(np.median(A[:,0])),.041,float(np.median(A[:,2]))]); H=E+np.array([.0,-.010,.268]); ik(x,'Left',np.broadcast_to(H,(x.N,3)).copy(),E-A); u=np.clip(np.abs(fa)/.30,0,1); W[:,1]-=.034*u; W[:,2]+=.012*u; ik(x,'Right',W,R=np.tile(np.eye(3),(x.N,1,1)))
     x.poe('Left',P=np.broadcast_to(H+np.array([0,0,.08]),(x.N,3))*[1,0,1]+[0,.005,0],f=(0,0,1),m=(0,-1,0),curva=10.,cot=E-A)
 TOPO_COXA=.755
 def travesseiro(x,piso,desce,cab,dw=(.035,.055),punho=.085,cot_=.075):
@@ -728,7 +751,7 @@ def travesseiro(x,piso,desce,cab,dw=(.035,.055),punho=.085,cot_=.075):
     dobra(x,'Neck',lambda n:n in('Neck','Head','HeadTop_End','LeftEye','RightEye'),-f*.6-cab*.5); dobra(x,'Head',lambda n:n in('Head','HeadTop_End','LeftEye','RightEye'),-f*.4-cab*.5)
     A=x.osso('LeftArm'); H=x.osso('Head'); E=A+.268*nrm(np.array([.78,0,.62]))*[1,0,1]; E[:,1]=piso+cot_; Wl=H+np.array([dw[0],0,dw[1]]); Wl[:,1]=piso+punho; ik(x,'Left',Wl,E-A); x.poe('Left',P=Wl+np.array([.035,.012,-.075]),f=(.38,.16,-.91),m=(.10,.98,.10),curva=22.,cot=tuple(nrm((E-(A+Wl)/2)[0])))
 @para('abducao-deitado')
-def _(x): travesseiro(x,.003,.05,.20,(.035,.050),.085,.066)
+def _(x): travesseiro(x,.003,.060,.20,(.035,.050),.085,.060)
 @para('elevacao-lateral-deitado')
 def _(x):
     ks=paradas(x); b=(88,89,90,91,116,117,118); m=x.W(88)[:,0]; c0=(m.min()+m.max())/2; e=1.15
@@ -737,7 +760,7 @@ def _(x):
         if k in(88,89,90,91):
             P=x.P(k); j=int(np.ptp(P,0).argmax()); f_=np.ones(3); f_[j]=e; o=(P.max(0)+P.min(0))/2; x.c['meshes'][k]['pos']=[round(float(v),5) for v in ((P-o)*f_+o).ravel()]
         else: x.move([k],(np.sign(cx-c0)*(e-1)*.65 if abs(cx-c0)>.3 else 0,0,0))
-    x.move(ks,(1.17-(c0+.65*e),0,0)); travesseiro(x,.323,.05,.33,(.055,-.045),.098,.09)
+    x.move(ks,(1.17-(c0+.65*e),0,0)); travesseiro(x,.323,.05,.33,(.055,-.045),.098,.078)
 # ---- técnica das elevações: braço quase esticado, cotovelo na altura da mão ou acima dela ----
 def para_longe(x,l):
     """direção da câmera para o cotovelo: a dobra leve do cotovelo fica no sentido da profundidade e o braço aparece reto na tela durante o movimento inteiro"""
@@ -1218,7 +1241,25 @@ def _flex(x):
     """a ponta do pé ia e vinha 5 cm no chão: fica parada; quem anda é o corpo"""
     z=(x.osso('LeftToeBase')+x.osso('RightToeBase'))[:,2]/2; G={l:x.osso(l+'Hand').copy() for l,_ in LR}; d=np.zeros((x.N,3)); d[:,2]=np.percentile(z,20)-z; leva_tudo(x,d)
     for l,W in G.items(): ik(x,l,W)
+def _joelho(lados,dy):
+    """ajoelhado: o joelho ficava quase 2 cm no ar. O corpo desce e as mãos e os pés continuam onde estavam"""
+    def f(x):
+        G={l:x.osso(l+'Hand').copy() for l,_ in LR}; T={l:x.osso(l+'Foot').copy() for l in lados}
+        for k in range(4):
+            if x.Q[0]['ap'][k]: x.move([k],(0,-dy,0))
+        for q in x.Q:
+            for o in q['ossos']: o[13]-=dy
+        for l,W in T.items():
+            w=np.clip((.24-W[:,1])/.10,0,1); w=w*w*(3-2*w); W[:,1]-=dy*(1-w); K=x.osso(l+'Leg'); ik_perna(x,l,W,K-(x.osso(l+'UpLeg')+x.osso(l+'Foot'))/2)
+        for l,W in G.items(): ik(x,l,W)
+    return f
+ANTES['bird-dog']=(lambda f,g:lambda x:(g(x),f(x)))(ANTES.get('bird-dog',lambda x:0),_joelho(('Left','Right'),.017)); ANTES['abdominal-polia']=(lambda f,g:lambda x:(g(x),f(x)))(ANTES.get('abdominal-polia',lambda x:0),_joelho(('Left','Right'),.016))
 for s_,f_ in (('avanco-halteres',_avanco),('avanco-caminhando',_avanco),('afundo-reverso',_limpa),('avanco-reverso-barra',_limpa),('caminhada-fazendeiro',_faz),('flexao-braco',_flex)): ANTES[s_]=(lambda f,g:lambda x:(g(x),f(x)))(ANTES.get(s_,lambda x:0),f_)
+ANTES['gluteo-coice-solo']=(lambda f,g:lambda x:(g(x),f(x)))(ANTES.get('gluteo-coice-solo',lambda x:0),_joelho(('Left','Right'),.015))
+def _calcanhar(x):
+    for l,_ in LR: pe_solto(x,l,-.016)
+for s_ in('remada-invertida','remada-invertida-supinada'): ANTES[s_]=(lambda f,g:lambda x:(g(x),f(x)))(ANTES.get(s_,lambda x:0),_calcanhar)
+for s_ in('escalador','spider-crawl'): ANTES[s_]=(lambda f:lambda x:(f(x),pe_solto(x,'Right',-.009)))(ANTES[s_])
 PISA={'elevacao-lateral-polia':dict(frente='Left',maos=('Right',)),'coice-diagonal-cabo':dict(frente='Right',pes=('Right',),maos=('Right',),livre=('Left',)),'crossover-polia-media':dict(frente='Left'),'crossover-polia-baixa':dict(frente='Left'),'crossover-alturas':dict(frente='Left',polia=(96,97,106,107)),'remada-unilateral-polia':dict(frente='Right'),'rosca-bayesian':dict(frente='Right'),'supino-polia':dict(frente='Left'),'triceps-frances-polia':dict(frente='Left')}
 @para('triceps-pulley-barra','triceps-pulley-supinado')
 def _(x):      # a barra acabava no meio da mão: mais comprida, com as borrachas embaixo das mãos
