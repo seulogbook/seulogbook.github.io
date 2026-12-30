@@ -394,7 +394,7 @@ async function carregarAss() {
   ASS = j; $('contaAss').hidden = false;
   const ligado = !!j.ligado, assinada = !!j.assinada;
   $('assTxt').textContent = !ligado ? 'A cobrança pelo app está sendo ligada. Por enquanto, nada é cobrado.'
-    : assinada ? (j.status === 'atrasada' ? 'Tem uma mensalidade em aberto. Pague para continuar usando sem interrupção.' : j.status === 'teste' ? 'Assinatura feita. A primeira cobrança vence no fim do teste.' : 'Assinatura em dia. Para trocar de plano, escolha acima e toque em Trocar plano.')
+    : assinada ? (j.status === 'atrasada' ? (d => d && d < new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10) ? 'Tem uma mensalidade em aberto. O cadastro de alunos novos e a IA estão pausados até o pagamento cair. Seus alunos atuais continuam normalmente.' : `Tem uma mensalidade em aberto. Pague${d ? ' até ' + dataBR(d).slice(0, 5) : ''} para não pausar o cadastro de alunos novos e a IA.`)(j.vence_em && new Date(Date.parse(j.vence_em + 'T12:00:00Z') + 5 * 864e5).toISOString().slice(0, 10)) : j.status === 'teste' ? 'Assinatura feita. A primeira cobrança vence no fim do teste.' : 'Assinatura em dia. Para trocar de plano, escolha acima e toque em Trocar plano.')
     : j.status === 'teste' ? 'Escolha o plano acima e assine quando quiser. A primeira cobrança vence só no fim do teste.' : 'Escolha o plano acima e assine para continuar usando.';
   $('assDocW').hidden = !ligado || assinada;
   $('assBt').hidden = !ligado; $('assBt').textContent = assinada ? 'Trocar plano' : 'Assinar e pagar';

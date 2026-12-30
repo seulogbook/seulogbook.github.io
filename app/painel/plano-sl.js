@@ -36,15 +36,21 @@
     if (f) return;
     f = document.createElement('div'); f.className = 'aviso sl-sit'; f.setAttribute('role', 'status');
     /* nos apps das lojas (iPhone e Android) não pode haver botão nem link de compra: fica só o aviso */
-    f.innerHTML = '<b>' + esc(SIT.t) + '</b> ' + esc(SIT.s) + (SEMLOJA ? ' A assinatura não pode ser contratada nem alterada por este app.' : '<div class="btns"><a class="btn btn-ink btn-sm" href="' + CONTA + '">' + (NAT ? 'Ver planos' : SIT.bloq ? 'Assinar' : 'Pagar agora') + '</a></div>');
+    f.innerHTML = '<b>' + esc(SIT.t) + '</b> ' + esc(SIT.s) + (SEMLOJA ? ' A assinatura não pode ser contratada nem alterada por este app.' : '<div class="btns"><a class="btn btn-ink btn-sm" href="' + CONTA + '">' + (SIT.pagar ? (NAT ? 'Ver assinatura' : 'Pagar agora') : NAT ? 'Ver planos' : 'Assinar') + '</a></div>');
     v.insertBefore(f, v.firstChild);
   }
 
-  /* teste acabou, mensalidade em aberto ou assinatura encerrada: aviso no topo e sem novos alunos até regularizar */
+  /* teste acabou, mensalidade em aberto ou assinatura encerrada: aviso no topo e sem novos alunos até regularizar.
+     Mensalidade em aberto tem 5 dias de tolerância; depois param só o cadastro de alunos novos e a IA (o servidor usa o mesmo prazo) */
+  var TOLERANCIA = 5;
   function situacao() {
     var p = lerPlano(); if (!p) return null;
     var hj = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), venceu = p.vence_em && p.vence_em < hj;
-    if (p.status === 'atrasada') return { t: 'Tem uma mensalidade em aberto.', s: 'Pague para continuar usando sem interrupção.', bloq: false };
+    if (p.status === 'atrasada') {
+      var lim = p.vence_em ? new Date(Date.parse(p.vence_em + 'T12:00:00Z') + TOLERANCIA * 864e5).toISOString().slice(0, 10) : '', dm = lim.slice(8) + '/' + lim.slice(5, 7);
+      if (lim && hj > lim) return { t: 'Mensalidade em aberto.', s: 'O cadastro de alunos novos e a IA estão pausados. Seus alunos atuais continuam normalmente, e tudo volta quando o pagamento cair.', bloq: true, pagar: true };
+      return { t: 'Tem uma mensalidade em aberto.', s: lim ? 'Pague até ' + dm + ' para não pausar o cadastro de alunos novos e a IA.' : 'Pague para continuar usando sem interrupção.', bloq: false, pagar: true };
+    }
     if (p.status === 'teste' && venceu) return { t: 'Seu teste grátis acabou.', s: 'Seus dados continuam guardados. Assine para voltar a cadastrar alunos.', bloq: true };
     if (p.status === 'cancelada' && venceu) return { t: 'Sua assinatura terminou.', s: 'Seus dados continuam guardados. Assine de novo para voltar a cadastrar alunos.', bloq: true };
     return null;
@@ -75,13 +81,12 @@
     window.render = function () { aplicar(); var r = render0.apply(this, arguments); try { faixa(); } catch (e) {} return r; };
   }
 
-  /* limite de alunos */
-  var novo0 = ACT.novoAluno;
-  ACT.novoAluno = function () {
+  /* cadastro pausado ou limite de alunos: vale para aluno novo e para aluno duplicado. Devolve true quando avisou e não deixou seguir */
+  function barrado() {
     var E = efetivo(), SIT = situacao();
     if (SIT && SIT.bloq) {
-      openSheet({ title: SIT.t, body: '<p>' + esc(SIT.s) + (SEMLOJA ? ' A assinatura não pode ser contratada nem alterada por este app.' : '') + '</p>', foot: SEMLOJA ? '<button class="btn btn-ink" type="button" data-act="closeSheet">Entendi</button>' : '<button class="btn btn-line" type="button" data-act="closeSheet">Agora não</button><a class="btn btn-ink" href="' + CONTA + '">Assinar</a>' });
-      return;
+      openSheet({ title: SIT.t, body: '<p>' + esc(SIT.s) + (SEMLOJA ? ' A assinatura não pode ser contratada nem alterada por este app.' : '') + '</p>', foot: SEMLOJA ? '<button class="btn btn-ink" type="button" data-act="closeSheet">Entendi</button>' : '<button class="btn btn-line" type="button" data-act="closeSheet">Agora não</button><a class="btn btn-ink" href="' + CONTA + '">' + (SIT.pagar ? (NAT ? 'Ver assinatura' : 'Pagar agora') : 'Assinar') + '</a>' });
+      return true;
     }
     if (E.limite && emUso() >= E.limite) {
       openSheet({
@@ -90,10 +95,15 @@
           '<p class="note" style="margin-top:8px">Para cadastrar mais, ' + (SEMLOJA ? 'marque' : 'passe para a faixa seguinte do plano, ou marque') + ' como inativo um aluno que encerrou o acompanhamento (no Plano do aluno).</p>',
         foot: SEMLOJA ? '<button class="btn btn-ink" type="button" data-act="closeSheet">Entendi</button>' : '<button class="btn btn-line" type="button" data-act="closeSheet">Agora não</button><a class="btn btn-ink" href="' + CONTA + '">Ver planos</a>'
       });
-      return;
+      return true;
     }
-    return novo0.apply(this, arguments);
-  };
+    return false;
+  }
+  var novo0 = ACT.novoAluno, dupl0 = ACT.duplicarAluno;
+  ACT.novoAluno = function () { return barrado() ? undefined : novo0.apply(this, arguments); };
+  if (dupl0) ACT.duplicarAluno = function () { var eu = this, args = arguments, S = situacao(), E = efetivo();
+    if ((S && S.bloq) || (E.limite && emUso() >= E.limite)) { swapSheet(barrado); return; }
+    return dupl0.apply(eu, args); };
 
   /* plano no bloco "Sua conta" */
   var bloco0 = window.blocoSync;
