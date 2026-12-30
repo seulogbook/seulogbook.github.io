@@ -22,7 +22,7 @@
       (a.convBloq ? '<div class="cv-bq" role="status"><span>Você bloqueou a conversa com ' + E(primeiro(a)) + '.</span><button type="button" id="cvDb">Desbloquear</button></div>'
         : a.convBloqAluno ? '<div class="cv-bq" role="status"><span>' + E(primeiro(a)) + ' bloqueou esta conversa. Não dá para enviar mensagens por aqui.</span></div>'
         : C.compositorHTML('Escreva para ' + primeiro(a), !ativo)) + '</div>';
-    C.ligar(p, function (txt) { enviar(a, txt); });
+    C.ligar(p, function (txt) { enviar(a, txt); }, 'p.' + a.id);
     var cab = p.querySelector('.cv-cab'); if (cab) { var mb = document.createElement('button'); mb.type = 'button'; mb.className = 'cv-mais'; mb.setAttribute('aria-label', 'Mais opções: bloquear ou denunciar'); mb.innerHTML = C.IC_MAIS; mb.onclick = function () { abrirMenu(a); }; cab.appendChild(mb); }
     var db = $('cvDb'); if (db) db.onclick = function () { bloquear(a, false); };
     var l = $('cvL'); l.style.scrollBehavior = 'auto'; medir(); C.fundo(l); l.style.scrollBehavior = '';

@@ -40,15 +40,18 @@
       '<button class="cv-s" id="cvS" type="submit" aria-label="Enviar mensagem" disabled>' + IC_ENVIAR + '</button></form>';
   }
   /* liga o campo: cresce com o texto, Enter envia no computador (Shift+Enter quebra a linha), botão só acende com texto */
-  function ligar(raiz, enviar) {
+  /* "chave" guarda neste aparelho o que a pessoa estava escrevendo: se o celular fechar o app no meio, a mensagem volta (vale 3 dias) */
+  function ligar(raiz, enviar, chave) {
     var f = raiz.querySelector('#cvF'), t = raiz.querySelector('#cvT'), b = raiz.querySelector('#cvS'); if (!f || !t) return;
+    var K = chave ? 'sl.cvRasc.' + chave : '', guarda = function () { if (!K) return; try { if (t.value.trim()) localStorage.setItem(K, JSON.stringify({ t: t.value.slice(0, 1000), em: Date.now() })); else localStorage.removeItem(K); } catch (e) {} };
+    if (K && !t.disabled && !t.value) { try { var r0 = JSON.parse(localStorage.getItem(K) || 'null'); if (r0 && r0.t && Date.now() - r0.em < 3 * 864e5) t.value = String(r0.t).slice(0, 1000); else if (r0) localStorage.removeItem(K); } catch (e) {} }
     var ajusta = function () { t.style.height = 'auto'; t.style.height = Math.min(132, t.scrollHeight) + 'px'; b.disabled = !t.value.trim(); };
-    t.addEventListener('input', function () { barrada(f, false); ajusta(); });
+    t.addEventListener('input', function () { barrada(f, false); ajusta(); guarda(); });
     t.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches) { e.preventDefault(); f.requestSubmit(); } });
     f.addEventListener('submit', function (e) { e.preventDefault(); var v = t.value.replace(/\s+$/, '').replace(/^\s+/, ''); if (!v) return;
       var r = window.SL_filtro ? SL_filtro.conferir(v.slice(0, 1000)) : { ok: true, txt: v.slice(0, 1000) };
       if (!r.ok) { barrada(f, true); t.focus(); return; }
-      barrada(f, false); t.value = ''; ajusta(); enviar(r.txt); t.focus(); });
+      barrada(f, false); t.value = ''; ajusta(); guarda(); enviar(r.txt); t.focus(); });
     ajusta();
   }
   /* aviso logo acima do campo quando o filtro segura a mensagem; o texto fica no campo para a pessoa mudar */

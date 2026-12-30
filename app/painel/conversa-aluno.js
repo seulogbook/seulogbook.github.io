@@ -96,7 +96,7 @@
       '<span class="cvx-av" aria-hidden="true">' + E(ini) + '</span><div class="cvx-n"><b>' + E(marca()) + '</b><small>Responde assim que puder</small></div><button class="cv-mais" id="cvM" type="button" aria-label="Mais opções: bloquear ou denunciar">' + C.IC_MAIS + '</button></header>' +
       '<div class="cv-l" id="cvL" aria-live="polite"></div>' + C.compositorHTML('Escreva sua mensagem', false);
     D.body.appendChild(x);
-    C.ligar(x, enviar);
+    C.ligar(x, enviar, 'a.' + ((location.hash.match(/[#&]t=([a-f0-9]{8})/) || [])[1] || ''));
     $('cvV').onclick = fechar; $('cvM').onclick = abrirMenu;
     pintar(true); requestAnimationFrame(function () { x.classList.add('on'); C.fundo($('cvL')); });
     try { history.pushState({ cv: 1 }, ''); } catch (e) {}
