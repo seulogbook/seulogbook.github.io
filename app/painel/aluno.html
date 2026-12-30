@@ -614,6 +614,8 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <link rel="stylesheet" href="imersivo.css?v=7">
 <link rel="stylesheet" href="casca-aluno.css?v=20">
 <link rel="stylesheet" href="acabamento-aluno.css?v=1">
+<script src="purify.min.js?v=352"></script>
+<script src="limpo.js?v=1"></script>
 <script src="glass.js?v=8"></script>
 <script src="cartao.js?v=5"></script>
 <script src="postura/familias.js?v=1"></script>
@@ -629,7 +631,7 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <script src="aluno-plus.js?v=2"></script>
 <script>
 'use strict';
-const VERSAO_AL = '2.19.1';
+const VERSAO_AL = '2.19.2';
 const API = 'https://qhtewuqonbqzbuwbgxgz.supabase.co/functions/v1/aluno';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -659,24 +661,8 @@ function aviso(t, ms = 2600) { const el = $('st'); el.textContent = t; el.classL
 /* treinador dono desta página: vem no link (#t=…&c=…) e fica guardado junto com ele. Sem "c", é a AnabTech */
 const C_URL = (() => { try { const c = new URLSearchParams(location.hash.slice(1)).get('c') || new URLSearchParams(location.search).get('c') || ''; return /^[a-z0-9]{4,12}$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(c) ? c : ''; } catch (e) { return ''; } })();
 const hashT = t => (t ? '#t=' + t + (C_URL ? '&c=' + C_URL : '') : '');
-let MIGROU = false;
 let ABRIR_REL = /[#&]rel=1(?:&|$)/.test(location.hash);   /* link do relatório que o treinador mandou */
 if (ABRIR_REL) { const t0 = new URLSearchParams(location.hash.slice(1)).get('t'); try { history.replaceState(null, '', location.pathname + location.search + hashT(t0)); } catch (e) {} }
-(function () {
-  const m = location.hash.match(/[#&]mig=([^&]+)/); if (!m) return;
-  try {
-    let b = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
-    const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    const pk = JSON.parse(new TextDecoder().decode(u));
-    if (pk && pk.v === 1 && pk.ls && !LS.get('migrou', false)) {
-      const vazio = !LS.get('pin', '') && !Object.keys(LS.get('hist', {})).length && !LS.get('fila', []).length;
-      if (vazio) Object.entries(pk.ls).forEach(([k, v]) => { if (/^mgal\./.test(k) && typeof v === 'string') { try { localStorage.setItem(k, v); } catch (e) {} } });
-      LS.set('migrou', true); MIGROU = true;
-    }
-  } catch (e) {}
-  const t = new URLSearchParams(location.hash.slice(1)).get('t');
-  try { history.replaceState(null, '', location.pathname + location.search + hashT(t)); } catch (e) {}
-})();
 function tokenDaUrl() { const h = new URLSearchParams(location.hash.slice(1)); return h.get('t') || new URLSearchParams(location.search).get('t') || ''; }
 let T = tokenDaUrl();
 /* cada link guarda os próprios dados neste aparelho. Ao abrir o link de outra pessoa, os dados do link anterior
@@ -695,7 +681,7 @@ if (T && C_URL !== LS.get('c', '')) { if (C_URL) LS.set('c', C_URL); else LS.del
 const CT = T ? C_URL : LS.get('c', '');   /* id do treinador em toda chamada ao servidor */
 T = T || LS.get('t', '');
 if (T && !tokenDaUrl()) { try { history.replaceState(null, '', location.pathname + '#t=' + T + (CT ? '&c=' + CT : '')); } catch (e) {} }
-let PIN = LS.get('pin', ''), SNAP = LS.get('snap', null);
+let PIN = LS.get('pin', ''), SNAP = SL_LIMPA.snap(LS.get('snap', null));
 /* marca: o nome da consultoria do profissional dono da página (vem na página publicada; antes do código, do servidor).
    Link sem o profissional ("c") não abre página nenhuma no Seu Logbook: nesse caso a tela leva o nome do próprio app, nunca o da consultoria de origem. */
 function marcaAl() { return CT ? String((SNAP && SNAP.marca) || LS.get('mkNome', '') || '') : ''; }
@@ -750,7 +736,7 @@ function telaPin(msg) {
     $('pb').disabled = true; $('pb').textContent = 'Entrando…'; $('pe').textContent = '';
     try {
       const r = await buscar(pin);
-      if (r.ok) { PIN = pin; LS.set('pin', pin); SNAP = r.dados; LS.set('snap', SNAP); aplicarTecs(); montar(); enviarFila(); return; }
+      if (r.ok) { PIN = pin; LS.set('pin', pin); SNAP = SL_LIMPA.snap(r.dados); LS.set('snap', SNAP); aplicarTecs(); montar(); enviarFila(); return; }
       if (r.erro === 'link') return telaInativa();
       $('pe').textContent = r.erro === 'bloqueado' ? 'Muitas tentativas. Espere 15 minutos e tente de novo.' : 'Código errado. Confira a mensagem do seu profissional.';
     } catch (err) { $('pe').textContent = 'Não deu para conectar. Confira a internet e tente de novo.'; }
@@ -3010,7 +2996,7 @@ function abrirProposta() {
   const P = SNAP.prop; if (!P || $('ovProp')) return;
   document.body.insertAdjacentHTML('beforeend', `<div class="ov" id="ovProp" role="dialog" aria-modal="true" aria-labelledby="propT"><div class="ov-c ov-prop">
     <div class="ov-h"><div><small>Proposta da sua equipe</small><h3 id="propT">${esc(P.nome || 'Nova opção de dieta')}</h3></div><button class="ov-x" type="button" aria-label="Fechar">×</button></div>
-    <div class="prop-b"><iframe class="prop-fr" title="Nova opção de dieta"></iframe></div>
+    <div class="prop-b"><iframe class="prop-fr" sandbox="allow-popups" title="Nova opção de dieta"></iframe></div>
     ${P.resp ? `<div class="prop-f"><textarea id="propObs" rows="2" maxlength="600" placeholder="Quer comentar algo? (opcional)"></textarea><p class="erro" id="propE"></p><div class="ov-f"><button type="button" id="propNao">Prefiro a atual</button><button type="button" class="pri" id="propSim">Quero mudar para esta</button></div></div>`
       : `<div class="prop-f"><p class="prop-n">Conte para a equipe o que achou desta proposta. A sua dieta atual continua valendo até ela trocar.</p></div>`}</div></div>`);
   const ov = $('ovProp'), fechar = () => ov.remove();
@@ -3129,7 +3115,7 @@ async function atualizarSnap() {
   if (!PIN || Date.now() - _ultBusca < 60000) return; _ultBusca = Date.now();
   try {
     const r = await buscar(PIN);
-    if (r.ok) { const mudou = !SNAP || r.dados.pubEm !== SNAP.pubEm; SNAP = r.dados; LS.set('snap', SNAP); aplicarTecs(); { const ov = $('relov'), R = SNAP.rel; if (ov && R && R.html && String(R.em || '') !== ov.dataset.em) { ov.dataset.em = String(R.em || ''); ov.querySelector('.relov-c').innerHTML = `<style>${R.css || ''}</style>${R.html}`; ov.querySelector('.relov-b b').textContent = `Relatório de ${R.n} dias`; } } if (mudou && !_fotoBusy && !Object.keys(FOTOS).length && !document.activeElement.matches('input,textarea')) { const y = scrollY; const aba = LS.get('aba', ''); montar(); if (aba && $(aba)) $(aba).checked = true; scrollTo(0, y); } }
+    if (r.ok) { const mudou = !SNAP || r.dados.pubEm !== SNAP.pubEm; SNAP = SL_LIMPA.snap(r.dados); LS.set('snap', SNAP); aplicarTecs(); { const ov = $('relov'), R = SNAP.rel; if (ov && R && R.html && String(R.em || '') !== ov.dataset.em) { ov.dataset.em = String(R.em || ''); ov.querySelector('.relov-c').innerHTML = `<style>${R.css || ''}</style>${R.html}`; ov.querySelector('.relov-b b').textContent = `Relatório de ${R.n} dias`; } } if (mudou && !_fotoBusy && !Object.keys(FOTOS).length && !document.activeElement.matches('input,textarea')) { const y = scrollY; const aba = LS.get('aba', ''); montar(); if (aba && $(aba)) $(aba).checked = true; scrollTo(0, y); } }
     else if (r.erro === 'link') telaInativa();
     else if (r.erro === 'codigo') { LS.del('pin'); PIN = ''; telaPin('O código mudou. Peça o código novo ao seu coach.'); }
   } catch (e) {}
@@ -3155,7 +3141,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) conf
 /* ---------- início ---------- */
 if (!T) telaSemLink();
 else if (PIN && SNAP) { montar(); atualizarSnap(); enviarFila(); }
-else if (PIN) { buscar(PIN).then(r => { if (r.ok) { SNAP = r.dados; LS.set('snap', SNAP); aplicarTecs(); montar(); enviarFila(); } else if (r.erro === 'link') telaInativa(); else telaPin(); }).catch(() => telaPin('Sem internet. Conecte e tente de novo.')); }
+else if (PIN) { buscar(PIN).then(r => { if (r.ok) { SNAP = SL_LIMPA.snap(r.dados); LS.set('snap', SNAP); aplicarTecs(); montar(); enviarFila(); } else if (r.erro === 'link') telaInativa(); else telaPin(); }).catch(() => telaPin('Sem internet. Conecte e tente de novo.')); }
 else telaPin();
 </script>
 <script src="nutri-aluno.js?v=3"></script>
@@ -3173,7 +3159,7 @@ else telaPin();
 <script src="filtro.js?v=1"></script>
 <script src="pix.js?v=1"></script>
 <script src="conversa-comum.js?v=3"></script>
-<script src="conversa-aluno.js?v=3"></script>
+<script src="conversa-aluno.js?v=4"></script>
 <script src="premios-aluno.js?v=1"></script>
 <script src="vencimento-aluno.js?v=3"></script>
 <script src="jornada-aluno.js?v=1"></script>

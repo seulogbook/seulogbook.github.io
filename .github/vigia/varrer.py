@@ -9,7 +9,7 @@ com dados de exemplo e sem falar com o servidor de verdade, e anota o que encont
   imagem    · imagem do próprio site quebrada
 Saída: vigia-saida/relatorio.json, vigia-saida/relatorio.md e vigia-saida/telas/*.jpg
 Uso: python3 .github/vigia/varrer.py            (na raiz do repositório)
-Só uma parte: VIGIA_SO=aluno VIGIA_TAM=celular python3 .github/vigia/varrer.py   (partes: site, painel, aluno)
+Só uma parte: VIGIA_SO=aluno VIGIA_TAM=celular python3 .github/vigia/varrer.py   (partes: site, painel, aluno, seguranca)
 """
 import json, os, re, sys, threading, time, functools, http.server, socketserver, urllib.request
 from playwright.sync_api import sync_playwright
@@ -193,13 +193,18 @@ def main():
     os.makedirs(TELAS, exist_ok=True); t0 = time.time(); srv = servidor(); links = {}
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=CHROME, args=['--use-gl=swiftshader', '--disable-dev-shm-usage'])
-        so = [x for x in os.environ.get('VIGIA_SO', 'site,painel,aluno').split(',') if x]; tams = os.environ.get('VIGIA_TAM', '')   # para conferir só uma parte: VIGIA_SO=aluno VIGIA_TAM=celular
+        so = [x for x in os.environ.get('VIGIA_SO', 'site,painel,aluno,seguranca').split(',') if x]; tams = os.environ.get('VIGIA_TAM', '')   # para conferir só uma parte: VIGIA_SO=aluno VIGIA_TAM=celular
         for tam, w, h in TAMANHOS:
             if tams and tam not in tams.split(','): continue
             partes = {'site': lambda: varrer_site(br, tam, w, h, links), 'painel': lambda: varrer_painel(br, tam, w, h), 'aluno': lambda: varrer_aluno(br, tam, w, h)}
             for f in [partes[k] for k in so if k in partes]:
                 try: f()
                 except Exception as e: anota('erro', 'varredura', tam, 'a varredura parou nesta parte: ' + str(e)[:200])
+        if 'seguranca' in so:
+            try:
+                import seguranca
+                for f in seguranca.conferir(sys.modules[__name__], br): anota('erro', 'segurança', 'celular', f)
+            except Exception as e: anota('erro', 'segurança', 'celular', 'o teste de segurança parou: ' + str(e)[:200])
         br.close()
     links_quebrados(links)
     for f in sorted(faltando): anota('erro', 'arquivos', 'todos', 'arquivo do site que não carrega: ' + f)

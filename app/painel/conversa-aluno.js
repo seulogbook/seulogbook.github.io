@@ -77,7 +77,7 @@
 
   async function buscarNovas() {
     if (!aberta || typeof buscar !== 'function' || !PIN || D.hidden) return;
-    try { var r = await buscar(PIN); if (r && r.ok && r.dados) { var antes = JSON.stringify(chat()); SNAP.chat = r.dados.chat; if (JSON.stringify(chat()) !== antes) { try { LS.set('snap', SNAP); } catch (e) {} pintar(false); } else pintar(false); } } catch (e) {}
+    try { var r = await buscar(PIN); if (r && r.ok && r.dados) { var antes = JSON.stringify(chat()); SNAP.chat = SL_LIMPA.snap({ chat: r.dados.chat }).chat; if (JSON.stringify(chat()) !== antes) { try { LS.set('snap', SNAP); } catch (e) {} pintar(false); } else pintar(false); } } catch (e) {}
   }
 
   function enviar(txt) {
