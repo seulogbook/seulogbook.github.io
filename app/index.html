@@ -18,6 +18,8 @@
 /* apps das lojas (iPhone e Android): as lojas não aceitam botão, link nem chamada de compra fora do sistema delas dentro do app */
 html.nativo #contaAss>:not(h2):not(#assIos){display:none!important}html.nativo #assIos{display:block!important}html.nativo #contaEscolha .dica{display:none}
 #abrirPainel[aria-disabled]{opacity:.45;pointer-events:none}
+/* prévia da troca de plano: o que paga agora, quando vale e quanto fica por mês */
+.prev{margin-top:26px;padding:20px 0 6px;border-top:1px solid var(--luz);box-shadow:0 -14px 18px -18px rgba(var(--luz-rgb),.9);outline:none}.prev h3{margin:0;font-size:22px;line-height:1.2;font-weight:600;letter-spacing:-.03em}.prev p{margin:10px 0 0}.prev .cta{margin-top:22px}
 </style>
 </head>
 <body>
@@ -105,6 +107,13 @@ html.nativo #contaAss>:not(h2):not(#assIos){display:none!important}html.nativo #
    <p class="sub" id="assTxt" style="margin-top:6px"></p>
    <div id="assDocW"><label for="assDoc">CPF ou CNPJ de quem paga</label><input type="text" id="assDoc" inputmode="numeric" autocomplete="off" maxlength="18" aria-describedby="assDocD"><p class="dica" id="assDocD">Vai só para o Asaas, que emite a cobrança. O pagamento é por Pix, boleto ou cartão.</p></div>
    <button class="cta" type="button" id="assBt" style="margin-top:24px">Assinar e pagar</button>
+   <div id="assPrevia" class="prev" hidden role="region" aria-labelledby="assPrT" tabindex="-1">
+    <h3 id="assPrT"></h3><p id="assPrX"></p><p class="dica" id="assPrD"></p>
+    <button class="cta" type="button" id="assPrOk"></button>
+    <button class="acao" type="button" id="assPrNao">Deixar como está</button>
+   </div>
+   <a class="cta" id="assTroca" hidden target="_blank" rel="noopener" style="margin-top:24px"></a>
+   <button class="acao" type="button" id="assManter" hidden style="margin:6px 20px 0 0"></button>
    <a class="cta" id="assPagar" hidden target="_blank" rel="noopener" style="margin-top:12px">Pagar a mensalidade</a>
    <button class="acao sai" type="button" id="assCancelar" hidden style="margin-top:6px">Cancelar assinatura</button>
    <div class="sub" id="assIos" hidden style="margin-top:6px">A assinatura não pode ser contratada nem alterada por este app.</div>
@@ -343,7 +352,41 @@ const docOk = d => {
   if (d.length === 14) { if (/^(\d)\1+$/.test(d)) return false; const a = dv(d.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]), b = dv(d.slice(0, 13), [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]); return a === +d[12] && b === +d[13]; }
   return false;
 };
-let ASS = null;
+let ASS = null, TROCA = null;
+const reais = c => 'R$ ' + (c / 100).toFixed(2).replace('.', ',').replace(/,00$/, '');
+const nomePlano = id => { const o = [...$('contaPlanoSel').options].find(x => x.value && x.value === id); return o ? o.textContent.replace(/, R\$ .*$/, '') : 'o plano escolhido'; };
+function fecharPrevia() { TROCA = null; $('assPrevia').hidden = true; if (ASS && ASS.assinada && ASS.ligado && !LOJAS[ASS.provedor]) $('assBt').hidden = !!ASS.troca && $('contaPlanoSel').value === ASS.plano_id; /* com a diferença esperando pagamento, o botão principal é o de pagar */ }
+/* antes de trocar, a pessoa vê quanto paga agora, quando o plano novo vale e quanto fica a mensalidade */
+function mostrarPrevia(j) {
+  TROCA = j; const nome = nomePlano(j.plano_id), mes = reais(j.mensal_centavos), dia = j.vence_em ? dataBR(j.vence_em) : '';
+  $('assPrT').textContent = nome;
+  $('assPrX').textContent = j.tipo === 'pagar' ? `Você paga agora ${reais(j.valor_centavos)}, a diferença ${j.dias === 1 ? 'do dia que falta' : `dos ${j.dias} dias que faltam`} até ${dia}${j.minimo ? ' (é o valor mínimo de uma cobrança)' : ''}. O plano novo é liberado assim que o pagamento cair.`
+    : j.tipo === 'depois' ? `Nada a pagar agora. Seu plano atual já está pago até ${dia} e continua valendo. O plano novo começa nessa data.`
+    : j.tipo === 'manter' ? 'Você continua no plano atual e a troca que estava em andamento é desfeita.'
+    : ASS && ASS.status === 'teste' ? 'A troca vale agora e não custa nada durante o teste grátis.' : 'A troca vale agora, sem nada a pagar.';
+  $('assPrD').textContent = `Mensalidade${j.tipo === 'manter' ? '' : ' nova'}: ${mes}${dia && j.tipo !== 'manter' ? `, a partir de ${dia}` : ''}. ${j.tipo === 'manter' ? '' : 'Seus alunos e dados continuam guardados.'}${j.tipo === 'depois' && /até \d+ alunos/.test(nome) ? ' Se tiver mais alunos ativos que o limite novo, só não dá para cadastrar outros.' : ''}`;
+  $('assPrOk').textContent = j.tipo === 'pagar' ? `Pagar ${reais(j.valor_centavos)}` : j.tipo === 'depois' ? 'Marcar a troca' : j.tipo === 'manter' ? 'Manter o plano atual' : 'Trocar agora';
+  $('assPrevia').hidden = false; $('assBt').hidden = true; $('assPrevia').focus({ preventScroll: true }); $('assPrevia').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+const erroTroca = j => !j ? 'Não deu certo agora. Tente de novo em instantes.' : ({ mesmo: 'Esse já é o seu plano. Escolha outro na lista acima.', aberta: 'Pague primeiro a mensalidade em aberto. Depois dela, a troca é liberada.', processando: 'Seu pagamento está sendo confirmado. Espere alguns minutos e abra esta página de novo.', espera: 'Um pedido de cada vez. Espere alguns segundos e tente de novo.', limite: 'Muitos pedidos seguidos. Tente de novo daqui a pouco.' }[j.erro] || (j.msg ? 'O Asaas recusou: ' + j.msg : 'Não deu certo agora. Tente de novo em instantes.'));
+const recarregar = async () => { const { data: { session } } = await sb.auth.getSession(); if (session) await mostraConta(session.user); await carregarAss(); };
+async function trocarPlano(plano, b, previa) {
+  const t0 = b.textContent; b.disabled = true; b.textContent = previa ? 'Calculando…' : 'Aguarde…'; limpa('mConta');
+  let j = null; try { j = await cob('POST', previa ? { acao: 'trocar', plano_id: plano } : { acao: 'trocar', plano_id: plano, confirmar: true, valor_centavos: (TROCA && TROCA.valor_centavos) || 0 }); } catch (e) {}
+  b.disabled = false; b.textContent = t0;
+  if (!j || !j.ok) { msg('mConta', erroTroca(j)); return; }
+  if (j.previa) { mostrarPrevia(j); if (j.mudou) msg('mConta', 'O valor mudou desde que você abriu a página. Confira antes de pagar.'); return; }
+  try { localStorage.removeItem('sl.plano'); } catch (e) {}
+  if (j.link) window.open(j.link, '_blank', 'noopener');
+  await recarregar();
+  msg('mConta', j.tipo === 'pagar' ? 'Cobrança pronta. Se a página de pagamento não abriu, toque no botão de pagar.' : j.tipo === 'depois' ? `Troca marcada para ${dataBR(j.vence_em)}.` : j.tipo === 'manter' ? 'Pronto, você continua no plano atual.' : 'Plano trocado.', 'ok');
+}
+$('assPrOk').onclick = () => { if (TROCA) trocarPlano(TROCA.plano_id, $('assPrOk'), false); };
+$('assPrNao').onclick = () => { $('contaPlanoSel').value = (ASS && ASS.plano_id) || ''; fecharPrevia(); $('assBt').focus(); };
+$('assManter').onclick = () => { if (ASS && ASS.plano_id) trocarPlano(ASS.plano_id, $('assManter'), true); };
+$('contaPlanoSel').addEventListener('change', fecharPrevia);
+/* voltou da página de pagamento: confere se o plano novo já foi liberado */
+document.addEventListener('visibilitychange', async () => { if (document.hidden || !ASS || !ASS.troca || $('contaAss').hidden) return; const de = ASS.plano_id; await carregarAss(); if (ASS && ASS.plano_id !== de) { try { localStorage.removeItem('sl.plano'); } catch (e) {} await recarregar(); msg('mConta', 'Pagamento confirmado. O plano novo já está liberado.', 'ok'); } });
 const LOJAS = { apple: ['pela App Store', 'da App Store'], google: ['pelo Google Play', 'do Google Play'] };
 async function carregarAss() {
   let j = null; try { j = await cob('GET'); } catch (e) { return; }
@@ -357,10 +400,18 @@ async function carregarAss() {
   $('assBt').hidden = !ligado; $('assBt').textContent = assinada ? 'Trocar plano' : 'Assinar e pagar';
   $('assPagar').hidden = !(ligado && j.link); if (j.link) $('assPagar').href = j.link;
   $('assCancelar').hidden = !(ligado && assinada);
+  if (assinada) $('salvarPlano').hidden = true; /* com assinatura, trocar o plano também acerta o valor cobrado */
+  fecharPrevia();
+  /* troca em andamento: diferença esperando pagamento, ou plano menor marcado para a próxima mensalidade */
+  const tr = ligado && assinada && j.troca, px = ligado && assinada && j.prox;
+  $('assTroca').hidden = !(tr && tr.link); if (tr) { $('assTroca').href = tr.link || '#'; $('assTroca').textContent = `Pagar ${reais(tr.valor_centavos)} e liberar`; }
+  $('assManter').hidden = !(tr || px); $('assManter').textContent = tr ? 'Desistir da troca' : 'Manter o plano atual';
+  if (tr) { $('assTxt').textContent = `Troca para ${nomePlano(tr.plano_id)} esperando o pagamento de ${reais(tr.valor_centavos)}. O plano novo é liberado assim que o pagamento cair.`; $('assPagar').hidden = true; }
+  else if (px) $('assTxt').textContent = `Troca marcada: a partir de ${dataBR(px.em)}, seu plano passa a ser ${nomePlano(px.plano_id)}. Até lá, tudo continua igual.`;
   /* quem assinou pela App Store ou pelo Google Play troca e cancela lá: aqui só aparece o aviso */
   const loja = assinada && LOJAS[j.provedor];
   if (loja) { $('assTxt').textContent = `Assinatura feita ${loja[0]}${j.status === 'atrasada' ? ', com pagamento em aberto' : ', em dia'}. Para trocar de plano ou cancelar, use as assinaturas ${loja[1]}.`;
-    ['assDocW', 'assBt', 'assPagar', 'assCancelar'].forEach(i => { $(i).hidden = true; }); }
+    ['assDocW', 'assBt', 'assPagar', 'assCancelar', 'assTroca', 'assManter'].forEach(i => { $(i).hidden = true; }); }
   if (window.SL_lojaTela) window.SL_lojaTela(Object.assign({ conta: ATUAL && ATUAL.prof, plano_id: $('contaPlanoSel').value }, j));
 }
 /* apps das lojas: a compra é da loja; o servidor confere o recibo e libera a conta em qualquer aparelho */
@@ -375,7 +426,8 @@ $('assBt').onclick = async () => {
   const plano = $('contaPlanoSel').value;
   if (!plano) { msg('mConta', 'Escolha um plano na lista acima.'); $('contaPlanoSel').focus(); return; }
   const assinada = ASS && ASS.assinada, doc = $('assDoc').value;
-  if (!assinada && !docOk(doc)) { msg('mConta', 'Confira o CPF ou CNPJ.'); $('assDoc').focus(); return; }
+  if (assinada) { trocarPlano(plano, $('assBt'), true); return; }
+  if (!docOk(doc)) { msg('mConta', 'Confira o CPF ou CNPJ.'); $('assDoc').focus(); return; }
   const b = $('assBt'), t0 = b.textContent; b.disabled = true; b.textContent = 'Abrindo…';
   let j = null; try { j = await cob('POST', { acao: 'assinar', plano_id: plano, cpfCnpj: doc, nome: $('contaNome').textContent }); } catch (e) {}
   b.disabled = false; b.textContent = t0;
@@ -383,7 +435,7 @@ $('assBt').onclick = async () => {
   try { localStorage.removeItem('sl.plano'); } catch (e) {}
   await carregarAss();
   if (j.link) { msg('mConta', 'Pronto. A página de pagamento abriu numa aba nova.', 'ok'); window.open(j.link, '_blank', 'noopener'); }
-  else msg('mConta', assinada ? 'Plano trocado. A próxima mensalidade já vem no valor novo.' : 'Assinatura feita.', 'ok');
+  else msg('mConta', 'Assinatura feita.', 'ok');
 };
 $('assCancelar').onclick = async () => {
   if (!confirm('Cancelar a assinatura? Você continua usando até o fim do período já pago.')) return;
