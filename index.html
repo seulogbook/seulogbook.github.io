@@ -477,6 +477,19 @@ html{overflow-x:clip}
  </div>
 </section>
 
+<section id="jornada" class="sec" style="padding-top:0">
+ <div class="wrap d3 dor">
+  <div class="dor-v" data-r><div class="fone"><img src="img/n/jornada-linha.jpg" width="520" height="1125" loading="lazy" alt="App do aluno: a força subiu 8% em 90 dias, com a linha do ponto de partida até hoje"></div><div class="fone"><img src="img/n/jornada-fim.jpg" width="520" height="1125" loading="lazy" alt="App do aluno: 21% mais forte, 120 treinos depois, com o corpo aceso e o botão Compartilhar"></div></div>
+  <div><span class="eb" data-r>Novo · Rever a jornada</span><h2 data-r style="margin-top:22px">De onde ele saiu. <b style="display:inline-block">Até onde você levou.</b></h2><p class="lead" data-r style="margin-top:22px">O aluno abre a Evolução e já lê o quanto mudou em força, volume e peso, em 7, 30, 90 dias ou desde o primeiro treino.</p>
+   <ul class="holo-l" data-r>
+    <li><b>Comparação justa.</b> Cada exercício é medido contra ele mesmo. Uma semana leve não aparece como perda.</li>
+    <li><b>Rever a jornada.</b> O app passa os treinos do primeiro dia até hoje, e o corpo acende conforme os músculos foram trabalhados.</li>
+    <li><b>Pronto para compartilhar.</b> No fim sai uma imagem para os stories, com a sua marca. O peso nunca aparece nela.</li>
+   </ul>
+   <p style="margin-top:26px;max-width:460px;font-size:12px;line-height:1.5;opacity:.62">A força é uma estimativa a partir das cargas e repetições registradas. No plano só nutrição, a linha é a do peso. Telas com dados de exemplo.</p></div>
+ </div>
+</section>
+
 <section id="meta" class="sec" style="padding-top:0">
  <div class="wrap d3 dor">
   <div class="dor-v" data-r><div class="fone"><img src="img/n/meta-painel.jpg" width="520" height="1125" loading="lazy" alt="Painel do profissional: meta de 81 kg no supino, com a curva e a faixa prevista entre 78 e 85 kg até o fim do bloco de força"></div><div class="fone"><img src="img/n/meta-aluno.jpg" width="520" height="1125" loading="lazy" alt="App do aluno: hoje 74 kg, faltam 7, com a curva até a meta"></div></div>
@@ -839,7 +852,7 @@ const TUDO = [
  ['Periodização', 'PLANEJAMENTO', ['Diária, mesociclo e macrociclo', 'Fases do bloco: adaptação, hipertrofia, força', 'Semana de base, choque e regenerativa', 'Meta de carga do próximo treino', 'Meta com data e previsão', 'Modelos e regras automáticas por anamnese']],
  ['Dieta', 'NUTRIÇÃO', ['Substituições equilibradas: proteína e calorias dentro de 10%', 'Refeições com opções para o aluno escolher', 'Ciclo de carboidrato: dias alto e baixo', 'Divisão das calorias e metas de macros', 'Testar uma dieta nova sem perder a atual', 'Banco de alimentos, rótulos e receitas', 'Água, peso ao acordar e passos', 'Atividade do dia com gasto estimado no balanço (versão só nutrição)']],
  ['Registro do aluno', 'ROTINA', ['Treino guiado e descanso automático', 'Aviso do fim do descanso fora do app', 'Recorde na hora e cartão do treino', 'Comi outra coisa: a IA calcula por texto ou foto', 'Lembretes nos horários que ele escolhe', 'Funciona sem internet e instala como app']],
- ['Acompanhamento', 'EVOLUÇÃO', ['Painel Hoje: quem registrou e o que espera por você', 'Dor registrada no exercício: local, nota e evolução, com a dor forte no topo do dia', 'Recuperação estimada por músculo e nota do aluno antes do treino', 'Sinais de atenção: desconforto, carga para subir', 'Relatório de 7, 15 ou 30 dias, comparado', 'Relatório em imagem para o WhatsApp', 'Tendência de peso, curva de força, mapa dos músculos', 'Feedback semanal com fotos e perguntas suas', 'Conversa por escrito com cada aluno, com aviso no celular', 'Premiações: ranking ou meta com prêmio, pelos registros do app']],
+ ['Acompanhamento', 'EVOLUÇÃO', ['Painel Hoje: quem registrou e o que espera por você', 'Dor registrada no exercício: local, nota e evolução, com a dor forte no topo do dia', 'Recuperação estimada por músculo e nota do aluno antes do treino', 'Sinais de atenção: desconforto, carga para subir', 'Relatório de 7, 15 ou 30 dias, comparado', 'Relatório em imagem para o WhatsApp', 'Tendência de peso, curva de força, mapa dos músculos', 'Evolução em 7, 30, 90 dias ou desde o início, com imagem para compartilhar', 'Feedback semanal com fotos e perguntas suas', 'Conversa por escrito com cada aluno, com aviso no celular', 'Premiações: ranking ou meta com prêmio, pelos registros do app']],
  ['Gestão', 'CONSULTORIA', ['Anamnese on-line com o seu link', 'Avaliação postural por fotos', 'Antropometria: 10 dobras, 16 circunferências e 10 protocolos de gordura', 'Testes de força, potência e endurance, do dinamômetro ao VO2máx', 'Análise de vídeo com relatório em PDF', 'Testes de mobilidade por foto: ângulo medido, faixa sugerida, antes e depois', 'Financeiro: planos, vencimentos e cobrança', 'Plano vencido: você escolhe a tolerância e se o app do aluno pausa', 'Equipe: chame quem ajuda na consultoria']]];
 const estreito = matchMedia('(max-width:640px)').matches;
 $('#tudoG').innerHTML = TUDO.map((g, i) => `<details ${!estreito || i === 0 ? 'open' : ''}><summary><b>${g[0]}</b><span>${g[1]}</span></summary><ul>${g[2].map(x => `<li>${x}</li>`).join('')}</ul></details>`).join('');

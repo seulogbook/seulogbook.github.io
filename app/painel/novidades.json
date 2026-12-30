@@ -1,6 +1,18 @@
 {
  "itens": [
   {
+   "data": "2026-12-30",
+   "seq": "a",
+   "so": [
+    "completa",
+    "treino"
+   ],
+   "titulo": "Reveja a sua jornada",
+   "resumo": "A Evolução agora mostra de onde você saiu e onde está, e passa a sua história do primeiro treino até hoje.",
+   "texto": "<b>Começo e agora</b>: a abertura da Evolução diz o quanto a sua força mudou. Troque para volume ou peso, e escolha 7, 30, 90 dias ou tudo.<br><br><b>Arraste o dedo pela linha</b> para ver o dia e o número.<br><br><b>Rever a jornada</b>: o app passa os seus treinos do primeiro até hoje, e o corpo acende conforme os músculos foram trabalhados. No fim sai uma imagem para compartilhar. O seu peso nunca aparece nela.",
+   "link": "guia.html#jornada"
+  },
+  {
    "data": "2026-12-29",
    "seq": "a",
    "titulo": "Sua meta, com data e curva",
