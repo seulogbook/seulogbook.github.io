@@ -53,6 +53,8 @@ dependencies {
     implementation project(':capacitor-android')
     // avisos no celular (AvisoService): mesma versão do plugin de notificações
     implementation "com.google.firebase:firebase-messaging:25.0.1"
+    // assinatura pelo Google Play (LojaPlugin)
+    implementation "com.android.billingclient:billing:9.2.1"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

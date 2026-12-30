@@ -120,6 +120,9 @@
     else if (b.id === 'ljGerenciar') { try { window.SL_LOJA.gerenciar(); } catch (er) {} }
   });
 
+  /* no Android a ponte da loja pode chegar depois da página: redesenha quando ela chegar */
+  window.addEventListener('sl-loja', function () { if (E.ass) { E.precos = null; window.SL_lojaTela(E.ass); } });
+
   /* chamada pela página da conta sempre que o estado da assinatura é lido */
   window.SL_lojaTela = async function (ass) {
     E.ass = ass || {};

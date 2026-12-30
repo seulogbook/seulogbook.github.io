@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# ponte da assinatura pelo Google Play: os métodos são chamados pelo nome, a partir da página
+-keep class br.com.seulogbook.app.LojaPlugin { *; }

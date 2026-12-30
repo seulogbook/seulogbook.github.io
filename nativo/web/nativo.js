@@ -134,6 +134,20 @@
     restaurar: function () { return P.SLNativo.lojaRestaurar({}); },
     atuais: function () { return P.SLNativo.lojaAtuais({}); },
     gerenciar: function () { return P.SLNativo.lojaGerenciar({}); } };
+  /* No Android, Google Play pela ponte SLLoja. A compra só aparece depois que o Google Play devolve os planos cadastrados:
+     antes disso (produtos ainda não criados, aparelho sem Play Store) o app fica como sempre foi, só com o aviso. */
+  if (!IOS && P.SLLoja) (function () {
+    var G = { loja: 'google',
+      produtos: function () { return P.SLLoja.lojaProdutos({ ids: PLANOS_LOJA.map(idLoja) }).then(function (r) { return ((r && r.produtos) || []).map(function (x) { return { id: idPlano(x.id), preco: x.preco }; }); }); },
+      comprar: function (plano, conta) { return P.SLLoja.lojaComprar({ id: idLoja(plano), conta: conta || '' }); },
+      restaurar: function () { return P.SLLoja.lojaRestaurar({}); },
+      atuais: function () { return P.SLLoja.lojaAtuais({}); },
+      gerenciar: function () { return P.SLLoja.lojaGerenciar({}); } };
+    var ligar = function () { if (window.SL_LOJA) return; window.SL_LOJA = G; try { localStorage.setItem('sl.lojaOk', '1'); } catch (e) {} try { window.dispatchEvent(new Event('sl-loja')); } catch (e) {} };
+    var visto = false; try { visto = localStorage.getItem('sl.lojaOk') === '1'; } catch (e) {}
+    if (visto) ligar();
+    else dom.then(function () { if (!document.getElementById('assIos')) return; G.produtos().then(function (L) { if (L && L.length) ligar(); }).catch(function () {}); });
+  })();
   if (IOS) {
     /* imprimir / salvar PDF: a página não consegue chamar a impressão sozinha dentro do app; quem abre é o sistema */
     if (P.SLNativo) window.print = function () { P.SLNativo.imprimir({ titulo: document.title }).catch(function () {}).then(function () { try { window.dispatchEvent(new Event('afterprint')); } catch (e) {} }); };
